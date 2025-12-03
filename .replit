@@ -5,6 +5,9 @@ channel = "stable-25_05"
 
 [deployment]
 run = ["sh", "-c", "npm run dev"]
+deploymentTarget = "static"
+build = ["npm", "run", "build"]
+publicDir = "dist"
 
 [agent]
 expertMode = true
@@ -40,6 +43,10 @@ externalPort = 80
 [[ports]]
 localPort = 5001
 externalPort = 3000
+
+[[ports]]
+localPort = 35053
+externalPort = 3002
 
 [[ports]]
 localPort = 36381
