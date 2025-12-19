@@ -26,6 +26,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
+import Welcome from './pages/Welcome';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -121,12 +122,13 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isAuthPage = ['/login', '/register', '/terms', '/privacy'].includes(location.pathname);
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy'].includes(location.pathname);
 
-  if (isAuthPage) {
+  if (isPublicPage) {
     return (
       <div dir={dir} className="font-tajawal">
         <Routes>
+          <Route path="/" element={<Welcome />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/terms" element={<Terms />} />
