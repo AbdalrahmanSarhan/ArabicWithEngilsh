@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { 
   BookOpen, MessageCircle, Award, Zap, 
   ChevronLeft, Star, Users, Globe,
@@ -10,7 +9,6 @@ import {
 import Logo from '../components/ui/Logo';
 
 const Welcome: React.FC = () => {
-  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
@@ -53,21 +51,8 @@ const Welcome: React.FC = () => {
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      if (formData.preference === 'now') {
-        navigate('/register', { 
-          state: { 
-            preRegData: {
-              name: formData.name,
-              email: formData.email,
-              phone: formData.phone,
-              level: formData.level
-            }
-          }
-        });
-      } else {
-        setIsSubmitted(true);
-      }
-    }, 1000);
+      setIsSubmitted(true);
+    }, 1500);
   };
 
   const nextStep = () => {

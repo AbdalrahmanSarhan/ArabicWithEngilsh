@@ -6,29 +6,19 @@ import {
   BookOpen, MessageCircle, Award, CheckCircle,
   Sparkles, Globe, Zap
 } from 'lucide-react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/ui/Logo';
-
-interface PreRegData {
-  name: string;
-  email: string;
-  phone: string;
-  level: string;
-}
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const preRegData = (location.state as { preRegData?: PreRegData })?.preRegData;
-  
-  const [currentStep, setCurrentStep] = useState(preRegData ? 2 : 1);
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    name: preRegData?.name || '',
-    email: preRegData?.email || '',
-    phone: preRegData?.phone || '',
+    name: '',
+    email: '',
+    phone: '',
     password: '',
     confirmPassword: '',
-    level: preRegData?.level || '',
+    level: '',
     goal: '',
     studyHours: ''
   });
