@@ -161,11 +161,25 @@ const Register: React.FC = () => {
   };
 
   const nextStep = () => {
-    if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
+    if (currentStep < totalSteps) {
+      // إذا كان في الخطوة 4 واختار "أفضل الانتظار"، تخطي الخطوة 5 وانتقل للخطوة 6
+      if (currentStep === 4 && formData.trainerPreference === 'wait') {
+        setCurrentStep(6);
+      } else {
+        setCurrentStep(currentStep + 1);
+      }
+    }
   };
 
   const prevStep = () => {
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
+    if (currentStep > 1) {
+      // إذا كان في الخطوة 6 واختار "أفضل الانتظار"، ارجع للخطوة 4 مباشرة
+      if (currentStep === 6 && formData.trainerPreference === 'wait') {
+        setCurrentStep(4);
+      } else {
+        setCurrentStep(currentStep - 1);
+      }
+    }
   };
 
   const getPasswordStrength = (password: string) => {
