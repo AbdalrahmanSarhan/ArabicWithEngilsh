@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Eye, EyeOff, Mail, Lock, User, Phone, 
+  Mail, User, Phone, 
   GraduationCap, Target, ChevronLeft, ChevronRight,
   BookOpen, MessageCircle, Award, CheckCircle,
   Sparkles, Globe, Zap, Clock, UserCheck,
-  Calendar, Star, Heart
+  Calendar, Star, Briefcase, Plane
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/ui/Logo';
@@ -17,17 +17,13 @@ const Register: React.FC = () => {
     name: '',
     email: '',
     phone: '',
-    password: '',
-    confirmPassword: '',
     level: '',
     goal: '',
     studyHours: '',
-    learningStyle: '',
+    dream: '',
     trainerPreference: '',
     selectedPlan: ''
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
 
@@ -54,11 +50,35 @@ const Register: React.FC = () => {
     { id: 'flexible', label: 'مرن', desc: 'حسب وقتي' }
   ];
 
-  const learningStyles = [
-    { id: 'visual', label: 'التعلم البصري', desc: 'أفضل الفيديوهات والصور', icon: '👁️' },
-    { id: 'audio', label: 'التعلم السمعي', desc: 'أفضل الاستماع والمحادثة', icon: '🎧' },
-    { id: 'reading', label: 'القراءة والكتابة', desc: 'أفضل النصوص والتمارين', icon: '📝' },
-    { id: 'interactive', label: 'التعلم التفاعلي', desc: 'أفضل الممارسة العملية', icon: '🎮' }
+  const dreams = [
+    { 
+      id: 'career', 
+      label: 'التطور الوظيفي', 
+      desc: 'اجتاز مقابلات العمل وتقدم في مسيرتك المهنية بثقة',
+      icon: 'briefcase',
+      gradient: 'from-pink-400 via-pink-500 to-purple-500'
+    },
+    { 
+      id: 'study_abroad', 
+      label: 'الدراسة في الخارج', 
+      desc: 'احصل على القبول الجامعي وحقق حلمك بالدراسة في أفضل الجامعات العالمية',
+      icon: 'graduation',
+      gradient: 'from-purple-500 via-purple-600 to-indigo-600'
+    },
+    { 
+      id: 'personal', 
+      label: 'التطوير الشخصي', 
+      desc: 'طور مهاراتك وثقتك بنفسك وافتح آفاقاً جديدة',
+      icon: 'star',
+      gradient: 'from-emerald-400 via-green-500 to-teal-500'
+    },
+    { 
+      id: 'travel', 
+      label: 'السفر والهجرة', 
+      desc: 'استعد للسفر والتواصل بثقة في أي مكان حول العالم',
+      icon: 'plane',
+      gradient: 'from-cyan-400 via-sky-500 to-blue-500'
+    }
   ];
 
   const trainerOptions = [
@@ -133,14 +153,10 @@ const Register: React.FC = () => {
     { icon: Zap, text: 'تعلم سريع وفعال', color: 'bg-orange-100 text-orange-600' }
   ];
 
-  const stepLabels = ['مستواك', 'أهدافك', 'ماذا تفضل', 'المدرب', 'الخطة', 'معلوماتك'];
+  const stepLabels = ['مستواك', 'أهدافك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.password !== formData.confirmPassword) {
-      alert('كلمات المرور غير متطابقة');
-      return;
-    }
     if (!acceptTerms) {
       alert('يجب الموافقة على الشروط والأحكام');
       return;
@@ -182,27 +198,12 @@ const Register: React.FC = () => {
     }
   };
 
-  const getPasswordStrength = (password: string) => {
-    let strength = 0;
-    if (password.length >= 8) strength++;
-    if (/[A-Z]/.test(password)) strength++;
-    if (/[a-z]/.test(password)) strength++;
-    if (/[0-9]/.test(password)) strength++;
-    if (/[^A-Za-z0-9]/.test(password)) strength++;
-    return strength;
-  };
-
-  const passwordStrength = getPasswordStrength(formData.password);
-  const strengthLabels = ['ضعيفة جداً', 'ضعيفة', 'متوسطة', 'قوية', 'قوية جداً'];
-  const strengthColors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-400', 'bg-green-600'];
-
   const canProceedStep1 = formData.level !== '';
   const canProceedStep2 = formData.goal !== '' && formData.studyHours !== '';
-  const canProceedStep3 = formData.learningStyle !== '';
+  const canProceedStep3 = formData.dream !== '';
   const canProceedStep4 = formData.trainerPreference !== '';
   const canProceedStep5 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
-  const canSubmitStep6 = formData.name && formData.email && formData.phone && 
-                         formData.password && formData.confirmPassword && acceptTerms;
+  const canSubmitStep6 = formData.name && formData.email && formData.phone && acceptTerms;
 
   const slideVariants = {
     enter: (direction: number) => ({
@@ -492,7 +493,7 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 3: ماذا تفضل */}
+                {/* الخطوة 3: ما هي أحلامك؟ */}
                 {currentStep === 3 && (
                   <motion.div
                     key="step3"
@@ -505,48 +506,55 @@ const Register: React.FC = () => {
                     className="space-y-6"
                   >
                     <div className="text-center mb-6">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-purple-100 dark:bg-purple-900/30 rounded-2xl mb-4">
-                        <Heart className="w-7 h-7 text-purple-500" />
-                      </div>
-                      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        ماذا تفضل في التعلم؟
+                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center justify-center gap-2">
+                        <span className="text-yellow-400">✨</span>
+                        ما هي أحلامك؟
+                        <span className="text-yellow-400">✨</span>
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        اختر أسلوب التعلم المفضل لديك
+                        مهما كان هدفك، نحن هنا لمساعدتك على تحقيقه
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      {learningStyles.map((style, index) => (
+                      {dreams.map((dream, index) => (
                         <motion.button
-                          key={style.id}
+                          key={dream.id}
                           type="button"
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: index * 0.1 }}
-                          onClick={() => setFormData(prev => ({ ...prev, learningStyle: style.id }))}
-                          className={`relative p-5 rounded-xl border-2 transition-all duration-300 text-right ${
-                            formData.learningStyle === style.id
-                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                              : 'border-gray-200 dark:border-dark-600 hover:border-primary-300 hover:bg-gray-50 dark:hover:bg-dark-700'
+                          onClick={() => setFormData(prev => ({ ...prev, dream: dream.id }))}
+                          className={`relative p-5 rounded-2xl transition-all duration-300 text-right overflow-hidden ${
+                            formData.dream === dream.id
+                              ? 'ring-4 ring-primary-500 ring-offset-2'
+                              : 'hover:scale-[1.02]'
                           }`}
                         >
-                          {formData.learningStyle === style.id && (
+                          <div className={`absolute inset-0 bg-gradient-to-br ${dream.gradient}`} />
+                          <div className="relative z-10 text-white">
+                            <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                              {dream.icon === 'briefcase' && <Briefcase className="w-5 h-5" />}
+                              {dream.icon === 'graduation' && <GraduationCap className="w-5 h-5" />}
+                              {dream.icon === 'star' && <Star className="w-5 h-5" />}
+                              {dream.icon === 'plane' && <Plane className="w-5 h-5" />}
+                            </div>
+                            <h3 className="font-bold text-base mb-1">
+                              {dream.label}
+                            </h3>
+                            <p className="text-xs text-white/80 leading-relaxed">
+                              {dream.desc}
+                            </p>
+                          </div>
+                          {formData.dream === dream.id && (
                             <motion.div
                               initial={{ scale: 0 }}
                               animate={{ scale: 1 }}
-                              className="absolute top-2 left-2"
+                              className="absolute top-2 left-2 z-20"
                             >
-                              <CheckCircle className="w-5 h-5 text-primary-500" />
+                              <CheckCircle className="w-6 h-6 text-white" />
                             </motion.div>
                           )}
-                          <span className="text-2xl mb-2 block">{style.icon}</span>
-                          <h3 className="font-bold text-gray-900 dark:text-white text-sm">
-                            {style.label}
-                          </h3>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {style.desc}
-                          </p>
                         </motion.button>
                       ))}
                     </div>
@@ -842,89 +850,6 @@ const Register: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                            كلمة المرور
-                          </label>
-                          <div className="relative">
-                            <Lock className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                            <input
-                              type={showPassword ? 'text' : 'password'}
-                              name="password"
-                              value={formData.password}
-                              onChange={handleChange}
-                              className="w-full pr-10 pl-12 py-3 border border-gray-300 dark:border-dark-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-dark-700 text-gray-900 dark:text-white text-sm"
-                              placeholder="كلمة المرور"
-                              required
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword(!showPassword)}
-                              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                            >
-                              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                            </button>
-                          </div>
-                          {formData.password && (
-                            <div className="mt-2">
-                              <div className="flex gap-1 mb-1">
-                                {[...Array(5)].map((_, i) => (
-                                  <div
-                                    key={i}
-                                    className={`h-1 flex-1 rounded-full transition-all ${
-                                      i < passwordStrength ? strengthColors[passwordStrength - 1] : 'bg-gray-200 dark:bg-dark-600'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <p className="text-xs text-gray-500">
-                                قوة كلمة المرور: {strengthLabels[passwordStrength - 1] || 'ضعيفة جداً'}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                            تأكيد كلمة المرور
-                          </label>
-                          <div className="relative">
-                            <Lock className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                            <input
-                              type={showConfirmPassword ? 'text' : 'password'}
-                              name="confirmPassword"
-                              value={formData.confirmPassword}
-                              onChange={handleChange}
-                              className={`w-full pr-10 pl-12 py-3 border rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-dark-700 text-gray-900 dark:text-white text-sm ${
-                                formData.confirmPassword && formData.password !== formData.confirmPassword
-                                  ? 'border-red-500'
-                                  : formData.confirmPassword && formData.password === formData.confirmPassword
-                                  ? 'border-green-500'
-                                  : 'border-gray-300 dark:border-dark-600'
-                              }`}
-                              placeholder="تأكيد كلمة المرور"
-                              required
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                            >
-                              {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                            </button>
-                          </div>
-                          {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                            <p className="text-xs text-red-500 mt-1">كلمات المرور غير متطابقة</p>
-                          )}
-                          {formData.confirmPassword && formData.password === formData.confirmPassword && (
-                            <p className="text-xs text-green-500 mt-1 flex items-center gap-1">
-                              <CheckCircle className="w-3 h-3" /> متطابقة
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
                       <div className="flex items-start bg-gray-50 dark:bg-dark-700 p-4 rounded-xl">
                         <input
                           type="checkbox"
@@ -979,18 +904,6 @@ const Register: React.FC = () => {
                 )}
               </AnimatePresence>
 
-              {/* رابط تسجيل الدخول */}
-              <div className="mt-6 pt-5 border-t border-gray-200 dark:border-dark-600 text-center">
-                <p className="text-gray-600 dark:text-gray-400 text-sm">
-                  لديك حساب بالفعل؟{' '}
-                  <Link
-                    to="/login"
-                    className="text-primary-600 hover:text-primary-500 font-medium"
-                  >
-                    سجل دخولك
-                  </Link>
-                </p>
-              </div>
             </div>
           </div>
         </motion.div>
