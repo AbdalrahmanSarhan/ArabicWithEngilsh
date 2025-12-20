@@ -27,7 +27,7 @@ const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
 
-  const totalSteps = 5;
+  const totalSteps = 6;
 
   const levels = [
     { id: 'beginner', label: 'مبتدئ', desc: 'أبدأ من الصفر', icon: '🌱' },
@@ -157,7 +157,7 @@ const Register: React.FC = () => {
     { icon: Zap, text: 'تعلم سريع وفعال', color: 'bg-orange-100 text-orange-600' }
   ];
 
-  const stepLabels = ['مستواك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
+  const stepLabels = ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,9 +182,9 @@ const Register: React.FC = () => {
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
-      // إذا كان في الخطوة 3 (المدرب) واختار "أفضل الانتظار"، تخطي الخطوة 4 (الخطة) وانتقل للخطوة 5
-      if (currentStep === 3 && formData.trainerPreference === 'wait') {
-        setCurrentStep(5);
+      // إذا كان في الخطوة 4 (المدرب) واختار "أفضل الانتظار"، تخطي الخطوة 5 (الخطة) وانتقل للخطوة 6
+      if (currentStep === 4 && formData.trainerPreference === 'wait') {
+        setCurrentStep(6);
       } else {
         setCurrentStep(currentStep + 1);
       }
@@ -193,9 +193,9 @@ const Register: React.FC = () => {
 
   const prevStep = () => {
     if (currentStep > 1) {
-      // إذا كان في الخطوة 5 واختار "أفضل الانتظار"، ارجع للخطوة 3 مباشرة
-      if (currentStep === 5 && formData.trainerPreference === 'wait') {
-        setCurrentStep(3);
+      // إذا كان في الخطوة 6 واختار "أفضل الانتظار"، ارجع للخطوة 4 مباشرة
+      if (currentStep === 6 && formData.trainerPreference === 'wait') {
+        setCurrentStep(4);
       } else {
         setCurrentStep(currentStep - 1);
       }
@@ -203,10 +203,11 @@ const Register: React.FC = () => {
   };
 
   const canProceedStep1 = formData.level !== '';
-  const canProceedStep2 = formData.dream !== '' && formData.studyTime !== '' && formData.specialization !== '';
-  const canProceedStep3 = formData.trainerPreference !== '';
-  const canProceedStep4 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
-  const canSubmitStep5 = formData.name && formData.email && formData.phone && acceptTerms;
+  const canProceedStep2 = formData.studyTime !== '' && formData.specialization !== '';
+  const canProceedStep3 = formData.dream !== '';
+  const canProceedStep4 = formData.trainerPreference !== '';
+  const canProceedStep5 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
+  const canSubmitStep6 = formData.name && formData.email && formData.phone && acceptTerms;
 
   const slideVariants = {
     enter: (direction: number) => ({
@@ -399,10 +400,10 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 2: ما هي أحلامك؟ */}
+                {/* الخطوة 2: أوقاتك وتخصصك */}
                 {currentStep === 2 && (
                   <motion.div
-                    key="step3"
+                    key="step2"
                     custom={1}
                     variants={slideVariants}
                     initial="enter"
@@ -412,61 +413,19 @@ const Register: React.FC = () => {
                     className="space-y-6"
                   >
                     <div className="text-center mb-6">
-                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center justify-center gap-2">
-                        <span className="text-yellow-400">✨</span>
-                        ما هي أحلامك؟
-                        <span className="text-yellow-400">✨</span>
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-purple-100 dark:bg-purple-900/30 rounded-2xl mb-4">
+                        <Clock className="w-7 h-7 text-purple-500" />
+                      </div>
+                      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                        أخبرنا عن نفسك
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        مهما كان هدفك، نحن هنا لمساعدتك على تحقيقه
+                        متى تفضل الدراسة وما هو تخصصك؟
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      {dreams.map((dream, index) => (
-                        <motion.button
-                          key={dream.id}
-                          type="button"
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: index * 0.1 }}
-                          onClick={() => setFormData(prev => ({ ...prev, dream: dream.id }))}
-                          className={`relative p-5 rounded-2xl transition-all duration-300 text-right overflow-hidden ${
-                            formData.dream === dream.id
-                              ? 'ring-4 ring-primary-500 ring-offset-2'
-                              : 'hover:scale-[1.02]'
-                          }`}
-                        >
-                          <div className={`absolute inset-0 bg-gradient-to-br ${dream.gradient}`} />
-                          <div className="relative z-10 text-white">
-                            <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
-                              {dream.icon === 'briefcase' && <Briefcase className="w-5 h-5" />}
-                              {dream.icon === 'graduation' && <GraduationCap className="w-5 h-5" />}
-                              {dream.icon === 'star' && <Star className="w-5 h-5" />}
-                              {dream.icon === 'plane' && <Plane className="w-5 h-5" />}
-                            </div>
-                            <h3 className="font-bold text-base mb-1">
-                              {dream.label}
-                            </h3>
-                            <p className="text-xs text-white/80 leading-relaxed">
-                              {dream.desc}
-                            </p>
-                          </div>
-                          {formData.dream === dream.id && (
-                            <motion.div
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              className="absolute top-2 left-2 z-20"
-                            >
-                              <CheckCircle className="w-6 h-6 text-white" />
-                            </motion.div>
-                          )}
-                        </motion.button>
-                      ))}
-                    </div>
-
                     {/* قسم أوقاتك */}
-                    <div className="pt-4 border-t border-gray-200 dark:border-dark-600">
+                    <div>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                         <Clock className="w-5 h-5 text-primary-500" />
                         أوقاتك المفضلة
@@ -544,8 +503,98 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 3: هل تريد مدرب الآن أم الانتظار */}
+                {/* الخطوة 3: ما هي أحلامك؟ */}
                 {currentStep === 3 && (
+                  <motion.div
+                    key="step3"
+                    custom={1}
+                    variants={slideVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3 }}
+                    className="space-y-6"
+                  >
+                    <div className="text-center mb-6">
+                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center justify-center gap-2">
+                        <span className="text-yellow-400">✨</span>
+                        ما هي أحلامك؟
+                        <span className="text-yellow-400">✨</span>
+                      </h2>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">
+                        مهما كان هدفك، نحن هنا لمساعدتك على تحقيقه
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {dreams.map((dream, index) => (
+                        <motion.button
+                          key={dream.id}
+                          type="button"
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: index * 0.1 }}
+                          onClick={() => setFormData(prev => ({ ...prev, dream: dream.id }))}
+                          className={`relative p-5 rounded-2xl transition-all duration-300 text-right overflow-hidden ${
+                            formData.dream === dream.id
+                              ? 'ring-4 ring-primary-500 ring-offset-2'
+                              : 'hover:scale-[1.02]'
+                          }`}
+                        >
+                          <div className={`absolute inset-0 bg-gradient-to-br ${dream.gradient}`} />
+                          <div className="relative z-10 text-white">
+                            <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-3">
+                              {dream.icon === 'briefcase' && <Briefcase className="w-5 h-5" />}
+                              {dream.icon === 'graduation' && <GraduationCap className="w-5 h-5" />}
+                              {dream.icon === 'star' && <Star className="w-5 h-5" />}
+                              {dream.icon === 'plane' && <Plane className="w-5 h-5" />}
+                            </div>
+                            <h3 className="font-bold text-base mb-1">
+                              {dream.label}
+                            </h3>
+                            <p className="text-xs text-white/80 leading-relaxed">
+                              {dream.desc}
+                            </p>
+                          </div>
+                          {formData.dream === dream.id && (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="absolute top-2 left-2 z-20"
+                            >
+                              <CheckCircle className="w-6 h-6 text-white" />
+                            </motion.div>
+                          )}
+                        </motion.button>
+                      ))}
+                    </div>
+
+                    <div className="flex gap-3 pt-3">
+                      <button
+                        type="button"
+                        onClick={prevStep}
+                        className="flex-1 bg-gray-100 dark:bg-dark-700 hover:bg-gray-200 dark:hover:bg-dark-600 text-gray-700 dark:text-gray-300 font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                        السابق
+                      </button>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        type="button"
+                        onClick={nextStep}
+                        disabled={!canProceedStep3}
+                        className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
+                      >
+                        التالي
+                        <ChevronLeft className="w-5 h-5" />
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* الخطوة 4: هل تريد مدرب الآن أم الانتظار */}
+                {currentStep === 4 && (
                   <motion.div
                     key="step4"
                     custom={1}
@@ -615,7 +664,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep3}
+                        disabled={!canProceedStep4}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -625,8 +674,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 4: اختيار الخطة */}
-                {currentStep === 4 && (
+                {/* الخطوة 5: اختيار الخطة */}
+                {currentStep === 5 && (
                   <motion.div
                     key="step5"
                     custom={1}
@@ -721,7 +770,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep4}
+                        disabled={!canProceedStep5}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -731,8 +780,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 5: المعلومات الشخصية */}
-                {currentStep === 5 && (
+                {/* الخطوة 6: المعلومات الشخصية */}
+                {currentStep === 6 && (
                   <motion.div
                     key="step6"
                     custom={1}
@@ -844,7 +893,7 @@ const Register: React.FC = () => {
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
                           type="submit"
-                          disabled={isLoading || !canSubmitStep5}
+                          disabled={isLoading || !canSubmitStep6}
                           className="flex-[2] bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                         >
                           {isLoading ? (
