@@ -19,6 +19,8 @@ const Register: React.FC = () => {
     phone: '',
     level: '',
     dream: '',
+    studyTime: '',
+    specialization: '',
     trainerPreference: '',
     selectedPlan: ''
   });
@@ -63,6 +65,24 @@ const Register: React.FC = () => {
       icon: 'plane',
       gradient: 'from-cyan-400 via-sky-500 to-blue-500'
     }
+  ];
+
+  const studyTimes = [
+    { id: 'morning', label: 'صباحاً', desc: '8:00 - 12:00', icon: '🌅' },
+    { id: 'afternoon', label: 'ظهراً', desc: '12:00 - 4:00', icon: '☀️' },
+    { id: 'evening', label: 'مساءً', desc: '4:00 - 8:00', icon: '🌆' },
+    { id: 'night', label: 'ليلاً', desc: '8:00 - 12:00', icon: '🌙' }
+  ];
+
+  const specializations = [
+    { id: 'medicine', label: 'الطب والصحة', icon: '🏥' },
+    { id: 'engineering', label: 'الهندسة', icon: '⚙️' },
+    { id: 'business', label: 'إدارة الأعمال', icon: '💼' },
+    { id: 'it', label: 'تكنولوجيا المعلومات', icon: '💻' },
+    { id: 'education', label: 'التعليم', icon: '📚' },
+    { id: 'law', label: 'القانون', icon: '⚖️' },
+    { id: 'arts', label: 'الفنون والإعلام', icon: '🎨' },
+    { id: 'other', label: 'أخرى', icon: '📋' }
   ];
 
   const trainerOptions = [
@@ -183,7 +203,7 @@ const Register: React.FC = () => {
   };
 
   const canProceedStep1 = formData.level !== '';
-  const canProceedStep2 = formData.dream !== '';
+  const canProceedStep2 = formData.dream !== '' && formData.studyTime !== '' && formData.specialization !== '';
   const canProceedStep3 = formData.trainerPreference !== '';
   const canProceedStep4 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
   const canSubmitStep5 = formData.name && formData.email && formData.phone && acceptTerms;
@@ -443,6 +463,61 @@ const Register: React.FC = () => {
                           )}
                         </motion.button>
                       ))}
+                    </div>
+
+                    {/* قسم أوقاتك */}
+                    <div className="pt-4 border-t border-gray-200 dark:border-dark-600">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-primary-500" />
+                        أوقاتك المفضلة
+                      </h3>
+                      <div className="grid grid-cols-4 gap-2">
+                        {studyTimes.map((time) => (
+                          <motion.button
+                            key={time.id}
+                            type="button"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setFormData(prev => ({ ...prev, studyTime: time.id }))}
+                            className={`p-3 rounded-xl border-2 transition-all duration-300 text-center ${
+                              formData.studyTime === time.id
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
+                                : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
+                            }`}
+                          >
+                            <span className="text-xl block mb-1">{time.icon}</span>
+                            <span className="text-xs font-medium text-gray-900 dark:text-white block">{time.label}</span>
+                            <span className="text-[10px] text-gray-500">{time.desc}</span>
+                          </motion.button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* قسم تخصصك */}
+                    <div className="pt-4 border-t border-gray-200 dark:border-dark-600">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 text-primary-500" />
+                        تخصصك أو مجالك
+                      </h3>
+                      <div className="grid grid-cols-4 gap-2">
+                        {specializations.map((spec) => (
+                          <motion.button
+                            key={spec.id}
+                            type="button"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setFormData(prev => ({ ...prev, specialization: spec.id }))}
+                            className={`p-3 rounded-xl border-2 transition-all duration-300 text-center ${
+                              formData.specialization === spec.id
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
+                                : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
+                            }`}
+                          >
+                            <span className="text-xl block mb-1">{spec.icon}</span>
+                            <span className="text-xs font-medium text-gray-900 dark:text-white">{spec.label}</span>
+                          </motion.button>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="flex gap-3 pt-3">
