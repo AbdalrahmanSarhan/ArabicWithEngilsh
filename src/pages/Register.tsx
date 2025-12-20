@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, User, Phone, 
-  GraduationCap, Target, ChevronLeft, ChevronRight,
+  GraduationCap, ChevronLeft, ChevronRight,
   BookOpen, MessageCircle, Award, CheckCircle,
-  Sparkles, Globe, Zap, Clock, UserCheck,
+  Sparkles, Zap, Clock, UserCheck,
   Calendar, Star, Briefcase, Plane
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,8 +18,6 @@ const Register: React.FC = () => {
     email: '',
     phone: '',
     level: '',
-    goal: '',
-    studyHours: '',
     dream: '',
     trainerPreference: '',
     selectedPlan: ''
@@ -27,27 +25,13 @@ const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
 
-  const totalSteps = 6;
+  const totalSteps = 5;
 
   const levels = [
     { id: 'beginner', label: 'مبتدئ', desc: 'أبدأ من الصفر', icon: '🌱' },
     { id: 'elementary', label: 'أساسي', desc: 'أعرف بعض الكلمات', icon: '📖' },
     { id: 'intermediate', label: 'متوسط', desc: 'أستطيع التحدث قليلاً', icon: '💬' },
     { id: 'advanced', label: 'متقدم', desc: 'أريد تحسين مهاراتي', icon: '🚀' }
-  ];
-
-  const goals = [
-    { id: 'travel', label: 'السفر والسياحة', icon: Globe, color: 'text-blue-500' },
-    { id: 'work', label: 'العمل والوظيفة', icon: Target, color: 'text-green-500' },
-    { id: 'study', label: 'الدراسة والتعليم', icon: GraduationCap, color: 'text-purple-500' },
-    { id: 'personal', label: 'التطوير الشخصي', icon: Sparkles, color: 'text-orange-500' }
-  ];
-
-  const studyHoursOptions = [
-    { id: '15min', label: '15 دقيقة', desc: 'يومياً' },
-    { id: '30min', label: '30 دقيقة', desc: 'يومياً' },
-    { id: '1hour', label: 'ساعة واحدة', desc: 'يومياً' },
-    { id: 'flexible', label: 'مرن', desc: 'حسب وقتي' }
   ];
 
   const dreams = [
@@ -153,7 +137,7 @@ const Register: React.FC = () => {
     { icon: Zap, text: 'تعلم سريع وفعال', color: 'bg-orange-100 text-orange-600' }
   ];
 
-  const stepLabels = ['مستواك', 'أهدافك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
+  const stepLabels = ['مستواك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,9 +162,9 @@ const Register: React.FC = () => {
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
-      // إذا كان في الخطوة 4 واختار "أفضل الانتظار"، تخطي الخطوة 5 وانتقل للخطوة 6
-      if (currentStep === 4 && formData.trainerPreference === 'wait') {
-        setCurrentStep(6);
+      // إذا كان في الخطوة 3 (المدرب) واختار "أفضل الانتظار"، تخطي الخطوة 4 (الخطة) وانتقل للخطوة 5
+      if (currentStep === 3 && formData.trainerPreference === 'wait') {
+        setCurrentStep(5);
       } else {
         setCurrentStep(currentStep + 1);
       }
@@ -189,9 +173,9 @@ const Register: React.FC = () => {
 
   const prevStep = () => {
     if (currentStep > 1) {
-      // إذا كان في الخطوة 6 واختار "أفضل الانتظار"، ارجع للخطوة 4 مباشرة
-      if (currentStep === 6 && formData.trainerPreference === 'wait') {
-        setCurrentStep(4);
+      // إذا كان في الخطوة 5 واختار "أفضل الانتظار"، ارجع للخطوة 3 مباشرة
+      if (currentStep === 5 && formData.trainerPreference === 'wait') {
+        setCurrentStep(3);
       } else {
         setCurrentStep(currentStep - 1);
       }
@@ -199,11 +183,10 @@ const Register: React.FC = () => {
   };
 
   const canProceedStep1 = formData.level !== '';
-  const canProceedStep2 = formData.goal !== '' && formData.studyHours !== '';
-  const canProceedStep3 = formData.dream !== '';
-  const canProceedStep4 = formData.trainerPreference !== '';
-  const canProceedStep5 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
-  const canSubmitStep6 = formData.name && formData.email && formData.phone && acceptTerms;
+  const canProceedStep2 = formData.dream !== '';
+  const canProceedStep3 = formData.trainerPreference !== '';
+  const canProceedStep4 = formData.trainerPreference === 'wait' || formData.selectedPlan !== '';
+  const canSubmitStep5 = formData.name && formData.email && formData.phone && acceptTerms;
 
   const slideVariants = {
     enter: (direction: number) => ({
@@ -396,105 +379,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 2: الأهداف وساعات الدراسة */}
+                {/* الخطوة 2: ما هي أحلامك؟ */}
                 {currentStep === 2 && (
-                  <motion.div
-                    key="step2"
-                    custom={1}
-                    variants={slideVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.3 }}
-                    className="space-y-5"
-                  >
-                    <div className="text-center mb-5">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-2xl mb-4">
-                        <Target className="w-7 h-7 text-green-500" />
-                      </div>
-                      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        ما هو هدفك من تعلم الإنجليزية؟
-                      </h2>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        سنصمم لك مسار تعلم يناسب احتياجاتك
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      {goals.map((goal, index) => (
-                        <motion.button
-                          key={goal.id}
-                          type="button"
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.1 }}
-                          onClick={() => setFormData(prev => ({ ...prev, goal: goal.id }))}
-                          className={`p-4 rounded-xl border-2 transition-all duration-300 flex items-center gap-3 ${
-                            formData.goal === goal.id
-                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                              : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
-                          }`}
-                        >
-                          <goal.icon className={`w-5 h-5 ${goal.color}`} />
-                          <span className="font-medium text-gray-900 dark:text-white text-sm">
-                            {goal.label}
-                          </span>
-                        </motion.button>
-                      ))}
-                    </div>
-
-                    <div className="pt-3">
-                      <h3 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
-                        <Zap className="w-4 h-4 text-yellow-500" />
-                        كم تستطيع أن تدرس يومياً؟
-                      </h3>
-                      <div className="grid grid-cols-4 gap-2">
-                        {studyHoursOptions.map((option) => (
-                          <button
-                            key={option.id}
-                            type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, studyHours: option.id }))}
-                            className={`p-3 rounded-xl border-2 transition-all duration-300 text-center ${
-                              formData.studyHours === option.id
-                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                                : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
-                            }`}
-                          >
-                            <p className="font-bold text-gray-900 dark:text-white text-xs">
-                              {option.label}
-                            </p>
-                            <p className="text-xs text-gray-500">{option.desc}</p>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3 pt-3">
-                      <button
-                        type="button"
-                        onClick={prevStep}
-                        className="flex-1 bg-gray-100 dark:bg-dark-700 hover:bg-gray-200 dark:hover:bg-dark-600 text-gray-700 dark:text-gray-300 font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                        السابق
-                      </button>
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        type="button"
-                        onClick={nextStep}
-                        disabled={!canProceedStep2}
-                        className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
-                      >
-                        التالي
-                        <ChevronLeft className="w-5 h-5" />
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* الخطوة 3: ما هي أحلامك؟ */}
-                {currentStep === 3 && (
                   <motion.div
                     key="step3"
                     custom={1}
@@ -573,7 +459,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep3}
+                        disabled={!canProceedStep2}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -583,8 +469,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 4: هل تريد مدرب الآن أم الانتظار */}
-                {currentStep === 4 && (
+                {/* الخطوة 3: هل تريد مدرب الآن أم الانتظار */}
+                {currentStep === 3 && (
                   <motion.div
                     key="step4"
                     custom={1}
@@ -654,7 +540,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep4}
+                        disabled={!canProceedStep3}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -664,8 +550,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 5: اختيار الخطة */}
-                {currentStep === 5 && (
+                {/* الخطوة 4: اختيار الخطة */}
+                {currentStep === 4 && (
                   <motion.div
                     key="step5"
                     custom={1}
@@ -760,7 +646,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep5}
+                        disabled={!canProceedStep4}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -770,8 +656,8 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {/* الخطوة 6: المعلومات الشخصية */}
-                {currentStep === 6 && (
+                {/* الخطوة 5: المعلومات الشخصية */}
+                {currentStep === 5 && (
                   <motion.div
                     key="step6"
                     custom={1}
@@ -883,7 +769,7 @@ const Register: React.FC = () => {
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
                           type="submit"
-                          disabled={isLoading || !canSubmitStep6}
+                          disabled={isLoading || !canSubmitStep5}
                           className="flex-[2] bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                         >
                           {isLoading ? (
