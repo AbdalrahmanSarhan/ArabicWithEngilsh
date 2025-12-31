@@ -1,0 +1,109 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "ui-sans-serif",
+      "count": 71
+    },
+    {
+      "family": "system-ui",
+      "count": 71
+    },
+    {
+      "family": "sans-serif",
+      "count": 71
+    },
+    {
+      "family": "Apple Color Emoji",
+      "count": 71
+    },
+    {
+      "family": "Segoe UI Emoji",
+      "count": 71
+    },
+    {
+      "family": "Segoe UI Symbol",
+      "count": 71
+    },
+    {
+      "family": "Noto Color Emoji",
+      "count": 71
+    }
+  ],
+  "colors": {
+    "primary": "#374151",
+    "accent": "#F0F7FF",
+    "background": "#FFFFFF",
+    "textPrimary": "#171717",
+    "link": "#F0F7FF"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "ui-sans-serif",
+      "heading": "ui-sans-serif"
+    },
+    "fontStacks": {
+      "body": [
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "heading": [
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "paragraph": [
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ]
+    },
+    "fontSizes": {
+      "h1": "96px",
+      "h2": "60px",
+      "body": "30px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "6px"
+  },
+  "components": {},
+  "images": {
+    "logo": null,
+    "favicon": "https://www.arabicwithenglish.com/logo.png",
+    "ogImage": "/logo.png"
+  },
+  "__framework_hints": [],
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "confidence": 0
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}
