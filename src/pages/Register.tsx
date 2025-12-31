@@ -151,10 +151,23 @@ const Register: React.FC = () => {
   ];
 
   const features = [
-    { icon: BookOpen, text: 'دروس تفاعلية ممتعة', color: 'bg-blue-100 text-blue-600' },
-    { icon: MessageCircle, text: 'محادثات واقعية', color: 'bg-green-100 text-green-600' },
-    { icon: Award, text: 'شهادات معتمدة', color: 'bg-purple-100 text-purple-600' },
-    { icon: Zap, text: 'تعلم سريع وفعال', color: 'bg-orange-100 text-orange-600' }
+    { icon: BookOpen, text: 'دروس قصيرة ومركزة', subtext: '15 دقيقة يومياً تكفي' },
+    { icon: MessageCircle, text: 'محادثات مع متحدثين أصليين', subtext: 'مواقف حقيقية' },
+    { icon: Award, text: 'شهادات معترف بها', subtext: 'أضفها لسيرتك الذاتية' },
+    { icon: Zap, text: 'نتائج خلال 30 يوم', subtext: 'أو نعيد لك أموالك' }
+  ];
+
+  const testimonials = [
+    { name: 'سارة', country: 'الأردن', text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!' },
+    { name: 'أحمد', country: 'السعودية', text: 'اجتزت IELTS بدرجة 7.5' },
+    { name: 'نور', country: 'الإمارات', text: 'أصبحت أتحدث بثقة في اجتماعات العمل' }
+  ];
+
+  const trustSignals = [
+    'بدون التزام — ألغِ في أي وقت',
+    'ضمان استرداد الأموال خلال 14 يوم',
+    'دعم فني متاح 7 أيام في الأسبوع',
+    'خصوصيتك محمية 100%'
   ];
 
   const stepLabels = ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'الخطة', 'معلوماتك'];
@@ -238,47 +251,65 @@ const Register: React.FC = () => {
           className="hidden lg:flex lg:w-2/5 flex-col justify-center"
         >
           <div className="bg-gradient-to-br from-primary-500 to-primary-700 rounded-3xl p-8 text-white shadow-2xl">
-            <div className="mb-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <div className="mb-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-5">
                 <Logo size="lg" className="w-10 h-10 filter brightness-0 invert" />
               </div>
-              <h2 className="text-3xl font-bold mb-3">ابدأ رحلتك معنا</h2>
-              <p className="text-primary-100 text-lg">
-                انضم لآلاف الطلاب الذين يتعلمون الإنجليزية بطريقة ممتعة وفعالة
+              <h2 className="text-3xl font-bold mb-2">حوّل حلمك إلى واقع</h2>
+              <p className="text-primary-100 text-base leading-relaxed">
+                انضم لـ <span className="font-bold text-white">5,000+ طالب</span> حققوا أهدافهم معنا — من القبول الجامعي إلى الترقية الوظيفية.
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 mb-6">
               {features.map((feature, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + index * 0.1 }}
-                  className="flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-xl p-4"
+                  className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl p-3"
                 >
-                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                    <feature.icon className="w-6 h-6" />
+                  <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <feature.icon className="w-5 h-5" />
                   </div>
-                  <span className="font-medium text-lg">{feature.text}</span>
+                  <div>
+                    <span className="font-medium text-sm block">{feature.text}</span>
+                    <span className="text-primary-200 text-xs">{feature.subtext}</span>
+                  </div>
                 </motion.div>
               ))}
             </div>
 
-            <div className="mt-8 pt-6 border-t border-white/20">
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-3 rtl:space-x-reverse">
-                  {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="w-10 h-10 rounded-full bg-white/30 border-2 border-white flex items-center justify-center text-sm font-bold">
-                      {['أ', 'م', 'س', 'ع'][i-1]}
-                    </div>
-                  ))}
-                </div>
-                <div className="text-sm">
-                  <p className="font-bold">+5000 طالب</p>
-                  <p className="text-primary-200">انضموا هذا الشهر</p>
-                </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 mb-6">
+              <p className="text-sm font-medium mb-3 flex items-center gap-2">
+                <Star className="w-4 h-4 text-yellow-300" />
+                ماذا يقول طلابنا؟
+              </p>
+              <div className="space-y-2">
+                {testimonials.map((t, i) => (
+                  <div key={i} className="text-xs bg-white/10 rounded-lg p-2">
+                    <p className="text-primary-100">"{t.text}"</p>
+                    <p className="text-primary-200 mt-1">— {t.name}، {t.country}</p>
+                  </div>
+                ))}
               </div>
+            </div>
+
+            <div className="border-t border-white/20 pt-4">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {trustSignals.map((signal, i) => (
+                  <div key={i} className="flex items-center gap-1.5">
+                    <CheckCircle className="w-3.5 h-3.5 text-green-300 flex-shrink-0" />
+                    <span className="text-primary-100">{signal}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 bg-gradient-to-r from-orange-500 to-pink-500 rounded-xl p-3 text-center">
+              <p className="text-sm font-bold">العرض ينتهي قريباً — وفّر 50%</p>
+              <p className="text-xs text-white/80">عند التسجيل المبكر</p>
             </div>
           </div>
         </motion.div>
@@ -344,10 +375,10 @@ const Register: React.FC = () => {
                         <GraduationCap className="w-7 h-7 text-primary-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        ما هو مستواك في الإنجليزية؟
+                        من أين نبدأ معك؟
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        اختر المستوى الأقرب لك حتى نخصص لك تجربة تعلم مناسبة
+                        حدد مستواك الحالي لنخصص لك رحلة تعلم مثالية
                       </p>
                     </div>
 
@@ -417,10 +448,10 @@ const Register: React.FC = () => {
                         <Clock className="w-7 h-7 text-purple-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        أخبرنا عن نفسك
+                        متى تحب أن تتعلم؟
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        متى تفضل الدراسة وما هو تخصصك؟
+                        اختر الوقت المناسب لك وأخبرنا عن مجالك
                       </p>
                     </div>
 
@@ -518,11 +549,11 @@ const Register: React.FC = () => {
                     <div className="text-center mb-6">
                       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center justify-center gap-2">
                         <span className="text-yellow-400">✨</span>
-                        ما هي أحلامك؟
+                        ما الذي يحفزك؟
                         <span className="text-yellow-400">✨</span>
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        مهما كان هدفك، نحن هنا لمساعدتك على تحقيقه
+                        أخبرنا عن حلمك وسنساعدك على تحقيقه خطوة بخطوة
                       </p>
                     </div>
 
@@ -610,10 +641,10 @@ const Register: React.FC = () => {
                         <UserCheck className="w-7 h-7 text-orange-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        هل تريد مدرب الآن؟
+                        كيف تفضل أن تبدأ؟
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        اختر ما يناسبك - يمكنك البدء مباشرة أو الانتظار لإطلاق المنصة
+                        ابدأ فوراً مع مدرب متخصص أو انتظر إطلاق المنصة الكاملة
                       </p>
                     </div>
 
@@ -691,13 +722,10 @@ const Register: React.FC = () => {
                         <Calendar className="w-7 h-7 text-blue-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        {formData.trainerPreference === 'now' ? 'اختر خطتك المفضلة' : 'تعرف على خططنا'}
+                        اختر ما يناسب ميزانيتك
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        {formData.trainerPreference === 'now' 
-                          ? 'اختر الخطة التي تناسب احتياجاتك وميزانيتك'
-                          : 'سنخبرك عند توفر هذه الخطط مع إطلاق المنصة'
-                        }
+                        جميع الخطط تشمل نفس جودة التعليم — الفرق فقط في عدد الطلاب
                       </p>
                     </div>
 
@@ -797,10 +825,10 @@ const Register: React.FC = () => {
                           <User className="w-7 h-7 text-indigo-500" />
                         </div>
                         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                          أخبرنا عن نفسك
+                          الخطوة الأخيرة!
                         </h2>
                         <p className="text-gray-600 dark:text-gray-400 text-sm">
-                          أدخل بياناتك لإتمام التسجيل المسبق
+                          أدخل بياناتك وانطلق نحو تحقيق حلمك
                         </p>
                       </div>
 
@@ -904,7 +932,7 @@ const Register: React.FC = () => {
                           ) : (
                             <>
                               <Sparkles className="w-5 h-5" />
-                              {formData.trainerPreference === 'now' ? 'احجز الآن' : 'سجل مسبقاً'}
+                              {formData.trainerPreference === 'now' ? 'احجز مقعدك الآن' : 'انطلق نحو هدفك'}
                             </>
                           )}
                         </motion.button>
