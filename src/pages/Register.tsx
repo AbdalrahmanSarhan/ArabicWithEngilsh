@@ -219,7 +219,7 @@ const Register: React.FC = () => {
     if (formData.trainerPreference === 'wait') {
       return ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'معلوماتك', 'السياسة'];
     }
-    return ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'الخطة', 'المدة', 'الأصدقاء', 'الخصم', 'الدفع', 'السياسة'];
+    return ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'التجربة', 'الباقة', 'الأصدقاء', 'الخصم', 'الدفع', 'السياسة'];
   };
 
   const stepLabels = getStepLabels();
@@ -396,8 +396,8 @@ const Register: React.FC = () => {
   const canProceedStep2 = formData.studyTime !== '' && formData.specialization !== '';
   const canProceedStep3 = formData.dream !== '';
   const canProceedStep4 = formData.trainerPreference !== '';
-  const canProceedStep5 = formData.selectedPlan !== '';
-  const canProceedStep6 = formData.packageDuration !== '';
+  const canProceedStep5Trial = true;
+  const canProceedStep6 = formData.selectedPlan !== '' && formData.packageDuration !== '';
   
   const canProceedStep7 = () => {
     const selectedPlanData = plans.find(p => p.id === formData.selectedPlan);
@@ -902,7 +902,7 @@ const Register: React.FC = () => {
 
                 {currentStep === 5 && formData.trainerPreference === 'now' && (
                   <motion.div
-                    key="step5-plan"
+                    key="step5-trial"
                     custom={1}
                     variants={slideVariants}
                     initial="enter"
@@ -912,70 +912,55 @@ const Register: React.FC = () => {
                     className="space-y-5"
                   >
                     <div className="text-center mb-5">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-2xl mb-4">
-                        <Calendar className="w-7 h-7 text-blue-500" />
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-amber-100 dark:bg-amber-900/30 rounded-2xl mb-4">
+                        <Sparkles className="w-7 h-7 text-amber-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        اختر ما يناسب ميزانيتك
+                        جرب الدورة مجاناً
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        جميع الخطط تشمل نفس جودة التعليم — الفرق فقط في عدد الطلاب
+                        احصل على جلسة تجريبية مجانية قبل الاشتراك
                       </p>
                     </div>
 
-                    <div className="grid gap-4">
-                      {plans.map((plan, index) => (
-                        <motion.button
-                          key={plan.id}
-                          type="button"
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.1 }}
-                          onClick={() => setFormData(prev => ({ ...prev, selectedPlan: plan.id, friends: [] }))}
-                          className={`relative p-5 rounded-xl border-2 transition-all duration-300 text-right ${
-                            formData.selectedPlan === plan.id
-                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                              : 'border-gray-200 dark:border-dark-600 hover:border-primary-300 hover:bg-gray-50 dark:hover:bg-dark-700'
-                          }`}
-                        >
-                          {plan.popular && (
-                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold px-4 py-1 rounded-full flex items-center gap-1">
-                              <Star className="w-3 h-3" />
-                              الأكثر شعبية
-                            </div>
-                          )}
-                          
-                          <div className="flex items-start justify-between mb-4">
-                            <div>
-                              <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-1">
-                                {plan.name}
-                              </h3>
-                              <p className="text-sm text-gray-500">{plan.sessions} جلسة</p>
-                            </div>
-                            <div className="text-left">
-                              <div className="flex items-baseline gap-1">
-                                <span className="text-2xl font-bold text-primary-500">{plan.basePrice}</span>
-                                <span className="text-gray-500 text-sm">د.أ/شهر</span>
-                              </div>
-                            </div>
-                          </div>
+                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl p-6 border border-amber-200 dark:border-amber-800">
+                      <div className="flex items-start gap-4 mb-4">
+                        <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                          <Award className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-gray-900 dark:text-white mb-1">جلسة تعريفية مجانية</h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            تعرف على المدرب وأسلوب التدريس قبل اتخاذ قرارك
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                          <CheckCircle className="w-5 h-5 text-green-500" />
+                          <span>جلسة مدتها 30 دقيقة مع المدرب</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                          <CheckCircle className="w-5 h-5 text-green-500" />
+                          <span>تقييم مستواك الحالي</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                          <CheckCircle className="w-5 h-5 text-green-500" />
+                          <span>خطة تعليمية مخصصة لك</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                          <CheckCircle className="w-5 h-5 text-green-500" />
+                          <span>بدون أي التزام أو رسوم</span>
+                        </div>
+                      </div>
+                    </div>
 
-                          <div className="grid grid-cols-2 gap-2">
-                            {plan.features.map((feature, i) => (
-                              <div key={i} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                                <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
-                                <span>{feature}</span>
-                              </div>
-                            ))}
-                          </div>
-
-                          {formData.selectedPlan === plan.id && (
-                            <div className="absolute top-4 left-4">
-                              <CheckCircle className="w-6 h-6 text-primary-500" />
-                            </div>
-                          )}
-                        </motion.button>
-                      ))}
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 flex items-start gap-3">
+                      <Zap className="w-5 h-5 text-blue-500 mt-0.5" />
+                      <p className="text-sm text-blue-700 dark:text-blue-300">
+                        <strong>نصيحة:</strong> استغل الجلسة التجريبية لطرح أسئلتك ومعرفة ما إذا كان الأسلوب يناسبك
+                      </p>
                     </div>
 
                     <div className="flex gap-3 pt-3">
@@ -992,7 +977,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep5}
+                        disabled={!canProceedStep5Trial}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -1107,79 +1092,141 @@ const Register: React.FC = () => {
 
                 {currentStep === 6 && formData.trainerPreference === 'now' && (
                   <motion.div
-                    key="step6-duration"
+                    key="step6-plan-duration"
                     custom={1}
                     variants={slideVariants}
                     initial="enter"
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.3 }}
-                    className="space-y-6"
+                    className="space-y-5"
                   >
-                    <div className="text-center mb-6">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-2xl mb-4">
-                        <Calendar className="w-7 h-7 text-green-500" />
+                    <div className="text-center mb-4">
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-2xl mb-4">
+                        <Calendar className="w-7 h-7 text-blue-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        اختر مدة الباقة
+                        اختر الباقة والمدة
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        كلما زادت المدة، زاد الخصم!
+                        جميع الخطط تشمل نفس جودة التعليم — الفرق في عدد الطلاب والسعر
                       </p>
                     </div>
 
                     <div className="space-y-3">
-                      {durations.map((duration, index) => {
-                        const selectedPlanData = plans.find(p => p.id === formData.selectedPlan);
-                        const monthlyPrice = selectedPlanData?.basePrice || 0;
-                        const totalPrice = monthlyPrice * duration.months;
-                        const discountedPrice = totalPrice * (1 - duration.discount / 100);
-                        
-                        return (
+                      <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">نوع الباقة:</h3>
+                      <div className="grid grid-cols-3 gap-2">
+                        {plans.map((plan) => (
                           <motion.button
-                            key={duration.id}
+                            key={plan.id}
                             type="button"
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            onClick={() => setFormData(prev => ({ ...prev, packageDuration: duration.id }))}
-                            className={`w-full p-5 rounded-xl border-2 transition-all duration-300 text-right flex items-center justify-between ${
-                              formData.packageDuration === duration.id
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => setFormData(prev => ({ ...prev, selectedPlan: plan.id, friends: [] }))}
+                            className={`relative p-3 rounded-xl border-2 transition-all duration-300 text-center ${
+                              formData.selectedPlan === plan.id
                                 ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                                : 'border-gray-200 dark:border-dark-600 hover:border-primary-300 hover:bg-gray-50 dark:hover:bg-dark-700'
+                                : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
                             }`}
                           >
-                            <div className="flex items-center gap-4">
-                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                                formData.packageDuration === duration.id 
-                                  ? 'bg-primary-500 text-white' 
-                                  : 'bg-gray-100 dark:bg-dark-600 text-gray-600 dark:text-gray-400'
-                              }`}>
-                                <span className="text-lg font-bold">{duration.months}</span>
+                            {plan.popular && (
+                              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                الأكثر شعبية
                               </div>
-                              <div>
-                                <h3 className="font-bold text-gray-900 dark:text-white">
-                                  {duration.label}
-                                </h3>
-                                {duration.discount > 0 && (
-                                  <span className="text-xs text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-0.5 rounded-full">
-                                    وفر {duration.discount}%
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <div className="text-left">
-                              {duration.discount > 0 && (
-                                <span className="text-sm text-gray-400 line-through block">{totalPrice} د.أ</span>
-                              )}
-                              <span className="text-xl font-bold text-primary-500">{Math.round(discountedPrice)} د.أ</span>
-                            </div>
+                            )}
+                            <h4 className="font-bold text-gray-900 dark:text-white text-sm mb-1">
+                              {plan.name}
+                            </h4>
+                            <p className="text-lg font-bold text-primary-500">{plan.basePrice} د.أ</p>
+                            <p className="text-xs text-gray-500">{plan.sessions} جلسة/شهر</p>
+                            {formData.selectedPlan === plan.id && (
+                              <CheckCircle className="absolute top-2 left-2 w-4 h-4 text-primary-500" />
+                            )}
                           </motion.button>
-                        );
-                      })}
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="flex gap-3 pt-3">
+                    {formData.selectedPlan && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="space-y-3"
+                      >
+                        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">مدة الاشتراك:</h3>
+                        <div className="space-y-2">
+                          {durations.map((duration) => {
+                            const selectedPlanData = plans.find(p => p.id === formData.selectedPlan);
+                            const monthlyPrice = selectedPlanData?.basePrice || 0;
+                            const totalPrice = monthlyPrice * duration.months;
+                            const discountedPrice = totalPrice * (1 - duration.discount / 100);
+                            
+                            return (
+                              <motion.button
+                                key={duration.id}
+                                type="button"
+                                whileHover={{ scale: 1.01 }}
+                                onClick={() => setFormData(prev => ({ ...prev, packageDuration: duration.id }))}
+                                className={`w-full p-4 rounded-xl border-2 transition-all duration-300 text-right flex items-center justify-between ${
+                                  formData.packageDuration === duration.id
+                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
+                                    : 'border-gray-200 dark:border-dark-600 hover:border-primary-300'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                                    formData.packageDuration === duration.id 
+                                      ? 'bg-primary-500 text-white' 
+                                      : 'bg-gray-100 dark:bg-dark-600 text-gray-600 dark:text-gray-400'
+                                  }`}>
+                                    <span className="font-bold">{duration.months}</span>
+                                  </div>
+                                  <div>
+                                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                                      {duration.label}
+                                    </h4>
+                                    {duration.discount > 0 && (
+                                      <span className="text-xs text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-0.5 rounded-full">
+                                        وفر {duration.discount}%
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="text-left">
+                                  {duration.discount > 0 && (
+                                    <span className="text-xs text-gray-400 line-through block">{totalPrice} د.أ</span>
+                                  )}
+                                  <span className="text-lg font-bold text-primary-500">{Math.round(discountedPrice)} د.أ</span>
+                                </div>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {formData.selectedPlan && formData.packageDuration && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="bg-gradient-to-r from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-blue-900/20 rounded-xl p-4"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">الإجمالي:</span>
+                          <span className="text-2xl font-bold text-primary-500">
+                            {(() => {
+                              const plan = plans.find(p => p.id === formData.selectedPlan);
+                              const dur = durations.find(d => d.id === formData.packageDuration);
+                              if (!plan || !dur) return 0;
+                              const total = plan.basePrice * dur.months;
+                              return Math.round(total * (1 - dur.discount / 100));
+                            })()} د.أ
+                          </span>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    <div className="flex gap-3 pt-2">
                       <button
                         type="button"
                         onClick={prevStep}
