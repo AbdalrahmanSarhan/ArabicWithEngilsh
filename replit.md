@@ -10,6 +10,17 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## January 2025
+- **Advanced Pre-Launch Registration System**: Expanded registration wizard with conditional navigation:
+  - **10-Step Flow for Trainer Path**: Level → Study Times → Dreams → Trainer Preference → Plan Selection → Duration → Friends → Coupon → Payment → Policy
+  - **6-Step Flow for Wait Path**: Level → Study Times → Dreams → Trainer Preference → Personal Info → Policy
+  - **Package Duration**: 1, 2, or 3 months with progressive discounts (0%, 5%, 10%)
+  - **Friends Feature**: Add friends for Duo/Group plans with validation
+  - **Coupon System**: Support for discount codes (EARLY50, WELCOME20, FRIEND15)
+  - **Payment Methods**: Cash or "Contact Us" options
+  - **Differentiated Policies**: Separate policies for trainer registration vs early membership
+  - **Dynamic Price Calculation**: Base price × duration - duration discount - coupon discount
+
 ## December 2024
 - **Enhanced Student Registration Page**: Redesigned the registration flow with a 3-step wizard:
   - Step 1: Level selection (Beginner, Elementary, Intermediate, Advanced)
