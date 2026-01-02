@@ -10,6 +10,18 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## January 2026
+- **Streamlined Registration System**: Optimized wizard with reduced steps:
+  - **6-Step Flow for "Now" Path**: Profile & Goals → Preferences → Assessment Offer → Package & Duration → Discount → Payment & Confirmation
+  - **4-Step Flow for "Wait" Path**: Profile & Goals → Preferences → Personal Info → Confirmation
+  - **Electronic Payment Options**: Credit card, E-wallet (Orange Money, Zain Cash), Bank transfer, Cash
+  - **Card Payment UI**: Secure form with card number, expiry, CVV validation
+  - **Assessment Offer**: 5 JOD symbolic price (was 25 JOD) with 80% discount
+  - **Package Options**: Individual (150 JOD), Duo (125 JOD), Group (100 JOD) per 12 sessions
+  - **Duration Discounts**: 1 month (0%), 2 months (5%), 3 months (10%)
+  - **Coupon Codes**: EARLY50, WELCOME20, FRIEND15, START10
+  - **Course Types**: Conversation (most popular), IELTS, TOEFL, Business English, General
+
 ## January 2025
 - **Advanced Pre-Launch Registration System**: Expanded registration wizard with conditional navigation:
   - **10-Step Flow for Trainer Path**: Level → Study Times → Dreams → Trainer Preference → Plan Selection → Duration → Friends → Coupon → Payment → Policy
