@@ -65,10 +65,10 @@ const Welcome: React.FC = () => {
   ];
 
   const stats = [
-    { number: '5,000+', label: 'طالب مسجل', icon: Users },
+    { number: '12', label: 'جلسة تدريبية', icon: BookOpen },
     { number: 'حتى 50%', label: 'خصومات حصرية', icon: Gift },
     { number: 'سنة', label: 'عضوية مميزة', icon: Award },
-    { number: '4.9', label: 'تقييم الطلاب', icon: Star }
+    { number: '1:1', label: 'تدريب فردي', icon: Users }
   ];
 
   const earlyBirdBenefits = [
@@ -153,11 +153,11 @@ const Welcome: React.FC = () => {
               </h1>
               
               <p className="text-xl text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
-                انضم لـ <span className="font-bold text-primary-500">5,000+ طالب</span> حققوا أهدافهم معنا — من القبول الجامعي إلى الترقية الوظيفية.
+                كن من <span className="font-bold text-primary-500">أوائل المنضمين</span> لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
               </p>
 
               <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">
-                منصة تعليمية مصممة خصيصاً للناطقين بالعربية مع مدربين متخصصين ونتائج مضمونة.
+                مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن واحجز مقعدك قبل الإطلاق.
               </p>
 
               <div className="flex flex-wrap gap-4 mb-8">
@@ -175,23 +175,14 @@ const Welcome: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-dark-700 rounded-xl">
-                <div className="flex -space-x-3 rtl:space-x-reverse">
-                  {['أ', 'م', 'س', 'ن', 'ع'].map((letter, i) => (
-                    <div 
-                      key={i} 
-                      className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 border-2 border-white dark:border-dark-700 flex items-center justify-center text-white text-sm font-bold"
-                    >
-                      {letter}
-                    </div>
-                  ))}
-                </div>
-                <div className="text-sm">
-                  <div className="flex items-center gap-1 text-yellow-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-current" />
-                    ))}
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center">
+                    <Users className="w-6 h-6 text-white" />
                   </div>
-                  <p className="text-gray-600 dark:text-gray-400">+5000 طالب انضموا هذا الشهر</p>
+                  <div className="text-sm">
+                    <p className="font-bold text-gray-900 dark:text-white">قائمة الانتظار مفتوحة</p>
+                    <p className="text-gray-600 dark:text-gray-400">المقاعد محدودة — سجل الآن</p>
+                  </div>
                 </div>
               </div>
             </motion.div>

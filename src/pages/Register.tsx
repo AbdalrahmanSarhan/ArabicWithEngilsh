@@ -257,7 +257,7 @@ const Register: React.FC = () => {
               </div>
               <h2 className="text-3xl font-bold mb-2">حوّل حلمك إلى واقع</h2>
               <p className="text-primary-100 text-base leading-relaxed">
-                انضم لـ <span className="font-bold text-white">5,000+ طالب</span> حققوا أهدافهم معنا — من القبول الجامعي إلى الترقية الوظيفية.
+                كن من <span className="font-bold text-white">أوائل المنضمين</span> واحصل على مزايا حصرية قبل إطلاق المنصة رسمياً.
               </p>
             </div>
 
