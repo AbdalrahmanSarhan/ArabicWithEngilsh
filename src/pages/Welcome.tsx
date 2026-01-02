@@ -1,58 +1,94 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   BookOpen, MessageCircle, Award, Zap, 
-  ChevronLeft, Play, Star, Users, Globe,
-  GraduationCap, CheckCircle, ArrowLeft
+  ChevronLeft, Star, Users, 
+  GraduationCap, CheckCircle, Sparkles,
+  Clock, Shield, Headphones, Gift
 } from 'lucide-react';
 import Logo from '../components/ui/Logo';
 
 const Welcome: React.FC = () => {
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0
+  });
+
+  useEffect(() => {
+    const launchDate = new Date('2025-02-15T00:00:00');
+    
+    const timer = setInterval(() => {
+      const now = new Date();
+      const difference = launchDate.getTime() - now.getTime();
+      
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60)
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const features = [
     { 
       icon: BookOpen, 
-      title: 'دروس تفاعلية', 
-      desc: 'تعلم من خلال دروس ممتعة ومصممة خصيصاً للناطقين بالعربية',
+      title: 'دروس قصيرة ومركزة', 
+      desc: '15 دقيقة يومياً تكفي للتقدم بسرعة',
       color: 'bg-blue-500'
     },
     { 
       icon: MessageCircle, 
-      title: 'محادثات واقعية', 
-      desc: 'تدرب على المحادثة مع سيناريوهات من الحياة اليومية',
+      title: 'محادثات مع متحدثين أصليين', 
+      desc: 'تدرب على مواقف حقيقية من الحياة اليومية',
       color: 'bg-green-500'
     },
     { 
       icon: Award, 
-      title: 'شهادات معتمدة', 
-      desc: 'احصل على شهادات تثبت مستواك في اللغة الإنجليزية',
+      title: 'شهادات معترف بها', 
+      desc: 'أضفها لسيرتك الذاتية وتميز عن الآخرين',
       color: 'bg-purple-500'
     },
     { 
       icon: Zap, 
-      title: 'تعلم سريع', 
-      desc: 'طرق تعليمية حديثة تساعدك على التقدم بسرعة',
+      title: 'نتائج خلال 30 يوم', 
+      desc: 'أو نعيد لك أموالك — ضمان كامل',
       color: 'bg-orange-500'
     }
   ];
 
   const stats = [
-    { number: '+10,000', label: 'طالب نشط', icon: Users },
-    { number: '+500', label: 'درس تفاعلي', icon: BookOpen },
-    { number: '+50', label: 'كورس متكامل', icon: GraduationCap },
+    { number: '5,000+', label: 'طالب مسجل', icon: Users },
+    { number: '50%', label: 'خصم الإطلاق', icon: Gift },
+    { number: '12', label: 'جلسة تدريبية', icon: BookOpen },
     { number: '4.9', label: 'تقييم الطلاب', icon: Star }
   ];
 
-  const levels = [
-    { level: 'مبتدئ', desc: 'ابدأ من الصفر', color: 'from-green-400 to-green-600' },
-    { level: 'متوسط', desc: 'طور مهاراتك', color: 'from-blue-400 to-blue-600' },
-    { level: 'متقدم', desc: 'أتقن اللغة', color: 'from-purple-400 to-purple-600' }
+  const testimonials = [
+    { name: 'سارة', country: 'الأردن', text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!', rating: 5 },
+    { name: 'أحمد', country: 'السعودية', text: 'اجتزت IELTS بدرجة 7.5 بفضل المنصة', rating: 5 },
+    { name: 'نور', country: 'الإمارات', text: 'أصبحت أتحدث بثقة في اجتماعات العمل', rating: 5 }
   ];
 
-  const testimonials = [
-    { name: 'سارة أحمد', text: 'أفضل منصة لتعلم الإنجليزية! تقدمت كثيراً خلال شهرين فقط', rating: 5 },
-    { name: 'محمد علي', text: 'الدروس ممتعة والمحادثات ساعدتني كثيراً في العمل', rating: 5 },
-    { name: 'فاطمة حسن', text: 'أنصح الجميع بهذه المنصة الرائعة', rating: 5 }
+  const trustSignals = [
+    { icon: Shield, text: 'بدون التزام — ألغِ في أي وقت' },
+    { icon: Gift, text: 'ضمان استرداد الأموال خلال 14 يوم' },
+    { icon: Headphones, text: 'دعم فني متاح 7 أيام في الأسبوع' },
+    { icon: CheckCircle, text: 'خصوصيتك محمية 100%' }
+  ];
+
+  const dreams = [
+    { title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة', gradient: 'from-pink-500 to-purple-500' },
+    { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', gradient: 'from-purple-500 to-indigo-500' },
+    { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', gradient: 'from-emerald-500 to-teal-500' },
+    { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', gradient: 'from-cyan-500 to-blue-500' }
   ];
 
   return (
@@ -69,22 +105,22 @@ const Welcome: React.FC = () => {
           <div className="flex items-center gap-3">
             <Link 
               to="/login" 
-              className="px-5 py-2.5 text-gray-700 dark:text-gray-300 hover:text-primary-500 font-medium transition-colors"
+              className="px-5 py-2.5 text-gray-700 dark:text-gray-300 hover:text-primary-500 font-medium transition-colors hidden sm:block"
             >
               تسجيل الدخول
             </Link>
             <Link 
               to="/register" 
-              className="px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium transition-colors"
+              className="px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-medium transition-all shadow-lg shadow-primary-500/20"
             >
-              ابدأ مجاناً
+              سجل مجاناً
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
+      <section className="pt-28 pb-16 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -93,19 +129,26 @@ const Welcome: React.FC = () => {
               transition={{ duration: 0.6 }}
               className="text-right"
             >
-              <div className="inline-flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 px-4 py-2 rounded-full mb-6">
-                <Zap className="w-4 h-4" />
-                <span className="text-sm font-medium">أكثر من 10,000 طالب يتعلمون معنا</span>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full mb-6 shadow-lg"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span className="text-sm font-bold">خصم 50% — عرض الإطلاق المبكر</span>
+              </motion.div>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight mb-6">
-                ابدأ رحلتك في
-                <span className="text-primary-500 block mt-2">تعلم الإنجليزية</span>
+                حوّل حلمك
+                <span className="text-primary-500 block mt-2">إلى واقع</span>
               </h1>
               
-              <p className="text-xl text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
-                منصة تعليمية متكاملة مصممة خصيصاً للناطقين بالعربية. 
-                تعلم بطريقة ممتعة وفعالة من خلال دروس تفاعلية ومحادثات واقعية.
+              <p className="text-xl text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+                انضم لـ <span className="font-bold text-primary-500">5,000+ طالب</span> حققوا أهدافهم معنا — من القبول الجامعي إلى الترقية الوظيفية.
+              </p>
+
+              <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">
+                منصة تعليمية مصممة خصيصاً للناطقين بالعربية مع مدربين متخصصين ونتائج مضمونة.
               </p>
 
               <div className="flex flex-wrap gap-4 mb-8">
@@ -113,28 +156,21 @@ const Welcome: React.FC = () => {
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-primary-500/30 transition-all"
+                    className="flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary-500/30 transition-all"
                   >
-                    ابدأ التعلم مجاناً
+                    <Sparkles className="w-5 h-5" />
+                    سجل الآن واحصل على الخصم
                     <ChevronLeft className="w-5 h-5" />
                   </motion.button>
                 </Link>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 bg-white dark:bg-dark-700 text-gray-700 dark:text-white px-6 py-4 rounded-xl font-medium border border-gray-200 dark:border-dark-600 hover:border-primary-300 transition-all"
-                >
-                  <Play className="w-5 h-5 text-primary-500" />
-                  شاهد كيف نعمل
-                </motion.button>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-dark-700 rounded-xl">
                 <div className="flex -space-x-3 rtl:space-x-reverse">
-                  {['أ', 'م', 'س', 'ف', 'ع'].map((letter, i) => (
+                  {['أ', 'م', 'س', 'ن', 'ع'].map((letter, i) => (
                     <div 
                       key={i} 
-                      className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 border-2 border-white dark:border-dark-800 flex items-center justify-center text-white text-sm font-bold"
+                      className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 border-2 border-white dark:border-dark-700 flex items-center justify-center text-white text-sm font-bold"
                     >
                       {letter}
                     </div>
@@ -146,7 +182,7 @@ const Welcome: React.FC = () => {
                       <Star key={i} className="w-4 h-4 fill-current" />
                     ))}
                   </div>
-                  <p className="text-gray-600 dark:text-gray-400">+5000 تقييم إيجابي</p>
+                  <p className="text-gray-600 dark:text-gray-400">+5000 طالب انضموا هذا الشهر</p>
                 </div>
               </div>
             </motion.div>
@@ -159,34 +195,40 @@ const Welcome: React.FC = () => {
             >
               <div className="relative z-10">
                 <div className="bg-gradient-to-br from-primary-500 to-primary-700 rounded-3xl p-8 shadow-2xl">
-                  <div className="bg-white dark:bg-dark-800 rounded-2xl p-6 mb-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                        <CheckCircle className="w-6 h-6 text-green-500" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900 dark:text-white">درس اليوم</p>
-                        <p className="text-sm text-gray-500">المحادثة في المطعم</p>
-                      </div>
-                    </div>
-                    <div className="h-2 bg-gray-100 dark:bg-dark-600 rounded-full overflow-hidden">
-                      <div className="h-full w-3/4 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">75% مكتمل</p>
+                  <div className="text-center text-white mb-6">
+                    <Clock className="w-12 h-12 mx-auto mb-4 opacity-80" />
+                    <h3 className="text-xl font-bold mb-2">الإطلاق الكامل قريباً</h3>
+                    <p className="text-primary-100">سجل الآن واحصل على خصم 50%</p>
                   </div>
                   
-                  <div className="grid grid-cols-3 gap-3">
-                    {levels.map((item, i) => (
-                      <div key={i} className={`bg-gradient-to-br ${item.color} rounded-xl p-4 text-white text-center`}>
-                        <p className="font-bold">{item.level}</p>
-                        <p className="text-xs opacity-80">{item.desc}</p>
+                  <div className="grid grid-cols-4 gap-3 mb-6">
+                    {[
+                      { value: timeLeft.days, label: 'يوم' },
+                      { value: timeLeft.hours, label: 'ساعة' },
+                      { value: timeLeft.minutes, label: 'دقيقة' },
+                      { value: timeLeft.seconds, label: 'ثانية' }
+                    ].map((item, i) => (
+                      <div key={i} className="bg-white/20 backdrop-blur-sm rounded-xl p-3 text-center">
+                        <p className="text-3xl font-bold text-white">{String(item.value).padStart(2, '0')}</p>
+                        <p className="text-xs text-primary-100">{item.label}</p>
                       </div>
                     ))}
+                  </div>
+
+                  <div className="bg-white dark:bg-dark-800 rounded-2xl p-5">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {dreams.map((dream, i) => (
+                        <div key={i} className={`bg-gradient-to-br ${dream.gradient} rounded-xl p-3 text-white text-center`}>
+                          <p className="font-bold text-sm">{dream.title}</p>
+                          <p className="text-xs opacity-80">{dream.desc}</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
               
-              {/* Decorative elements */}
               <div className="absolute -top-4 -right-4 w-24 h-24 bg-yellow-400 rounded-full opacity-20 blur-2xl"></div>
               <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-primary-400 rounded-full opacity-20 blur-2xl"></div>
             </motion.div>
@@ -195,9 +237,9 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="py-16 bg-white dark:bg-dark-800">
+      <section className="py-12 bg-white dark:bg-dark-800">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, index) => (
               <motion.div
                 key={index}
@@ -205,13 +247,13 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="text-center"
+                className="text-center p-6 bg-gray-50 dark:bg-dark-700 rounded-2xl"
               >
-                <div className="inline-flex items-center justify-center w-14 h-14 bg-primary-100 dark:bg-primary-900/30 rounded-2xl mb-4">
-                  <stat.icon className="w-7 h-7 text-primary-500" />
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-xl mb-3">
+                  <stat.icon className="w-6 h-6 text-primary-500" />
                 </div>
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{stat.number}</h3>
-                <p className="text-gray-600 dark:text-gray-400">{stat.label}</p>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{stat.number}</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">{stat.label}</p>
               </motion.div>
             ))}
           </div>
@@ -219,19 +261,19 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4">
+      <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              لماذا تختار منصتنا؟
+              لماذا نحن مختلفون؟
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              نقدم لك أفضل تجربة تعليمية مع ميزات متقدمة تساعدك على التعلم بسرعة وفعالية
+              نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
             </p>
           </motion.div>
 
@@ -249,10 +291,10 @@ const Welcome: React.FC = () => {
                 <div className={`w-14 h-14 ${feature.color} rounded-2xl flex items-center justify-center mb-5`}>
                   <feature.icon className="w-7 h-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
                   {feature.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">
                   {feature.desc}
                 </p>
               </motion.div>
@@ -262,19 +304,19 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-20 px-4 bg-gradient-to-br from-primary-500 to-primary-700">
+      <section className="py-16 px-4 bg-gradient-to-br from-primary-500 to-primary-700">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               ماذا يقول طلابنا؟
             </h2>
             <p className="text-xl text-primary-100 max-w-2xl mx-auto">
-              آراء حقيقية من طلاب يتعلمون معنا يومياً
+              نتائج حقيقية من طلاب حققوا أهدافهم معنا
             </p>
           </motion.div>
 
@@ -300,9 +342,12 @@ const Welcome: React.FC = () => {
                   <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-600 font-bold">
                     {testimonial.name[0]}
                   </div>
-                  <span className="font-medium text-gray-900 dark:text-white">
-                    {testimonial.name}
-                  </span>
+                  <div>
+                    <span className="font-medium text-gray-900 dark:text-white block">
+                      {testimonial.name}
+                    </span>
+                    <span className="text-sm text-gray-500">{testimonial.country}</span>
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -310,14 +355,35 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
+      {/* Trust Signals Section */}
+      <section className="py-12 px-4 bg-gray-50 dark:bg-dark-800">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {trustSignals.map((signal, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="flex items-center gap-3 bg-white dark:bg-dark-700 p-4 rounded-xl"
+              >
+                <signal.icon className="w-5 h-5 text-green-500 flex-shrink-0" />
+                <span className="text-sm text-gray-700 dark:text-gray-300">{signal.text}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
-      <section className="py-20 px-4">
+      <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-gray-900 to-gray-800 dark:from-dark-700 dark:to-dark-800 rounded-3xl p-12 text-center relative overflow-hidden"
+            className="bg-gradient-to-br from-gray-900 to-gray-800 dark:from-dark-700 dark:to-dark-800 rounded-3xl p-10 text-center relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-full h-full">
               <div className="absolute top-10 right-10 w-32 h-32 bg-primary-500 rounded-full opacity-10 blur-3xl"></div>
@@ -325,30 +391,39 @@ const Welcome: React.FC = () => {
             </div>
             
             <div className="relative z-10">
-              <Globe className="w-16 h-16 text-primary-400 mx-auto mb-6" />
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full mb-6">
+                <Sparkles className="w-4 h-4" />
+                <span className="text-sm font-bold">العرض ينتهي قريباً</span>
+              </div>
+              
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                جاهز لبدء رحلتك؟
+                جاهز لتحقيق حلمك؟
               </h2>
               <p className="text-xl text-gray-400 mb-8 max-w-xl mx-auto">
-                انضم لآلاف الطلاب الذين يتعلمون الإنجليزية معنا وابدأ رحلتك اليوم
+                سجل الآن واحصل على خصم 50% + دروس مجانية عند الإطلاق
               </p>
               <Link to="/register">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-10 py-4 rounded-xl font-bold text-lg shadow-lg shadow-primary-500/30 transition-all"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-10 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary-500/30 transition-all"
                 >
-                  سجل الآن مجاناً
-                  <ArrowLeft className="w-5 h-5" />
+                  <GraduationCap className="w-6 h-6" />
+                  احجز مقعدك الآن
+                  <ChevronLeft className="w-5 h-5" />
                 </motion.button>
               </Link>
+              
+              <p className="text-gray-500 text-sm mt-6">
+                لا يتطلب بطاقة ائتمان — التسجيل مجاني
+              </p>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 dark:bg-dark-950 text-white py-12 px-4">
+      <footer className="bg-gray-900 dark:bg-dark-950 text-white py-10 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
@@ -361,8 +436,8 @@ const Welcome: React.FC = () => {
               <Link to="/terms" className="hover:text-white transition-colors">الشروط والأحكام</Link>
               <Link to="/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
             </div>
-            <p className="text-gray-500">
-              © 2024 عربي مع إنجليزي. جميع الحقوق محفوظة.
+            <p className="text-gray-500 text-sm">
+              © 2025 عربي مع إنجليزي. جميع الحقوق محفوظة.
             </p>
           </div>
         </div>
