@@ -66,18 +66,18 @@ const Welcome: React.FC = () => {
 
   const stats = [
     { number: '5,000+', label: 'طالب مسجل', icon: Users },
-    { number: '50%', label: 'خصم الإطلاق', icon: Gift },
-    { number: 'مجاناً', label: 'عضوية مميزة', icon: Award },
+    { number: 'حتى 50%', label: 'خصومات حصرية', icon: Gift },
+    { number: 'سنة', label: 'عضوية مميزة', icon: Award },
     { number: '4.9', label: 'تقييم الطلاب', icon: Star }
   ];
 
   const earlyBirdBenefits = [
-    'عضوية مميزة مجانية مدى الحياة',
-    'خصم 50% على جميع الباقات',
-    'أولوية الوصول للميزات الجديدة',
-    'دروس حصرية للمسجلين المبكرين',
-    'شارة "رائد" على ملفك الشخصي',
-    'دعم فني أولوي ومباشر'
+    'عضوية مميزة مجانية لمدة سنة كاملة',
+    'خصومات حصرية تصل إلى 50% على الباقات',
+    'أولوية الحجز مع أفضل المدربين',
+    'جلسة تعارف مجانية مع المدرب',
+    'شارة "رائد" المميزة على ملفك الشخصي',
+    'دعم فني أولوي على مدار الساعة'
   ];
 
   const testimonials = [
@@ -144,7 +144,7 @@ const Welcome: React.FC = () => {
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full mb-6 shadow-lg"
               >
                 <Award className="w-4 h-4" />
-                <span className="text-sm font-bold">عضوية مميزة مجانية + خصم 50%</span>
+                <span className="text-sm font-bold">عضوية مميزة + خصومات تصل إلى 50%</span>
               </motion.div>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight mb-6">
@@ -469,7 +469,7 @@ const Welcome: React.FC = () => {
                 جاهز لتحقيق حلمك؟
               </h2>
               <p className="text-xl text-gray-400 mb-8 max-w-xl mx-auto">
-                سجل الآن واحصل على خصم 50% + دروس مجانية عند الإطلاق
+                سجل الآن واحصل على خصومات حصرية تصل إلى 50% + جلسة مجانية
               </p>
               <Link to="/register">
                 <motion.button

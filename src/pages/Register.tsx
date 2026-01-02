@@ -310,10 +310,10 @@ const Register: React.FC = () => {
             <div className="mt-4 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <Award className="w-5 h-5" />
-                <p className="font-bold">عضوية مميزة مجانية!</p>
+                <p className="font-bold">مزايا حصرية للمسجلين المبكرين</p>
               </div>
               <p className="text-xs text-white/90 leading-relaxed">
-                سجل الآن واحصل على عضوية مميزة مدى الحياة + خصم 50%
+                عضوية مميزة لسنة كاملة + خصومات تصل إلى 50%
               </p>
             </div>
           </div>
