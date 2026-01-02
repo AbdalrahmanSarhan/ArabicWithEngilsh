@@ -67,8 +67,17 @@ const Welcome: React.FC = () => {
   const stats = [
     { number: '5,000+', label: 'طالب مسجل', icon: Users },
     { number: '50%', label: 'خصم الإطلاق', icon: Gift },
-    { number: '12', label: 'جلسة تدريبية', icon: BookOpen },
+    { number: 'مجاناً', label: 'عضوية مميزة', icon: Award },
     { number: '4.9', label: 'تقييم الطلاب', icon: Star }
+  ];
+
+  const earlyBirdBenefits = [
+    'عضوية مميزة مجانية مدى الحياة',
+    'خصم 50% على جميع الباقات',
+    'أولوية الوصول للميزات الجديدة',
+    'دروس حصرية للمسجلين المبكرين',
+    'شارة "رائد" على ملفك الشخصي',
+    'دعم فني أولوي ومباشر'
   ];
 
   const testimonials = [
@@ -132,10 +141,10 @@ const Welcome: React.FC = () => {
               <motion.div 
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full mb-6 shadow-lg"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full mb-6 shadow-lg"
               >
-                <Sparkles className="w-4 h-4" />
-                <span className="text-sm font-bold">خصم 50% — عرض الإطلاق المبكر</span>
+                <Award className="w-4 h-4" />
+                <span className="text-sm font-bold">عضوية مميزة مجانية + خصم 50%</span>
               </motion.div>
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight mb-6">
@@ -351,6 +360,66 @@ const Welcome: React.FC = () => {
                 </div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Early Bird Benefits Section */}
+      <section className="py-16 px-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-dark-800 dark:to-dark-900">
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-10"
+          >
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full mb-4">
+              <Award className="w-5 h-5" />
+              <span className="font-bold">عرض حصري للمسجلين المبكرين</span>
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              اكسب العضوية المميزة مجاناً!
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر
+            </p>
+          </motion.div>
+
+          <div className="bg-white dark:bg-dark-800 rounded-3xl p-8 shadow-xl border-2 border-amber-200 dark:border-amber-900/50">
+            <div className="grid md:grid-cols-2 gap-6">
+              {earlyBirdBenefits.map((benefit, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex items-center gap-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl"
+                >
+                  <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-5 h-5 text-white" />
+                  </div>
+                  <span className="font-medium text-gray-800 dark:text-gray-200">{benefit}</span>
+                </motion.div>
+              ))}
+            </div>
+            
+            <div className="mt-8 text-center">
+              <Link to="/register">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-orange-500/30 transition-all"
+                >
+                  <Sparkles className="w-5 h-5" />
+                  احصل على العضوية المميزة الآن
+                  <ChevronLeft className="w-5 h-5" />
+                </motion.button>
+              </Link>
+              <p className="text-gray-500 text-sm mt-4">
+                العرض متاح فقط للمسجلين قبل إطلاق المنصة
+              </p>
+            </div>
           </div>
         </div>
       </section>

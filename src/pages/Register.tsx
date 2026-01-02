@@ -307,9 +307,14 @@ const Register: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 bg-gradient-to-r from-orange-500 to-pink-500 rounded-xl p-3 text-center">
-              <p className="text-sm font-bold">العرض ينتهي قريباً — وفّر 50%</p>
-              <p className="text-xs text-white/80">عند التسجيل المبكر</p>
+            <div className="mt-4 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Award className="w-5 h-5" />
+                <p className="font-bold">عضوية مميزة مجانية!</p>
+              </div>
+              <p className="text-xs text-white/90 leading-relaxed">
+                سجل الآن واحصل على عضوية مميزة مدى الحياة + خصم 50%
+              </p>
             </div>
           </div>
         </motion.div>
