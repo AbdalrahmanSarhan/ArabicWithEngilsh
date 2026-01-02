@@ -28,6 +28,7 @@ const Register: React.FC = () => {
     dream: '',
     studyTime: '',
     specialization: '',
+    courseType: '',
     trainerPreference: '',
     selectedPlan: '',
     packageDuration: '',
@@ -43,9 +44,9 @@ const Register: React.FC = () => {
 
   const getTotalSteps = () => {
     if (formData.trainerPreference === 'wait') {
-      return 6;
+      return 7;
     }
-    return 10;
+    return 12;
   };
 
   const totalSteps = getTotalSteps();
@@ -104,6 +105,44 @@ const Register: React.FC = () => {
     { id: 'law', label: 'القانون', icon: '⚖️' },
     { id: 'arts', label: 'الفنون والإعلام', icon: '🎨' },
     { id: 'other', label: 'أخرى', icon: '📋' }
+  ];
+
+  const courseTypes = [
+    { 
+      id: 'conversation', 
+      label: 'المحادثة', 
+      desc: 'تحدث بطلاقة وثقة في المواقف اليومية',
+      icon: '💬',
+      popular: true
+    },
+    { 
+      id: 'ielts', 
+      label: 'IELTS', 
+      desc: 'استعد للامتحان واحصل على الدرجة المطلوبة',
+      icon: '📝',
+      popular: false
+    },
+    { 
+      id: 'toefl', 
+      label: 'TOEFL', 
+      desc: 'تأهل للقبول في الجامعات الأمريكية',
+      icon: '🎓',
+      popular: false
+    },
+    { 
+      id: 'business', 
+      label: 'الإنجليزية للأعمال', 
+      desc: 'أتقن لغة الأعمال والمراسلات الرسمية',
+      icon: '💼',
+      popular: false
+    },
+    { 
+      id: 'general', 
+      label: 'الإنجليزية العامة', 
+      desc: 'أسس قوية في القراءة والكتابة والاستماع',
+      icon: '📚',
+      popular: false
+    }
   ];
 
   const trainerOptions = [
@@ -217,9 +256,9 @@ const Register: React.FC = () => {
 
   const getStepLabels = () => {
     if (formData.trainerPreference === 'wait') {
-      return ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'معلوماتك', 'السياسة'];
+      return ['مستواك', 'أوقاتك', 'أحلامك', 'الكورس', 'المدرب', 'معلوماتك', 'السياسة'];
     }
-    return ['مستواك', 'أوقاتك', 'أحلامك', 'المدرب', 'التجربة', 'الباقة', 'الأصدقاء', 'الخصم', 'الدفع', 'السياسة'];
+    return ['مستواك', 'أوقاتك', 'أحلامك', 'الكورس', 'المدرب', 'العرض', 'الباقة', 'الأصدقاء', 'الخصم', 'الدفع', 'السياسة', 'تأكيد'];
   };
 
   const stepLabels = getStepLabels();
@@ -370,10 +409,10 @@ const Register: React.FC = () => {
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
-      if (currentStep === 4 && formData.trainerPreference === 'wait') {
-        setCurrentStep(5);
-      } else if (currentStep === 6 && formData.selectedPlan === 'individual') {
-        setCurrentStep(8);
+      if (currentStep === 5 && formData.trainerPreference === 'wait') {
+        setCurrentStep(6);
+      } else if (currentStep === 8 && formData.selectedPlan === 'individual') {
+        setCurrentStep(10);
       } else {
         setCurrentStep(currentStep + 1);
       }
@@ -382,10 +421,10 @@ const Register: React.FC = () => {
 
   const prevStep = () => {
     if (currentStep > 1) {
-      if (currentStep === 5 && formData.trainerPreference === 'wait') {
-        setCurrentStep(4);
-      } else if (currentStep === 8 && formData.selectedPlan === 'individual') {
-        setCurrentStep(6);
+      if (currentStep === 6 && formData.trainerPreference === 'wait') {
+        setCurrentStep(5);
+      } else if (currentStep === 10 && formData.selectedPlan === 'individual') {
+        setCurrentStep(8);
       } else {
         setCurrentStep(currentStep - 1);
       }
@@ -395,11 +434,12 @@ const Register: React.FC = () => {
   const canProceedStep1 = formData.level !== '';
   const canProceedStep2 = formData.studyTime !== '' && formData.specialization !== '';
   const canProceedStep3 = formData.dream !== '';
-  const canProceedStep4 = formData.trainerPreference !== '';
-  const canProceedStep5Trial = true;
-  const canProceedStep6 = formData.selectedPlan !== '' && formData.packageDuration !== '';
+  const canProceedStep4 = formData.courseType !== '';
+  const canProceedStep5 = formData.trainerPreference !== '';
+  const canProceedStep6Offer = true;
+  const canProceedStep7 = formData.selectedPlan !== '' && formData.packageDuration !== '';
   
-  const canProceedStep7 = () => {
+  const canProceedStep8Friends = () => {
     const selectedPlanData = plans.find(p => p.id === formData.selectedPlan);
     if (!selectedPlanData || selectedPlanData.friendsRequired === 0) return true;
     
@@ -407,7 +447,7 @@ const Register: React.FC = () => {
     return validFriends.length >= selectedPlanData.friendsRequired;
   };
   
-  const canProceedStep9 = formData.paymentMethod !== '';
+  const canProceedStep10 = formData.paymentMethod !== '';
   const canSubmitFinal = formData.name && formData.email && formData.phone && acceptTerms;
 
   const slideVariants = {
@@ -428,9 +468,9 @@ const Register: React.FC = () => {
   };
 
   const renderProgressBar = () => {
-    const displaySteps = formData.trainerPreference === 'wait' ? 6 : 10;
+    const displaySteps = formData.trainerPreference === 'wait' ? 7 : 12;
     const currentDisplayStep = formData.trainerPreference === 'wait' 
-      ? (currentStep <= 4 ? currentStep : currentStep === 5 ? 5 : 6)
+      ? (currentStep <= 5 ? currentStep : currentStep === 6 ? 6 : 7)
       : currentStep;
 
     return (
@@ -822,28 +862,113 @@ const Register: React.FC = () => {
 
                 {currentStep === 4 && (
                   <motion.div
-                    key="step4"
+                    key="step4-course"
                     custom={1}
                     variants={slideVariants}
                     initial="enter"
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.3 }}
-                    className="space-y-6"
+                    className="space-y-5"
                   >
-                    <div className="text-center mb-6">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-orange-100 dark:bg-orange-900/30 rounded-2xl mb-4">
-                        <UserCheck className="w-7 h-7 text-orange-500" />
+                    <div className="text-center mb-5">
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-purple-100 dark:bg-purple-900/30 rounded-2xl mb-4">
+                        <BookOpen className="w-7 h-7 text-purple-500" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        كيف تفضل أن تبدأ؟
+                        ما الذي تريد تعلمه؟
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        ابدأ فوراً مع مدرب متخصص أو انتظر إطلاق المنصة الكاملة
+                        اختر نوع الدورة التي تناسب احتياجاتك
                       </p>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="grid gap-3">
+                      {courseTypes.map((course, index) => (
+                        <motion.button
+                          key={course.id}
+                          type="button"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.08 }}
+                          onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
+                          className={`relative p-4 rounded-xl border-2 transition-all duration-300 text-right flex items-center gap-4 ${
+                            formData.courseType === course.id
+                              ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
+                              : 'border-gray-200 dark:border-dark-600 hover:border-primary-300 hover:bg-gray-50 dark:hover:bg-dark-700'
+                          }`}
+                        >
+                          {course.popular && (
+                            <div className="absolute -top-2 left-4 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                              الأكثر طلباً
+                            </div>
+                          )}
+                          <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+                            {course.icon}
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-bold text-gray-900 dark:text-white text-sm mb-0.5">
+                              {course.label}
+                            </h3>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              {course.desc}
+                            </p>
+                          </div>
+                          {formData.courseType === course.id && (
+                            <CheckCircle className="w-5 h-5 text-primary-500" />
+                          )}
+                        </motion.button>
+                      ))}
+                    </div>
+
+                    <div className="flex gap-3 pt-3">
+                      <button
+                        type="button"
+                        onClick={prevStep}
+                        className="flex-1 bg-gray-100 dark:bg-dark-700 hover:bg-gray-200 dark:hover:bg-dark-600 text-gray-700 dark:text-gray-300 font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                        السابق
+                      </button>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        type="button"
+                        onClick={nextStep}
+                        disabled={!canProceedStep4}
+                        className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
+                      >
+                        التالي
+                        <ChevronLeft className="w-5 h-5" />
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {currentStep === 5 && (
+                  <motion.div
+                    key="step5-trainer"
+                    custom={1}
+                    variants={slideVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3 }}
+                    className="space-y-5"
+                  >
+                    <div className="text-center mb-5">
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-2xl mb-4">
+                        <UserCheck className="w-7 h-7 text-green-500" />
+                      </div>
+                      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                        متى تريد البدء؟
+                      </h2>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">
+                        اختر الوقت المناسب لبدء رحلتك التعليمية
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
                       {trainerOptions.map((option, index) => (
                         <motion.button
                           key={option.id}
@@ -890,7 +1015,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep4}
+                        disabled={!canProceedStep5}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -900,9 +1025,9 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {currentStep === 5 && formData.trainerPreference === 'now' && (
+                {currentStep === 6 && formData.trainerPreference === 'now' && (
                   <motion.div
-                    key="step5-trial"
+                    key="step6-offer"
                     custom={1}
                     variants={slideVariants}
                     initial="enter"
@@ -912,54 +1037,60 @@ const Register: React.FC = () => {
                     className="space-y-5"
                   >
                     <div className="text-center mb-5">
-                      <div className="inline-flex items-center justify-center w-14 h-14 bg-amber-100 dark:bg-amber-900/30 rounded-2xl mb-4">
-                        <Sparkles className="w-7 h-7 text-amber-500" />
+                      <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl mb-4">
+                        <Sparkles className="w-7 h-7 text-white" />
                       </div>
                       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        جرب الدورة مجاناً
+                        عرض خاص للمسجلين الأوائل!
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        احصل على جلسة تجريبية مجانية قبل الاشتراك
+                        احصل على جلسة تقييم كاملة بسعر رمزي
                       </p>
                     </div>
 
-                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl p-6 border border-amber-200 dark:border-amber-800">
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                          <Award className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-gray-900 dark:text-white mb-1">جلسة تعريفية مجانية</h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            تعرف على المدرب وأسلوب التدريس قبل اتخاذ قرارك
-                          </p>
-                        </div>
+                    <div className="relative bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl p-6 border-2 border-amber-300 dark:border-amber-700">
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs font-bold px-4 py-1 rounded-full">
+                        عرض محدود
                       </div>
                       
-                      <div className="space-y-3">
+                      <div className="text-center mb-4">
+                        <div className="flex items-center justify-center gap-3 mb-2">
+                          <span className="text-3xl font-bold text-gray-400 line-through">25 د.أ</span>
+                          <span className="text-4xl font-bold text-green-600">5 د.أ</span>
+                        </div>
+                        <p className="text-sm text-orange-600 dark:text-orange-400 font-medium">
+                          وفر 80% — لفترة محدودة فقط!
+                        </p>
+                      </div>
+                      
+                      <div className="space-y-3 mt-4">
                         <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span>جلسة مدتها 30 دقيقة مع المدرب</span>
+                          <span>جلسة تقييم شاملة (45 دقيقة) مع مدرب متخصص</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span>تقييم مستواك الحالي</span>
+                          <span>تحديد مستواك بدقة وفق معايير CEFR</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span>خطة تعليمية مخصصة لك</span>
+                          <span>خطة تعليمية مخصصة لأهدافك</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span>بدون أي التزام أو رسوم</span>
+                          <span>تقرير مفصل بنقاط القوة والضعف</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+                          <CheckCircle className="w-5 h-5 text-green-500" />
+                          <span>خصم الـ 5 د.أ من أول باقة تشترك فيها!</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 flex items-start gap-3">
-                      <Zap className="w-5 h-5 text-blue-500 mt-0.5" />
+                      <Award className="w-5 h-5 text-blue-500 mt-0.5" />
                       <p className="text-sm text-blue-700 dark:text-blue-300">
-                        <strong>نصيحة:</strong> استغل الجلسة التجريبية لطرح أسئلتك ومعرفة ما إذا كان الأسلوب يناسبك
+                        <strong>ضمان الجودة:</strong> إذا لم تستفد من الجلسة، نعيد لك المبلغ كاملاً!
                       </p>
                     </div>
 
@@ -977,7 +1108,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep5Trial}
+                        disabled={!canProceedStep6Offer}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -1240,7 +1371,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep6}
+                        disabled={!canProceedStep7}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -1434,7 +1565,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep7()}
+                        disabled={!canProceedStep8Friends()}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
@@ -1643,7 +1774,7 @@ const Register: React.FC = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep9}
+                        disabled={!canProceedStep10}
                         className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                         التالي
