@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield, Gift,
   Smartphone, Building, Wallet, Lock, ArrowLeft, Target,
-  Trophy, Globe, Rocket, Pencil, Heart, Moon, Sun, Crown, HelpCircle, X
+  Rocket, Pencil, Heart, Moon, Sun, Crown, HelpCircle, X
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -70,11 +70,11 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً', basePrice: 120, details: ['تحسين النطق والطلاقة', 'محادثات يومية وعملية', '12 جلسة تفاعلية شهرياً', 'تصحيح فوري من المدرب'] },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%', basePrice: 180, details: ['تدريب على الأقسام الأربعة', 'اختبارات تجريبية أسبوعية', 'استراتيجيات النجاح', 'ضمان تحسين الدرجة'] },
-    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة', basePrice: 180, details: ['تحضير شامل للاختبار', 'تدريب على الكمبيوتر', 'مراجعة مكثفة للقواعد', 'نصائح من خبراء TOEFL'] },
-    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين', basePrice: 150, details: ['مفردات الأعمال والاجتماعات', 'كتابة الإيميلات الاحترافية', 'العروض التقديمية بالإنجليزية', 'مهارات التفاوض'] },
-    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل', basePrice: 100, details: ['قواعد ومفردات أساسية', 'قراءة واستماع', 'كتابة ومحادثة', 'منهج متكامل ومرن'] }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 140, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
+    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 169, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 169, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
+    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 140, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
+    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 20, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
   ];
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
@@ -583,10 +583,11 @@ const Register: React.FC = () => {
                                 </div>
                                 <span className="font-bold text-sketch-ink">{course.label}</span>
                                 <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
-                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-3 py-1">
+                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1">
                                   <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
-                                  <span className="text-[10px] text-primary-500"> د.أ/شهر</span>
+                                  <span className="text-[10px] text-primary-500"> د.أ</span>
                                 </div>
+                                <span className="text-[9px] text-sketch-pencil mt-1">{course.sessions} حصة × {course.duration} دقيقة</span>
                               </button>
 
                               <AnimatePresence>
