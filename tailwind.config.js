@@ -111,8 +111,9 @@ module.exports = {
         tajawal: ['Tajawal', 'sans-serif'],
         cairo: ['Cairo', 'sans-serif'],
         inter: ['Inter', 'sans-serif'],
-        sketch: ['Caveat', 'Aref Ruqaa', 'cursive'],
-        ruqaa: ['Aref Ruqaa', 'serif'],
+        sketch: ['Kalam', 'Caveat', 'cursive'],
+        ruqaa: ['Aref Ruqaa Ink', 'serif'],
+        handwritten: ['Aref Ruqaa Ink', 'Kalam', 'cursive'],
       },
       animation: {
         'wiggle': 'wiggle 0.5s ease-in-out',
