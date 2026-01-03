@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield, Gift,
   Smartphone, Building, Wallet, Lock, ArrowLeft, Target,
-  Trophy, Globe, Rocket, Pencil, Heart, Moon, Sun, Crown, Zap
+  Trophy, Globe, Rocket, Pencil, Heart, Moon, Sun, Crown
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -120,17 +120,6 @@ const Register: React.FC = () => {
     }
   };
 
-  const addFriend = () => {
-    const plan = plans.find(p => p.id === formData.selectedPlan);
-    if (plan && formData.friends.length < plan.friendsRequired) {
-      setFormData(prev => ({ ...prev, friends: [...prev.friends, { name: '', phone: '' }] }));
-    }
-  };
-
-  const removeFriend = (index: number) => {
-    setFormData(prev => ({ ...prev, friends: prev.friends.filter((_, i) => i !== index) }));
-  };
-
   const updateFriend = (index: number, field: 'name' | 'phone', value: string) => {
     setFormData(prev => ({
       ...prev,
@@ -141,7 +130,6 @@ const Register: React.FC = () => {
   const canProceedStep1 = formData.level && formData.dream;
   const canProceedStep2 = formData.studyTime && formData.courseType && formData.trainerPreference;
   const canProceedStep3Wait = formData.name && formData.email && formData.phone;
-  const canProceedStep4 = formData.selectedPlan && formData.packageDuration;
   const canProceedStep6 = formData.paymentMethod && formData.name && formData.email && formData.phone && acceptTerms;
 
   const checkFriendsValid = () => {
@@ -659,93 +647,153 @@ const Register: React.FC = () => {
                     <motion.div key="step4-plan" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
                       <div>
                         <label className="block text-sm font-bold text-sketch-ink mb-4 flex items-center gap-2">
-                          <span className="sketch-highlight">اختر باقتك المثالية</span>
-                          <span className="text-[10px] font-normal text-gold-600 bg-gold-50 px-2 py-0.5 sketch-border-sm border-gold-300">جميع الباقات تشمل ضمان استرداد</span>
+                          <span className="sketch-highlight">اختر نوع التعلم</span>
+                          <span className="text-[10px] font-normal text-gold-600 bg-gold-50 px-2 py-0.5 sketch-border-sm border-gold-300">كل صديق = خصم إضافي!</span>
                         </label>
-                        <div className="grid grid-cols-3 gap-4">
-                          {plans.map((plan, i) => (
-                            <motion.button
-                              key={plan.id}
-                              initial={{ opacity: 0, y: 15 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: i * 0.1 }}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, selectedPlan: plan.id, friends: [] }))}
-                              className={`relative option-sketch p-5 text-center ${formData.selectedPlan === plan.id ? 'selected' : ''} ${plan.popular ? 'border-primary-400 bg-primary-50/50' : ''}`}
-                            >
-                              {plan.popular && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 sketch-badge animate-bounce">الأكثر توفيراً!</div>
-                              )}
-                              <div className={`w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center ${plan.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
-                                <plan.icon className={`w-7 h-7 ${plan.popular ? 'text-primary-600' : 'text-gray-600'}`} />
-                              </div>
-                              <h4 className="font-bold text-lg text-sketch-ink">{plan.name}</h4>
-                              <div className="my-2">
-                                <p className="text-2xl font-bold text-primary-500">{plan.basePrice} <span className="text-sm">د.أ</span></p>
-                                <p className="text-[10px] text-sketch-pencil">للشخص / شهرياً</p>
-                              </div>
-                              <p className="text-xs text-sketch-pencil">{plan.sessions} جلسة / شهر</p>
-                              <p className="text-[10px] text-success-600 font-medium mt-2">{plan.benefit}</p>
-                            </motion.button>
-                          ))}
+                        <div className="grid grid-cols-2 gap-4">
+                          <motion.button
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'individual', friends: [] }))}
+                            className={`relative option-sketch p-5 text-center ${formData.selectedPlan === 'individual' ? 'selected' : ''}`}
+                          >
+                            <div className="w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center bg-gray-100 border-gray-400">
+                              <User className="w-7 h-7 text-gray-600" />
+                            </div>
+                            <h4 className="font-bold text-lg text-sketch-ink">فردي</h4>
+                            <p className="text-xs text-sketch-pencil mt-1">تعلم بمفردك مع مدرب خاص</p>
+                          </motion.button>
+
+                          <motion.button
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends', friends: prev.friends.length === 0 ? [{ name: '', phone: '' }] : prev.friends }))}
+                            className={`relative option-sketch p-5 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''} border-primary-400 bg-primary-50/50`}
+                          >
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 sketch-badge animate-bounce">الأكثر توفيراً!</div>
+                            <div className="w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center bg-primary-100 border-primary-500">
+                              <Users className="w-7 h-7 text-primary-600" />
+                            </div>
+                            <h4 className="font-bold text-lg text-sketch-ink">أصدقاء</h4>
+                            <p className="text-xs text-sketch-pencil mt-1">تعلم مع أصدقائك واحصل على خصم</p>
+                          </motion.button>
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-4">
-                          <span className="sketch-highlight">كم تريد أن تستمر؟</span>
-                        </label>
-                        <div className="grid grid-cols-3 gap-4">
-                          {durations.map((dur, i) => (
-                            <motion.button
-                              key={dur.id}
-                              initial={{ opacity: 0, scale: 0.95 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: i * 0.1 }}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                              className={`relative option-sketch p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''} ${dur.id === '3' ? 'border-gold-400' : ''}`}
-                            >
-                              {dur.id === '2' && <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge text-[9px]">{dur.tag}</span>}
-                              {dur.id === '3' && <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge-success text-[9px]">{dur.tag}</span>}
-                              <p className="font-bold text-lg text-sketch-ink">{dur.label}</p>
-                              {dur.discount > 0 ? (
-                                <span className="inline-block mt-1 sketch-badge-success text-xs">وفر {dur.discount}%</span>
-                              ) : (
-                                <span className="inline-block mt-1 text-[10px] text-sketch-pencil">{dur.tag}</span>
-                              )}
-                            </motion.button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {formData.selectedPlan && formData.selectedPlan !== 'individual' && (
-                        <div className="sketch-card p-5">
+                      {formData.selectedPlan === 'friends' && (
+                        <motion.div 
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          className="sketch-card p-5 bg-primary-50/30 border-primary-300"
+                        >
                           <div className="flex items-center justify-between mb-4">
-                            <h4 className="font-bold text-sketch-ink">أضف {plans.find(p => p.id === formData.selectedPlan)?.friendsRequired} صديق</h4>
-                            {formData.friends.length < (plans.find(p => p.id === formData.selectedPlan)?.friendsRequired || 0) && (
-                              <button type="button" onClick={addFriend} className="flex items-center gap-1 text-primary-500 font-medium sketch-button-secondary py-1 px-3 text-sm">
-                                <Plus className="w-4 h-4" /> إضافة
+                            <div>
+                              <h4 className="font-bold text-sketch-ink flex items-center gap-2">
+                                <Users className="w-5 h-5 text-primary-500" />
+                                عدد الأصدقاء
+                              </h4>
+                              <p className="text-xs text-sketch-pencil">الحد الأقصى 5 أصدقاء (6 أشخاص بما فيهم أنت)</p>
+                            </div>
+                            <div className="flex items-center gap-2 bg-success-50 sketch-border-sm border-success-300 px-3 py-1">
+                              <Percent className="w-4 h-4 text-success-600" />
+                              <span className="font-bold text-success-600">{formData.friends.length * 5}% خصم</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 mb-4">
+                            {[1, 2, 3, 4, 5].map((num) => (
+                              <button
+                                key={num}
+                                type="button"
+                                onClick={() => {
+                                  const newFriends = Array(num).fill(null).map((_, i) => formData.friends[i] || { name: '', phone: '' });
+                                  setFormData(prev => ({ ...prev, friends: newFriends }));
+                                }}
+                                className={`w-10 h-10 sketch-border-sm font-bold text-lg transition-all ${
+                                  formData.friends.length === num 
+                                    ? 'bg-primary-500 text-white border-primary-600' 
+                                    : 'bg-white text-sketch-ink border-gray-300 hover:border-primary-400'
+                                }`}
+                              >
+                                {num}
                               </button>
+                            ))}
+                          </div>
+
+                          {formData.friends.length > 0 && formData.friends.length < 5 && (
+                            <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3 mb-4 flex items-center gap-2">
+                              <Plus className="w-5 h-5 text-gold-600" />
+                              <span className="text-sm text-gold-700 font-medium">
+                                أضف صديقاً آخر واحصل على خصم إضافي 5%
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="space-y-3">
+                            {formData.friends.map((friend, index) => (
+                              <div key={index} className="flex gap-3">
+                                <div className="w-8 h-8 flex-shrink-0 sketch-border-sm bg-primary-100 border-primary-400 flex items-center justify-center font-bold text-primary-600">
+                                  {index + 1}
+                                </div>
+                                <input 
+                                  type="text" 
+                                  value={friend.name} 
+                                  onChange={(e) => updateFriend(index, 'name', e.target.value)} 
+                                  placeholder={`اسم الصديق ${index + 1}`} 
+                                  className="flex-1 sketch-input" 
+                                />
+                                <input 
+                                  type="tel" 
+                                  value={friend.phone} 
+                                  onChange={(e) => updateFriend(index, 'phone', e.target.value)} 
+                                  placeholder="رقم الهاتف" 
+                                  className="flex-1 sketch-input" 
+                                  dir="ltr" 
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {formData.selectedPlan && (
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="sketch-card p-5 bg-gradient-to-br from-success-50 to-primary-50 border-success-400"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm text-sketch-pencil">السعر للفرد الواحد</p>
+                              <div className="flex items-center gap-3">
+                                {formData.friends.length > 0 && (
+                                  <span className="text-xl text-gray-400 line-through">$400</span>
+                                )}
+                                <span className="text-3xl font-bold text-primary-600">
+                                  ${400 - (formData.friends.length * 20)}
+                                </span>
+                              </div>
+                            </div>
+                            {formData.friends.length > 0 && (
+                              <div className="text-left">
+                                <div className="sketch-badge-success px-3 py-1">
+                                  وفرت حتى الآن ${formData.friends.length * 20}!
+                                </div>
+                              </div>
                             )}
                           </div>
-                          {formData.friends.map((friend, index) => (
-                            <div key={index} className="flex gap-3 mb-3">
-                              <input type="text" value={friend.name} onChange={(e) => updateFriend(index, 'name', e.target.value)} placeholder="الاسم" className="flex-1 sketch-input" />
-                              <input type="tel" value={friend.phone} onChange={(e) => updateFriend(index, 'phone', e.target.value)} placeholder="الهاتف" className="flex-1 sketch-input" dir="ltr" />
-                              <button type="button" onClick={() => removeFriend(index)} className="p-3 text-accent-500 hover:bg-accent-50 sketch-border-sm border-accent-300">
-                                <Trash2 className="w-5 h-5" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
+                        </motion.div>
                       )}
 
                       <div className="flex gap-4">
                         <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} disabled={!canProceedStep4 || !checkFriendsValid()} className="flex-1 sketch-button py-4 disabled:opacity-50">
+                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} disabled={!formData.selectedPlan || (formData.selectedPlan === 'friends' && !checkFriendsValid())} className="flex-1 sketch-button py-4 disabled:opacity-50">
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
