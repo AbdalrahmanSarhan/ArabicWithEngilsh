@@ -11,6 +11,15 @@ Preferred communication style: Simple, everyday language.
 # Recent Changes
 
 ## January 2026
+- **Hand-Drawn Sketch Design System**: Applied a unique sketch/doodle style across the platform:
+  - **Irregular borders**: CSS border-radius technique for hand-drawn look
+  - **Solid shadows**: Box shadows that look hand-drawn (4px 4px 0 #2c3e50)
+  - **Dashed progress lines**: Step indicators with dotted/dashed lines
+  - **Paper-like background**: Cream colored with subtle dot pattern
+  - **Unified color palette**: Primary blue (#3498db), Success green (#27ae60), Gold (#f39c12), Accent red (#e74c3c)
+  - **Sketch CSS classes**: .sketch-card, .sketch-button, .sketch-border, .option-sketch
+  - **Applied to**: Welcome page (home), Register page
+
 - **Streamlined Registration System**: Optimized wizard with reduced steps:
   - **6-Step Flow for "Now" Path**: Profile & Goals → Preferences → Assessment Offer → Package & Duration → Discount → Payment & Confirmation
   - **4-Step Flow for "Wait" Path**: Profile & Goals → Preferences → Personal Info → Confirmation

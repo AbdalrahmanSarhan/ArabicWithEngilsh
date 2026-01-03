@@ -5,9 +5,8 @@ import {
   BookOpen, MessageCircle, Award, Zap, 
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
-  Clock, Shield, Headphones, Gift
+  Clock, Shield, Headphones, Gift, Pencil, Heart
 } from 'lucide-react';
-import Logo from '../components/ui/Logo';
 
 const Welcome: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState({
@@ -18,7 +17,7 @@ const Welcome: React.FC = () => {
   });
 
   useEffect(() => {
-    const launchDate = new Date('2025-02-15T00:00:00');
+    const launchDate = new Date('2026-02-15T00:00:00');
     
     const timer = setInterval(() => {
       const now = new Date();
@@ -42,25 +41,25 @@ const Welcome: React.FC = () => {
       icon: BookOpen, 
       title: 'دروس قصيرة ومركزة', 
       desc: '15 دقيقة يومياً تكفي للتقدم بسرعة',
-      color: 'bg-blue-500'
+      emoji: '📖'
     },
     { 
       icon: MessageCircle, 
       title: 'محادثات مع متحدثين أصليين', 
       desc: 'تدرب على مواقف حقيقية من الحياة اليومية',
-      color: 'bg-green-500'
+      emoji: '💬'
     },
     { 
       icon: Award, 
       title: 'شهادات معترف بها', 
       desc: 'أضفها لسيرتك الذاتية وتميز عن الآخرين',
-      color: 'bg-purple-500'
+      emoji: '🏆'
     },
     { 
       icon: Zap, 
       title: 'نتائج خلال 30 يوم', 
       desc: 'أو نعيد لك أموالك — ضمان كامل',
-      color: 'bg-orange-500'
+      emoji: '⚡'
     }
   ];
 
@@ -94,42 +93,51 @@ const Welcome: React.FC = () => {
   ];
 
   const dreams = [
-    { title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة', gradient: 'from-pink-500 to-purple-500' },
-    { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', gradient: 'from-purple-500 to-indigo-500' },
-    { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', gradient: 'from-emerald-500 to-teal-500' },
-    { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', gradient: 'from-cyan-500 to-blue-500' }
+    { title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة', emoji: '💼' },
+    { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', emoji: '🎓' },
+    { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', emoji: '⭐' },
+    { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', emoji: '✈️' }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-blue-50 dark:from-dark-900 dark:to-dark-800 font-tajawal">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-dark-900/80 backdrop-blur-md border-b border-gray-100 dark:border-dark-700">
+    <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal">
+      <svg className="fixed inset-0 w-full h-full pointer-events-none opacity-20 z-0" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="sketch-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.4"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
+      </svg>
+
+      <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
-              <Logo size="sm" className="w-6 h-6 filter brightness-0 invert" />
+            <div className="w-12 h-12 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch">
+              <BookOpen className="w-6 h-6 text-white" />
             </div>
-            <span className="font-bold text-xl text-gray-900 dark:text-white">عربي مع إنجليزي</span>
+            <span className="font-bold text-xl text-sketch-ink font-cairo">عربي مع إنجليزي</span>
           </div>
           <div className="flex items-center gap-3">
             <Link 
               to="/login" 
-              className="px-5 py-2.5 text-gray-700 dark:text-gray-300 hover:text-primary-500 font-medium transition-colors hidden sm:block"
+              className="px-5 py-2.5 text-sketch-ink hover:text-primary-500 font-medium transition-colors hidden sm:block"
             >
               تسجيل الدخول
             </Link>
             <Link 
               to="/register" 
-              className="px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-medium transition-all shadow-lg shadow-primary-500/20"
+              className="sketch-button"
             >
+              <Pencil className="w-4 h-4" />
               سجل مجاناً
             </Link>
           </div>
         </div>
+        <div className="sketch-line w-full" />
       </header>
 
-      {/* Hero Section */}
-      <section className="pt-28 pb-16 px-4">
+      <section className="pt-28 pb-16 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -141,31 +149,31 @@ const Welcome: React.FC = () => {
               <motion.div 
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full mb-6 shadow-lg"
+                className="inline-flex items-center gap-2 sketch-badge text-base px-5 py-2 mb-6"
               >
-                <Award className="w-4 h-4" />
-                <span className="text-sm font-bold">عضوية مميزة + خصومات تصل إلى 50%</span>
+                <Award className="w-5 h-5" />
+                <span className="font-bold">عضوية مميزة + خصومات تصل إلى 50%</span>
               </motion.div>
               
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight mb-6">
-                حوّل حلمك
-                <span className="text-primary-500 block mt-2">إلى واقع</span>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink leading-tight mb-6 font-cairo">
+                <span className="sketch-highlight">حوّل حلمك</span>
+                <span className="text-primary-500 block mt-2">إلى واقع ✨</span>
               </h1>
               
-              <p className="text-xl text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
-                كن من <span className="font-bold text-primary-500">أوائل المنضمين</span> لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
+              <p className="text-xl text-sketch-pencil mb-6 leading-relaxed">
+                كن من <span className="font-bold text-primary-500 sketch-underline">أوائل المنضمين</span> لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
               </p>
 
-              <p className="text-lg text-gray-500 dark:text-gray-400 mb-8">
+              <p className="text-lg text-sketch-pencil mb-8">
                 مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن واحجز مقعدك قبل الإطلاق.
               </p>
 
               <div className="flex flex-wrap gap-4 mb-8">
                 <Link to="/register">
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary-500/30 transition-all"
+                    whileHover={{ x: -3, y: -3 }}
+                    whileTap={{ x: 2, y: 2 }}
+                    className="sketch-button text-lg py-4 px-8"
                   >
                     <Sparkles className="w-5 h-5" />
                     سجل الآن واحصل على الخصم
@@ -174,14 +182,14 @@ const Welcome: React.FC = () => {
                 </Link>
               </div>
 
-              <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-dark-700 rounded-xl">
+              <div className="flex items-center gap-4 sketch-card p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center">
-                    <Users className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-success-100 sketch-border-sm border-success-500 flex items-center justify-center">
+                    <Users className="w-6 h-6 text-success-600" />
                   </div>
                   <div className="text-sm">
-                    <p className="font-bold text-gray-900 dark:text-white">قائمة الانتظار مفتوحة</p>
-                    <p className="text-gray-600 dark:text-gray-400">المقاعد محدودة — سجل الآن</p>
+                    <p className="font-bold text-sketch-ink">قائمة الانتظار مفتوحة 📋</p>
+                    <p className="text-sketch-pencil">المقاعد محدودة — سجل الآن</p>
                   </div>
                 </div>
               </div>
@@ -194,11 +202,13 @@ const Welcome: React.FC = () => {
               className="relative"
             >
               <div className="relative z-10">
-                <div className="bg-gradient-to-br from-primary-500 to-primary-700 rounded-3xl p-8 shadow-2xl">
-                  <div className="text-center text-white mb-6">
-                    <Clock className="w-12 h-12 mx-auto mb-4 opacity-80" />
-                    <h3 className="text-xl font-bold mb-2">الإطلاق الكامل قريباً</h3>
-                    <p className="text-primary-100">سجل الآن واحصل على خصم 50%</p>
+                <div className="sketch-card-primary p-8">
+                  <div className="text-center mb-6">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center">
+                      <Clock className="w-8 h-8 text-primary-600" />
+                    </div>
+                    <h3 className="text-xl font-bold text-sketch-ink mb-2">الإطلاق الكامل قريباً ⏰</h3>
+                    <p className="text-sketch-pencil">سجل الآن واحصل على خصم 50%</p>
                   </div>
                   
                   <div className="grid grid-cols-4 gap-3 mb-6">
@@ -208,36 +218,33 @@ const Welcome: React.FC = () => {
                       { value: timeLeft.minutes, label: 'دقيقة' },
                       { value: timeLeft.seconds, label: 'ثانية' }
                     ].map((item, i) => (
-                      <div key={i} className="bg-white/20 backdrop-blur-sm rounded-xl p-3 text-center">
-                        <p className="text-3xl font-bold text-white">{String(item.value).padStart(2, '0')}</p>
-                        <p className="text-xs text-primary-100">{item.label}</p>
+                      <div key={i} className="bg-white sketch-border-sm p-3 text-center">
+                        <p className="text-3xl font-bold text-primary-500">{String(item.value).padStart(2, '0')}</p>
+                        <p className="text-xs text-sketch-pencil">{item.label}</p>
                       </div>
                     ))}
                   </div>
 
-                  <div className="bg-white dark:bg-dark-800 rounded-2xl p-5">
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
+                  <div className="sketch-card p-5">
+                    <p className="text-sm text-sketch-pencil mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
                     <div className="grid grid-cols-2 gap-2">
                       {dreams.map((dream, i) => (
-                        <div key={i} className={`bg-gradient-to-br ${dream.gradient} rounded-xl p-3 text-white text-center`}>
-                          <p className="font-bold text-sm">{dream.title}</p>
-                          <p className="text-xs opacity-80">{dream.desc}</p>
+                        <div key={i} className="option-sketch p-3 text-center hover:border-primary-400">
+                          <span className="text-2xl block mb-1">{dream.emoji}</span>
+                          <p className="font-bold text-sm text-sketch-ink">{dream.title}</p>
+                          <p className="text-xs text-sketch-pencil">{dream.desc}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
               </div>
-              
-              <div className="absolute -top-4 -right-4 w-24 h-24 bg-yellow-400 rounded-full opacity-20 blur-2xl"></div>
-              <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-primary-400 rounded-full opacity-20 blur-2xl"></div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-12 bg-white dark:bg-dark-800">
+      <section className="py-12 relative z-10">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, index) => (
@@ -247,21 +254,20 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="text-center p-6 bg-gray-50 dark:bg-dark-700 rounded-2xl"
+                className="sketch-card text-center p-6"
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-xl mb-3">
+                <div className="w-12 h-12 mx-auto mb-3 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center">
                   <stat.icon className="w-6 h-6 text-primary-500" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">{stat.number}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">{stat.label}</p>
+                <h3 className="text-2xl font-bold text-sketch-ink mb-1">{stat.number}</h3>
+                <p className="text-sketch-pencil text-sm">{stat.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-16 px-4">
+      <section className="py-16 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -269,10 +275,10 @@ const Welcome: React.FC = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              لماذا نحن مختلفون؟
+            <h2 className="text-3xl md:text-4xl font-bold text-sketch-ink mb-4 font-cairo">
+              <span className="sketch-highlight">لماذا نحن مختلفون؟</span> 🎯
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <p className="text-xl text-sketch-pencil max-w-2xl mx-auto">
               نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
             </p>
           </motion.div>
@@ -286,15 +292,13 @@ const Welcome: React.FC = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -5 }}
-                className="bg-white dark:bg-dark-800 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-dark-700"
+                className="sketch-card p-6"
               >
-                <div className={`w-14 h-14 ${feature.color} rounded-2xl flex items-center justify-center mb-5`}>
-                  <feature.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                <div className="text-4xl mb-4">{feature.emoji}</div>
+                <h3 className="text-lg font-bold text-sketch-ink mb-2">
                   {feature.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                <p className="text-sketch-pencil text-sm">
                   {feature.desc}
                 </p>
               </motion.div>
@@ -303,60 +307,60 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-16 px-4 bg-gradient-to-br from-primary-500 to-primary-700">
+      <section className="py-16 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              ماذا يقول طلابنا؟
-            </h2>
-            <p className="text-xl text-primary-100 max-w-2xl mx-auto">
-              نتائج حقيقية من طلاب حققوا أهدافهم معنا
-            </p>
-          </motion.div>
+          <div className="sketch-card bg-primary-500 border-sketch-ink p-10 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 font-cairo">
+                ماذا يقول طلابنا؟ ⭐
+              </h2>
+              <p className="text-xl text-primary-100 max-w-2xl mx-auto">
+                نتائج حقيقية من طلاب حققوا أهدافهم معنا
+              </p>
+            </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white dark:bg-dark-800 rounded-2xl p-6 shadow-xl"
-              >
-                <div className="flex items-center gap-1 text-yellow-500 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-current" />
-                  ))}
-                </div>
-                <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                  "{testimonial.text}"
-                </p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-600 font-bold">
-                    {testimonial.name[0]}
+            <div className="grid md:grid-cols-3 gap-6">
+              {testimonials.map((testimonial, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="sketch-card bg-white p-6"
+                >
+                  <div className="flex items-center gap-1 text-gold-500 mb-4">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 fill-current" />
+                    ))}
                   </div>
-                  <div>
-                    <span className="font-medium text-gray-900 dark:text-white block">
-                      {testimonial.name}
-                    </span>
-                    <span className="text-sm text-gray-500">{testimonial.country}</span>
+                  <p className="text-sketch-ink mb-4 leading-relaxed">
+                    "{testimonial.text}"
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center text-primary-600 font-bold">
+                      {testimonial.name[0]}
+                    </div>
+                    <div>
+                      <span className="font-medium text-sketch-ink block">
+                        {testimonial.name}
+                      </span>
+                      <span className="text-sm text-sketch-pencil">{testimonial.country}</span>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Early Bird Benefits Section */}
-      <section className="py-16 px-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-dark-800 dark:to-dark-900">
+      <section className="py-16 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -364,20 +368,20 @@ const Welcome: React.FC = () => {
             viewport={{ once: true }}
             className="text-center mb-10"
           >
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-full mb-4">
-              <Award className="w-5 h-5" />
+            <div className="inline-flex items-center gap-2 sketch-badge text-base px-5 py-2 mb-4">
+              <Gift className="w-5 h-5" />
               <span className="font-bold">عرض حصري للمسجلين المبكرين</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              اكسب العضوية المميزة مجاناً!
+            <h2 className="text-3xl md:text-4xl font-bold text-sketch-ink mb-4 font-cairo">
+              اكسب العضوية المميزة مجاناً! 🎁
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <p className="text-xl text-sketch-pencil max-w-2xl mx-auto">
               سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر
             </p>
           </motion.div>
 
-          <div className="bg-white dark:bg-dark-800 rounded-3xl p-8 shadow-xl border-2 border-amber-200 dark:border-amber-900/50">
-            <div className="grid md:grid-cols-2 gap-6">
+          <div className="sketch-card p-8 bg-gold-50 border-gold-400 shadow-sketch-lg">
+            <div className="grid md:grid-cols-2 gap-4">
               {earlyBirdBenefits.map((benefit, index) => (
                 <motion.div
                   key={index}
@@ -385,12 +389,12 @@ const Welcome: React.FC = () => {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="flex items-center gap-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl"
+                  className="flex items-center gap-4 bg-white sketch-border-sm p-4"
                 >
-                  <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 bg-success-100 sketch-border-sm border-success-400 flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-5 h-5 text-success-600" />
                   </div>
-                  <span className="font-medium text-gray-800 dark:text-gray-200">{benefit}</span>
+                  <span className="font-medium text-sketch-ink">{benefit}</span>
                 </motion.div>
               ))}
             </div>
@@ -398,16 +402,16 @@ const Welcome: React.FC = () => {
             <div className="mt-8 text-center">
               <Link to="/register">
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-orange-500/30 transition-all"
+                  whileHover={{ x: -3, y: -3 }}
+                  whileTap={{ x: 2, y: 2 }}
+                  className="sketch-button bg-gold-500 border-gold-700 text-lg py-4 px-8"
                 >
-                  <Sparkles className="w-5 h-5" />
+                  <Heart className="w-5 h-5" />
                   احصل على العضوية المميزة الآن
                   <ChevronLeft className="w-5 h-5" />
                 </motion.button>
               </Link>
-              <p className="text-gray-500 text-sm mt-4">
+              <p className="text-sketch-pencil text-sm mt-4">
                 العرض متاح فقط للمسجلين قبل إطلاق المنصة
               </p>
             </div>
@@ -415,8 +419,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      {/* Trust Signals Section */}
-      <section className="py-12 px-4 bg-gray-50 dark:bg-dark-800">
+      <section className="py-12 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {trustSignals.map((signal, index) => (
@@ -426,79 +429,69 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-3 bg-white dark:bg-dark-700 p-4 rounded-xl"
+                className="sketch-card flex items-center gap-3 p-4"
               >
-                <signal.icon className="w-5 h-5 text-green-500 flex-shrink-0" />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{signal.text}</span>
+                <signal.icon className="w-5 h-5 text-success-500 flex-shrink-0" />
+                <span className="text-sm text-sketch-ink">{signal.text}</span>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 px-4">
+      <section className="py-16 px-4 relative z-10">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-gray-900 to-gray-800 dark:from-dark-700 dark:to-dark-800 rounded-3xl p-10 text-center relative overflow-hidden"
+            className="sketch-card bg-sketch-ink p-10 text-center text-white"
           >
-            <div className="absolute top-0 left-0 w-full h-full">
-              <div className="absolute top-10 right-10 w-32 h-32 bg-primary-500 rounded-full opacity-10 blur-3xl"></div>
-              <div className="absolute bottom-10 left-10 w-40 h-40 bg-purple-500 rounded-full opacity-10 blur-3xl"></div>
+            <div className="sketch-badge-danger inline-flex items-center gap-2 px-4 py-2 mb-6">
+              <Sparkles className="w-4 h-4" />
+              <span className="font-bold">العرض ينتهي قريباً</span>
             </div>
             
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full mb-6">
-                <Sparkles className="w-4 h-4" />
-                <span className="text-sm font-bold">العرض ينتهي قريباً</span>
-              </div>
-              
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                جاهز لتحقيق حلمك؟
-              </h2>
-              <p className="text-xl text-gray-400 mb-8 max-w-xl mx-auto">
-                سجل الآن واحصل على خصومات حصرية تصل إلى 50% + جلسة مجانية
-              </p>
-              <Link to="/register">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-10 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary-500/30 transition-all"
-                >
-                  <GraduationCap className="w-6 h-6" />
-                  احجز مقعدك الآن
-                  <ChevronLeft className="w-5 h-5" />
-                </motion.button>
-              </Link>
-              
-              <p className="text-gray-500 text-sm mt-6">
-                لا يتطلب بطاقة ائتمان — التسجيل مجاني
-              </p>
-            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 font-cairo">
+              جاهز لتحقيق حلمك؟ 🚀
+            </h2>
+            <p className="text-xl text-gray-400 mb-8 max-w-xl mx-auto">
+              سجل الآن واحصل على خصومات حصرية تصل إلى 50% + جلسة مجانية
+            </p>
+            <Link to="/register">
+              <motion.button
+                whileHover={{ x: -3, y: -3 }}
+                whileTap={{ x: 2, y: 2 }}
+                className="sketch-button-success text-lg py-4 px-10"
+              >
+                <GraduationCap className="w-6 h-6" />
+                احجز مقعدك الآن
+                <ChevronLeft className="w-5 h-5" />
+              </motion.button>
+            </Link>
+            
+            <p className="text-gray-500 text-sm mt-6">
+              لا يتطلب بطاقة ائتمان — التسجيل مجاني
+            </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 dark:bg-dark-950 text-white py-10 px-4">
+      <footer className="relative z-10 bg-sketch-ink text-white py-10 px-4">
+        <div className="sketch-line w-full mb-8 opacity-20" />
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
-                <Logo size="sm" className="w-6 h-6 filter brightness-0 invert" />
+              <div className="w-10 h-10 bg-primary-500 sketch-border-sm flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-xl">عربي مع إنجليزي</span>
+              <span className="font-bold text-xl font-cairo">عربي مع إنجليزي</span>
             </div>
             <div className="flex items-center gap-6 text-gray-400">
               <Link to="/terms" className="hover:text-white transition-colors">الشروط والأحكام</Link>
               <Link to="/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
             </div>
-            <p className="text-gray-500 text-sm">
-              © 2025 عربي مع إنجليزي. جميع الحقوق محفوظة.
-            </p>
+            <p className="text-gray-500 text-sm">© 2026 جميع الحقوق محفوظة</p>
           </div>
         </div>
       </footer>
