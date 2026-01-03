@@ -5,10 +5,13 @@ import {
   BookOpen, MessageCircle, Award, Zap, 
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
-  Clock, Shield, Headphones, Gift, Pencil, Heart
+  Clock, Shield, Headphones, Gift, Pencil, Heart,
+  Moon, Sun
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const Welcome: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -100,7 +103,8 @@ const Welcome: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal">
+    <div className={theme === 'dark' ? 'dark' : ''}>
+    <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
       <svg className="fixed inset-0 w-full h-full pointer-events-none opacity-20 z-0" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="sketch-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -110,18 +114,24 @@ const Welcome: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
       </svg>
 
-      <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 backdrop-blur-sm">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch">
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
-            <span className="font-bold text-base sm:text-xl text-sketch-ink font-cairo hidden xs:inline">عربي مع إنجليزي</span>
+            <span className="font-bold text-base sm:text-xl text-sketch-ink dark:text-white font-cairo hidden xs:inline">عربي مع إنجليزي</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={toggleTheme}
+              className="w-9 h-9 sm:w-10 sm:h-10 sketch-border-sm bg-white dark:bg-dark-800 flex items-center justify-center hover:shadow-sketch transition-all"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-gold-500" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink" />}
+            </button>
             <Link 
               to="/login" 
-              className="px-3 sm:px-5 py-2 sm:py-2.5 text-sketch-ink hover:text-primary-500 font-medium transition-colors hidden sm:block text-sm sm:text-base"
+              className="px-3 sm:px-5 py-2 sm:py-2.5 text-sketch-ink dark:text-white hover:text-primary-500 font-medium transition-colors hidden sm:block text-sm sm:text-base"
             >
               تسجيل الدخول
             </Link>
@@ -493,11 +503,13 @@ const Welcome: React.FC = () => {
             <div className="flex items-center gap-4 sm:gap-6 text-gray-400 text-sm sm:text-base">
               <Link to="/terms" className="hover:text-white transition-colors">الشروط والأحكام</Link>
               <Link to="/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
+              <Link to="/contact" className="hover:text-white transition-colors">تواصل معنا</Link>
             </div>
             <p className="text-gray-500 text-xs sm:text-sm">© 2026 جميع الحقوق محفوظة</p>
           </div>
         </div>
       </footer>
+    </div>
     </div>
   );
 };

@@ -271,9 +271,71 @@
   }
 
   .doodle-bg {
+    background-color: #fdfbf7;
     background-image: 
       url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q35 15, 30 25 T30 45' fill='none' stroke='%233498db' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E"),
       url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='15' fill='none' stroke='%23e74c3c' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  .dark .doodle-bg {
+    background-color: #1a1a2e;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q35 15, 30 25 T30 45' fill='none' stroke='%233498db' stroke-opacity='0.15' stroke-width='1'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='15' fill='none' stroke='%23e74c3c' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  .dark .sketch-card {
+    background: #1e293b;
+    border-color: #475569;
+    box-shadow: 4px 4px 0 #475569;
+  }
+
+  .dark .sketch-card:hover {
+    box-shadow: 6px 6px 0 #475569;
+  }
+
+  .dark .sketch-card-primary {
+    background: #1e3a5f;
+    border-color: #3498db;
+    box-shadow: 4px 4px 0 #3498db;
+  }
+
+  .dark .sketch-input {
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+  }
+
+  .dark .sketch-input:focus {
+    border-color: #3498db;
+    box-shadow: 3px 3px 0 #3498db;
+  }
+
+  .dark .sketch-input::placeholder {
+    color: #64748b;
+  }
+
+  .dark .option-sketch {
+    background: #1e293b;
+    border-color: #475569;
+  }
+
+  .dark .option-sketch:hover {
+    border-color: #3498db;
+    box-shadow: 3px 3px 0 #3498db;
+  }
+
+  .dark .option-sketch.selected {
+    background: #1e3a5f;
+    border-color: #3498db;
+  }
+
+  .dark .sketch-border, .dark .sketch-border-sm {
+    border-color: #475569;
+  }
+
+  .dark .sketch-highlight {
+    background: linear-gradient(180deg, transparent 60%, rgba(59, 130, 246, 0.3) 60%);
   }
 
   .btn-primary {
