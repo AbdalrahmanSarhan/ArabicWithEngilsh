@@ -13,15 +13,16 @@
     font-family: 'Tajawal', sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #fefdfb;
-    color: #1e293b;
+    background-color: #fdfbf7;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233498db' fill-opacity='0.03'%3E%3Ccircle cx='50' cy='50' r='1'/%3E%3C/g%3E%3C/svg%3E");
+    color: #2c3e50;
     direction: rtl;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   
   .dark body {
-    background-color: #0f172a;
+    background-color: #1a1a2e;
     color: #f1f5f9;
   }
   
@@ -35,108 +36,295 @@
 }
 
 @layer components {
+  .sketch-border {
+    border: 3px solid #2c3e50;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+
+  .sketch-border-sm {
+    border: 2px solid #2c3e50;
+    border-radius: 185px 12px 165px 12px / 12px 185px 12px 195px;
+  }
+
+  .sketch-border-primary {
+    border: 3px solid #3498db;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+
+  .sketch-border-accent {
+    border: 3px solid #e74c3c;
+    border-radius: 225px 20px 195px 20px / 20px 215px 15px 235px;
+  }
+
+  .sketch-card {
+    background: #ffffff;
+    border: 3px solid #2c3e50;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 4px 4px 0 #2c3e50;
+    transition: all 0.2s ease;
+  }
+
+  .sketch-card:hover {
+    box-shadow: 6px 6px 0 #2c3e50;
+    transform: translate(-2px, -2px);
+  }
+
+  .sketch-card-primary {
+    background: #ffffff;
+    border: 3px solid #3498db;
+    border-radius: 225px 20px 195px 18px / 18px 205px 20px 215px;
+    box-shadow: 4px 4px 0 #3498db;
+  }
+
+  .sketch-card-primary:hover {
+    box-shadow: 6px 6px 0 #3498db;
+    transform: translate(-2px, -2px);
+  }
+
+  .sketch-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    background: #3498db;
+    color: white;
+    border: 3px solid #2c3e50;
+    border-radius: 200px 20px 180px 15px / 15px 190px 20px 200px;
+    box-shadow: 3px 3px 0 #2c3e50;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .sketch-button:hover {
+    background: #2980b9;
+    box-shadow: 5px 5px 0 #2c3e50;
+    transform: translate(-2px, -2px);
+  }
+
+  .sketch-button:active {
+    box-shadow: 1px 1px 0 #2c3e50;
+    transform: translate(2px, 2px);
+  }
+
+  .sketch-button-secondary {
+    background: #ffffff;
+    color: #2c3e50;
+    border: 3px solid #2c3e50;
+    border-radius: 180px 25px 200px 20px / 20px 180px 25px 190px;
+    box-shadow: 3px 3px 0 #2c3e50;
+  }
+
+  .sketch-button-secondary:hover {
+    background: #f8f9fa;
+    box-shadow: 5px 5px 0 #2c3e50;
+    transform: translate(-2px, -2px);
+  }
+
+  .sketch-button-success {
+    background: #27ae60;
+    border-color: #1e8449;
+    box-shadow: 3px 3px 0 #1e8449;
+  }
+
+  .sketch-button-success:hover {
+    background: #229954;
+    box-shadow: 5px 5px 0 #1e8449;
+  }
+
+  .sketch-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border: 2px solid #2c3e50;
+    border-radius: 155px 12px 145px 10px / 10px 155px 12px 165px;
+    font-size: 1rem;
+    color: #2c3e50;
+    transition: all 0.2s ease;
+  }
+
+  .sketch-input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 3px 3px 0 #3498db;
+  }
+
+  .sketch-input::placeholder {
+    color: #95a5a6;
+  }
+
+  .option-sketch {
+    position: relative;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 2px solid #bdc3c7;
+    border-radius: 185px 18px 165px 15px / 15px 175px 18px 185px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option-sketch:hover {
+    border-color: #3498db;
+    box-shadow: 3px 3px 0 #3498db;
+    transform: translate(-1px, -1px);
+  }
+
+  .option-sketch.selected {
+    border: 3px solid #3498db;
+    background: #ebf5fb;
+    box-shadow: 4px 4px 0 #3498db;
+  }
+
+  .sketch-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: #f39c12;
+    color: white;
+    border: 2px solid #d68910;
+    border-radius: 120px 10px 100px 8px / 8px 110px 10px 120px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .sketch-badge-success {
+    background: #27ae60;
+    border-color: #1e8449;
+  }
+
+  .sketch-badge-danger {
+    background: #e74c3c;
+    border-color: #c0392b;
+  }
+
+  .step-sketch {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    background: #ecf0f1;
+    border: 3px solid #bdc3c7;
+    border-radius: 100px 15px 90px 10px / 10px 100px 15px 95px;
+    transition: all 0.2s ease;
+  }
+
+  .step-sketch.active {
+    background: #3498db;
+    color: white;
+    border-color: #2c3e50;
+    box-shadow: 3px 3px 0 #2c3e50;
+  }
+
+  .step-sketch.completed {
+    background: #27ae60;
+    color: white;
+    border-color: #1e8449;
+  }
+
+  .step-sketch.pending {
+    background: #ecf0f1;
+    color: #7f8c8d;
+    border-color: #bdc3c7;
+  }
+
+  .sketch-line {
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #bdc3c7 0px, #bdc3c7 5px, transparent 5px, transparent 8px);
+  }
+
+  .sketch-line.completed {
+    background: repeating-linear-gradient(90deg, #27ae60 0px, #27ae60 5px, transparent 5px, transparent 8px);
+  }
+
+  .sketch-underline {
+    position: relative;
+  }
+
+  .sketch-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    right: 0;
+    width: 100%;
+    height: 3px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10'%3E%3Cpath d='M0 5 Q50 0, 100 5 T200 5' fill='none' stroke='%233498db' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+    background-size: 100px 10px;
+  }
+
+  .sketch-highlight {
+    background: linear-gradient(180deg, transparent 60%, #f9e79f 60%);
+    padding: 0 4px;
+  }
+
+  .sketch-arrow {
+    position: relative;
+  }
+
+  .sketch-arrow::before {
+    content: '→';
+    font-size: 1.5rem;
+    color: #3498db;
+  }
+
+  .doodle-bg {
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q35 15, 30 25 T30 45' fill='none' stroke='%233498db' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='15' fill='none' stroke='%23e74c3c' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
   .btn-primary {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98];
+    @apply sketch-button;
   }
   
   .btn-secondary {
-    @apply bg-white hover:bg-gray-50 text-gray-900 px-6 py-3 rounded-xl font-medium transition-all duration-300 border-2 border-gray-200 hover:border-primary-300 hover:shadow-md;
+    @apply sketch-button-secondary;
   }
   
   .card {
-    @apply bg-white dark:bg-dark-800 rounded-2xl shadow-lg border border-gray-100 dark:border-dark-700 p-6 backdrop-blur-sm;
-  }
-  
-  .card-hover {
-    @apply transition-all duration-300 hover:shadow-xl hover:scale-[1.02] hover:border-primary-200;
-  }
-  
-  .glass {
-    @apply bg-white/80 dark:bg-dark-800/80 backdrop-blur-xl border border-white/20 dark:border-dark-600/20;
-  }
-  
-  .glass-dark {
-    @apply bg-dark-900/80 backdrop-blur-xl border border-white/10;
-  }
-
-  .gradient-text {
-    @apply bg-gradient-to-r from-primary-500 via-purple-500 to-accent-500 bg-clip-text text-transparent;
-  }
-
-  .gradient-border {
-    @apply relative before:absolute before:inset-0 before:rounded-2xl before:p-[2px] before:bg-gradient-to-r before:from-primary-500 before:via-purple-500 before:to-accent-500 before:-z-10;
-  }
-  
-  .sidebar-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-dark-200 hover:bg-primary-50 dark:hover:bg-dark-700 hover:text-primary-500 dark:hover:text-primary-400 transition-all duration-200 cursor-pointer;
-  }
-  
-  .sidebar-item.active {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 hover:text-white shadow-lg;
+    @apply sketch-card p-6;
   }
   
   .input-field {
-    @apply w-full px-4 py-3 border-2 border-gray-200 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-800 text-gray-900 dark:text-dark-100 focus:ring-4 focus:ring-primary-100 focus:border-primary-500 transition-all duration-200 placeholder:text-gray-400;
+    @apply sketch-input;
   }
 
-  .input-modern {
-    @apply w-full px-4 py-4 border-2 border-gray-100 dark:border-dark-700 rounded-2xl bg-gray-50/50 dark:bg-dark-800/50 text-gray-900 dark:text-white focus:ring-4 focus:ring-primary-100 dark:focus:ring-primary-900/30 focus:border-primary-400 focus:bg-white dark:focus:bg-dark-800 transition-all duration-300 placeholder:text-gray-400 text-base;
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-dark-700 hover:text-primary-500 dark:hover:text-primary-400 transition-all duration-200 cursor-pointer;
+    border-radius: 150px 10px 130px 8px / 8px 140px 10px 145px;
   }
-
-  .option-card {
-    @apply relative p-4 rounded-2xl border-2 transition-all duration-300 cursor-pointer hover:shadow-lg hover:scale-[1.02];
-  }
-
-  .option-card.selected {
-    @apply border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-glow;
-  }
-
-  .option-card:not(.selected) {
-    @apply border-gray-200 dark:border-dark-600 hover:border-primary-300 bg-white dark:bg-dark-800;
-  }
-
-  .step-indicator {
-    @apply w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300;
-  }
-
-  .step-indicator.active {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-glow;
-  }
-
-  .step-indicator.completed {
-    @apply bg-green-500 text-white;
-  }
-
-  .step-indicator.pending {
-    @apply bg-gray-200 dark:bg-dark-700 text-gray-500 dark:text-gray-400;
-  }
-
-  .floating-shapes {
-    @apply absolute inset-0 overflow-hidden pointer-events-none;
-  }
-
-  .floating-shape {
-    @apply absolute rounded-full opacity-20 blur-3xl animate-float;
+  
+  .sidebar-item.active {
+    @apply bg-primary-500 text-white;
+    border: 2px solid #2c3e50;
+    box-shadow: 3px 3px 0 #2c3e50;
   }
   
   .toggle-switch {
-    @apply relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer;
+    @apply relative inline-flex h-7 w-12 items-center cursor-pointer;
+    border: 2px solid #2c3e50;
+    border-radius: 100px 12px 90px 10px / 10px 95px 12px 100px;
   }
   
   .toggle-switch.active {
-    @apply bg-gradient-to-r from-primary-500 to-primary-600;
+    @apply bg-primary-500;
   }
   
   .toggle-switch.inactive {
-    @apply bg-gray-300 dark:bg-gray-600;
+    @apply bg-gray-200 dark:bg-gray-600;
   }
   
   .toggle-thumb {
-    @apply inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform;
+    @apply inline-block h-5 w-5 transform bg-white shadow-md transition-transform;
+    border: 2px solid #2c3e50;
+    border-radius: 80px 8px 70px 6px / 6px 75px 8px 80px;
   }
   
   .toggle-thumb.active {
-    @apply translate-x-6;
+    @apply translate-x-5;
   }
   
   .toggle-thumb.inactive {
@@ -144,7 +332,7 @@
   }
   
   .sidebar-scroll::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
   }
   
   .sidebar-scroll::-webkit-scrollbar-track {
@@ -152,26 +340,12 @@
   }
   
   .sidebar-scroll::-webkit-scrollbar-thumb {
-    background: rgba(156, 163, 175, 0.3);
-    border-radius: 2px;
+    background: #bdc3c7;
+    border-radius: 10px;
   }
   
   .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(156, 163, 175, 0.5);
-  }
-  
-  .dark .sidebar-scroll::-webkit-scrollbar-thumb {
-    background: rgba(75, 85, 99, 0.3);
-  }
-  
-  .dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(75, 85, 99, 0.5);
-  }
-
-  .shimmer {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    background-size: 200% 100%;
-    animation: shimmer 2s infinite;
+    background: #95a5a6;
   }
 }
 

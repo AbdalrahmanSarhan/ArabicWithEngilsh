@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield, Gift,
   Smartphone, Building, Wallet, Lock, ArrowLeft, Target,
-  Trophy, Globe, Rocket
+  Trophy, Globe, Rocket, Pencil, Heart
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -47,43 +47,43 @@ const Register: React.FC = () => {
   const totalSteps = getTotalSteps();
 
   const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'أبدأ من الصفر', icon: '🌱', color: 'from-emerald-400 to-green-500' },
-    { id: 'elementary', label: 'أساسي', desc: 'أعرف بعض الكلمات', icon: '📖', color: 'from-blue-400 to-cyan-500' },
-    { id: 'intermediate', label: 'متوسط', desc: 'أستطيع التحدث قليلاً', icon: '💬', color: 'from-purple-400 to-indigo-500' },
-    { id: 'advanced', label: 'متقدم', desc: 'أريد التحسين', icon: '🚀', color: 'from-orange-400 to-red-500' }
+    { id: 'beginner', label: 'مبتدئ', desc: 'أبدأ من الصفر', emoji: '🌱' },
+    { id: 'elementary', label: 'أساسي', desc: 'أعرف بعض الكلمات', emoji: '📖' },
+    { id: 'intermediate', label: 'متوسط', desc: 'أستطيع التحدث قليلاً', emoji: '💬' },
+    { id: 'advanced', label: 'متقدم', desc: 'أريد التحسين', emoji: '🚀' }
   ];
 
   const dreams = [
-    { id: 'career', label: 'التطور الوظيفي', icon: Briefcase, color: 'from-rose-500 to-pink-600', bg: 'bg-rose-50 dark:bg-rose-900/20' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', icon: GraduationCap, color: 'from-violet-500 to-purple-600', bg: 'bg-violet-50 dark:bg-violet-900/20' },
-    { id: 'personal', label: 'التطوير الشخصي', icon: Star, color: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-900/20' },
-    { id: 'travel', label: 'السفر والهجرة', icon: Plane, color: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-900/20' }
+    { id: 'career', label: 'التطور الوظيفي', icon: Briefcase, color: 'text-accent-500' },
+    { id: 'study_abroad', label: 'الدراسة بالخارج', icon: GraduationCap, color: 'text-secondary-500' },
+    { id: 'personal', label: 'التطوير الشخصي', icon: Star, color: 'text-gold-500' },
+    { id: 'travel', label: 'السفر والهجرة', icon: Plane, color: 'text-primary-500' }
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', icon: '🌅', gradient: 'from-amber-200 to-orange-300' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: '☀️', gradient: 'from-yellow-200 to-amber-300' },
-    { id: 'evening', label: 'مساءً', time: '4-8', icon: '🌆', gradient: 'from-orange-200 to-rose-300' },
-    { id: 'night', label: 'ليلاً', time: '8-12', icon: '🌙', gradient: 'from-indigo-200 to-purple-300' }
+    { id: 'morning', label: 'صباحاً', time: '8-12', emoji: '🌅' },
+    { id: 'afternoon', label: 'ظهراً', time: '12-4', emoji: '☀️' },
+    { id: 'evening', label: 'مساءً', time: '4-8', emoji: '🌆' },
+    { id: 'night', label: 'ليلاً', time: '8-12', emoji: '🌙' }
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, color: 'text-emerald-500' },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, color: 'text-blue-500' },
-    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, color: 'text-purple-500' },
-    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, color: 'text-amber-500' },
-    { id: 'general', label: 'عامة', icon: Globe, popular: false, color: 'text-sky-500' }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false },
+    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false },
+    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false },
+    { id: 'general', label: 'عامة', icon: Globe, popular: false }
   ];
 
   const trainerOptions = [
-    { id: 'now', label: 'أريد البدء الآن', desc: 'ابدأ رحلتك فوراً', icon: Rocket, color: 'from-emerald-500 to-teal-600' },
-    { id: 'wait', label: 'أفضل الانتظار', desc: 'أعلمني عند الإطلاق', icon: Clock, color: 'from-slate-500 to-gray-600' }
+    { id: 'now', label: 'أريد البدء الآن', desc: 'ابدأ رحلتك فوراً', icon: Rocket },
+    { id: 'wait', label: 'أفضل الانتظار', desc: 'أعلمني عند الإطلاق', icon: Clock }
   ];
 
   const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 150, sessions: 12, friendsRequired: 0, icon: User, color: 'from-blue-500 to-cyan-600' },
-    { id: 'duo', name: 'ثنائي', basePrice: 125, sessions: 12, friendsRequired: 1, popular: true, icon: Users, color: 'from-purple-500 to-pink-600' },
-    { id: 'group', name: 'جماعي', basePrice: 100, sessions: 12, friendsRequired: 4, icon: Users, color: 'from-amber-500 to-orange-600' }
+    { id: 'individual', name: 'فردي', basePrice: 150, sessions: 12, friendsRequired: 0, icon: User },
+    { id: 'duo', name: 'ثنائي', basePrice: 125, sessions: 12, friendsRequired: 1, popular: true, icon: Users },
+    { id: 'group', name: 'جماعي', basePrice: 100, sessions: 12, friendsRequired: 4, icon: Users }
   ];
 
   const durations = [
@@ -93,10 +93,10 @@ const Register: React.FC = () => {
   ];
 
   const paymentMethods = [
-    { id: 'card', label: 'بطاقة ائتمان', desc: 'Visa, Mastercard', icon: CreditCard, color: 'from-blue-500 to-indigo-600' },
-    { id: 'wallet', label: 'محفظة إلكترونية', desc: 'Orange, Zain', icon: Smartphone, color: 'from-orange-500 to-red-600' },
-    { id: 'bank', label: 'تحويل بنكي', desc: 'حوالة مباشرة', icon: Building, color: 'from-slate-500 to-gray-600' },
-    { id: 'cash', label: 'نقداً', desc: 'عند الحضور', icon: Wallet, color: 'from-emerald-500 to-green-600' }
+    { id: 'card', label: 'بطاقة ائتمان', desc: 'Visa, Mastercard', icon: CreditCard },
+    { id: 'wallet', label: 'محفظة إلكترونية', desc: 'Orange, Zain', icon: Smartphone },
+    { id: 'bank', label: 'تحويل بنكي', desc: 'حوالة مباشرة', icon: Building },
+    { id: 'cash', label: 'نقداً', desc: 'عند الحضور', icon: Wallet }
   ];
 
   const coupons: { [key: string]: number } = { 'EARLY50': 50, 'WELCOME20': 20, 'FRIEND15': 15, 'START10': 10 };
@@ -166,28 +166,26 @@ const Register: React.FC = () => {
   };
 
   const slideVariants = {
-    enter: { x: 100, opacity: 0 },
+    enter: { x: 50, opacity: 0 },
     center: { x: 0, opacity: 1 },
-    exit: { x: -100, opacity: 0 }
+    exit: { x: -50, opacity: 0 }
   };
 
   const StepProgress = () => (
-    <div className="flex items-center justify-center gap-2 mb-8">
+    <div className="flex items-center justify-center gap-1 mb-8">
       {Array.from({ length: totalSteps }).map((_, i) => (
         <React.Fragment key={i}>
           <motion.div
-            initial={{ scale: 0.8 }}
+            initial={{ scale: 0.9 }}
             animate={{ scale: i + 1 === currentStep ? 1.1 : 1 }}
-            className={`step-indicator ${
+            className={`step-sketch ${
               i + 1 < currentStep ? 'completed' : i + 1 === currentStep ? 'active' : 'pending'
             }`}
           >
             {i + 1 < currentStep ? <Check className="w-5 h-5" /> : i + 1}
           </motion.div>
           {i < totalSteps - 1 && (
-            <div className={`w-8 h-1 rounded-full transition-all duration-500 ${
-              i + 1 < currentStep ? 'bg-green-500' : 'bg-gray-200 dark:bg-dark-700'
-            }`} />
+            <div className={`w-6 sm:w-10 sketch-line ${i + 1 < currentStep ? 'completed' : ''}`} />
           )}
         </React.Fragment>
       ))}
@@ -198,61 +196,56 @@ const Register: React.FC = () => {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-gradient-to-br from-primary-500 via-primary-600 to-purple-600 rounded-3xl p-6 text-white shadow-glow-lg"
+      className="sketch-card-primary p-6"
     >
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-          <Sparkles className="w-6 h-6" />
+        <div className="w-12 h-12 bg-primary-100 sketch-border-sm border-primary-500 flex items-center justify-center">
+          <Pencil className="w-6 h-6 text-primary-600" />
         </div>
         <div>
-          <h3 className="font-bold text-lg">ملخص طلبك</h3>
-          <p className="text-white/70 text-sm">مراجعة اختياراتك</p>
+          <h3 className="font-bold text-lg text-sketch-ink">ملخص طلبك</h3>
+          <p className="text-sketch-pencil text-sm">مراجعة اختياراتك</p>
         </div>
       </div>
 
       <div className="space-y-3 mb-6">
         {formData.level && (
-          <div className="flex items-center justify-between py-2 border-b border-white/10">
-            <span className="text-white/70 text-sm">المستوى</span>
-            <span className="font-medium">{levels.find(l => l.id === formData.level)?.label}</span>
+          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
+            <span className="text-sketch-pencil text-sm">المستوى</span>
+            <span className="font-bold text-sketch-ink">{levels.find(l => l.id === formData.level)?.label}</span>
           </div>
         )}
         {formData.courseType && (
-          <div className="flex items-center justify-between py-2 border-b border-white/10">
-            <span className="text-white/70 text-sm">الكورس</span>
-            <span className="font-medium">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
+            <span className="text-sketch-pencil text-sm">الكورس</span>
+            <span className="font-bold text-sketch-ink">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
           </div>
         )}
         {formData.selectedPlan && (
-          <div className="flex items-center justify-between py-2 border-b border-white/10">
-            <span className="text-white/70 text-sm">الباقة</span>
-            <span className="font-medium">{plans.find(p => p.id === formData.selectedPlan)?.name}</span>
+          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
+            <span className="text-sketch-pencil text-sm">الباقة</span>
+            <span className="font-bold text-sketch-ink">{plans.find(p => p.id === formData.selectedPlan)?.name}</span>
           </div>
         )}
         {formData.packageDuration && (
-          <div className="flex items-center justify-between py-2 border-b border-white/10">
-            <span className="text-white/70 text-sm">المدة</span>
-            <span className="font-medium">{durations.find(d => d.id === formData.packageDuration)?.label}</span>
+          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
+            <span className="text-sketch-pencil text-sm">المدة</span>
+            <span className="font-bold text-sketch-ink">{durations.find(d => d.id === formData.packageDuration)?.label}</span>
           </div>
         )}
       </div>
 
       {(formData.selectedPlan && formData.packageDuration) && (
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-white/80">الإجمالي</span>
-            <div className="text-left">
-              <span className="text-3xl font-bold">{calculatePrice()}</span>
-              <span className="text-lg mr-1">د.أ</span>
-            </div>
-          </div>
+        <div className="bg-success-50 sketch-border-sm border-success-500 p-4 text-center">
+          <span className="text-sketch-pencil text-sm">الإجمالي</span>
+          <div className="text-3xl font-bold text-success-600">{calculatePrice()} <span className="text-lg">د.أ</span></div>
         </div>
       )}
 
       <div className="mt-6 space-y-2">
         {['ضمان استرداد 100%', 'دعم على مدار الساعة', 'مواد تعليمية مجانية'].map((item, i) => (
-          <div key={i} className="flex items-center gap-2 text-sm text-white/80">
-            <CheckCircle className="w-4 h-4 text-green-300" />
+          <div key={i} className="flex items-center gap-2 text-sm text-sketch-pencil">
+            <CheckCircle className="w-4 h-4 text-success-500" />
             <span>{item}</span>
           </div>
         ))}
@@ -261,55 +254,58 @@ const Register: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-cream-50 dark:bg-dark-950 relative overflow-hidden" dir="rtl">
-      <div className="floating-shapes">
-        <div className="floating-shape w-96 h-96 bg-primary-400 top-0 right-0 translate-x-1/2 -translate-y-1/2" />
-        <div className="floating-shape w-80 h-80 bg-purple-400 bottom-0 left-0 -translate-x-1/2 translate-y-1/2" style={{ animationDelay: '2s' }} />
-        <div className="floating-shape w-64 h-64 bg-amber-400 top-1/2 left-1/4" style={{ animationDelay: '4s' }} />
-      </div>
+    <div className="min-h-screen doodle-bg relative" dir="rtl">
+      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="sketch-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.3"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
+      </svg>
 
       <div className="relative z-10 container mx-auto px-4 py-8 min-h-screen flex flex-col">
         <header className="flex items-center justify-between mb-8">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-glow transition-all">
-              <BookOpen className="w-6 h-6 text-white" />
+            <div className="w-14 h-14 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch group-hover:shadow-sketch-lg transition-all">
+              <BookOpen className="w-7 h-7 text-white" />
             </div>
             <div className="hidden sm:block">
-              <h1 className="font-cairo font-bold text-xl text-gray-900 dark:text-white">عربي مع إنجليزي</h1>
-              <p className="text-xs text-gray-500 dark:text-gray-400">منصة تعلم اللغة الإنجليزية</p>
+              <h1 className="font-cairo font-bold text-xl text-sketch-ink">عربي مع إنجليزي</h1>
+              <p className="text-xs text-sketch-pencil">منصة تعلم اللغة الإنجليزية</p>
             </div>
           </Link>
-          <Link to="/login" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-primary-500 transition-colors">
-            <span className="text-sm font-medium">لديك حساب؟</span>
+          <Link to="/login" className="sketch-button-secondary text-sm py-2 px-4">
+            <span>لديك حساب؟</span>
             <ArrowLeft className="w-4 h-4" />
           </Link>
         </header>
 
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center py-4">
           <div className="w-full max-w-6xl grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="glass rounded-3xl p-6 lg:p-10 shadow-xl"
+                className="sketch-card p-6 lg:p-10"
               >
                 <div className="text-center mb-6">
                   <motion.h2 
                     key={currentStep}
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="font-cairo text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2"
+                    className="font-cairo text-2xl lg:text-3xl font-bold text-sketch-ink mb-2"
                   >
-                    {currentStep === 1 && 'أخبرنا عن نفسك'}
-                    {currentStep === 2 && 'تفضيلات الدراسة'}
-                    {currentStep === 3 && formData.trainerPreference === 'now' && 'عرض خاص لك!'}
-                    {currentStep === 3 && formData.trainerPreference === 'wait' && 'بياناتك الشخصية'}
-                    {currentStep === 4 && formData.trainerPreference === 'now' && 'اختر باقتك'}
-                    {currentStep === 4 && formData.trainerPreference === 'wait' && 'تأكيد التسجيل'}
-                    {currentStep === 5 && 'كوبون الخصم'}
-                    {currentStep === 6 && 'الدفع والتأكيد'}
+                    {currentStep === 1 && '✏️ أخبرنا عن نفسك'}
+                    {currentStep === 2 && '📚 تفضيلات الدراسة'}
+                    {currentStep === 3 && formData.trainerPreference === 'now' && '🎁 عرض خاص لك!'}
+                    {currentStep === 3 && formData.trainerPreference === 'wait' && '📝 بياناتك الشخصية'}
+                    {currentStep === 4 && formData.trainerPreference === 'now' && '📦 اختر باقتك'}
+                    {currentStep === 4 && formData.trainerPreference === 'wait' && '✅ تأكيد التسجيل'}
+                    {currentStep === 5 && '🏷️ كوبون الخصم'}
+                    {currentStep === 6 && '💳 الدفع والتأكيد'}
                   </motion.h2>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">
+                  <p className="text-sketch-pencil text-sm">
                     الخطوة {currentStep} من {totalSteps}
                   </p>
                 </div>
@@ -318,28 +314,28 @@ const Register: React.FC = () => {
 
                 <AnimatePresence mode="wait">
                   {currentStep === 1 && (
-                    <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-8">
+                    <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-8">
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">ما هو مستواك الحالي؟</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4 flex items-center gap-2">
+                          <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
+                        </label>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                           {levels.map((level, i) => (
                             <motion.button
                               key={level.id}
-                              initial={{ opacity: 0, y: 20 }}
+                              initial={{ opacity: 0, y: 15 }}
                               animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: i * 0.1 }}
+                              transition={{ delay: i * 0.08 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, level: level.id }))}
-                              className={`option-card text-center p-5 ${formData.level === level.id ? 'selected' : ''}`}
+                              className={`option-sketch text-center p-4 ${formData.level === level.id ? 'selected' : ''}`}
                             >
-                              <div className={`w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${level.color} flex items-center justify-center text-3xl shadow-lg`}>
-                                {level.icon}
-                              </div>
-                              <h4 className="font-bold text-gray-900 dark:text-white">{level.label}</h4>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{level.desc}</p>
+                              <div className="text-4xl mb-2">{level.emoji}</div>
+                              <h4 className="font-bold text-sketch-ink">{level.label}</h4>
+                              <p className="text-xs text-sketch-pencil mt-1">{level.desc}</p>
                               {formData.level === level.id && (
-                                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
-                                  <Check className="w-4 h-4 text-white" />
+                                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
+                                  <CheckCircle className="w-6 h-6 text-primary-500" />
                                 </motion.div>
                               )}
                             </motion.button>
@@ -348,22 +344,24 @@ const Register: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">ما هو هدفك من التعلم؟</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">ما هو هدفك من التعلم؟</span>
+                        </label>
                         <div className="grid grid-cols-2 gap-4">
                           {dreams.map((dream, i) => (
                             <motion.button
                               key={dream.id}
-                              initial={{ opacity: 0, x: -20 }}
+                              initial={{ opacity: 0, x: -15 }}
                               animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.1 }}
+                              transition={{ delay: i * 0.08 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, dream: dream.id }))}
-                              className={`option-card flex items-center gap-4 p-4 ${formData.dream === dream.id ? 'selected' : ''}`}
+                              className={`option-sketch flex items-center gap-4 p-4 ${formData.dream === dream.id ? 'selected' : ''}`}
                             >
-                              <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${dream.color} flex items-center justify-center shadow-lg flex-shrink-0`}>
-                                <dream.icon className="w-7 h-7 text-white" />
+                              <div className={`w-12 h-12 bg-white sketch-border-sm flex items-center justify-center ${dream.color}`}>
+                                <dream.icon className="w-6 h-6" />
                               </div>
-                              <span className="font-bold text-gray-900 dark:text-white text-right">{dream.label}</span>
+                              <span className="font-bold text-sketch-ink text-right">{dream.label}</span>
                               {formData.dream === dream.id && (
                                 <CheckCircle className="w-6 h-6 text-primary-500 mr-auto" />
                               )}
@@ -373,12 +371,12 @@ const Register: React.FC = () => {
                       </div>
 
                       <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                        whileHover={{ x: -3, y: -3 }}
+                        whileTap={{ x: 2, y: 2 }}
                         type="button"
                         onClick={nextStep}
                         disabled={!canProceedStep1}
-                        className="w-full btn-primary py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        className="w-full sketch-button py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <span className="flex items-center justify-center gap-2">
                           التالي
@@ -389,93 +387,91 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 2 && (
-                    <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-8">
+                    <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-8">
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">الوقت المفضل للدراسة</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">الوقت المفضل للدراسة</span>
+                        </label>
                         <div className="grid grid-cols-4 gap-3">
                           {studyTimes.map((time, i) => (
                             <motion.button
                               key={time.id}
                               initial={{ opacity: 0, scale: 0.9 }}
                               animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: i * 0.1 }}
+                              transition={{ delay: i * 0.08 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, studyTime: time.id }))}
-                              className={`option-card text-center p-4 ${formData.studyTime === time.id ? 'selected' : ''}`}
+                              className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
                             >
-                              <div className={`w-12 h-12 mx-auto mb-2 rounded-xl bg-gradient-to-br ${time.gradient} flex items-center justify-center text-2xl`}>
-                                {time.icon}
-                              </div>
-                              <p className="font-bold text-sm text-gray-900 dark:text-white">{time.label}</p>
-                              <p className="text-xs text-gray-500">{time.time}</p>
+                              <div className="text-2xl mb-1">{time.emoji}</div>
+                              <p className="font-bold text-sm text-sketch-ink">{time.label}</p>
+                              <p className="text-xs text-sketch-pencil">{time.time}</p>
                             </motion.button>
                           ))}
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">نوع الكورس</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">نوع الكورس</span>
+                        </label>
                         <div className="flex flex-wrap gap-3">
                           {courseTypes.map((course, i) => (
                             <motion.button
                               key={course.id}
                               initial={{ opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: i * 0.08 }}
+                              transition={{ delay: i * 0.06 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                              className={`relative flex items-center gap-3 px-5 py-3 rounded-2xl border-2 transition-all ${
-                                formData.courseType === course.id
-                                  ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-glow'
-                                  : 'border-gray-200 dark:border-dark-600 hover:border-primary-300 bg-white dark:bg-dark-800'
-                              }`}
+                              className={`relative option-sketch flex items-center gap-2 px-4 py-3 ${formData.courseType === course.id ? 'selected' : ''}`}
                             >
                               {course.popular && (
-                                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg">
-                                  الأكثر
-                                </span>
+                                <span className="absolute -top-2 -right-2 sketch-badge text-[10px]">الأكثر</span>
                               )}
-                              <course.icon className={`w-5 h-5 ${course.color}`} />
-                              <span className="font-medium text-gray-900 dark:text-white">{course.label}</span>
+                              <course.icon className="w-5 h-5 text-primary-500" />
+                              <span className="font-medium text-sketch-ink">{course.label}</span>
                             </motion.button>
                           ))}
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">متى تريد البدء؟</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">متى تريد البدء؟</span>
+                        </label>
                         <div className="grid grid-cols-2 gap-4">
                           {trainerOptions.map((option, i) => (
                             <motion.button
                               key={option.id}
-                              initial={{ opacity: 0, x: i === 0 ? -20 : 20 }}
+                              initial={{ opacity: 0, x: i === 0 ? -15 : 15 }}
                               animate={{ opacity: 1, x: 0 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, trainerPreference: option.id }))}
-                              className={`option-card p-6 text-center ${formData.trainerPreference === option.id ? 'selected' : ''}`}
+                              className={`option-sketch p-6 text-center ${formData.trainerPreference === option.id ? 'selected' : ''}`}
                             >
-                              <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br ${option.color} flex items-center justify-center shadow-lg`}>
-                                <option.icon className="w-8 h-8 text-white" />
+                              <div className={`w-16 h-16 mx-auto mb-4 sketch-border-sm flex items-center justify-center ${option.id === 'now' ? 'bg-success-100 border-success-500' : 'bg-gray-100 border-gray-400'}`}>
+                                <option.icon className={`w-8 h-8 ${option.id === 'now' ? 'text-success-600' : 'text-gray-600'}`} />
                               </div>
-                              <h4 className="font-bold text-lg text-gray-900 dark:text-white">{option.label}</h4>
-                              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{option.desc}</p>
+                              <h4 className="font-bold text-lg text-sketch-ink">{option.label}</h4>
+                              <p className="text-sm text-sketch-pencil mt-1">{option.desc}</p>
                             </motion.button>
                           ))}
                         </div>
                       </div>
 
                       <div className="flex gap-4">
-                        <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                        <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" />
                           السابق
                         </button>
                         <motion.button
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                          whileHover={{ x: -3, y: -3 }}
+                          whileTap={{ x: 2, y: 2 }}
                           type="button"
                           onClick={nextStep}
                           disabled={!canProceedStep2}
-                          className="flex-1 btn-primary py-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex-1 sketch-button py-4 disabled:opacity-50"
                         >
                           <span className="flex items-center justify-center gap-2">
                             التالي
@@ -487,77 +483,75 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 3 && formData.trainerPreference === 'now' && (
-                    <motion.div key="step3-offer" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
-                      <div className={`relative overflow-hidden rounded-3xl border-2 transition-all ${
-                        formData.wantsAssessment ? 'border-primary-500 shadow-glow-lg' : 'border-gray-200 dark:border-dark-600'
-                      }`}>
-                        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-primary-500 via-purple-500 to-pink-500" />
-                        <div className="p-6 lg:p-8">
-                          <div className="flex items-start gap-4 mb-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-                              <Gift className="w-8 h-8 text-white" />
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-bold text-xl text-gray-900 dark:text-white">جلسة التقييم المتخصصة</h3>
-                                <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">خصم 80%</span>
-                              </div>
-                              <p className="text-gray-500 dark:text-gray-400">45 دقيقة مع مدرب محترف</p>
-                            </div>
-                            <div className="text-left">
-                              <p className="text-sm text-gray-400 line-through">25 د.أ</p>
-                              <p className="text-3xl font-bold text-primary-500">5 <span className="text-lg">د.أ</span></p>
-                            </div>
+                    <motion.div key="step3-offer" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
+                      <div className={`sketch-card p-6 lg:p-8 ${formData.wantsAssessment ? 'border-primary-500 shadow-sketch-primary' : ''}`}>
+                        <div className="flex items-start gap-4 mb-6">
+                          <div className="w-16 h-16 bg-gold-100 sketch-border-sm border-gold-500 flex items-center justify-center">
+                            <Gift className="w-8 h-8 text-gold-600" />
                           </div>
-
-                          <div className="grid grid-cols-2 gap-3 mb-6">
-                            {['تحديد مستواك الحقيقي (CEFR)', 'خطة دراسة مخصصة لك', 'تقرير مفصل عن نقاط القوة', 'خصم 5 د.أ من أول باقة'].map((item, i) => (
-                              <div key={i} className="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 p-3 rounded-xl">
-                                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                                <span className="text-sm text-gray-700 dark:text-gray-300">{item}</span>
-                              </div>
-                            ))}
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-bold text-xl text-sketch-ink">جلسة التقييم المتخصصة</h3>
+                              <span className="sketch-badge-danger">خصم 80%</span>
+                            </div>
+                            <p className="text-sketch-pencil">45 دقيقة مع مدرب محترف</p>
                           </div>
+                          <div className="text-left">
+                            <p className="text-sm text-sketch-pencil line-through">25 د.أ</p>
+                            <p className="text-3xl font-bold text-primary-500">5 <span className="text-lg">د.أ</span></p>
+                          </div>
+                        </div>
 
-                          <div className="flex gap-3">
-                            <motion.button
-                              whileHover={{ scale: 1.02 }}
-                              whileTap={{ scale: 0.98 }}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: true }))}
-                              className={`flex-1 py-4 rounded-2xl font-bold text-lg transition-all ${
-                                formData.wantsAssessment
-                                  ? 'bg-gradient-to-r from-primary-500 to-purple-600 text-white shadow-glow'
-                                  : 'bg-gray-100 dark:bg-dark-700 text-gray-700 dark:text-gray-300'
-                              }`}
-                            >
+                        <div className="grid grid-cols-2 gap-3 mb-6">
+                          {['تحديد مستواك الحقيقي', 'خطة دراسة مخصصة', 'تقرير مفصل', 'خصم 5 د.أ من أول باقة'].map((item, i) => (
+                            <div key={i} className="flex items-center gap-2 bg-success-50 sketch-border-sm border-success-300 p-3">
+                              <CheckCircle className="w-5 h-5 text-success-500 flex-shrink-0" />
+                              <span className="text-sm text-sketch-ink">{item}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex gap-3">
+                          <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: true }))}
+                            className={`flex-1 py-4 font-bold text-lg transition-all sketch-border ${
+                              formData.wantsAssessment
+                                ? 'bg-primary-500 text-white border-sketch-ink shadow-sketch'
+                                : 'bg-white text-sketch-ink'
+                            }`}
+                          >
+                            <span className="flex items-center justify-center gap-2">
+                              <Heart className="w-5 h-5" />
                               نعم، أريد التقييم
-                            </motion.button>
-                            <button
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: false }))}
-                              className={`flex-1 py-4 rounded-2xl font-bold text-lg transition-all ${
-                                !formData.wantsAssessment
-                                  ? 'bg-gray-600 text-white'
-                                  : 'bg-gray-100 dark:bg-dark-700 text-gray-500'
-                              }`}
-                            >
-                              تخطي
-                            </button>
-                          </div>
+                            </span>
+                          </motion.button>
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: false }))}
+                            className={`flex-1 py-4 font-bold text-lg transition-all sketch-border ${
+                              !formData.wantsAssessment
+                                ? 'bg-gray-500 text-white'
+                                : 'bg-white text-sketch-pencil'
+                            }`}
+                          >
+                            تخطي
+                          </button>
+                        </div>
 
-                          <div className="mt-4 flex items-center justify-center gap-2 text-green-600 dark:text-green-400">
-                            <Shield className="w-4 h-4" />
-                            <span className="text-sm font-medium">ضمان استرداد كامل المبلغ إذا لم تستفد</span>
-                          </div>
+                        <div className="mt-4 flex items-center justify-center gap-2 text-success-600">
+                          <Shield className="w-4 h-4" />
+                          <span className="text-sm font-medium">ضمان استرداد كامل المبلغ</span>
                         </div>
                       </div>
 
                       <div className="flex gap-4">
-                        <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                        <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={nextStep} className="flex-1 btn-primary py-4">
+                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} className="flex-1 sketch-button py-4">
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
@@ -565,26 +559,26 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 3 && formData.trainerPreference === 'wait' && (
-                    <motion.div key="step3-wait" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
+                    <motion.div key="step3-wait" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
                       <div className="grid gap-4">
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">الاسم الكامل</label>
-                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className="input-modern" placeholder="أدخل اسمك الكامل" />
+                          <label className="block text-sm font-bold text-sketch-ink mb-2">الاسم الكامل</label>
+                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className="sketch-input" placeholder="أدخل اسمك الكامل" />
                         </div>
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">البريد الإلكتروني</label>
-                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className="input-modern" placeholder="example@email.com" dir="ltr" />
+                          <label className="block text-sm font-bold text-sketch-ink mb-2">البريد الإلكتروني</label>
+                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className="sketch-input" placeholder="example@email.com" dir="ltr" />
                         </div>
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">رقم الهاتف</label>
-                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className="input-modern" placeholder="07X XXX XXXX" dir="ltr" />
+                          <label className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
+                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className="sketch-input" placeholder="07X XXX XXXX" dir="ltr" />
                         </div>
                       </div>
                       <div className="flex gap-4">
-                        <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                        <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={nextStep} disabled={!canProceedStep3Wait} className="flex-1 btn-primary py-4 disabled:opacity-50">
+                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} disabled={!canProceedStep3Wait} className="flex-1 sketch-button py-4 disabled:opacity-50">
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
@@ -592,51 +586,51 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 4 && formData.trainerPreference === 'now' && (
-                    <motion.div key="step4-plan" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
+                    <motion.div key="step4-plan" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">اختر الباقة المناسبة</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">اختر الباقة المناسبة</span>
+                        </label>
                         <div className="grid grid-cols-3 gap-4">
                           {plans.map((plan, i) => (
                             <motion.button
                               key={plan.id}
-                              initial={{ opacity: 0, y: 20 }}
+                              initial={{ opacity: 0, y: 15 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: i * 0.1 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, selectedPlan: plan.id, friends: [] }))}
-                              className={`relative option-card p-5 text-center ${formData.selectedPlan === plan.id ? 'selected' : ''}`}
+                              className={`relative option-sketch p-5 text-center ${formData.selectedPlan === plan.id ? 'selected' : ''}`}
                             >
                               {plan.popular && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
-                                  الأفضل قيمة
-                                </div>
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 sketch-badge">الأفضل</div>
                               )}
-                              <div className={`w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${plan.color} flex items-center justify-center shadow-lg`}>
-                                <plan.icon className="w-7 h-7 text-white" />
+                              <div className="w-14 h-14 mx-auto mb-3 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center">
+                                <plan.icon className="w-7 h-7 text-primary-600" />
                               </div>
-                              <h4 className="font-bold text-lg text-gray-900 dark:text-white">{plan.name}</h4>
+                              <h4 className="font-bold text-lg text-sketch-ink">{plan.name}</h4>
                               <p className="text-2xl font-bold text-primary-500 my-2">{plan.basePrice} <span className="text-sm">د.أ</span></p>
-                              <p className="text-xs text-gray-500">{plan.sessions} جلسة / شهر</p>
+                              <p className="text-xs text-sketch-pencil">{plan.sessions} جلسة / شهر</p>
                             </motion.button>
                           ))}
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">مدة الاشتراك</label>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4">
+                          <span className="sketch-highlight">مدة الاشتراك</span>
+                        </label>
                         <div className="grid grid-cols-3 gap-4">
                           {durations.map((dur) => (
                             <button
                               key={dur.id}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                              className={`option-card p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''}`}
+                              className={`option-sketch p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''}`}
                             >
-                              <p className="font-bold text-lg text-gray-900 dark:text-white">{dur.label}</p>
+                              <p className="font-bold text-lg text-sketch-ink">{dur.label}</p>
                               {dur.discount > 0 && (
-                                <span className="inline-block mt-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-xs font-bold px-2 py-0.5 rounded-full">
-                                  وفر {dur.discount}%
-                                </span>
+                                <span className="inline-block mt-1 sketch-badge-success text-xs">وفر {dur.discount}%</span>
                               )}
                             </button>
                           ))}
@@ -644,20 +638,20 @@ const Register: React.FC = () => {
                       </div>
 
                       {formData.selectedPlan && formData.selectedPlan !== 'individual' && (
-                        <div className="bg-gray-50 dark:bg-dark-800 rounded-2xl p-5">
+                        <div className="sketch-card p-5">
                           <div className="flex items-center justify-between mb-4">
-                            <h4 className="font-bold text-gray-900 dark:text-white">أضف {plans.find(p => p.id === formData.selectedPlan)?.friendsRequired} صديق</h4>
+                            <h4 className="font-bold text-sketch-ink">أضف {plans.find(p => p.id === formData.selectedPlan)?.friendsRequired} صديق</h4>
                             {formData.friends.length < (plans.find(p => p.id === formData.selectedPlan)?.friendsRequired || 0) && (
-                              <button type="button" onClick={addFriend} className="flex items-center gap-1 text-primary-500 font-medium">
+                              <button type="button" onClick={addFriend} className="flex items-center gap-1 text-primary-500 font-medium sketch-button-secondary py-1 px-3 text-sm">
                                 <Plus className="w-4 h-4" /> إضافة
                               </button>
                             )}
                           </div>
                           {formData.friends.map((friend, index) => (
                             <div key={index} className="flex gap-3 mb-3">
-                              <input type="text" value={friend.name} onChange={(e) => updateFriend(index, 'name', e.target.value)} placeholder="الاسم" className="flex-1 input-modern" />
-                              <input type="tel" value={friend.phone} onChange={(e) => updateFriend(index, 'phone', e.target.value)} placeholder="الهاتف" className="flex-1 input-modern" dir="ltr" />
-                              <button type="button" onClick={() => removeFriend(index)} className="p-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl">
+                              <input type="text" value={friend.name} onChange={(e) => updateFriend(index, 'name', e.target.value)} placeholder="الاسم" className="flex-1 sketch-input" />
+                              <input type="tel" value={friend.phone} onChange={(e) => updateFriend(index, 'phone', e.target.value)} placeholder="الهاتف" className="flex-1 sketch-input" dir="ltr" />
+                              <button type="button" onClick={() => removeFriend(index)} className="p-3 text-accent-500 hover:bg-accent-50 sketch-border-sm border-accent-300">
                                 <Trash2 className="w-5 h-5" />
                               </button>
                             </div>
@@ -666,10 +660,10 @@ const Register: React.FC = () => {
                       )}
 
                       <div className="flex gap-4">
-                        <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                        <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={nextStep} disabled={!canProceedStep4 || !checkFriendsValid()} className="flex-1 btn-primary py-4 disabled:opacity-50">
+                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} disabled={!canProceedStep4 || !checkFriendsValid()} className="flex-1 sketch-button py-4 disabled:opacity-50">
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
@@ -677,36 +671,36 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 4 && formData.trainerPreference === 'wait' && (
-                    <motion.div key="step4-wait-confirm" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }}>
+                    <motion.div key="step4-wait-confirm" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
                       <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-2xl p-6">
-                          <h4 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                            <Sparkles className="w-5 h-5 text-purple-500" />
+                        <div className="sketch-card p-6 bg-secondary-50 border-secondary-300">
+                          <h4 className="font-bold text-sketch-ink mb-4 flex items-center gap-2">
+                            <Sparkles className="w-5 h-5 text-secondary-500" />
                             مزاياك الحصرية
                           </h4>
                           <div className="grid grid-cols-2 gap-3">
                             {['خصم 50% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم مجانية', 'الوصول المبكر للميزات'].map((item, i) => (
-                              <div key={i} className="flex items-center gap-2 bg-white dark:bg-dark-800 p-3 rounded-xl">
-                                <CheckCircle className="w-5 h-5 text-green-500" />
-                                <span className="text-sm text-gray-700 dark:text-gray-300">{item}</span>
+                              <div key={i} className="flex items-center gap-2 bg-white sketch-border-sm p-3">
+                                <CheckCircle className="w-5 h-5 text-success-500" />
+                                <span className="text-sm text-sketch-ink">{item}</span>
                               </div>
                             ))}
                           </div>
                         </div>
 
-                        <label className="flex items-start gap-3 cursor-pointer p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors">
-                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-primary-500 mt-0.5" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">
-                            أوافق على <Link to="/terms" className="text-primary-500 underline">الشروط والأحكام</Link> وسياسة الخصوصية
+                        <label className="flex items-start gap-3 cursor-pointer p-4 sketch-card hover:shadow-sketch-lg transition-all">
+                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
+                          <span className="text-sm text-sketch-ink">
+                            أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط والأحكام</Link>
                           </span>
                         </label>
 
                         <div className="flex gap-4">
-                          <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                          <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                             <ChevronRight className="w-5 h-5" /> السابق
                           </button>
-                          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={!acceptTerms || isLoading} className="flex-1 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold py-4 rounded-xl shadow-lg disabled:opacity-50">
-                            {isLoading ? <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
+                          <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="submit" disabled={!acceptTerms || isLoading} className="flex-1 sketch-button-success py-4 font-bold disabled:opacity-50">
+                            {isLoading ? <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
                               <span className="flex items-center justify-center gap-2">تأكيد التسجيل <Sparkles className="w-5 h-5" /></span>
                             )}
                           </motion.button>
@@ -716,15 +710,15 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 5 && formData.trainerPreference === 'now' && (
-                    <motion.div key="step5-coupon" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }} className="space-y-6">
-                      <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl p-6">
+                    <motion.div key="step5-coupon" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
+                      <div className="sketch-card p-6 bg-gold-50 border-gold-400">
                         <div className="flex items-center gap-3 mb-4">
-                          <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center">
-                            <Percent className="w-6 h-6 text-white" />
+                          <div className="w-12 h-12 bg-gold-100 sketch-border-sm border-gold-500 flex items-center justify-center">
+                            <Percent className="w-6 h-6 text-gold-600" />
                           </div>
                           <div>
-                            <h4 className="font-bold text-gray-900 dark:text-white">هل لديك كوبون خصم؟</h4>
-                            <p className="text-sm text-gray-500">أدخله للحصول على خصم إضافي</p>
+                            <h4 className="font-bold text-sketch-ink">هل لديك كوبون خصم؟</h4>
+                            <p className="text-sm text-sketch-pencil">أدخله للحصول على خصم إضافي</p>
                           </div>
                         </div>
 
@@ -735,30 +729,30 @@ const Register: React.FC = () => {
                               value={formData.couponCode}
                               onChange={(e) => setFormData(prev => ({ ...prev, couponCode: e.target.value }))}
                               placeholder="أدخل كود الخصم"
-                              className="flex-1 input-modern"
+                              className="flex-1 sketch-input"
                               dir="ltr"
                             />
-                            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-8 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-gray-300 disabled:to-gray-400 text-white font-bold rounded-xl">
+                            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-8 sketch-button bg-gold-500 border-gold-700 disabled:opacity-50">
                               تطبيق
                             </motion.button>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between bg-green-100 dark:bg-green-900/30 p-4 rounded-xl">
+                          <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-4">
                             <div className="flex items-center gap-3">
-                              <CheckCircle className="w-8 h-8 text-green-500" />
+                              <CheckCircle className="w-8 h-8 text-success-500" />
                               <div>
-                                <p className="font-bold text-green-700 dark:text-green-400">{formData.couponCode}</p>
-                                <p className="text-sm text-green-600">خصم {formData.couponDiscount}% تم تطبيقه</p>
+                                <p className="font-bold text-success-700">{formData.couponCode}</p>
+                                <p className="text-sm text-success-600">خصم {formData.couponDiscount}% تم تطبيقه</p>
                               </div>
                             </div>
-                            <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0 }))} className="text-red-500 hover:text-red-600 p-2">
+                            <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0 }))} className="text-accent-500 hover:text-accent-600 p-2">
                               <Trash2 className="w-5 h-5" />
                             </button>
                           </div>
                         )}
                       </div>
 
-                      <div className="bg-gradient-to-r from-primary-500 to-purple-600 rounded-2xl p-6 text-white">
+                      <div className="sketch-card bg-primary-500 text-white p-6 border-sketch-ink">
                         <div className="flex items-center justify-between">
                           <span className="text-white/80">المبلغ الإجمالي</span>
                           <div>
@@ -769,10 +763,10 @@ const Register: React.FC = () => {
                       </div>
 
                       <div className="flex gap-4">
-                        <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                        <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={nextStep} className="flex-1 btn-primary py-4">
+                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} className="flex-1 sketch-button py-4">
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
@@ -780,30 +774,32 @@ const Register: React.FC = () => {
                   )}
 
                   {currentStep === 6 && formData.trainerPreference === 'now' && (
-                    <motion.div key="step6-payment" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.3 }}>
+                    <motion.div key="step6-payment" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
                       <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid md:grid-cols-2 gap-4">
-                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="input-modern md:col-span-2" />
-                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="input-modern" dir="ltr" />
-                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="رقم الهاتف" className="input-modern" dir="ltr" />
+                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="sketch-input md:col-span-2" />
+                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="sketch-input" dir="ltr" />
+                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="رقم الهاتف" className="sketch-input" dir="ltr" />
                         </div>
 
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">طريقة الدفع</label>
+                          <label className="block text-sm font-bold text-sketch-ink mb-4">
+                            <span className="sketch-highlight">طريقة الدفع</span>
+                          </label>
                           <div className="grid grid-cols-2 gap-3">
                             {paymentMethods.map((method) => (
                               <button
                                 key={method.id}
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}
-                                className={`option-card flex items-center gap-3 p-4 ${formData.paymentMethod === method.id ? 'selected' : ''}`}
+                                className={`option-sketch flex items-center gap-3 p-4 ${formData.paymentMethod === method.id ? 'selected' : ''}`}
                               >
-                                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${method.color} flex items-center justify-center flex-shrink-0`}>
-                                  <method.icon className="w-5 h-5 text-white" />
+                                <div className="w-10 h-10 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
+                                  <method.icon className="w-5 h-5 text-primary-600" />
                                 </div>
                                 <div className="text-right">
-                                  <p className="font-bold text-sm text-gray-900 dark:text-white">{method.label}</p>
-                                  <p className="text-xs text-gray-500">{method.desc}</p>
+                                  <p className="font-bold text-sm text-sketch-ink">{method.label}</p>
+                                  <p className="text-xs text-sketch-pencil">{method.desc}</p>
                                 </div>
                               </button>
                             ))}
@@ -811,23 +807,23 @@ const Register: React.FC = () => {
                         </div>
 
                         {formData.paymentMethod === 'card' && (
-                          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="bg-gray-50 dark:bg-dark-800 rounded-2xl p-5 space-y-4">
-                            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="sketch-card p-5 space-y-4">
+                            <div className="flex items-center gap-2 text-sm text-sketch-pencil">
                               <Lock className="w-4 h-4" />
                               <span>بياناتك محمية ومشفرة بالكامل</span>
                             </div>
-                            <input type="text" value={formData.cardNumber} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 16); setFormData(prev => ({ ...prev, cardNumber: v.replace(/(\d{4})/g, '$1 ').trim() })); }} placeholder="رقم البطاقة" className="input-modern" dir="ltr" />
+                            <input type="text" value={formData.cardNumber} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 16); setFormData(prev => ({ ...prev, cardNumber: v.replace(/(\d{4})/g, '$1 ').trim() })); }} placeholder="رقم البطاقة" className="sketch-input" dir="ltr" />
                             <div className="grid grid-cols-2 gap-3">
-                              <input type="text" value={formData.cardExpiry} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2); setFormData(prev => ({ ...prev, cardExpiry: v })); }} placeholder="MM/YY" className="input-modern" dir="ltr" />
-                              <input type="text" value={formData.cardCvv} onChange={(e) => setFormData(prev => ({ ...prev, cardCvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))} placeholder="CVV" className="input-modern" dir="ltr" />
+                              <input type="text" value={formData.cardExpiry} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2); setFormData(prev => ({ ...prev, cardExpiry: v })); }} placeholder="MM/YY" className="sketch-input" dir="ltr" />
+                              <input type="text" value={formData.cardCvv} onChange={(e) => setFormData(prev => ({ ...prev, cardCvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))} placeholder="CVV" className="sketch-input" dir="ltr" />
                             </div>
-                            <input type="text" value={formData.cardName} onChange={(e) => setFormData(prev => ({ ...prev, cardName: e.target.value }))} placeholder="الاسم على البطاقة" className="input-modern" dir="ltr" />
+                            <input type="text" value={formData.cardName} onChange={(e) => setFormData(prev => ({ ...prev, cardName: e.target.value }))} placeholder="الاسم على البطاقة" className="sketch-input" dir="ltr" />
                           </motion.div>
                         )}
 
                         {formData.paymentMethod === 'wallet' && (
-                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-orange-50 dark:bg-orange-900/20 rounded-2xl p-5">
-                            <p className="text-orange-700 dark:text-orange-300 flex items-center gap-2">
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sketch-card p-5 bg-gold-50 border-gold-300">
+                            <p className="text-gold-700 flex items-center gap-2">
                               <Smartphone className="w-5 h-5" />
                               سيتم إرسال رابط الدفع عبر WhatsApp
                             </p>
@@ -835,33 +831,33 @@ const Register: React.FC = () => {
                         )}
 
                         {formData.paymentMethod === 'bank' && (
-                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-5 space-y-2">
-                            <p className="font-bold text-blue-700 dark:text-blue-300">تفاصيل الحوالة:</p>
-                            <p className="text-blue-600 dark:text-blue-400 text-sm">البنك: Arab Bank</p>
-                            <p className="text-blue-600 dark:text-blue-400 text-sm font-mono">IBAN: JO94 ARAB 1060 0000 1234 5678 90</p>
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sketch-card p-5 bg-primary-50 border-primary-300 space-y-2">
+                            <p className="font-bold text-primary-700">تفاصيل الحوالة:</p>
+                            <p className="text-primary-600 text-sm">البنك: Arab Bank</p>
+                            <p className="text-primary-600 text-sm font-mono">IBAN: JO94 ARAB 1060 0000 1234 5678 90</p>
                           </motion.div>
                         )}
 
-                        <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-5 text-white">
+                        <div className="sketch-card bg-success-500 text-white p-5 border-success-700">
                           <div className="flex items-center justify-between">
                             <span>المبلغ المطلوب</span>
                             <span className="text-3xl font-bold">{calculatePrice()} د.أ</span>
                           </div>
                         </div>
 
-                        <label className="flex items-start gap-3 cursor-pointer p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-dark-800 transition-colors">
-                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-primary-500 mt-0.5" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">
-                            أوافق على <Link to="/terms" className="text-primary-500 underline">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline">سياسة الخصوصية</Link>
+                        <label className="flex items-start gap-3 cursor-pointer p-4 sketch-card hover:shadow-sketch-lg transition-all">
+                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
+                          <span className="text-sm text-sketch-ink">
+                            أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline font-bold">سياسة الخصوصية</Link>
                           </span>
                         </label>
 
                         <div className="flex gap-4">
-                          <button type="button" onClick={prevStep} className="flex-1 btn-secondary py-4 flex items-center justify-center gap-2">
+                          <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                             <ChevronRight className="w-5 h-5" /> السابق
                           </button>
-                          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" disabled={!canProceedStep6 || isLoading} className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg disabled:opacity-50">
-                            {isLoading ? <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
+                          <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="submit" disabled={!canProceedStep6 || isLoading} className="flex-1 sketch-button-success py-4 font-bold disabled:opacity-50">
+                            {isLoading ? <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
                               <span className="flex items-center justify-center gap-2">
                                 {formData.paymentMethod === 'card' ? 'ادفع الآن' : 'تأكيد التسجيل'}
                                 <Lock className="w-5 h-5" />
@@ -883,20 +879,20 @@ const Register: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="mt-6 bg-white dark:bg-dark-800 rounded-2xl p-5 shadow-lg"
+                className="mt-6 sketch-card p-5"
               >
                 <div className="flex items-center gap-2 mb-4">
-                  <Star className="w-5 h-5 text-amber-500" />
-                  <h4 className="font-bold text-gray-900 dark:text-white">ماذا يقول طلابنا</h4>
+                  <Star className="w-5 h-5 text-gold-500" />
+                  <h4 className="font-bold text-sketch-ink">ماذا يقول طلابنا</h4>
                 </div>
                 <div className="space-y-4">
                   {[
                     { text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!', name: 'سارة، الأردن' },
                     { text: 'اجتزت IELTS بدرجة 7.5', name: 'أحمد، مصر' }
                   ].map((review, i) => (
-                    <div key={i} className="bg-gray-50 dark:bg-dark-700 rounded-xl p-4">
-                      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">"{review.text}"</p>
-                      <p className="text-xs text-gray-500">- {review.name}</p>
+                    <div key={i} className="bg-gray-50 sketch-border-sm p-4">
+                      <p className="text-sm text-sketch-ink mb-2">"{review.text}"</p>
+                      <p className="text-xs text-sketch-pencil">- {review.name}</p>
                     </div>
                   ))}
                 </div>
