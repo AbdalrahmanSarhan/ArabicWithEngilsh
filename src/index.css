@@ -354,3 +354,71 @@
     text-wrap: balance;
   }
 }
+
+/* Mobile & Tablet Responsive Styles */
+@media (max-width: 640px) {
+  .sketch-card {
+    padding: 1rem;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 #2c3e50;
+  }
+  
+  .sketch-button {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 #2c3e50;
+  }
+  
+  .sketch-button:hover {
+    box-shadow: 3px 3px 0 #2c3e50;
+  }
+  
+  .sketch-input {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    border-width: 2px;
+  }
+  
+  .step-sketch {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+    border-width: 2px;
+  }
+  
+  .sketch-line {
+    height: 2px;
+  }
+  
+  .option-sketch {
+    padding: 0.875rem;
+    border-width: 2px;
+  }
+  
+  .sketch-badge {
+    font-size: 0.625rem;
+    padding: 0.2rem 0.5rem;
+  }
+  
+  .sketch-border, .sketch-card-primary {
+    border-width: 2px;
+    box-shadow: 3px 3px 0 currentColor;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .sketch-card {
+    padding: 1.25rem;
+  }
+  
+  .sketch-button {
+    padding: 0.75rem 1.5rem;
+  }
+  
+  .step-sketch {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.875rem;
+  }
+}
