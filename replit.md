@@ -18,7 +18,25 @@ Preferred communication style: Simple, everyday language.
   - **Paper-like background**: Cream colored with subtle dot pattern
   - **Unified color palette**: Primary blue (#3498db), Success green (#27ae60), Gold (#f39c12), Accent red (#e74c3c)
   - **Sketch CSS classes**: .sketch-card, .sketch-button, .sketch-border, .option-sketch
-  - **Applied to**: Welcome page (home), Register page
+  - **Applied to**: Welcome, Register, Terms, Privacy, Contact pages
+
+- **Dark Mode Implementation**: Full dark mode support with theme toggle:
+  - **Theme toggle button**: Added to all public pages (Welcome, Register, Terms, Privacy, Contact)
+  - **CSS dark mode classes**: .dark .doodle-bg, .dark .sketch-card, .dark .sketch-input, .dark .option-sketch
+  - **Proper DOM structure**: Dark class on parent wrapper for CSS selector targeting
+  - **Color scheme**: Dark backgrounds (#1a1a2e, #1e293b), adjusted borders (#475569)
+
+- **New Contact Page**: Contact information and form:
+  - **Contact form**: Name, email, phone, subject dropdown, message textarea
+  - **Contact info**: Phone, WhatsApp, email, address
+  - **Working hours**: Saturday-Thursday 9AM-9PM, Friday 2PM-8PM
+  - **FAQ section**: Common questions about booking, payment, refunds
+
+- **Updated Terms & Conditions Page**: 8 comprehensive sections:
+  - Acceptance, Services, User Account, Payments, IP Rights, Conduct Rules, Termination, Contact
+
+- **Updated Privacy Policy Page**: 8 comprehensive sections:
+  - Data Collection, Usage, Sharing, Security, User Rights, Cookies, Retention, Updates
 
 - **Streamlined Registration System**: Optimized wizard with reduced steps:
   - **6-Step Flow for "Now" Path**: Profile & Goals → Preferences → Assessment Offer → Package & Duration → Discount → Payment & Confirmation
