@@ -97,10 +97,10 @@ const Register: React.FC = () => {
   ];
 
   const paymentMethods = [
-    { id: 'card', label: 'بطاقة ائتمان', desc: 'Visa, Mastercard', icon: CreditCard },
-    { id: 'wallet', label: 'محفظة إلكترونية', desc: 'Orange, Zain', icon: Smartphone },
-    { id: 'bank', label: 'تحويل بنكي', desc: 'حوالة مباشرة', icon: Building },
-    { id: 'cash', label: 'نقداً', desc: 'عند الحضور', icon: Wallet }
+    { id: 'cliq', label: 'CliQ', desc: 'تحويل فوري وآمن', icon: Smartphone, recommended: true },
+    { id: 'wallet', label: 'محفظة إلكترونية', desc: 'زين كاش، أورانج', icon: Wallet, recommended: false },
+    { id: 'card', label: 'بطاقة ائتمان', desc: 'Visa, Mastercard', icon: CreditCard, recommended: false },
+    { id: 'bank', label: 'تحويل بنكي', desc: 'Western Union', icon: Building, recommended: false }
   ];
 
   const coupons: { [key: string]: number } = { 'EARLY50': 50, 'WELCOME20': 20, 'FRIEND15': 15, 'START10': 10 };
@@ -1051,10 +1051,13 @@ const Register: React.FC = () => {
                                 key={method.id}
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}
-                                className={`option-sketch flex items-center gap-3 p-4 ${formData.paymentMethod === method.id ? 'selected' : ''}`}
+                                className={`relative option-sketch flex items-center gap-3 p-4 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
                               >
-                                <div className="w-10 h-10 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
-                                  <method.icon className="w-5 h-5 text-primary-600" />
+                                {method.recommended && (
+                                  <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
+                                )}
+                                <div className={`w-10 h-10 sketch-border-sm flex items-center justify-center flex-shrink-0 ${method.recommended ? 'bg-success-100 border-success-400' : 'bg-primary-100 border-primary-300'}`}>
+                                  <method.icon className={`w-5 h-5 ${method.recommended ? 'text-success-600' : 'text-primary-600'}`} />
                                 </div>
                                 <div className="text-right">
                                   <p className="font-bold text-sm text-sketch-ink">{method.label}</p>
@@ -1065,8 +1068,55 @@ const Register: React.FC = () => {
                           </div>
                         </div>
 
+                        {formData.paymentMethod === 'cliq' && (
+                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 bg-success-50 border-success-400 space-y-4">
+                            <div className="flex items-center gap-2 text-success-700 font-bold">
+                              <CheckCircle className="w-5 h-5" />
+                              <span>الدفع عبر CliQ - سريع وآمن</span>
+                            </div>
+                            <div className="bg-white sketch-border-sm p-4 space-y-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-sketch-pencil text-sm">الاسم المستعار (Alias)</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-lg text-primary-600 font-mono tracking-wide">ARWITHEN</span>
+                                  <button type="button" onClick={() => navigator.clipboard.writeText('ARWITHEN')} className="text-primary-500 hover:text-primary-700 p-1">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="border-t border-gray-200 pt-3">
+                                <p className="text-xs text-sketch-pencil">المبلغ المطلوب تحويله:</p>
+                                <p className="text-2xl font-bold text-success-600">{calculatePrice()} د.أ</p>
+                              </div>
+                            </div>
+                            <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3">
+                              <p className="text-gold-700 text-sm flex items-start gap-2">
+                                <Gift className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                                <span>بعد التحويل، أرسل صورة الإيصال عبر WhatsApp للتأكيد الفوري</span>
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {formData.paymentMethod === 'wallet' && (
+                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 bg-gold-50 border-gold-300 space-y-3">
+                            <div className="flex items-center gap-2 text-gold-700 font-bold">
+                              <Wallet className="w-5 h-5" />
+                              <span>الدفع عبر المحفظة الإلكترونية</span>
+                            </div>
+                            <div className="bg-white sketch-border-sm p-4 space-y-2">
+                              <p className="text-sm text-sketch-pencil">المحافظ المتاحة:</p>
+                              <div className="flex gap-3">
+                                <span className="bg-orange-100 text-orange-700 px-3 py-1 sketch-border-sm border-orange-300 text-sm font-bold">زين كاش</span>
+                                <span className="bg-orange-100 text-orange-700 px-3 py-1 sketch-border-sm border-orange-300 text-sm font-bold">أورانج موني</span>
+                              </div>
+                            </div>
+                            <p className="text-gold-600 text-sm">سيتم إرسال تفاصيل الدفع عبر WhatsApp فور التسجيل</p>
+                          </motion.div>
+                        )}
+
                         {formData.paymentMethod === 'card' && (
-                          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="sketch-card p-5 space-y-4">
+                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 space-y-4">
                             <div className="flex items-center gap-2 text-sm text-sketch-pencil">
                               <Lock className="w-4 h-4" />
                               <span>بياناتك محمية ومشفرة بالكامل</span>
@@ -1080,20 +1130,19 @@ const Register: React.FC = () => {
                           </motion.div>
                         )}
 
-                        {formData.paymentMethod === 'wallet' && (
-                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sketch-card p-5 bg-gold-50 border-gold-300">
-                            <p className="text-gold-700 flex items-center gap-2">
-                              <Smartphone className="w-5 h-5" />
-                              سيتم إرسال رابط الدفع عبر WhatsApp
-                            </p>
-                          </motion.div>
-                        )}
-
                         {formData.paymentMethod === 'bank' && (
-                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sketch-card p-5 bg-primary-50 border-primary-300 space-y-2">
-                            <p className="font-bold text-primary-700">تفاصيل الحوالة:</p>
-                            <p className="text-primary-600 text-sm">البنك: Arab Bank</p>
-                            <p className="text-primary-600 text-sm font-mono">IBAN: JO94 ARAB 1060 0000 1234 5678 90</p>
+                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 bg-primary-50 border-primary-300 space-y-3">
+                            <div className="flex items-center gap-2 text-primary-700 font-bold">
+                              <Building className="w-5 h-5" />
+                              <span>التحويل البنكي - Western Union</span>
+                            </div>
+                            <div className="bg-white sketch-border-sm p-4">
+                              <p className="text-sm text-sketch-pencil mb-2">تواصل معنا للحصول على تفاصيل الحوالة:</p>
+                              <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-success-500 text-white px-4 py-2 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors">
+                                <MessageCircle className="w-4 h-4" />
+                                <span>تواصل عبر WhatsApp</span>
+                              </a>
+                            </div>
                           </motion.div>
                         )}
 
