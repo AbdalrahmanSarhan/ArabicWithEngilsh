@@ -193,6 +193,16 @@
     border-color: #1e8449;
   }
 
+  .sketch-badge-gold {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    border: 2px solid #d68910;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 30% 70% 70% 30% / 60% 40% 60% 40%;
+    font-weight: bold;
+    box-shadow: 2px 2px 0 #b7950b;
+  }
+
   .sketch-badge-danger {
     background: #e74c3c;
     border-color: #c0392b;

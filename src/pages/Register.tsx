@@ -259,52 +259,35 @@ const Register: React.FC = () => {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="sketch-card p-6 bg-gradient-to-br from-secondary-50 to-primary-50 border-secondary-400"
+      className="sketch-card p-6 bg-gradient-to-br from-gold-50 to-secondary-50 border-gold-400"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 bg-secondary-100 sketch-border-sm border-secondary-500 flex items-center justify-center">
-          <Sparkles className="w-6 h-6 text-secondary-600" />
-        </div>
-        <div>
-          <h3 className="font-bold text-lg text-sketch-ink">عضوية VIP المبكرة</h3>
-          <p className="text-secondary-600 text-sm font-medium">مزايا حصرية لك!</p>
-        </div>
+      <div className="text-center mb-5">
+        <span className="inline-block sketch-badge-gold text-xs mb-3">عرض حصري للمسجلين المبكرين</span>
+        <h3 className="font-bold text-xl text-sketch-ink mb-1">اكسب العضوية المميزة مجاناً! 🎁</h3>
+        <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
-      <div className="space-y-4 mb-6">
-        <div className="bg-white sketch-border-sm border-gold-400 p-4 text-center">
-          <div className="text-4xl font-bold text-gold-500 mb-1">50%</div>
-          <p className="text-sm text-sketch-ink font-medium">خصم عند الإطلاق</p>
-          <p className="text-xs text-sketch-pencil">وفّر حتى 75 د.أ!</p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { icon: Crown, label: 'أولوية الحجز', desc: 'اختر مدربك أولاً' },
-            { icon: Gift, label: 'هدايا مجانية', desc: 'كتب + تطبيق' },
-            { icon: Zap, label: 'وصول مبكر', desc: 'قبل الجميع' },
-            { icon: Heart, label: 'دعم خاص', desc: 'مدير حساب VIP' }
-          ].map((item, i) => (
-            <div key={i} className="bg-white sketch-border-sm p-3 text-center">
-              <item.icon className="w-6 h-6 mx-auto mb-2 text-secondary-500" />
-              <p className="text-xs font-bold text-sketch-ink">{item.label}</p>
-              <p className="text-[10px] text-sketch-pencil">{item.desc}</p>
+      <div className="space-y-3 mb-5">
+        {[
+          { icon: Crown, text: 'عضوية مميزة مجانية لمدة سنة كاملة' },
+          { icon: Percent, text: 'خصومات حصرية تصل إلى 50% على الباقات' },
+          { icon: Star, text: 'أولوية الحجز مع أفضل المدربين' },
+          { icon: MessageCircle, text: 'جلسة تعارف مجانية مع المدرب' },
+          { icon: Sparkles, text: 'شارة "رائد" المميزة على ملفك الشخصي' },
+          { icon: Shield, text: 'دعم فني أولوي على مدار الساعة' }
+        ].map((item, i) => (
+          <div key={i} className="flex items-center gap-3 bg-white sketch-border-sm p-3">
+            <div className="w-8 h-8 bg-gold-100 sketch-border-sm border-gold-400 flex items-center justify-center flex-shrink-0">
+              <item.icon className="w-4 h-4 text-gold-600" />
             </div>
-          ))}
-        </div>
+            <span className="text-sm text-sketch-ink font-medium">{item.text}</span>
+          </div>
+        ))}
       </div>
 
-      <div className="bg-accent-50 sketch-border-sm border-accent-400 p-4 text-center">
-        <div className="flex items-center justify-center gap-2 text-accent-600 mb-2">
-          <Clock className="w-5 h-5" />
-          <span className="font-bold">العرض ينتهي قريباً!</span>
-        </div>
-        <p className="text-xs text-sketch-pencil">سجّل الآن واحجز مكانك في قائمة الانتظار VIP</p>
-      </div>
-
-      <div className="mt-4 flex items-center justify-center gap-2 text-sm text-success-600">
-        <Shield className="w-4 h-4" />
-        <span>بدون أي التزام - مجاني 100%</span>
+      <div className="bg-success-50 sketch-border-sm border-success-400 p-4 text-center">
+        <p className="text-success-700 font-bold text-sm">احصل على العضوية المميزة الآن</p>
+        <p className="text-xs text-success-600 mt-1">بدون أي التزام - مجاني 100%</p>
       </div>
     </motion.div>
   );
@@ -972,7 +955,7 @@ const Register: React.FC = () => {
             </div>
 
             <div className="hidden lg:block">
-              {formData.trainerPreference === 'wait' ? <EarlyBirdCard /> : <SummaryCard />}
+              {(formData.selectedPlan || formData.wantsAssessment) && formData.trainerPreference === 'now' ? <SummaryCard /> : <EarlyBirdCard />}
 
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
