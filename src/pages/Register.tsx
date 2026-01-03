@@ -49,49 +49,49 @@ const Register: React.FC = () => {
   const totalSteps = getTotalSteps();
 
   const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'أبدأ من الصفر', emoji: '🌱' },
-    { id: 'elementary', label: 'أساسي', desc: 'أعرف بعض الكلمات', emoji: '📖' },
-    { id: 'intermediate', label: 'متوسط', desc: 'أستطيع التحدث قليلاً', emoji: '💬' },
-    { id: 'advanced', label: 'متقدم', desc: 'أريد التحسين', emoji: '🚀' }
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', emoji: '🌱', students: '+2,500 طالب' },
+    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', emoji: '📖', students: '+1,800 طالب' },
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', emoji: '💬', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', emoji: '🚀', students: '+600 طالب' }
   ];
 
   const dreams = [
-    { id: 'career', label: 'التطور الوظيفي', icon: Briefcase, color: 'text-accent-500' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', icon: GraduationCap, color: 'text-secondary-500' },
-    { id: 'personal', label: 'التطوير الشخصي', icon: Star, color: 'text-gold-500' },
-    { id: 'travel', label: 'السفر والهجرة', icon: Plane, color: 'text-primary-500' }
+    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', icon: Briefcase, color: 'text-accent-500', stat: '73% حصلوا على ترقية' },
+    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-secondary-500', stat: '156 قبول جامعي' },
+    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-gold-500', stat: '94% راضون تماماً' },
+    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-primary-500', stat: '89 تأشيرة ناجحة' }
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', emoji: '🌅' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', emoji: '☀️' },
-    { id: 'evening', label: 'مساءً', time: '4-8', emoji: '🌆' },
-    { id: 'night', label: 'ليلاً', time: '8-12', emoji: '🌙' }
+    { id: 'morning', label: 'صباحاً', time: '8-12', emoji: '🌅', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', time: '12-4', emoji: '☀️', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', time: '4-8', emoji: '🌆', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', time: '8-12', emoji: '🌙', slots: '3 مواعيد فقط!' }
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false },
-    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false },
-    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false },
-    { id: 'general', label: 'عامة', icon: Globe, popular: false }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً' },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%' },
+    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة' },
+    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين' },
+    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل' }
   ];
 
   const trainerOptions = [
-    { id: 'now', label: 'أريد البدء الآن', desc: 'ابدأ رحلتك فوراً', icon: Rocket },
-    { id: 'wait', label: 'أفضل الانتظار', desc: 'أعلمني عند الإطلاق', icon: Clock }
+    { id: 'now', label: 'ابدأ فوراً!', desc: 'احجز مقعدك الآن - 7 مقاعد متبقية', icon: Rocket, urgency: true },
+    { id: 'wait', label: 'سجل اهتمامك', desc: 'احصل على خصم 50% عند الإطلاق', icon: Clock, urgency: false }
   ];
 
   const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 150, sessions: 12, friendsRequired: 0, icon: User },
-    { id: 'duo', name: 'ثنائي', basePrice: 125, sessions: 12, friendsRequired: 1, popular: true, icon: Users },
-    { id: 'group', name: 'جماعي', basePrice: 100, sessions: 12, friendsRequired: 4, icon: Users }
+    { id: 'individual', name: 'فردي', basePrice: 150, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+    { id: 'duo', name: 'ثنائي', basePrice: 125, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 25 },
+    { id: 'group', name: 'جماعي', basePrice: 100, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 50 }
   ];
 
   const durations = [
-    { id: '1', label: 'شهر', months: 1, discount: 0 },
-    { id: '2', label: 'شهرين', months: 2, discount: 5 },
-    { id: '3', label: '3 أشهر', months: 3, discount: 10 }
+    { id: '1', label: 'شهر', months: 1, discount: 0, tag: 'للتجربة' },
+    { id: '2', label: 'شهرين', months: 2, discount: 5, tag: 'الأكثر شيوعاً' },
+    { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'أفضل قيمة!' }
   ];
 
   const paymentMethods = [
@@ -308,17 +308,24 @@ const Register: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
                   >
-                    {currentStep === 1 && '✏️ أخبرنا عن نفسك'}
-                    {currentStep === 2 && '📚 تفضيلات الدراسة'}
-                    {currentStep === 3 && formData.trainerPreference === 'now' && '🎁 عرض خاص لك!'}
-                    {currentStep === 3 && formData.trainerPreference === 'wait' && '📝 بياناتك الشخصية'}
-                    {currentStep === 4 && formData.trainerPreference === 'now' && '📦 اختر باقتك'}
-                    {currentStep === 4 && formData.trainerPreference === 'wait' && '✅ تأكيد التسجيل'}
-                    {currentStep === 5 && '🏷️ كوبون الخصم'}
-                    {currentStep === 6 && '💳 الدفع والتأكيد'}
+                    {currentStep === 1 && '🎯 رحلتك تبدأ هنا!'}
+                    {currentStep === 2 && '⏰ نحجز لك أفضل وقت'}
+                    {currentStep === 3 && formData.trainerPreference === 'now' && '🎁 هدية حصرية لك!'}
+                    {currentStep === 3 && formData.trainerPreference === 'wait' && '🌟 انضم لقائمة الانتظار VIP'}
+                    {currentStep === 4 && formData.trainerPreference === 'now' && '💎 اختر استثمارك في نفسك'}
+                    {currentStep === 4 && formData.trainerPreference === 'wait' && '🎉 تهانينا! أنت على القائمة'}
+                    {currentStep === 5 && '🔥 خصم إضافي؟ لماذا لا!'}
+                    {currentStep === 6 && '🚀 خطوة واحدة للانطلاق!'}
                   </motion.h2>
                   <p className="text-sketch-pencil text-xs sm:text-sm">
-                    الخطوة {currentStep} من {totalSteps}
+                    {currentStep === 1 && 'دقيقة واحدة فقط لنفهم احتياجاتك'}
+                    {currentStep === 2 && 'المواعيد تنفد بسرعة!'}
+                    {currentStep === 3 && formData.trainerPreference === 'now' && 'عرض ينتهي خلال 24 ساعة'}
+                    {currentStep === 3 && formData.trainerPreference === 'wait' && 'احصل على مزايا حصرية'}
+                    {currentStep === 4 && formData.trainerPreference === 'now' && 'استثمار صغير = نتائج كبيرة'}
+                    {currentStep === 4 && formData.trainerPreference === 'wait' && 'سنتواصل معك قريباً'}
+                    {currentStep === 5 && 'هل لديك كود خصم؟'}
+                    {currentStep === 6 && 'دفع آمن 100% + ضمان استرداد'}
                   </p>
                 </div>
 
@@ -330,6 +337,7 @@ const Register: React.FC = () => {
                       <div>
                         <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4 flex items-center gap-2">
                           <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
+                          <span className="text-[10px] sm:text-xs font-normal text-success-600 bg-success-50 px-2 py-0.5 sketch-border-sm border-success-300">لا توجد إجابة خاطئة!</span>
                         </label>
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                           {levels.map((level, i) => (
@@ -345,6 +353,7 @@ const Register: React.FC = () => {
                               <div className="text-2xl sm:text-4xl mb-1 sm:mb-2">{level.emoji}</div>
                               <h4 className="font-bold text-sketch-ink text-xs sm:text-base">{level.label}</h4>
                               <p className="text-[10px] sm:text-xs text-sketch-pencil mt-0.5 sm:mt-1 hidden xs:block">{level.desc}</p>
+                              <p className="text-[9px] sm:text-[10px] text-primary-500 font-medium mt-1 hidden sm:block">{level.students}</p>
                               {formData.level === level.id && (
                                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1 sm:top-2 sm:left-2">
                                   <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6 text-primary-500" />
@@ -357,7 +366,7 @@ const Register: React.FC = () => {
 
                       <div>
                         <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4">
-                          <span className="sketch-highlight">ما هو هدفك من التعلم؟</span>
+                          <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
                         </label>
                         <div className="grid grid-cols-2 gap-2 sm:gap-4">
                           {dreams.map((dream, i) => (
@@ -368,14 +377,18 @@ const Register: React.FC = () => {
                               transition={{ delay: i * 0.08 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, dream: dream.id }))}
-                              className={`option-sketch flex items-center gap-2 sm:gap-4 p-2 sm:p-4 ${formData.dream === dream.id ? 'selected' : ''}`}
+                              className={`option-sketch flex flex-col sm:flex-row items-center gap-2 sm:gap-4 p-3 sm:p-4 ${formData.dream === dream.id ? 'selected' : ''}`}
                             >
-                              <div className={`w-8 h-8 sm:w-12 sm:h-12 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
-                                <dream.icon className="w-4 h-4 sm:w-6 sm:h-6" />
+                              <div className={`w-10 h-10 sm:w-12 sm:h-12 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
+                                <dream.icon className="w-5 h-5 sm:w-6 sm:h-6" />
                               </div>
-                              <span className="font-bold text-sketch-ink text-right text-xs sm:text-base">{dream.label}</span>
+                              <div className="text-center sm:text-right flex-1">
+                                <span className="font-bold text-sketch-ink text-xs sm:text-base block">{dream.label}</span>
+                                <span className="text-[10px] sm:text-xs text-sketch-pencil hidden sm:block">{dream.desc}</span>
+                                <span className="text-[9px] sm:text-[10px] text-success-600 font-medium mt-0.5 hidden sm:block">{dream.stat}</span>
+                              </div>
                               {formData.dream === dream.id && (
-                                <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6 text-primary-500 mr-auto hidden xs:block" />
+                                <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6 text-primary-500 hidden sm:block" />
                               )}
                             </motion.button>
                           ))}
@@ -401,8 +414,9 @@ const Register: React.FC = () => {
                   {currentStep === 2 && (
                     <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-4 sm:space-y-8">
                       <div>
-                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4">
-                          <span className="sketch-highlight">الوقت المفضل للدراسة</span>
+                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4 flex items-center gap-2">
+                          <span className="sketch-highlight">متى تفضل الدراسة؟</span>
+                          <span className="text-[10px] sm:text-xs font-normal text-accent-600 bg-accent-50 px-2 py-0.5 sketch-border-sm border-accent-300 animate-pulse">المواعيد محدودة!</span>
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                           {studyTimes.map((time, i) => (
@@ -418,6 +432,7 @@ const Register: React.FC = () => {
                               <div className="text-xl sm:text-2xl mb-0.5 sm:mb-1">{time.emoji}</div>
                               <p className="font-bold text-xs sm:text-sm text-sketch-ink">{time.label}</p>
                               <p className="text-[10px] sm:text-xs text-sketch-pencil">{time.time}</p>
+                              <p className={`text-[9px] sm:text-[10px] font-medium mt-1 ${time.id === 'evening' || time.id === 'night' ? 'text-accent-500' : 'text-success-500'}`}>{time.slots}</p>
                             </motion.button>
                           ))}
                         </div>
@@ -425,7 +440,7 @@ const Register: React.FC = () => {
 
                       <div>
                         <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4">
-                          <span className="sketch-highlight">نوع الكورس</span>
+                          <span className="sketch-highlight">ماذا تريد أن تتعلم؟</span>
                         </label>
                         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
                           {courseTypes.map((course, i) => (
@@ -436,13 +451,16 @@ const Register: React.FC = () => {
                               transition={{ delay: i * 0.06 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                              className={`relative option-sketch flex items-center justify-center sm:justify-start gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-3 ${formData.courseType === course.id ? 'selected' : ''}`}
+                              className={`relative option-sketch flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-3 sm:px-4 py-3 sm:py-3 ${formData.courseType === course.id ? 'selected' : ''}`}
                             >
                               {course.popular && (
-                                <span className="absolute -top-2 -right-2 sketch-badge text-[8px] sm:text-[10px]">الأكثر</span>
+                                <span className="absolute -top-2 -right-2 sketch-badge text-[8px] sm:text-[10px]">الأكثر طلباً</span>
                               )}
                               <course.icon className="w-5 h-5 text-primary-500" />
-                              <span className="font-medium text-sketch-ink">{course.label}</span>
+                              <div className="text-center sm:text-right">
+                                <span className="font-medium text-sketch-ink block">{course.label}</span>
+                                <span className="text-[9px] sm:text-[10px] text-sketch-pencil hidden sm:block">{course.desc}</span>
+                              </div>
                             </motion.button>
                           ))}
                         </div>
@@ -450,7 +468,7 @@ const Register: React.FC = () => {
 
                       <div>
                         <label className="block text-sm font-bold text-sketch-ink mb-4">
-                          <span className="sketch-highlight">متى تريد البدء؟</span>
+                          <span className="sketch-highlight">هل أنت جاهز للانطلاق؟</span>
                         </label>
                         <div className="grid grid-cols-2 gap-4">
                           {trainerOptions.map((option, i) => (
@@ -460,13 +478,16 @@ const Register: React.FC = () => {
                               animate={{ opacity: 1, x: 0 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, trainerPreference: option.id }))}
-                              className={`option-sketch p-6 text-center ${formData.trainerPreference === option.id ? 'selected' : ''}`}
+                              className={`relative option-sketch p-6 text-center ${formData.trainerPreference === option.id ? 'selected' : ''} ${option.urgency ? 'border-success-400' : ''}`}
                             >
-                              <div className={`w-16 h-16 mx-auto mb-4 sketch-border-sm flex items-center justify-center ${option.id === 'now' ? 'bg-success-100 border-success-500' : 'bg-gray-100 border-gray-400'}`}>
-                                <option.icon className={`w-8 h-8 ${option.id === 'now' ? 'text-success-600' : 'text-gray-600'}`} />
+                              {option.urgency && (
+                                <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge-danger text-[10px] animate-pulse">عرض محدود!</span>
+                              )}
+                              <div className={`w-16 h-16 mx-auto mb-4 sketch-border-sm flex items-center justify-center ${option.id === 'now' ? 'bg-success-100 border-success-500' : 'bg-primary-50 border-primary-400'}`}>
+                                <option.icon className={`w-8 h-8 ${option.id === 'now' ? 'text-success-600' : 'text-primary-600'}`} />
                               </div>
                               <h4 className="font-bold text-lg text-sketch-ink">{option.label}</h4>
-                              <p className="text-sm text-sketch-pencil mt-1">{option.desc}</p>
+                              <p className={`text-sm mt-1 ${option.urgency ? 'text-accent-600 font-medium' : 'text-sketch-pencil'}`}>{option.desc}</p>
                             </motion.button>
                           ))}
                         </div>
@@ -600,8 +621,9 @@ const Register: React.FC = () => {
                   {currentStep === 4 && formData.trainerPreference === 'now' && (
                     <motion.div key="step4-plan" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
                       <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-4">
-                          <span className="sketch-highlight">اختر الباقة المناسبة</span>
+                        <label className="block text-sm font-bold text-sketch-ink mb-4 flex items-center gap-2">
+                          <span className="sketch-highlight">اختر باقتك المثالية</span>
+                          <span className="text-[10px] font-normal text-gold-600 bg-gold-50 px-2 py-0.5 sketch-border-sm border-gold-300">جميع الباقات تشمل ضمان استرداد</span>
                         </label>
                         <div className="grid grid-cols-3 gap-4">
                           {plans.map((plan, i) => (
@@ -612,17 +634,21 @@ const Register: React.FC = () => {
                               transition={{ delay: i * 0.1 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, selectedPlan: plan.id, friends: [] }))}
-                              className={`relative option-sketch p-5 text-center ${formData.selectedPlan === plan.id ? 'selected' : ''}`}
+                              className={`relative option-sketch p-5 text-center ${formData.selectedPlan === plan.id ? 'selected' : ''} ${plan.popular ? 'border-primary-400 bg-primary-50/50' : ''}`}
                             >
                               {plan.popular && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 sketch-badge">الأفضل</div>
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 sketch-badge animate-bounce">الأكثر توفيراً!</div>
                               )}
-                              <div className="w-14 h-14 mx-auto mb-3 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center">
-                                <plan.icon className="w-7 h-7 text-primary-600" />
+                              <div className={`w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center ${plan.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
+                                <plan.icon className={`w-7 h-7 ${plan.popular ? 'text-primary-600' : 'text-gray-600'}`} />
                               </div>
                               <h4 className="font-bold text-lg text-sketch-ink">{plan.name}</h4>
-                              <p className="text-2xl font-bold text-primary-500 my-2">{plan.basePrice} <span className="text-sm">د.أ</span></p>
+                              <div className="my-2">
+                                <p className="text-2xl font-bold text-primary-500">{plan.basePrice} <span className="text-sm">د.أ</span></p>
+                                <p className="text-[10px] text-sketch-pencil">للشخص / شهرياً</p>
+                              </div>
                               <p className="text-xs text-sketch-pencil">{plan.sessions} جلسة / شهر</p>
+                              <p className="text-[10px] text-success-600 font-medium mt-2">{plan.benefit}</p>
                             </motion.button>
                           ))}
                         </div>
@@ -630,21 +656,28 @@ const Register: React.FC = () => {
 
                       <div>
                         <label className="block text-sm font-bold text-sketch-ink mb-4">
-                          <span className="sketch-highlight">مدة الاشتراك</span>
+                          <span className="sketch-highlight">كم تريد أن تستمر؟</span>
                         </label>
                         <div className="grid grid-cols-3 gap-4">
-                          {durations.map((dur) => (
-                            <button
+                          {durations.map((dur, i) => (
+                            <motion.button
                               key={dur.id}
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: i * 0.1 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                              className={`option-sketch p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''}`}
+                              className={`relative option-sketch p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''} ${dur.id === '3' ? 'border-gold-400' : ''}`}
                             >
+                              {dur.id === '2' && <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge text-[9px]">{dur.tag}</span>}
+                              {dur.id === '3' && <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge-success text-[9px]">{dur.tag}</span>}
                               <p className="font-bold text-lg text-sketch-ink">{dur.label}</p>
-                              {dur.discount > 0 && (
+                              {dur.discount > 0 ? (
                                 <span className="inline-block mt-1 sketch-badge-success text-xs">وفر {dur.discount}%</span>
+                              ) : (
+                                <span className="inline-block mt-1 text-[10px] text-sketch-pencil">{dur.tag}</span>
                               )}
-                            </button>
+                            </motion.button>
                           ))}
                         </div>
                       </div>
