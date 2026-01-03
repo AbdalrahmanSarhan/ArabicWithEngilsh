@@ -70,11 +70,11 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً' },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%' },
-    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة' },
-    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين' },
-    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل' }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً', basePrice: 120 },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%', basePrice: 180 },
+    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة', basePrice: 180 },
+    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين', basePrice: 150 },
+    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل', basePrice: 100 }
   ];
 
   const trainerOptions = [
@@ -103,15 +103,48 @@ const Register: React.FC = () => {
 
   const coupons: { [key: string]: number } = { 'EARLY50': 50, 'WELCOME20': 20, 'FRIEND15': 15, 'START10': 10 };
 
-  const calculatePrice = () => {
-    const plan = plans.find(p => p.id === formData.selectedPlan);
+  const getOrderPricing = () => {
+    const course = courseTypes.find(c => c.id === formData.courseType);
     const dur = durations.find(d => d.id === formData.packageDuration);
-    if (!plan || !dur) return 0;
-    let total = plan.basePrice * dur.months * (1 - dur.discount / 100);
-    if (formData.couponApplied) total = total * (1 - formData.couponDiscount / 100);
-    if (formData.wantsAssessment) total += 5;
-    return Math.round(total);
+    
+    const courseBasePrice = course?.basePrice || 120;
+    const months = dur?.months || 1;
+    const participantCount = 1 + formData.friends.length;
+    const friendsDiscountPercent = Math.min(formData.friends.length, 5) * 5;
+    const durationDiscountPercent = dur?.discount || 0;
+    const couponDiscountPercent = formData.couponApplied ? formData.couponDiscount : 0;
+    
+    const subtotalPerPerson = courseBasePrice * months;
+    const subtotalAll = subtotalPerPerson * participantCount;
+    
+    const afterFriendsDiscount = subtotalAll * (1 - friendsDiscountPercent / 100);
+    const afterDurationDiscount = afterFriendsDiscount * (1 - durationDiscountPercent / 100);
+    const afterCouponDiscount = afterDurationDiscount * (1 - couponDiscountPercent / 100);
+    
+    const assessmentFee = formData.wantsAssessment ? 5 : 0;
+    const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
+    
+    const totalSavings = Math.round(subtotalAll - afterCouponDiscount);
+    
+    return {
+      courseLabel: course?.label || '',
+      courseBasePrice,
+      months,
+      participantCount,
+      friendsDiscountPercent,
+      durationDiscountPercent,
+      couponDiscountPercent,
+      subtotalAll,
+      afterFriendsDiscount,
+      afterDurationDiscount,
+      afterCouponDiscount,
+      assessmentFee,
+      finalTotal,
+      totalSavings
+    };
   };
+
+  const calculatePrice = () => getOrderPricing().finalTotal;
 
   const applyCoupon = () => {
     const code = formData.couponCode.toUpperCase().trim();
@@ -182,66 +215,114 @@ const Register: React.FC = () => {
     </div>
   );
 
-  const SummaryCard = () => (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="sketch-card-primary p-6"
-    >
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 bg-primary-100 sketch-border-sm border-primary-500 flex items-center justify-center">
-          <Pencil className="w-6 h-6 text-primary-600" />
-        </div>
-        <div>
-          <h3 className="font-bold text-lg text-sketch-ink">ملخص طلبك</h3>
-          <p className="text-sketch-pencil text-sm">مراجعة اختياراتك</p>
-        </div>
-      </div>
-
-      <div className="space-y-3 mb-6">
-        {formData.level && (
-          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
-            <span className="text-sketch-pencil text-sm">المستوى</span>
-            <span className="font-bold text-sketch-ink">{levels.find(l => l.id === formData.level)?.label}</span>
+  const SummaryCard = () => {
+    const pricing = getOrderPricing();
+    
+    return (
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="sketch-card-primary p-6"
+      >
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-10 h-10 bg-primary-100 sketch-border-sm border-primary-500 flex items-center justify-center">
+            <Pencil className="w-5 h-5 text-primary-600" />
           </div>
-        )}
+          <div>
+            <h3 className="font-bold text-lg text-sketch-ink">ملخص طلبك</h3>
+          </div>
+        </div>
+
+        <div className="space-y-2 mb-4 text-sm">
+          {formData.level && (
+            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
+              <span className="text-sketch-pencil">المستوى</span>
+              <span className="font-bold text-sketch-ink">{levels.find(l => l.id === formData.level)?.label}</span>
+            </div>
+          )}
+          {formData.courseType && (
+            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
+              <span className="text-sketch-pencil">الكورس</span>
+              <div className="text-left">
+                <span className="font-bold text-sketch-ink">{pricing.courseLabel}</span>
+                <span className="text-xs text-primary-500 mr-1">({pricing.courseBasePrice} د.أ/شهر)</span>
+              </div>
+            </div>
+          )}
+          {formData.selectedPlan && (
+            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
+              <span className="text-sketch-pencil">نوع التعلم</span>
+              <span className="font-bold text-sketch-ink">
+                {formData.selectedPlan === 'individual' ? 'فردي' : `مع ${formData.friends.length} أصدقاء`}
+              </span>
+            </div>
+          )}
+          {formData.packageDuration && (
+            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
+              <span className="text-sketch-pencil">المدة</span>
+              <span className="font-bold text-sketch-ink">{durations.find(d => d.id === formData.packageDuration)?.label}</span>
+            </div>
+          )}
+        </div>
+
         {formData.courseType && (
-          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
-            <span className="text-sketch-pencil text-sm">الكورس</span>
-            <span className="font-bold text-sketch-ink">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+          <div className="bg-gray-50 sketch-border-sm p-3 mb-4 space-y-2 text-xs">
+            <div className="flex justify-between">
+              <span className="text-sketch-pencil">السعر الأساسي ({pricing.participantCount} أشخاص × {pricing.months} شهر)</span>
+              <span className="text-sketch-ink">{pricing.subtotalAll} د.أ</span>
+            </div>
+            
+            {pricing.friendsDiscountPercent > 0 && (
+              <div className="flex justify-between text-success-600">
+                <span>خصم الأصدقاء ({pricing.friendsDiscountPercent}%)</span>
+                <span>- {Math.round(pricing.subtotalAll - pricing.afterFriendsDiscount)} د.أ</span>
+              </div>
+            )}
+            
+            {pricing.durationDiscountPercent > 0 && (
+              <div className="flex justify-between text-success-600">
+                <span>خصم المدة ({pricing.durationDiscountPercent}%)</span>
+                <span>- {Math.round(pricing.afterFriendsDiscount - pricing.afterDurationDiscount)} د.أ</span>
+              </div>
+            )}
+            
+            {pricing.couponDiscountPercent > 0 && (
+              <div className="flex justify-between text-gold-600">
+                <span>كوبون الخصم ({pricing.couponDiscountPercent}%)</span>
+                <span>- {Math.round(pricing.afterDurationDiscount - pricing.afterCouponDiscount)} د.أ</span>
+              </div>
+            )}
+            
+            {pricing.assessmentFee > 0 && (
+              <div className="flex justify-between text-secondary-600">
+                <span>جلسة التقييم</span>
+                <span>+ {pricing.assessmentFee} د.أ</span>
+              </div>
+            )}
           </div>
         )}
-        {formData.selectedPlan && (
-          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
-            <span className="text-sketch-pencil text-sm">الباقة</span>
-            <span className="font-bold text-sketch-ink">{plans.find(p => p.id === formData.selectedPlan)?.name}</span>
-          </div>
-        )}
-        {formData.packageDuration && (
-          <div className="flex items-center justify-between py-2 border-b-2 border-dashed border-gray-200">
-            <span className="text-sketch-pencil text-sm">المدة</span>
-            <span className="font-bold text-sketch-ink">{durations.find(d => d.id === formData.packageDuration)?.label}</span>
-          </div>
-        )}
-      </div>
 
-      {(formData.selectedPlan && formData.packageDuration) && (
-        <div className="bg-success-50 sketch-border-sm border-success-500 p-4 text-center">
-          <span className="text-sketch-pencil text-sm">الإجمالي</span>
-          <div className="text-3xl font-bold text-success-600">{calculatePrice()} <span className="text-lg">د.أ</span></div>
+        {formData.courseType && (
+          <div className="bg-success-50 sketch-border-sm border-success-500 p-4 text-center">
+            <span className="text-sketch-pencil text-xs">الإجمالي</span>
+            <div className="text-2xl font-bold text-success-600">{pricing.finalTotal} <span className="text-sm">د.أ</span></div>
+            {pricing.totalSavings > 0 && (
+              <p className="text-xs text-success-500 mt-1">وفرت {pricing.totalSavings} د.أ! 🎉</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 space-y-1.5">
+          {['ضمان استرداد 100%', 'دعم على مدار الساعة'].map((item, i) => (
+            <div key={i} className="flex items-center gap-2 text-xs text-sketch-pencil">
+              <CheckCircle className="w-3.5 h-3.5 text-success-500" />
+              <span>{item}</span>
+            </div>
+          ))}
         </div>
-      )}
-
-      <div className="mt-6 space-y-2">
-        {['ضمان استرداد 100%', 'دعم على مدار الساعة', 'مواد تعليمية مجانية'].map((item, i) => (
-          <div key={i} className="flex items-center gap-2 text-sm text-sketch-pencil">
-            <CheckCircle className="w-4 h-4 text-success-500" />
-            <span>{item}</span>
-          </div>
-        ))}
-      </div>
-    </motion.div>
-  );
+      </motion.div>
+    );
+  };
 
   const EarlyBirdCard = () => (
     <motion.div 
@@ -467,7 +548,7 @@ const Register: React.FC = () => {
                         <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4">
                           <span className="sketch-highlight">ماذا تريد أن تتعلم؟</span>
                         </label>
-                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                           {courseTypes.map((course, i) => (
                             <motion.button
                               key={course.id}
@@ -476,15 +557,19 @@ const Register: React.FC = () => {
                               transition={{ delay: i * 0.06 }}
                               type="button"
                               onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                              className={`relative option-sketch flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 px-3 sm:px-4 py-3 sm:py-3 ${formData.courseType === course.id ? 'selected' : ''}`}
+                              className={`relative option-sketch flex flex-col items-center text-center p-4 ${formData.courseType === course.id ? 'selected' : ''}`}
                             >
                               {course.popular && (
-                                <span className="absolute -top-2 -right-2 sketch-badge text-[8px] sm:text-[10px]">الأكثر طلباً</span>
+                                <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge text-[9px]">الأكثر طلباً</span>
                               )}
-                              <course.icon className="w-5 h-5 text-primary-500" />
-                              <div className="text-center sm:text-right">
-                                <span className="font-medium text-sketch-ink block">{course.label}</span>
-                                <span className="text-[9px] sm:text-[10px] text-sketch-pencil hidden sm:block">{course.desc}</span>
+                              <div className={`w-12 h-12 mb-2 sketch-border-sm flex items-center justify-center ${course.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
+                                <course.icon className={`w-6 h-6 ${course.popular ? 'text-primary-600' : 'text-gray-600'}`} />
+                              </div>
+                              <span className="font-bold text-sketch-ink">{course.label}</span>
+                              <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
+                              <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-3 py-1">
+                                <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
+                                <span className="text-[10px] text-primary-500"> د.أ/شهر</span>
                               </div>
                             </motion.button>
                           ))}
