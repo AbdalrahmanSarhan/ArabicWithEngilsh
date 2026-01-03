@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield, Gift,
   Smartphone, Building, Wallet, Lock, ArrowLeft, Target,
-  Trophy, Globe, Rocket, Pencil, Heart, Moon, Sun, Crown
+  Trophy, Globe, Rocket, Pencil, Heart, Moon, Sun, Crown, HelpCircle, X
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -70,12 +70,14 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً', basePrice: 120 },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%', basePrice: 180 },
-    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة', basePrice: 180 },
-    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين', basePrice: 150 },
-    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل', basePrice: 100 }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'الأكثر طلباً', basePrice: 120, details: ['تحسين النطق والطلاقة', 'محادثات يومية وعملية', '12 جلسة تفاعلية شهرياً', 'تصحيح فوري من المدرب'] },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'معدل نجاح 92%', basePrice: 180, details: ['تدريب على الأقسام الأربعة', 'اختبارات تجريبية أسبوعية', 'استراتيجيات النجاح', 'ضمان تحسين الدرجة'] },
+    { id: 'toefl', label: 'TOEFL', icon: Trophy, popular: false, desc: 'نتائج مضمونة', basePrice: 180, details: ['تحضير شامل للاختبار', 'تدريب على الكمبيوتر', 'مراجعة مكثفة للقواعد', 'نصائح من خبراء TOEFL'] },
+    { id: 'business', label: 'الأعمال', icon: Briefcase, popular: false, desc: 'للمحترفين', basePrice: 150, details: ['مفردات الأعمال والاجتماعات', 'كتابة الإيميلات الاحترافية', 'العروض التقديمية بالإنجليزية', 'مهارات التفاوض'] },
+    { id: 'general', label: 'عامة', icon: Globe, popular: false, desc: 'شامل ومتكامل', basePrice: 100, details: ['قواعد ومفردات أساسية', 'قراءة واستماع', 'كتابة ومحادثة', 'منهج متكامل ومرن'] }
   ];
+
+  const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
 
   const trainerOptions = [
     { id: 'now', label: 'ابدأ فوراً!', desc: 'احجز مقعدك الآن - 7 مقاعد متبقية', icon: Rocket, urgency: true },
@@ -550,28 +552,69 @@ const Register: React.FC = () => {
                         </label>
                         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                           {courseTypes.map((course, i) => (
-                            <motion.button
+                            <motion.div
                               key={course.id}
                               initial={{ opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: i * 0.06 }}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                              className={`relative option-sketch flex flex-col items-center text-center p-4 ${formData.courseType === course.id ? 'selected' : ''}`}
+                              className="relative"
                             >
-                              {course.popular && (
-                                <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge text-[9px]">الأكثر طلباً</span>
-                              )}
-                              <div className={`w-12 h-12 mb-2 sketch-border-sm flex items-center justify-center ${course.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
-                                <course.icon className={`w-6 h-6 ${course.popular ? 'text-primary-600' : 'text-gray-600'}`} />
-                              </div>
-                              <span className="font-bold text-sketch-ink">{course.label}</span>
-                              <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
-                              <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-3 py-1">
-                                <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
-                                <span className="text-[10px] text-primary-500"> د.أ/شهر</span>
-                              </div>
-                            </motion.button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowCourseDetails(showCourseDetails === course.id ? null : course.id);
+                                }}
+                                className="absolute top-2 left-2 z-10 w-6 h-6 bg-white sketch-border-sm border-gray-300 flex items-center justify-center hover:border-primary-400 hover:bg-primary-50 transition-all"
+                              >
+                                <HelpCircle className="w-4 h-4 text-gray-500" />
+                              </button>
+                              
+                              <button
+                                type="button"
+                                onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
+                                className={`w-full option-sketch flex flex-col items-center text-center p-4 ${formData.courseType === course.id ? 'selected' : ''}`}
+                              >
+                                {course.popular && (
+                                  <span className="absolute -top-2 right-1/2 translate-x-1/2 sketch-badge text-[9px]">الأكثر طلباً</span>
+                                )}
+                                <div className={`w-12 h-12 mb-2 sketch-border-sm flex items-center justify-center ${course.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
+                                  <course.icon className={`w-6 h-6 ${course.popular ? 'text-primary-600' : 'text-gray-600'}`} />
+                                </div>
+                                <span className="font-bold text-sketch-ink">{course.label}</span>
+                                <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
+                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-3 py-1">
+                                  <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
+                                  <span className="text-[10px] text-primary-500"> د.أ/شهر</span>
+                                </div>
+                              </button>
+
+                              <AnimatePresence>
+                                {showCourseDetails === course.id && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: -10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -10 }}
+                                    className="absolute top-full left-0 right-0 mt-2 z-20 bg-white sketch-card p-4 shadow-lg"
+                                  >
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h4 className="font-bold text-sketch-ink text-sm">ماذا ستتعلم؟</h4>
+                                      <button type="button" onClick={() => setShowCourseDetails(null)} className="text-gray-400 hover:text-gray-600">
+                                        <X className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                    <ul className="space-y-2">
+                                      {course.details.map((detail, idx) => (
+                                        <li key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil">
+                                          <CheckCircle className="w-4 h-4 text-success-500 flex-shrink-0 mt-0.5" />
+                                          <span>{detail}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </motion.div>
                           ))}
                         </div>
                       </div>
