@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   BookOpen, MessageCircle, Award, Zap, 
-  ChevronLeft, Users, 
+  ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
   Clock, Shield, Headphones, Gift, Pencil, Heart,
-  Moon, Sun, Crown, Rocket
+  Moon, Sun
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
@@ -82,6 +82,11 @@ const Welcome: React.FC = () => {
     'دعم فني أولوي على مدار الساعة'
   ];
 
+  const testimonials = [
+    { name: 'سارة', country: 'الأردن', text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!', rating: 5 },
+    { name: 'أحمد', country: 'السعودية', text: 'اجتزت IELTS بدرجة 7.5 بفضل المنصة', rating: 5 },
+    { name: 'نور', country: 'الإمارات', text: 'أصبحت أتحدث بثقة في اجتماعات العمل', rating: 5 }
+  ];
 
   const trustSignals = [
     { icon: Shield, text: 'بدون التزام — ألغِ في أي وقت' },
@@ -316,98 +321,53 @@ const Welcome: React.FC = () => {
 
       <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <div className="sketch-card bg-gradient-to-r from-accent-500 to-accent-600 border-accent-700 p-5 sm:p-8 lg:p-10 text-white relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-full opacity-10">
-              <div className="absolute -top-10 -left-10 w-32 h-32 border-8 border-white rounded-full"></div>
-              <div className="absolute -bottom-10 -right-10 w-40 h-40 border-8 border-white rounded-full"></div>
-              <div className="absolute top-1/2 left-1/4 w-20 h-20 border-4 border-white rounded-full"></div>
-            </div>
-            
+          <div className="sketch-card bg-primary-500 border-sketch-ink p-5 sm:p-8 lg:p-10 text-white">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center mb-6 sm:mb-8 relative z-10"
+              className="text-center mb-6 sm:mb-12"
             >
-              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
-                <Sparkles className="w-5 h-5 animate-pulse" />
-                <span className="font-bold text-sm">عرض رأس السنة 2026</span>
-                <Sparkles className="w-5 h-5 animate-pulse" />
-              </div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-4 font-cairo tracking-wider">
-                NEWYEAR26
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-4 font-cairo">
+                ماذا يقول طلابنا؟ ⭐
               </h2>
-              <div className="inline-block bg-white text-accent-600 px-6 py-2 rounded-full text-lg sm:text-xl font-bold mb-4">
-                خصم 50% على جميع الدورات!
-              </div>
-              <p className="text-sm sm:text-lg text-white/90 max-w-2xl mx-auto">
-                ⏰ العرض ساري حتى 31 يناير 2026
+              <p className="text-sm sm:text-xl text-primary-100 max-w-2xl mx-auto">
+                نتائج حقيقية من طلاب حققوا أهدافهم معنا
               </p>
             </motion.div>
 
-            <div className="grid sm:grid-cols-3 gap-4 sm:gap-6 relative z-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="sketch-card bg-white p-4 sm:p-6 text-center"
-              >
-                <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 bg-accent-100 sketch-border-sm border-accent-400 flex items-center justify-center">
-                  <Gift className="w-6 h-6 sm:w-8 sm:h-8 text-accent-600" />
-                </div>
-                <h3 className="font-bold text-sketch-ink text-sm sm:text-lg mb-1">وفر 50%</h3>
-                <p className="text-xs sm:text-sm text-sketch-pencil">على جميع الباقات</p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 }}
-                className="sketch-card bg-white p-4 sm:p-6 text-center"
-              >
-                <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 bg-gold-100 sketch-border-sm border-gold-400 flex items-center justify-center">
-                  <Crown className="w-6 h-6 sm:w-8 sm:h-8 text-gold-600" />
-                </div>
-                <h3 className="font-bold text-sketch-ink text-sm sm:text-lg mb-1">عضوية مجانية</h3>
-                <p className="text-xs sm:text-sm text-sketch-pencil">لمدة سنة كاملة</p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 }}
-                className="sketch-card bg-white p-4 sm:p-6 text-center"
-              >
-                <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 bg-success-100 sketch-border-sm border-success-400 flex items-center justify-center">
-                  <Rocket className="w-6 h-6 sm:w-8 sm:h-8 text-success-600" />
-                </div>
-                <h3 className="font-bold text-sketch-ink text-sm sm:text-lg mb-1">ابدأ فوراً</h3>
-                <p className="text-xs sm:text-sm text-sketch-pencil">7 مقاعد متبقية</p>
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-              className="mt-6 sm:mt-8 text-center relative z-10"
-            >
-              <Link to="/register">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="sketch-button bg-white text-accent-600 border-white hover:bg-gray-100 text-lg sm:text-xl py-4 px-8"
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+              {testimonials.map((testimonial, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="sketch-card bg-white p-4 sm:p-6"
                 >
-                  <Gift className="w-5 h-5 sm:w-6 sm:h-6" />
-                  <span>احصل على الخصم الآن!</span>
-                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                </motion.button>
-              </Link>
-            </motion.div>
+                  <div className="flex items-center gap-0.5 sm:gap-1 text-gold-500 mb-2 sm:mb-4">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sketch-ink mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base">
+                    "{testimonial.text}"
+                  </p>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center text-primary-600 font-bold text-sm sm:text-base">
+                      {testimonial.name[0]}
+                    </div>
+                    <div>
+                      <span className="font-medium text-sketch-ink block text-sm sm:text-base">
+                        {testimonial.name}
+                      </span>
+                      <span className="text-xs sm:text-sm text-sketch-pencil">{testimonial.country}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

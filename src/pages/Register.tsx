@@ -953,42 +953,6 @@ const Register: React.FC = () => {
                       )}
 
                       {formData.selectedPlan && (
-                        <div>
-                          <label className="block text-sm font-bold text-sketch-ink mb-3 flex items-center gap-2">
-                            <span className="sketch-highlight">اختر مدة الاشتراك</span>
-                          </label>
-                          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                            {durations.map((dur, i) => (
-                              <motion.button
-                                key={dur.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: i * 0.05 }}
-                                type="button"
-                                onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                                className={`relative option-sketch p-4 text-center ${formData.packageDuration === dur.id ? 'selected' : ''} ${dur.id === '12' ? 'border-gold-400 bg-gold-50/50' : ''}`}
-                              >
-                                {dur.tag && (
-                                  <div className={`absolute -top-2 left-1/2 -translate-x-1/2 text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap ${dur.id === '12' ? 'bg-gold-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
-                                    {dur.tag}
-                                  </div>
-                                )}
-                                <div className="text-lg font-bold text-sketch-ink mt-1">{dur.label}</div>
-                                {dur.discount > 0 && (
-                                  <div className="text-xs text-success-600 font-medium mt-1">خصم {dur.discount}%</div>
-                                )}
-                                {formData.packageDuration === dur.id && (
-                                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-2 -right-2 w-5 h-5 bg-primary-500 rounded-full flex items-center justify-center">
-                                    <Check className="w-3 h-3 text-white" />
-                                  </motion.div>
-                                )}
-                              </motion.button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {formData.selectedPlan && formData.packageDuration && (
                         <motion.div 
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -996,17 +960,20 @@ const Register: React.FC = () => {
                         >
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm text-sketch-pencil">الإجمالي</p>
+                              <p className="text-sm text-sketch-pencil">السعر للفرد الواحد</p>
                               <div className="flex items-center gap-3">
+                                {formData.friends.length > 0 && (
+                                  <span className="text-xl text-gray-400 line-through">$400</span>
+                                )}
                                 <span className="text-3xl font-bold text-primary-600">
-                                  {getOrderPricing().finalTotal} <span className="text-sm">د.أ</span>
+                                  ${400 - (formData.friends.length * 20)}
                                 </span>
                               </div>
                             </div>
-                            {getOrderPricing().totalSavings > 0 && (
+                            {formData.friends.length > 0 && (
                               <div className="text-left">
                                 <div className="sketch-badge-success px-3 py-1">
-                                  وفرت {getOrderPricing().totalSavings} د.أ!
+                                  وفرت حتى الآن ${formData.friends.length * 20}!
                                 </div>
                               </div>
                             )}
