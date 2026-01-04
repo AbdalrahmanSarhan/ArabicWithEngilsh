@@ -326,6 +326,14 @@ const Register: React.FC = () => {
     );
   };
 
+  const [couponCopied, setCouponCopied] = useState(false);
+
+  const copyPromoCode = () => {
+    navigator.clipboard.writeText('ARWITHEN');
+    setCouponCopied(true);
+    setTimeout(() => setCouponCopied(false), 2000);
+  };
+
   const EarlyBirdCard = () => (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -337,6 +345,43 @@ const Register: React.FC = () => {
         <h3 className="font-bold text-xl text-sketch-ink mb-1">اكسب العضوية المميزة مجاناً! 🎁</h3>
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
+
+      <motion.div 
+        initial={{ scale: 0.95 }}
+        animate={{ scale: 1 }}
+        className="mb-5 p-4 bg-gradient-to-r from-accent-500 to-accent-600 sketch-border border-accent-700 text-white text-center relative overflow-hidden"
+      >
+        <div className="absolute top-0 left-0 w-full h-full opacity-10">
+          <div className="absolute -top-4 -left-4 w-16 h-16 border-4 border-white rounded-full"></div>
+          <div className="absolute -bottom-4 -right-4 w-20 h-20 border-4 border-white rounded-full"></div>
+        </div>
+        <div className="relative z-10">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Gift className="w-5 h-5 animate-bounce" />
+            <span className="text-sm font-bold">كود خصم التسجيل المسبق</span>
+            <Gift className="w-5 h-5 animate-bounce" />
+          </div>
+          <div className="text-3xl font-bold tracking-wider mb-2 font-mono">ARWITHEN</div>
+          <div className="inline-block bg-white text-accent-600 px-3 py-1 rounded-full text-sm font-bold mb-3">
+            خصم 50% على جميع الدورات!
+          </div>
+          <button
+            onClick={copyPromoCode}
+            className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all border border-white/30"
+          >
+            {couponCopied ? (
+              <>
+                <CheckCircle className="w-4 h-4" />
+                <span className="text-sm font-medium">تم النسخ!</span>
+              </>
+            ) : (
+              <>
+                <span className="text-sm font-medium">انسخ الكود الآن</span>
+              </>
+            )}
+          </button>
+        </div>
+      </motion.div>
 
       <div className="space-y-3 mb-5">
         {[
