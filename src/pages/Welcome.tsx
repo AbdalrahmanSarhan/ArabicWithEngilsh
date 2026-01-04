@@ -505,7 +505,7 @@ const Welcome: React.FC = () => {
               <Link to="/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
               <Link to="/contact" className="hover:text-white transition-colors">تواصل معنا</Link>
             </div>
-            <p className="text-gray-500 text-xs sm:text-sm">© 2026 جميع الحقوق محفوظة</p>
+            <p className="text-gray-500 text-xs sm:text-sm">  © 2026 جميع الحقوق محفوظة</p>
           </div>
         </div>
       </footer>

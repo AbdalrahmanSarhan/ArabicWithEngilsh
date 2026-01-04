@@ -93,7 +93,8 @@ const Register: React.FC = () => {
   const durations = [
     { id: '1', label: 'شهر', months: 1, discount: 0, tag: 'للتجربة' },
     { id: '2', label: 'شهرين', months: 2, discount: 5, tag: 'الأكثر شيوعاً' },
-    { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'أفضل قيمة!' }
+    { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'توفير جيد' },
+    { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة! 🔥' }
   ];
 
   const paymentMethods = [
@@ -103,7 +104,17 @@ const Register: React.FC = () => {
     { id: 'bank', label: 'تحويل بنكي', desc: 'Western Union', icon: Building, recommended: false }
   ];
 
-  const coupons: { [key: string]: number } = { 'ARWITHEN': 50, 'EARLY50': 50, 'WELCOME20': 20, 'FRIEND15': 15, 'START10': 10 };
+  const newYearCouponExpiry = new Date('2026-01-31T23:59:59');
+  const isNewYearCouponValid = new Date() <= newYearCouponExpiry;
+  
+  const coupons: { [key: string]: { discount: number; expiry?: Date } } = { 
+    'NEWYEAR26': { discount: 50, expiry: newYearCouponExpiry },
+    'ARWITHEN': { discount: 50 }, 
+    'EARLY50': { discount: 50 }, 
+    'WELCOME20': { discount: 20 }, 
+    'FRIEND15': { discount: 15 }, 
+    'START10': { discount: 10 } 
+  };
 
   const getOrderPricing = () => {
     const course = courseTypes.find(c => c.id === formData.courseType);
@@ -150,8 +161,12 @@ const Register: React.FC = () => {
 
   const applyCoupon = () => {
     const code = formData.couponCode.toUpperCase().trim();
-    if (coupons[code]) {
-      setFormData(prev => ({ ...prev, couponApplied: true, couponDiscount: coupons[code] }));
+    const coupon = coupons[code];
+    if (coupon) {
+      if (coupon.expiry && new Date() > coupon.expiry) {
+        return;
+      }
+      setFormData(prev => ({ ...prev, couponApplied: true, couponDiscount: coupon.discount }));
     }
   };
 
@@ -328,12 +343,6 @@ const Register: React.FC = () => {
 
   const [couponCopied, setCouponCopied] = useState(false);
 
-  const copyPromoCode = () => {
-    navigator.clipboard.writeText('ARWITHEN');
-    setCouponCopied(true);
-    setTimeout(() => setCouponCopied(false), 2000);
-  };
-
   const EarlyBirdCard = () => (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -346,42 +355,51 @@ const Register: React.FC = () => {
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
-      <motion.div 
-        initial={{ scale: 0.95 }}
-        animate={{ scale: 1 }}
-        className="mb-5 p-4 bg-gradient-to-r from-accent-500 to-accent-600 sketch-border border-accent-700 text-white text-center relative overflow-hidden"
-      >
-        <div className="absolute top-0 left-0 w-full h-full opacity-10">
-          <div className="absolute -top-4 -left-4 w-16 h-16 border-4 border-white rounded-full"></div>
-          <div className="absolute -bottom-4 -right-4 w-20 h-20 border-4 border-white rounded-full"></div>
-        </div>
-        <div className="relative z-10">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Gift className="w-5 h-5 animate-bounce" />
-            <span className="text-sm font-bold">كود خصم التسجيل المسبق</span>
-            <Gift className="w-5 h-5 animate-bounce" />
+      {isNewYearCouponValid && (
+        <motion.div 
+          initial={{ scale: 0.95 }}
+          animate={{ scale: 1 }}
+          className="mb-5 p-4 bg-gradient-to-r from-accent-500 to-accent-600 sketch-border border-accent-700 text-white text-center relative overflow-hidden"
+        >
+          <div className="absolute top-0 left-0 w-full h-full opacity-10">
+            <div className="absolute -top-4 -left-4 w-16 h-16 border-4 border-white rounded-full"></div>
+            <div className="absolute -bottom-4 -right-4 w-20 h-20 border-4 border-white rounded-full"></div>
           </div>
-          <div className="text-3xl font-bold tracking-wider mb-2 font-mono">ARWITHEN</div>
-          <div className="inline-block bg-white text-accent-600 px-3 py-1 rounded-full text-sm font-bold mb-3">
-            خصم 50% على جميع الدورات!
+          <div className="relative z-10">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Sparkles className="w-5 h-5 animate-pulse" />
+              <span className="text-sm font-bold">عرض رأس السنة 2026</span>
+              <Sparkles className="w-5 h-5 animate-pulse" />
+            </div>
+            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">NEWYEAR26</div>
+            <div className="inline-block bg-white text-accent-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
+              خصم 50% على جميع الدورات!
+            </div>
+            <div className="text-xs opacity-90 mb-3">
+              ⏰ ينتهي العرض: 31 يناير 2026
+            </div>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText('NEWYEAR26');
+                setCouponCopied(true);
+                setTimeout(() => setCouponCopied(false), 2000);
+              }}
+              className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all border border-white/30"
+            >
+              {couponCopied ? (
+                <>
+                  <CheckCircle className="w-4 h-4" />
+                  <span className="text-sm font-medium">تم النسخ!</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm font-medium">انسخ الكود الآن</span>
+                </>
+              )}
+            </button>
           </div>
-          <button
-            onClick={copyPromoCode}
-            className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all border border-white/30"
-          >
-            {couponCopied ? (
-              <>
-                <CheckCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">تم النسخ!</span>
-              </>
-            ) : (
-              <>
-                <span className="text-sm font-medium">انسخ الكود الآن</span>
-              </>
-            )}
-          </button>
-        </div>
-      </motion.div>
+        </motion.div>
+      )}
 
       <div className="space-y-3 mb-5">
         {[
