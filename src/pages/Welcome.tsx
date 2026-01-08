@@ -5,8 +5,8 @@ import {
   BookOpen, MessageCircle, Award, Zap, 
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
-  Clock, Shield, Headphones, Gift, Heart,
-  Moon, Sun, Pencil
+  Clock, Shield, Headphones, Gift, Pencil, Heart,
+  Moon, Sun
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
@@ -500,12 +500,9 @@ const Welcome: React.FC = () => {
               </div>
               <span className="font-bold text-base sm:text-xl font-cairo">عربي مع إنجليزي</span>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-gray-400 text-sm sm:text-base">
-              <Link to="/about" className="hover:text-white transition-colors">من نحن</Link>
-              <Link to="/faq" className="hover:text-white transition-colors">الأسئلة الشائعة</Link>
-              <Link to="/how-to-start" className="hover:text-white transition-colors">كيف تبدأ</Link>
-              <Link to="/terms" className="hover:text-white transition-colors">الشروط</Link>
-              <Link to="/privacy" className="hover:text-white transition-colors">الخصوصية</Link>
+            <div className="flex items-center gap-4 sm:gap-6 text-gray-400 text-sm sm:text-base">
+              <Link to="/terms" className="hover:text-white transition-colors">الشروط والأحكام</Link>
+              <Link to="/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
               <Link to="/contact" className="hover:text-white transition-colors">تواصل معنا</Link>
             </div>
             <p className="text-gray-500 text-xs sm:text-sm">  © 2026 جميع الحقوق محفوظة</p>
