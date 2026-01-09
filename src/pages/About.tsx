@@ -148,8 +148,8 @@ const About: React.FC = () => {
             transition={{ delay: 0.1 }}
             className="grid md:grid-cols-2 gap-6 mb-16"
           >
-            <div className="sketch-card p-6 bg-gradient-to-br from-primary-50 to-secondary-50 border-primary-400">
-              <div className="w-14 h-14 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center mb-4">
+            <div className="card-floating p-6 sm:p-8">
+              <div className="w-14 h-14 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center mb-4">
                 <Heart className="w-7 h-7 text-primary-600" />
               </div>
               <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">رسالتنا</h3>
@@ -159,8 +159,8 @@ const About: React.FC = () => {
                 ودروس مصممة خصيصاً لتلبية احتياجاتك.
               </p>
             </div>
-            <div className="sketch-card p-6 bg-gradient-to-br from-gold-50 to-secondary-50 border-gold-400">
-              <div className="w-14 h-14 bg-gold-100 sketch-border-sm border-gold-400 flex items-center justify-center mb-4">
+            <div className="card-tilted p-6 sm:p-8" style={{ transform: 'rotate(0deg)' }}>
+              <div className="w-14 h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-4">
                 <Target className="w-7 h-7 text-gold-600" />
               </div>
               <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">رؤيتنا</h3>
@@ -177,9 +177,11 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="sketch-card p-8 bg-gradient-to-r from-accent-50 to-primary-50 border-accent-400 text-center mb-16"
+            className="card-ribbon p-8 sm:p-10 text-center mb-16"
           >
-            <Sparkles className="w-10 h-10 text-accent-500 mx-auto mb-4" />
+            <div className="w-12 h-12 bg-accent-100 dark:bg-accent-900/50 sketch-border-sm border-accent-400 flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="w-6 h-6 text-accent-500" />
+            </div>
             <blockquote className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 leading-relaxed">
               "هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. 
               ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها."
