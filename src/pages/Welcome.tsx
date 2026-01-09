@@ -186,13 +186,13 @@ const Welcome: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
       </svg>
 
-      <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch">
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
-            <span className="font-bold text-base sm:text-xl text-sketch-ink dark:text-white font-cairo hidden xs:inline">عربي مع إنجليزي</span>
+            <span className="font-bold text-lg sm:text-xl text-sketch-ink dark:text-white font-cairo hidden sm:inline">عربي مع إنجليزي</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -203,47 +203,29 @@ const Welcome: React.FC = () => {
             </button>
             <Link 
               to="/about" 
-              className="px-3 sm:px-5 py-2 sm:py-2.5 sketch-border-sm bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-500 hover:text-primary-500 font-medium transition-all hidden sm:flex items-center gap-2 text-sm sm:text-base"
+              className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 sketch-border-sm bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-500 hover:text-primary-500 font-medium transition-all flex items-center justify-center gap-2 text-sm"
             >
               <Users className="w-4 h-4" />
-              من نحن
+              <span className="hidden sm:inline">من نحن</span>
             </Link>
             <Link 
               to="/register" 
               className="sketch-button text-xs sm:text-sm py-2 px-3 sm:py-2.5 sm:px-4"
             >
               <Pencil className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">سجل مجاناً</span>
-              <span className="xs:hidden">سجل</span>
+              <span className="hidden sm:inline">سجل مجاناً</span>
+              <span className="sm:hidden">سجل</span>
             </Link>
           </div>
         </div>
-        <div className="sketch-line w-full" />
       </header>
 
-      <section className="pt-20 sm:pt-28 pb-10 sm:pb-16 px-3 sm:px-4 relative z-10">
-        <div className="max-w-7xl mx-auto">
-          {/* Decorative Elements */}
-          <motion.div 
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
-            className="absolute top-24 sm:top-32 right-4 sm:right-10 w-12 sm:w-20 h-12 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60 hidden md:block"
-          />
-          <motion.div 
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.5 }}
-            className="absolute top-40 left-4 sm:left-10 w-8 sm:w-12 h-8 sm:h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 hidden md:block"
-          />
-          <motion.div 
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 0.5 }}
-            transition={{ delay: 0.7 }}
-            className="absolute bottom-20 right-10 sm:right-20 text-4xl sm:text-6xl hidden lg:block"
-          >
-            ✨
-          </motion.div>
+      <section className="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 relative z-10">
+        <div className="max-w-7xl mx-auto relative">
+          {/* Decorative Elements - Fixed Position */}
+          <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
+          <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 opacity-50 hidden md:block" />
+          <div className="absolute bottom-10 right-8 sm:right-16 text-4xl sm:text-5xl opacity-30 hidden lg:block">✨</div>
 
           <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
             <motion.div
@@ -404,8 +386,8 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-8 sm:py-12 relative z-10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4">
+      <section className="py-8 sm:py-12 px-4 relative z-10">
+        <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {stats.map((stat, index) => (
               <motion.div
@@ -427,15 +409,15 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-8 sm:mb-12"
+            className="text-center mb-8 sm:mb-10"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink mb-3 sm:mb-4 font-cairo">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
               <span className="sketch-highlight">لماذا نحن مختلفون؟</span> 🎯
             </h2>
             <p className="text-base sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
@@ -467,7 +449,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <div className="sketch-card bg-primary-500 border-sketch-ink p-5 sm:p-8 lg:p-10 text-white">
             <motion.div
@@ -513,7 +495,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -573,7 +555,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-8 sm:py-12 px-3 sm:px-4 relative z-10">
+      <section className="py-8 sm:py-10 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
             {trustSignals.map((signal, index) => (
@@ -594,7 +576,7 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* About Us Section */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -664,7 +646,7 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* Team Section */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -699,7 +681,7 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* How to Start Section */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -740,7 +722,7 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -790,7 +772,7 @@ const Welcome: React.FC = () => {
       </section>
 
       {/* Final CTA Section */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -828,7 +810,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <footer className="relative z-10 bg-sketch-ink text-white py-6 sm:py-10 px-3 sm:px-4">
+      <footer className="relative z-10 bg-sketch-ink text-white py-6 sm:py-8 px-4">
         <div className="sketch-line w-full mb-4 sm:mb-8 opacity-20" />
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col items-center gap-4 sm:gap-6 text-center md:flex-row md:justify-between md:text-right">
