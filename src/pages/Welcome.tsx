@@ -223,6 +223,28 @@ const Welcome: React.FC = () => {
 
       <section className="pt-20 sm:pt-28 pb-10 sm:pb-16 px-3 sm:px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
+          {/* Decorative Elements */}
+          <motion.div 
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
+            className="absolute top-24 sm:top-32 right-4 sm:right-10 w-12 sm:w-20 h-12 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60 hidden md:block"
+          />
+          <motion.div 
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.5 }}
+            className="absolute top-40 left-4 sm:left-10 w-8 sm:w-12 h-8 sm:h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 hidden md:block"
+          />
+          <motion.div 
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 0.5 }}
+            transition={{ delay: 0.7 }}
+            className="absolute bottom-20 right-10 sm:right-20 text-4xl sm:text-6xl hidden lg:block"
+          >
+            ✨
+          </motion.div>
+
           <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
@@ -230,29 +252,60 @@ const Welcome: React.FC = () => {
               transition={{ duration: 0.6 }}
               className="text-right order-2 lg:order-1"
             >
+              {/* Animated Floating Badge */}
               <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: -20, scale: 0.8 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.2, type: "spring" }}
                 className="inline-flex items-center gap-1 sm:gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-4 sm:mb-6"
               >
                 <Award className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span className="font-bold">عضوية مميزة + خصومات 50%</span>
               </motion.div>
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink leading-tight mb-4 sm:mb-6 font-cairo">
-                <span className="sketch-highlight">حوّل حلمك</span>
-                <span className="text-primary-500 block mt-1 sm:mt-2">إلى واقع ✨</span>
-              </h1>
+              {/* Main Title with Emojis */}
+              <motion.h1 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
+              >
+                <span className="sketch-highlight inline-flex items-center gap-2">حوّل حلمك 💭</span>
+                <span className="text-primary-500 block mt-1 sm:mt-2 inline-flex items-center gap-2">إلى واقع ✨</span>
+              </motion.h1>
+
+              {/* Animated Underline */}
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.5, duration: 0.5 }}
+                className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mb-4 sm:mb-6 rounded-full mr-0"
+              />
               
-              <p className="text-base sm:text-xl text-sketch-pencil mb-4 sm:mb-6 leading-relaxed">
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed"
+              >
                 كن من <span className="font-bold text-primary-500 sketch-underline">أوائل المنضمين</span> لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
-              </p>
+              </motion.p>
 
-              <p className="text-sm sm:text-lg text-sketch-pencil mb-6 sm:mb-8 hidden sm:block">
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+                className="text-sm sm:text-lg text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 hidden sm:block"
+              >
                 مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن واحجز مقعدك قبل الإطلاق.
-              </p>
+              </motion.p>
 
-              <div className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8"
+              >
                 <Link to="/register" className="w-full sm:w-auto">
                   <motion.button
                     whileHover={{ x: -3, y: -3 }}
@@ -265,19 +318,24 @@ const Welcome: React.FC = () => {
                     <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                   </motion.button>
                 </Link>
-              </div>
+              </motion.div>
 
-              <div className="flex items-center gap-3 sm:gap-4 sketch-card p-3 sm:p-4">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.9 }}
+                className="flex items-center gap-3 sm:gap-4 sketch-card p-3 sm:p-4"
+              >
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 dark:bg-success-900/30 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
                     <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
                   </div>
                   <div className="text-xs sm:text-sm">
-                    <p className="font-bold text-sketch-ink">قائمة الانتظار مفتوحة 📋</p>
-                    <p className="text-sketch-pencil">المقاعد محدودة — سجل الآن</p>
+                    <p className="font-bold text-sketch-ink dark:text-white">قائمة الانتظار مفتوحة 📋</p>
+                    <p className="text-sketch-pencil dark:text-gray-400">المقاعد محدودة — سجل الآن</p>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
 
             <motion.div
@@ -287,13 +345,18 @@ const Welcome: React.FC = () => {
               className="relative order-1 lg:order-2"
             >
               <div className="relative z-10">
-                <div className="sketch-card-primary p-4 sm:p-6 lg:p-8">
+                <div className="card-taped p-4 sm:p-6 lg:p-8">
                   <div className="text-center mb-4 sm:mb-6">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center">
+                    <motion.div 
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.4, type: "spring" }}
+                      className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center"
+                    >
                       <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-primary-600" />
-                    </div>
-                    <h3 className="text-base sm:text-xl font-bold text-sketch-ink mb-1 sm:mb-2">الإطلاق الكامل قريباً ⏰</h3>
-                    <p className="text-xs sm:text-base text-sketch-pencil">سجل الآن واحصل على خصم 50%</p>
+                    </motion.div>
+                    <h3 className="text-base sm:text-xl font-bold text-sketch-ink dark:text-white mb-1 sm:mb-2">الإطلاق الكامل قريباً ⏰</h3>
+                    <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400">سجل الآن واحصل على خصم 50%</p>
                   </div>
                   
                   <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
@@ -303,22 +366,34 @@ const Welcome: React.FC = () => {
                       { value: timeLeft.minutes, label: 'دقيقة' },
                       { value: timeLeft.seconds, label: 'ثانية' }
                     ].map((item, i) => (
-                      <div key={i} className="bg-white sketch-border-sm p-2 sm:p-3 text-center">
+                      <motion.div 
+                        key={i} 
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
+                        className="bg-white dark:bg-dark-700 sketch-border-sm p-2 sm:p-3 text-center"
+                      >
                         <p className="text-xl sm:text-3xl font-bold text-primary-500">{String(item.value).padStart(2, '0')}</p>
-                        <p className="text-[10px] sm:text-xs text-sketch-pencil">{item.label}</p>
-                      </div>
+                        <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400">{item.label}</p>
+                      </motion.div>
                     ))}
                   </div>
 
                   <div className="sketch-card p-3 sm:p-5 hidden sm:block">
-                    <p className="text-xs sm:text-sm text-sketch-pencil mb-3 sm:mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
+                    <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
                     <div className="grid grid-cols-2 gap-2">
                       {dreams.map((dream, i) => (
-                        <div key={i} className="option-sketch p-2 sm:p-3 text-center hover:border-primary-400">
+                        <motion.div 
+                          key={i} 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.8 + i * 0.1 }}
+                          className="option-sketch p-2 sm:p-3 text-center hover:border-primary-400"
+                        >
                           <span className="text-xl sm:text-2xl block mb-1">{dream.emoji}</span>
-                          <p className="font-bold text-xs sm:text-sm text-sketch-ink">{dream.title}</p>
-                          <p className="text-[10px] sm:text-xs text-sketch-pencil hidden sm:block">{dream.desc}</p>
-                        </div>
+                          <p className="font-bold text-xs sm:text-sm text-sketch-ink dark:text-white">{dream.title}</p>
+                          <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 hidden sm:block">{dream.desc}</p>
+                        </motion.div>
                       ))}
                     </div>
                   </div>
