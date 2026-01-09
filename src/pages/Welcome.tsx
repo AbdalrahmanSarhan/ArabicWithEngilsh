@@ -83,10 +83,25 @@ const Welcome: React.FC = () => {
     'دعم فني أولوي على مدار الساعة'
   ];
 
-  const testimonials = [
-    { name: 'سارة', country: 'الأردن', text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!', rating: 5 },
-    { name: 'أحمد', country: 'السعودية', text: 'اجتزت IELTS بدرجة 7.5 بفضل المنصة', rating: 5 },
-    { name: 'نور', country: 'الإمارات', text: 'أصبحت أتحدث بثقة في اجتماعات العمل', rating: 5 }
+  const leadershipQuotes = [
+    { 
+      name: 'المدير التنفيذي', 
+      role: 'المؤسس والرئيس التنفيذي', 
+      text: 'هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. نحن هنا لنفتح لك أبواب الفرص العالمية.',
+      emoji: '👔'
+    },
+    { 
+      name: 'المعلمة الأولى', 
+      role: 'رئيسة قسم التدريب', 
+      text: 'كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا.',
+      emoji: '👩‍🏫'
+    },
+    { 
+      name: 'مديرة التسويق', 
+      role: 'مديرة التسويق والعلاقات العامة', 
+      text: 'نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً.',
+      emoji: '📢'
+    }
   ];
 
   const trustSignals = [
@@ -386,15 +401,15 @@ const Welcome: React.FC = () => {
               className="text-center mb-6 sm:mb-12"
             >
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-4 font-cairo">
-                ماذا يقول طلابنا؟ ⭐
+                كلمة فريق القيادة 💬
               </h2>
               <p className="text-sm sm:text-xl text-primary-100 max-w-2xl mx-auto">
-                نتائج حقيقية من طلاب حققوا أهدافهم معنا
+                رسائل ملهمة من قادة "عربي مع إنجليزي"
               </p>
             </motion.div>
 
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
-              {testimonials.map((testimonial, index) => (
+              {leadershipQuotes.map((leader, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
@@ -403,24 +418,17 @@ const Welcome: React.FC = () => {
                   transition={{ delay: index * 0.1 }}
                   className="sketch-card bg-white p-4 sm:p-6"
                 >
-                  <div className="flex items-center gap-0.5 sm:gap-1 text-gold-500 mb-2 sm:mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                    ))}
+                  <div className="text-3xl sm:text-4xl mb-3 sm:mb-4 text-center">
+                    {leader.emoji}
                   </div>
-                  <p className="text-sketch-ink mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base">
-                    "{testimonial.text}"
+                  <p className="text-sketch-ink mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base text-center">
+                    "{leader.text}"
                   </p>
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center text-primary-600 font-bold text-sm sm:text-base">
-                      {testimonial.name[0]}
-                    </div>
-                    <div>
-                      <span className="font-medium text-sketch-ink block text-sm sm:text-base">
-                        {testimonial.name}
-                      </span>
-                      <span className="text-xs sm:text-sm text-sketch-pencil">{testimonial.country}</span>
-                    </div>
+                  <div className="text-center border-t-2 border-dashed border-gray-200 pt-3 sm:pt-4">
+                    <span className="font-bold text-sketch-ink block text-sm sm:text-base">
+                      {leader.name}
+                    </span>
+                    <span className="text-xs sm:text-sm text-primary-500">{leader.role}</span>
                   </div>
                 </motion.div>
               ))}
