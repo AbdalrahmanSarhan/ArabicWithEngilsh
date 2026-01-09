@@ -2,9 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { 
   BookOpen, Users, Target, Award, Star, MessageCircle, 
-  ChevronDown, ChevronUp, GraduationCap, Briefcase, 
-  Clock, CheckCircle, ArrowLeft, Moon, Sun, Phone,
-  Mail, Sparkles, Shield, Heart, Rocket
+  ChevronDown, ChevronUp, Clock, ArrowLeft, Moon, Sun,
+  Sparkles, Heart, Rocket
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -18,6 +17,27 @@ const About: React.FC = () => {
     { role: 'مدربون معتمدون', desc: 'شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات', icon: Award },
     { role: 'تخصصات متنوعة', desc: 'العمل، الدراسة، IELTS, TOEFL', icon: Target },
     { role: 'نتائج مثبتة', desc: '+6,100 طالب حققوا أهدافهم اللغوية', icon: Star }
+  ];
+
+  const leadershipQuotes = [
+    { 
+      name: 'المدير التنفيذي', 
+      role: 'المؤسس والرئيس التنفيذي', 
+      text: 'هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها.',
+      emoji: '👔'
+    },
+    { 
+      name: 'المعلمة الأولى', 
+      role: 'رئيسة قسم التدريب', 
+      text: 'كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا، ونحن ملتزمون بمرافقتك في كل خطوة.',
+      emoji: '👩‍🏫'
+    },
+    { 
+      name: 'مديرة التسويق', 
+      role: 'مديرة التسويق والعلاقات العامة', 
+      text: 'نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.',
+      emoji: '📢'
+    }
   ];
 
   const faqs = [
@@ -194,6 +214,41 @@ const About: React.FC = () => {
                   </div>
                   <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
                   <p className="text-sm text-sketch-pencil dark:text-gray-400">{member.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* Leadership Quotes Section */}
+          <motion.section 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="mb-16"
+          >
+            <div className="text-center mb-8">
+              <span className="inline-block sketch-badge-gold text-sm mb-3">كلمة فريق القيادة</span>
+              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white">
+                رسائل ملهمة من قادة "عربي مع إنجليزي" 💬
+              </h3>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {leadershipQuotes.map((leader, i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.35 + i * 0.1 }}
+                  className="sketch-card p-6 text-center hover:shadow-sketch-lg transition-all"
+                >
+                  <div className="text-4xl mb-4">{leader.emoji}</div>
+                  <p className="text-sketch-ink dark:text-gray-300 mb-4 leading-relaxed">
+                    "{leader.text}"
+                  </p>
+                  <div className="border-t-2 border-dashed border-gray-200 dark:border-gray-600 pt-4">
+                    <h4 className="font-bold text-lg text-sketch-ink dark:text-white">{leader.name}</h4>
+                    <p className="text-sm text-primary-500">{leader.role}</p>
+                  </div>
                 </motion.div>
               ))}
             </div>
