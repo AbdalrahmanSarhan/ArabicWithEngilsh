@@ -417,7 +417,7 @@ const Welcome: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="card-floating p-5 sm:p-7"
+                  className="card-taped p-5 sm:p-7"
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 bg-primary-50 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center text-2xl sm:text-3xl">
                     {leader.emoji}
@@ -610,7 +610,7 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="card-tilted p-5 sm:p-7 text-center"
+                className="card-clipped p-5 sm:p-7 text-center"
               >
                 <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-4">
                   <member.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-600" />
@@ -646,7 +646,7 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="card-ribbon p-5 sm:p-7 relative"
+                className="card-notebook p-5 sm:p-7 pr-14 relative"
               >
                 <div className="absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
                   {step.num}

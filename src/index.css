@@ -389,6 +389,203 @@
     box-shadow: 6px 6px 0 #d68910;
   }
 
+  /* Card with Folded Corner */
+  .card-folded {
+    background: #ffffff;
+    border: 3px solid #2c3e50;
+    border-radius: 4px;
+    box-shadow: 5px 5px 0 #2c3e50;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .card-folded::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 30px 30px 0 0;
+    border-color: #3498db transparent transparent transparent;
+  }
+
+  .card-folded::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 30px 30px;
+    border-color: transparent transparent #ebf5fb #ebf5fb;
+  }
+
+  .card-folded:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 #3498db;
+    border-color: #3498db;
+  }
+
+  /* Card with Tape Effect */
+  .card-taped {
+    background: #ffffff;
+    border: 3px solid #2c3e50;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 4px 4px 0 #2c3e50;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .card-taped::before,
+  .card-taped::after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 25px;
+    background: rgba(52, 152, 219, 0.3);
+    border: 2px solid rgba(52, 152, 219, 0.5);
+  }
+
+  .card-taped::before {
+    top: -12px;
+    right: 20px;
+    transform: rotate(-5deg);
+  }
+
+  .card-taped::after {
+    bottom: -12px;
+    left: 20px;
+    transform: rotate(3deg);
+  }
+
+  .card-taped:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #3498db;
+    border-color: #3498db;
+  }
+
+  /* Card with Clip Effect */
+  .card-clipped {
+    background: #ffffff;
+    border: 3px solid #2c3e50;
+    border-radius: 185px 18px 165px 15px / 15px 175px 18px 185px;
+    box-shadow: 4px 4px 0 #2c3e50;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .card-clipped::before {
+    content: '';
+    position: absolute;
+    top: -15px;
+    right: 30px;
+    width: 30px;
+    height: 50px;
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    border: 2px solid #c0392b;
+    border-radius: 15px 15px 5px 5px;
+    transform: rotate(5deg);
+  }
+
+  .card-clipped:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #3498db;
+    border-color: #3498db;
+  }
+
+  /* Card with Stamp Effect */
+  .card-stamp {
+    background: #ffffff;
+    border: 4px dashed #3498db;
+    border-radius: 8px;
+    box-shadow: 5px 5px 0 rgba(52, 152, 219, 0.3);
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .card-stamp::before {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 40px;
+    height: 40px;
+    background: #27ae60;
+    color: white;
+    border: 3px solid #1e8449;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    transform: rotate(-15deg);
+  }
+
+  .card-stamp:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 rgba(52, 152, 219, 0.4);
+    border-color: #2980b9;
+  }
+
+  /* Card with Polaroid Effect */
+  .card-polaroid {
+    background: #ffffff;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 
+      0 0 0 8px #ffffff,
+      0 0 0 11px #2c3e50,
+      8px 8px 0 11px #2c3e50;
+    transition: all 0.3s ease;
+    transform: rotate(-2deg);
+  }
+
+  .card-polaroid:hover {
+    transform: rotate(0deg) translate(-3px, -3px);
+    box-shadow: 
+      0 0 0 8px #ffffff,
+      0 0 0 11px #3498db,
+      10px 10px 0 11px #3498db;
+  }
+
+  /* Card with Notebook Effect */
+  .card-notebook {
+    background: #ffffff;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 28px,
+      #e8e8e8 28px,
+      #e8e8e8 29px
+    );
+    border: 3px solid #2c3e50;
+    border-radius: 4px 20px 20px 4px;
+    box-shadow: 5px 5px 0 #2c3e50;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .card-notebook::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    background: linear-gradient(90deg, transparent 0%, transparent 45%, #e74c3c 45%, #e74c3c 55%, transparent 55%);
+    border-right: 3px solid #2c3e50;
+    border-radius: 0 17px 17px 0;
+  }
+
+  .card-notebook:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 #3498db;
+    border-color: #3498db;
+  }
+
   /* Dark mode variants */
   .dark .card-floating {
     background: #1e293b;
@@ -426,6 +623,54 @@
   .dark .card-sticker {
     background: linear-gradient(145deg, #433a2a 0%, #3d3526 100%);
     border-color: #f39c12;
+  }
+
+  .dark .card-folded {
+    background: #1e293b;
+    border-color: #475569;
+    box-shadow: 5px 5px 0 #0f172a;
+  }
+
+  .dark .card-folded::after {
+    border-color: transparent transparent #1e3a5f #1e3a5f;
+  }
+
+  .dark .card-taped {
+    background: #1e293b;
+    border-color: #475569;
+    box-shadow: 4px 4px 0 #0f172a;
+  }
+
+  .dark .card-clipped {
+    background: #1e293b;
+    border-color: #475569;
+    box-shadow: 4px 4px 0 #0f172a;
+  }
+
+  .dark .card-stamp {
+    background: #1e293b;
+    border-color: #3498db;
+    box-shadow: 5px 5px 0 rgba(52, 152, 219, 0.2);
+  }
+
+  .dark .card-polaroid {
+    background: #1e293b;
+    box-shadow: 
+      0 0 0 8px #1e293b,
+      0 0 0 11px #475569,
+      8px 8px 0 11px #0f172a;
+  }
+
+  .dark .card-notebook {
+    background: #1e293b;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 28px,
+      #374151 28px,
+      #374151 29px
+    );
+    border-color: #475569;
+    box-shadow: 5px 5px 0 #0f172a;
   }
 
   .sketch-arrow {

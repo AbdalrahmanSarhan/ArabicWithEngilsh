@@ -148,7 +148,7 @@ const About: React.FC = () => {
             transition={{ delay: 0.1 }}
             className="grid md:grid-cols-2 gap-6 mb-16"
           >
-            <div className="card-floating p-6 sm:p-8">
+            <div className="card-polaroid p-6 sm:p-8">
               <div className="w-14 h-14 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center mb-4">
                 <Heart className="w-7 h-7 text-primary-600" />
               </div>
@@ -159,7 +159,7 @@ const About: React.FC = () => {
                 ودروس مصممة خصيصاً لتلبية احتياجاتك.
               </p>
             </div>
-            <div className="card-tilted p-6 sm:p-8" style={{ transform: 'rotate(0deg)' }}>
+            <div className="card-stamp p-6 sm:p-8 pl-16">
               <div className="w-14 h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-4">
                 <Target className="w-7 h-7 text-gold-600" />
               </div>
@@ -177,7 +177,7 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="card-ribbon p-8 sm:p-10 text-center mb-16"
+            className="card-folded p-8 sm:p-10 pl-12 text-center mb-16"
           >
             <div className="w-12 h-12 bg-accent-100 dark:bg-accent-900/50 sketch-border-sm border-accent-400 flex items-center justify-center mx-auto mb-4">
               <Sparkles className="w-6 h-6 text-accent-500" />
@@ -209,7 +209,7 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.1 }}
-                  className="card-tilted p-6 sm:p-8 text-center"
+                  className="card-taped p-6 sm:p-8 text-center"
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-4">
                     <member.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-600" />
@@ -241,7 +241,7 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 + i * 0.1 }}
-                  className="card-floating p-6 sm:p-8 text-center"
+                  className="card-clipped p-6 sm:p-8 text-center"
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 bg-primary-50 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center text-2xl sm:text-3xl">
                     {leader.emoji}
@@ -279,7 +279,7 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 + i * 0.1 }}
-                  className="card-ribbon p-6 sm:p-8 relative"
+                  className="card-notebook p-6 sm:p-8 pr-14 relative"
                 >
                   <div className="absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
                     {step.num}
