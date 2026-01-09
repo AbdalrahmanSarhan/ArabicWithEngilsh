@@ -125,20 +125,140 @@ const About: React.FC = () => {
             </div>
           </header>
 
-          {/* Hero Section */}
+          {/* Hero Section - Creative Design */}
           <motion.section 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-16"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="relative mb-20"
           >
-            <span className="inline-block sketch-badge-gold text-sm mb-4">من نحن</span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-sketch-ink dark:text-white mb-4">
-              كسر حواجز اللغة، وبناء جسور المستقبل
-            </h2>
-            <p className="text-lg text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              في "عربي مع إنجليزي"، نحن لا نُعلّم لغة فحسب، بل نفتح أبواباً لفرص لا حدود لها. 
-              انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي مفتاح للنمو الشخصي والمهني.
-            </p>
+            {/* Decorative Elements */}
+            <motion.div 
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
+              className="absolute -top-4 right-10 w-20 h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60"
+            />
+            <motion.div 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.5 }}
+              className="absolute top-20 left-5 w-12 h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12"
+            />
+            <motion.div 
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 0.5 }}
+              transition={{ delay: 0.7 }}
+              className="absolute bottom-10 right-20 text-6xl"
+            >
+              ✨
+            </motion.div>
+
+            {/* Main Hero Content */}
+            <div className="card-taped p-8 sm:p-12 lg:p-16 text-center relative overflow-visible">
+              {/* Floating Badge */}
+              <motion.div
+                initial={{ y: -30, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.2 }}
+                className="absolute -top-6 right-1/2 transform translate-x-1/2"
+              >
+                <span className="inline-flex items-center gap-2 bg-primary-500 text-white px-6 py-2 sketch-border text-lg font-bold shadow-sketch">
+                  <BookOpen className="w-5 h-5" />
+                  من نحن
+                </span>
+              </motion.div>
+
+              {/* Animated Icons Row */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="flex justify-center gap-4 mb-8 mt-4"
+              >
+                {['🎯', '📚', '🌟', '🚀', '💡'].map((emoji, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
+                    className="text-3xl sm:text-4xl"
+                  >
+                    {emoji}
+                  </motion.span>
+                ))}
+              </motion.div>
+
+              {/* Main Title with Animation */}
+              <motion.h2 
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-3xl sm:text-4xl lg:text-6xl font-bold text-sketch-ink dark:text-white mb-6 font-cairo leading-tight"
+              >
+                <span className="block">نكسر حواجز اللغة 🔓</span>
+                <span className="block text-primary-500 mt-2">ونبني جسور المستقبل 🌉</span>
+              </motion.h2>
+
+              {/* Animated Underline */}
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.6, duration: 0.5 }}
+                className="w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-8 rounded-full"
+              />
+
+              {/* Description with Highlights */}
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+                className="text-lg sm:text-xl text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed mb-8"
+              >
+                في <span className="font-bold text-primary-600 sketch-highlight">"عربي مع إنجليزي"</span>، 
+                نحن لا نُعلّم لغة فحسب، بل <span className="font-bold text-gold-600">نفتح أبواباً لفرص لا حدود لها</span>. 
+                انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي <span className="font-bold text-accent-600">مفتاح للنمو الشخصي والمهني</span>.
+              </motion.p>
+
+              {/* Stats Row */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                className="grid grid-cols-3 gap-4 max-w-2xl mx-auto"
+              >
+                {[
+                  { num: '+6,100', label: 'طالب ناجح', emoji: '🎓' },
+                  { num: '+50', label: 'مدرب محترف', emoji: '👨‍🏫' },
+                  { num: '98%', label: 'رضا الطلاب', emoji: '⭐' }
+                ].map((stat, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.9 + i * 0.1, type: "spring" }}
+                    className="sketch-card p-4 text-center"
+                  >
+                    <span className="text-2xl mb-1 block">{stat.emoji}</span>
+                    <span className="text-2xl sm:text-3xl font-bold text-primary-600 block">{stat.num}</span>
+                    <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{stat.label}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* CTA Button */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2 }}
+                className="mt-8"
+              >
+                <Link to="/register" className="sketch-button text-lg py-3 px-8 inline-flex items-center gap-3">
+                  <Sparkles className="w-5 h-5" />
+                  ابدأ رحلتك الآن
+                  <ArrowLeft className="w-5 h-5" />
+                </Link>
+              </motion.div>
+            </div>
           </motion.section>
 
           {/* Vision Cards */}
