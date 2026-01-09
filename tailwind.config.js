@@ -14,6 +14,37 @@ module.exports = {
       '2xl': '1536px',
     },
     extend: {
+      fontSize: {
+        'fluid-xs': 'clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)',
+        'fluid-sm': 'clamp(0.875rem, 0.8rem + 0.35vw, 1rem)',
+        'fluid-base': 'clamp(1rem, 0.9rem + 0.5vw, 1.125rem)',
+        'fluid-lg': 'clamp(1.125rem, 1rem + 0.6vw, 1.25rem)',
+        'fluid-xl': 'clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)',
+        'fluid-2xl': 'clamp(1.5rem, 1.25rem + 1.25vw, 2rem)',
+        'fluid-3xl': 'clamp(1.875rem, 1.5rem + 1.875vw, 2.5rem)',
+        'fluid-4xl': 'clamp(2.25rem, 1.75rem + 2.5vw, 3rem)',
+        'fluid-5xl': 'clamp(3rem, 2.25rem + 3.75vw, 4rem)',
+      },
+      spacing: {
+        'fluid-1': 'clamp(0.25rem, 0.2rem + 0.25vw, 0.5rem)',
+        'fluid-2': 'clamp(0.5rem, 0.4rem + 0.5vw, 0.75rem)',
+        'fluid-3': 'clamp(0.75rem, 0.6rem + 0.75vw, 1rem)',
+        'fluid-4': 'clamp(1rem, 0.8rem + 1vw, 1.5rem)',
+        'fluid-5': 'clamp(1.25rem, 1rem + 1.25vw, 2rem)',
+        'fluid-6': 'clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem)',
+        'fluid-8': 'clamp(2rem, 1.5rem + 2.5vw, 3.5rem)',
+        'fluid-10': 'clamp(2.5rem, 2rem + 2.5vw, 4rem)',
+        'fluid-12': 'clamp(3rem, 2.5rem + 2.5vw, 5rem)',
+        'safe-bottom': 'env(safe-area-inset-bottom)',
+        'safe-top': 'env(safe-area-inset-top)',
+      },
+      minHeight: {
+        'screen-safe': 'calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))',
+        'touch': '44px',
+      },
+      minWidth: {
+        'touch': '44px',
+      },
       colors: {
         primary: {
           50: '#ebf5fb',
