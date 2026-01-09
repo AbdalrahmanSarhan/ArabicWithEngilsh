@@ -202,10 +202,11 @@ const Welcome: React.FC = () => {
               {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-gold-500" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink" />}
             </button>
             <Link 
-              to="/login" 
-              className="px-3 sm:px-5 py-2 sm:py-2.5 text-sketch-ink dark:text-white hover:text-primary-500 font-medium transition-colors hidden sm:block text-sm sm:text-base"
+              to="/about" 
+              className="px-3 sm:px-5 py-2 sm:py-2.5 sketch-border-sm bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-500 hover:text-primary-500 font-medium transition-all hidden sm:flex items-center gap-2 text-sm sm:text-base"
             >
-              تسجيل الدخول
+              <Users className="w-4 h-4" />
+              من نحن
             </Link>
             <Link 
               to="/register" 
