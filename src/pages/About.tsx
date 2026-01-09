@@ -100,46 +100,46 @@ const About: React.FC = () => {
 
         <PublicNavbar showAboutButton={false} />
 
-        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
+        <div className="relative z-10 container-responsive pt-20 sm:pt-24 pb-8">
           {/* Hero Section - Creative Design */}
           <motion.section 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="relative mb-20"
+            className="relative mb-12 sm:mb-16 lg:mb-20"
           >
-            {/* Decorative Elements */}
+            {/* Decorative Elements - Hidden on Mobile */}
             <motion.div 
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
-              className="absolute -top-4 right-10 w-20 h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60"
+              className="hidden sm:block absolute -top-4 right-10 w-16 lg:w-20 h-16 lg:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60"
             />
             <motion.div 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.5 }}
-              className="absolute top-20 left-5 w-12 h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12"
+              className="hidden md:block absolute top-20 left-5 w-10 lg:w-12 h-10 lg:h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12"
             />
             <motion.div 
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 0.5 }}
               transition={{ delay: 0.7 }}
-              className="absolute bottom-10 right-20 text-6xl"
+              className="hidden lg:block absolute bottom-10 right-20 text-4xl lg:text-6xl"
             >
               ✨
             </motion.div>
 
             {/* Main Hero Content */}
-            <div className="card-taped p-8 sm:p-12 lg:p-16 text-center relative overflow-visible">
+            <div className="card-taped p-responsive text-center relative overflow-visible">
               {/* Floating Badge */}
               <motion.div
                 initial={{ y: -30, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
-                className="absolute -top-6 right-1/2 transform translate-x-1/2"
+                className="absolute -top-5 sm:-top-6 right-1/2 transform translate-x-1/2"
               >
-                <span className="inline-flex items-center gap-2 bg-primary-500 text-white px-6 py-2 sketch-border text-lg font-bold shadow-sketch">
-                  <BookOpen className="w-5 h-5" />
+                <span className="inline-flex items-center gap-2 bg-primary-500 text-white px-4 sm:px-6 py-1.5 sm:py-2 sketch-border text-sm sm:text-lg font-bold shadow-sketch">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
                   من نحن
                 </span>
               </motion.div>
@@ -149,7 +149,7 @@ const About: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="flex justify-center gap-4 mb-8 mt-4"
+                className="flex justify-center gap-2 sm:gap-4 mb-6 sm:mb-8 mt-4"
               >
                 {['🎯', '📚', '🌟', '🚀', '💡'].map((emoji, i) => (
                   <motion.span
@@ -157,7 +157,7 @@ const About: React.FC = () => {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
-                    className="text-3xl sm:text-4xl"
+                    className="text-2xl sm:text-3xl lg:text-4xl"
                   >
                     {emoji}
                   </motion.span>
@@ -169,10 +169,10 @@ const About: React.FC = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-3xl sm:text-4xl lg:text-6xl font-bold text-sketch-ink dark:text-white mb-6 font-cairo leading-tight"
+                className="text-responsive-3xl sm:text-responsive-4xl lg:text-responsive-5xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 font-cairo leading-tight"
               >
                 <span className="block">نكسر حواجز اللغة 🔓</span>
-                <span className="block text-primary-500 mt-2">ونبني جسور المستقبل 🌉</span>
+                <span className="block text-primary-500 mt-1 sm:mt-2">ونبني جسور المستقبل 🌉</span>
               </motion.h2>
 
               {/* Animated Underline */}
@@ -180,7 +180,7 @@ const About: React.FC = () => {
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
-                className="w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-8 rounded-full"
+                className="w-20 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-6 sm:mb-8 rounded-full"
               />
 
               {/* Description with Highlights */}
@@ -188,19 +188,19 @@ const About: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.7 }}
-                className="text-lg sm:text-xl text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed mb-8"
+                className="text-responsive-base sm:text-responsive-lg text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed mb-6 sm:mb-8 px-2"
               >
                 في <span className="font-bold text-primary-600 sketch-highlight">"عربي مع إنجليزي"</span>، 
                 نحن لا نُعلّم لغة فحسب، بل <span className="font-bold text-gold-600">نفتح أبواباً لفرص لا حدود لها</span>. 
                 انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي <span className="font-bold text-accent-600">مفتاح للنمو الشخصي والمهني</span>.
               </motion.p>
 
-              {/* Stats Row */}
+              {/* Stats Row - Responsive Grid */}
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
-                className="grid grid-cols-3 gap-4 max-w-2xl mx-auto"
+                className="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto"
               >
                 {[
                   { num: '+6,100', label: 'طالب ناجح', emoji: '🎓' },
@@ -212,11 +212,11 @@ const About: React.FC = () => {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.9 + i * 0.1, type: "spring" }}
-                    className="sketch-card p-4 text-center"
+                    className="sketch-card-responsive p-2 sm:p-4 text-center"
                   >
-                    <span className="text-2xl mb-1 block">{stat.emoji}</span>
-                    <span className="text-2xl sm:text-3xl font-bold text-primary-600 block">{stat.num}</span>
-                    <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{stat.label}</span>
+                    <span className="text-xl sm:text-2xl mb-1 block">{stat.emoji}</span>
+                    <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-primary-600 block">{stat.num}</span>
+                    <span className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2">{stat.label}</span>
                   </motion.div>
                 ))}
               </motion.div>
@@ -226,12 +226,12 @@ const About: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.2 }}
-                className="mt-8"
+                className="mt-6 sm:mt-8"
               >
-                <Link to="/register" className="sketch-button text-lg py-3 px-8 inline-flex items-center gap-3">
-                  <Sparkles className="w-5 h-5" />
+                <Link to="/register" className="sketch-button btn-responsive text-sm sm:text-base lg:text-lg py-2.5 sm:py-3 px-5 sm:px-8 inline-flex items-center gap-2 sm:gap-3 touch-target">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   ابدأ رحلتك الآن
-                  <ArrowLeft className="w-5 h-5" />
+                  <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Link>
               </motion.div>
             </div>
@@ -242,25 +242,25 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="grid md:grid-cols-2 gap-6 mb-16"
+            className="grid-responsive-2 mb-10 sm:mb-16"
           >
-            <div className="card-polaroid p-6 sm:p-8">
-              <div className="w-14 h-14 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center mb-4">
-                <Heart className="w-7 h-7 text-primary-600" />
+            <div className="card-polaroid p-responsive">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center mb-3 sm:mb-4">
+                <Heart className="w-6 h-6 sm:w-7 sm:h-7 text-primary-600" />
               </div>
-              <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">رسالتنا</h3>
-              <p className="text-sketch-pencil dark:text-gray-300 leading-relaxed">
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رسالتنا</h3>
+              <p className="text-responsive-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">
                 قبل إطلاق منصتنا الرقمية المتكاملة، نركز اليوم على تقديم جوهر خدمتنا: 
                 <span className="font-bold text-primary-600"> تعليم حقيقي وتفاعلي</span> من خلال مدربين محترفين 
                 ودروس مصممة خصيصاً لتلبية احتياجاتك.
               </p>
             </div>
-            <div className="card-stamp p-6 sm:p-8 pl-16">
-              <div className="w-14 h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-4">
-                <Target className="w-7 h-7 text-gold-600" />
+            <div className="card-stamp p-responsive sm:pl-16">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-3 sm:mb-4">
+                <Target className="w-6 h-6 sm:w-7 sm:h-7 text-gold-600" />
               </div>
-              <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">رؤيتنا</h3>
-              <p className="text-sketch-pencil dark:text-gray-300 leading-relaxed">
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رؤيتنا</h3>
+              <p className="text-responsive-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">
                 نسعى لنكون الأكاديمية الرائدة في تعليم اللغة الإنجليزية للناطقين بالعربية، 
                 من خلال تقديم تجربة تعليمية شخصية ومركزة. 
                 <span className="font-bold text-gold-600"> يمكنك البدء في رحلتك التعليمية معنا اليوم!</span>
@@ -273,16 +273,16 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="card-folded p-8 sm:p-10 pl-12 text-center mb-16"
+            className="card-folded p-responsive sm:pl-12 text-center mb-10 sm:mb-16"
           >
-            <div className="w-12 h-12 bg-accent-100 dark:bg-accent-900/50 sketch-border-sm border-accent-400 flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="w-6 h-6 text-accent-500" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-accent-100 dark:bg-accent-900/50 sketch-border-sm border-accent-400 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" />
             </div>
-            <blockquote className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 leading-relaxed">
+            <blockquote className="text-responsive-lg sm:text-responsive-xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 leading-relaxed px-2">
               "هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. 
               ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها."
             </blockquote>
-            <p className="text-sketch-pencil dark:text-gray-400">— فريق عربي مع إنجليزي</p>
+            <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400">— فريق عربي مع إنجليزي</p>
           </motion.section>
 
           {/* Team Section */}
@@ -290,28 +290,28 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="mb-16"
+            className="mb-10 sm:mb-16"
           >
-            <div className="text-center mb-8">
-              <span className="inline-block sketch-badge text-sm mb-3">فريقنا</span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white">
+            <div className="text-center mb-6 sm:mb-8">
+              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">فريقنا</span>
+              <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 نخبة من المدربين المحترفين في خدمتك
               </h3>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid-responsive-3">
               {teamMembers.map((member, i) => (
                 <motion.div 
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.1 }}
-                  className="card-taped p-6 sm:p-8 text-center"
+                  className="card-taped p-responsive text-center"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-4">
-                    <member.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-600" />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <member.icon className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-primary-600" />
                   </div>
-                  <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{member.desc}</p>
+                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
+                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{member.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -322,32 +322,32 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
-            className="mb-16"
+            className="mb-10 sm:mb-16"
           >
-            <div className="text-center mb-8">
-              <span className="inline-block sketch-badge-gold text-sm mb-3">كلمة فريق القيادة</span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white">
+            <div className="text-center mb-6 sm:mb-8">
+              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">كلمة فريق القيادة</span>
+              <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 رسائل ملهمة من قادة "عربي مع إنجليزي" 💬
               </h3>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid-responsive-3">
               {leadershipQuotes.map((leader, i) => (
                 <motion.div 
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 + i * 0.1 }}
-                  className="card-clipped p-6 sm:p-8 text-center"
+                  className="card-clipped p-responsive text-center"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 bg-primary-50 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center text-2xl sm:text-3xl">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-3 sm:mb-4 bg-primary-50 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center text-xl sm:text-2xl lg:text-3xl">
                     {leader.emoji}
                   </div>
-                  <p className="text-sketch-ink dark:text-gray-200 mb-5 leading-relaxed italic">
+                  <p className="text-responsive-sm text-sketch-ink dark:text-gray-200 mb-4 sm:mb-5 leading-relaxed italic">
                     "{leader.text}"
                   </p>
-                  <div className="pt-4 border-t border-primary-100 dark:border-primary-800">
-                    <h4 className="font-bold text-lg text-sketch-ink dark:text-white">{leader.name}</h4>
-                    <p className="text-sm text-primary-500 font-medium">{leader.role}</p>
+                  <div className="pt-3 sm:pt-4 border-t border-primary-100 dark:border-primary-800">
+                    <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white">{leader.name}</h4>
+                    <p className="text-xs sm:text-sm text-primary-500 font-medium">{leader.role}</p>
                   </div>
                 </motion.div>
               ))}
@@ -359,34 +359,34 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="mb-16"
+            className="mb-10 sm:mb-16"
           >
-            <div className="text-center mb-8">
-              <span className="inline-block sketch-badge-gold text-sm mb-3">كيف تبدأ</span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white">
+            <div className="text-center mb-6 sm:mb-8">
+              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">كيف تبدأ</span>
+              <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 رحلتك نحو الإتقان في 3 خطوات بسيطة
               </h3>
-              <p className="text-sketch-pencil dark:text-gray-400 mt-2">ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!</p>
+              <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 mt-2 px-2">ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!</p>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid-responsive-3">
               {steps.map((step, i) => (
                 <motion.div 
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 + i * 0.1 }}
-                  className="card-notebook p-6 sm:p-8 pr-14 relative"
+                  className="card-notebook p-responsive pr-10 sm:pr-14 relative"
                 >
-                  <div className="absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
+                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3 w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-xs sm:text-sm lg:text-lg">
                     {step.num}
                   </div>
-                  <div className="w-14 h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-4 mr-auto">
-                    <step.icon className="w-7 h-7 text-gold-600" />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-3 sm:mb-4 mr-auto">
+                    <step.icon className="w-6 h-6 sm:w-7 sm:h-7 text-gold-600" />
                   </div>
-                  <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-3">{step.title}</h4>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4 leading-relaxed">{step.desc}</p>
+                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2 sm:mb-3">{step.title}</h4>
+                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4 leading-relaxed">{step.desc}</p>
                   <div className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400">
-                    <Clock className="w-4 h-4" />
+                    <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>{step.time}</span>
                   </div>
                 </motion.div>
@@ -399,41 +399,41 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mb-16"
+            className="mb-10 sm:mb-16"
           >
-            <div className="text-center mb-8">
-              <span className="inline-block sketch-badge text-sm mb-3">أسئلة شائعة</span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white">
+            <div className="text-center mb-6 sm:mb-8">
+              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">أسئلة شائعة</span>
+              <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 إجابات على أسئلتك
               </h3>
             </div>
-            <div className="max-w-3xl mx-auto space-y-4">
+            <div className="max-w-3xl mx-auto space-y-3 sm:space-y-4">
               {faqs.map((faq, i) => (
                 <motion.div 
                   key={i}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 + i * 0.05 }}
-                  className="sketch-card overflow-hidden"
+                  className="sketch-card-responsive overflow-hidden"
                 >
                   <button
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full p-5 flex items-center justify-between text-right hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors"
+                    className="w-full p-3 sm:p-5 flex items-center justify-between text-right hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors touch-target"
                   >
-                    <span className="font-bold text-sketch-ink dark:text-white">{faq.q}</span>
+                    <span className="font-bold text-responsive-sm sm:text-responsive-base text-sketch-ink dark:text-white">{faq.q}</span>
                     {openFaq === i ? (
-                      <ChevronUp className="w-5 h-5 text-primary-500 flex-shrink-0" />
+                      <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0 mr-2" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-sketch-pencil flex-shrink-0" />
+                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-pencil flex-shrink-0 mr-2" />
                     )}
                   </button>
                   {openFaq === i && (
                     <motion.div 
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
-                      className="px-5 pb-5"
+                      className="px-3 sm:px-5 pb-3 sm:pb-5"
                     >
-                      <p className="text-sketch-pencil dark:text-gray-400 leading-relaxed">{faq.a}</p>
+                      <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{faq.a}</p>
                     </motion.div>
                   )}
                 </motion.div>
@@ -446,16 +446,16 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="sketch-card p-8 bg-gradient-to-r from-primary-500 to-primary-600 text-white text-center"
+            className="sketch-card p-responsive bg-gradient-to-r from-primary-500 to-primary-600 text-white text-center"
           >
-            <h3 className="text-2xl sm:text-3xl font-bold mb-4">جاهز لبدء الخطوة الأولى؟</h3>
-            <p className="text-primary-100 mb-6">انضم لأكثر من 6,100 طالب حققوا أهدافهم معنا</p>
+            <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold mb-3 sm:mb-4">جاهز لبدء الخطوة الأولى؟</h3>
+            <p className="text-primary-100 mb-4 sm:mb-6 text-responsive-sm">انضم لأكثر من 6,100 طالب حققوا أهدافهم معنا</p>
             <Link 
               to="/register" 
-              className="inline-flex items-center gap-2 bg-white text-primary-600 font-bold py-3 px-8 sketch-border hover:shadow-sketch-lg transition-all"
+              className="inline-flex items-center gap-2 bg-white text-primary-600 font-bold py-2.5 sm:py-3 px-5 sm:px-8 sketch-border hover:shadow-sketch-lg transition-all touch-target text-sm sm:text-base"
             >
               سجل اهتمامك الآن
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </Link>
           </motion.section>
 
