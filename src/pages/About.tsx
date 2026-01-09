@@ -207,13 +207,13 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.1 }}
-                  className="sketch-card p-6 text-center hover:shadow-sketch-lg transition-all"
+                  className="card-tilted p-6 sm:p-8 text-center"
                 >
-                  <div className="w-16 h-16 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-4">
-                    <member.icon className="w-8 h-8 text-primary-600" />
+                  <div className="w-20 h-20 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg transform -rotate-3">
+                    <member.icon className="w-10 h-10 text-white" />
                   </div>
                   <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400">{member.desc}</p>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{member.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -239,15 +239,17 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 + i * 0.1 }}
-                  className="sketch-card p-6 text-center hover:shadow-sketch-lg transition-all"
+                  className="card-floating p-6 sm:p-8 text-center"
                 >
-                  <div className="text-4xl mb-4">{leader.emoji}</div>
-                  <p className="text-sketch-ink dark:text-gray-300 mb-4 leading-relaxed">
+                  <div className="w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 rounded-full flex items-center justify-center text-4xl shadow-lg">
+                    {leader.emoji}
+                  </div>
+                  <p className="text-sketch-ink dark:text-gray-200 mb-5 leading-relaxed italic">
                     "{leader.text}"
                   </p>
-                  <div className="border-t-2 border-dashed border-gray-200 dark:border-gray-600 pt-4">
+                  <div className="pt-4 border-t border-primary-100 dark:border-primary-800">
                     <h4 className="font-bold text-lg text-sketch-ink dark:text-white">{leader.name}</h4>
-                    <p className="text-sm text-primary-500">{leader.role}</p>
+                    <p className="text-sm text-primary-500 font-medium">{leader.role}</p>
                   </div>
                 </motion.div>
               ))}
@@ -275,19 +277,19 @@ const About: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 + i * 0.1 }}
-                  className="sketch-card p-6 relative overflow-hidden"
+                  className="card-ribbon p-6 sm:p-8 relative"
                 >
-                  <div className="absolute top-4 left-4 w-10 h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-lg">
+                  <div className="absolute top-5 left-5 w-12 h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">
                     {step.num}
                   </div>
-                  <div className="w-14 h-14 bg-gold-100 sketch-border-sm border-gold-400 flex items-center justify-center mb-4 mr-auto">
-                    <step.icon className="w-7 h-7 text-gold-600" />
+                  <div className="w-16 h-16 bg-gradient-to-br from-gold-100 to-gold-200 dark:from-gold-900 dark:to-gold-800 rounded-2xl flex items-center justify-center mb-5 mr-auto shadow-md">
+                    <step.icon className="w-8 h-8 text-gold-600" />
                   </div>
-                  <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-2">{step.title}</h4>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-3">{step.desc}</p>
-                  <div className="flex items-center gap-2 text-xs text-primary-600">
+                  <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-3">{step.title}</h4>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4 leading-relaxed">{step.desc}</p>
+                  <div className="inline-flex items-center gap-2 text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 px-4 py-2 rounded-full">
                     <Clock className="w-4 h-4" />
-                    <span>{step.time}</span>
+                    <span className="font-medium">{step.time}</span>
                   </div>
                 </motion.div>
               ))}

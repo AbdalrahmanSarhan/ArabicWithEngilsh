@@ -416,19 +416,19 @@ const Welcome: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="sketch-card bg-white p-4 sm:p-6"
+                  className="card-floating p-5 sm:p-7"
                 >
-                  <div className="text-3xl sm:text-4xl mb-3 sm:mb-4 text-center">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900 dark:to-primary-800 rounded-full flex items-center justify-center text-3xl sm:text-4xl shadow-lg">
                     {leader.emoji}
                   </div>
-                  <p className="text-sketch-ink mb-3 sm:mb-4 leading-relaxed text-sm sm:text-base text-center">
+                  <p className="text-sketch-ink dark:text-gray-200 mb-4 leading-relaxed text-sm sm:text-base text-center italic">
                     "{leader.text}"
                   </p>
-                  <div className="text-center border-t-2 border-dashed border-gray-200 pt-3 sm:pt-4">
-                    <span className="font-bold text-sketch-ink block text-sm sm:text-base">
+                  <div className="text-center pt-4 border-t border-primary-100 dark:border-primary-800">
+                    <span className="font-bold text-sketch-ink dark:text-white block text-sm sm:text-base">
                       {leader.name}
                     </span>
-                    <span className="text-xs sm:text-sm text-primary-500">{leader.role}</span>
+                    <span className="text-xs sm:text-sm text-primary-500 font-medium">{leader.role}</span>
                   </div>
                 </motion.div>
               ))}
@@ -601,7 +601,7 @@ const Welcome: React.FC = () => {
               نخبة من المدربين المحترفين في خدمتك 👨‍🏫
             </h3>
           </motion.div>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {teamMembers.map((member, i) => (
               <motion.div 
                 key={i}
@@ -609,14 +609,13 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="sketch-card p-4 sm:p-6 text-center"
+                className="card-tilted p-5 sm:p-7 text-center"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                  <member.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-600" />
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg transform -rotate-3">
+                  <member.icon className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                 </div>
-                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-1 sm:mb-2">{member.role}</h4>
-                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{member.desc}</p>
+                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
+                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{member.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -638,7 +637,7 @@ const Welcome: React.FC = () => {
             </h3>
             <p className="text-sketch-pencil dark:text-gray-400 mt-2 text-sm sm:text-base">ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!</p>
           </motion.div>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {howToStart.map((step, i) => (
               <motion.div 
                 key={i}
@@ -646,17 +645,17 @@ const Welcome: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="sketch-card p-4 sm:p-6 relative overflow-hidden"
+                className="card-ribbon p-5 sm:p-7 relative"
               >
-                <div className="absolute top-3 sm:top-4 left-3 sm:left-4 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
+                <div className="absolute top-4 left-4 w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-lg">
                   {step.num}
                 </div>
-                <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">{step.emoji}</div>
-                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-1 sm:mb-2">{step.title}</h4>
-                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mb-2 sm:mb-3">{step.desc}</p>
-                <div className="flex items-center gap-2 text-xs text-primary-600">
+                <div className="text-4xl sm:text-5xl mb-4 mt-2">{step.emoji}</div>
+                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">{step.title}</h4>
+                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mb-3 leading-relaxed">{step.desc}</p>
+                <div className="inline-flex items-center gap-2 text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 px-3 py-1.5 rounded-full">
                   <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span>{step.time}</span>
+                  <span className="font-medium">{step.time}</span>
                 </div>
               </motion.div>
             ))}
