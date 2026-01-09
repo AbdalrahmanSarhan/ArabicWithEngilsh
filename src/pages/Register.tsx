@@ -5,11 +5,12 @@ import {
   BookOpen, MessageCircle, CheckCircle, Check,
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield, Gift,
-  Smartphone, Building, Wallet, Lock, ArrowLeft, Target,
-  Rocket, Pencil, Heart, Moon, Sun, Crown, HelpCircle, X
+  Smartphone, Building, Wallet, Lock, Target,
+  Rocket, Pencil, Heart, Crown, HelpCircle, X
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import PublicNavbar from '../components/layout/PublicNavbar';
 
 interface Friend {
   name: string;
@@ -18,7 +19,7 @@ interface Friend {
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
@@ -438,32 +439,9 @@ const Register: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
       </svg>
 
-      <div className="relative z-10 container mx-auto px-3 sm:px-4 py-4 sm:py-8 min-h-screen flex flex-col">
-        <header className="flex items-center justify-between mb-4 sm:mb-8">
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 group">
-            <div className="w-10 h-10 sm:w-14 sm:h-14 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch group-hover:shadow-sketch-lg transition-all">
-              <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
-            </div>
-            <div className="hidden sm:block">
-              <h1 className="font-cairo font-bold text-lg sm:text-xl text-sketch-ink dark:text-white">عربي مع إنجليزي</h1>
-              <p className="text-xs text-sketch-pencil dark:text-gray-400">منصة تعلم اللغة الإنجليزية</p>
-            </div>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={toggleTheme}
-              className="w-9 h-9 sm:w-10 sm:h-10 sketch-border-sm bg-white dark:bg-dark-800 flex items-center justify-center hover:shadow-sketch transition-all"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-gold-500" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink" />}
-            </button>
-            <Link to="/login" className="sketch-button-secondary text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-4">
-              <span className="hidden xs:inline">لديك حساب؟</span>
-              <span className="xs:hidden">دخول</span>
-              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
-            </Link>
-          </div>
-        </header>
+        <PublicNavbar showRegisterButton={false} />
 
+        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
           <div className="w-full max-w-6xl grid lg:grid-cols-3 gap-4 sm:gap-8">
             <div className="lg:col-span-2 order-1">

@@ -1,16 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   BookOpen, Users, Target, Award, Star, MessageCircle, 
-  ChevronDown, ChevronUp, Clock, ArrowLeft, Moon, Sun,
-  Sparkles, Heart, Rocket
+  ChevronDown, ChevronUp, Clock, Sparkles, Heart, Rocket, ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import { useState } from 'react';
+import PublicNavbar from '../components/layout/PublicNavbar';
 
 const About: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const teamMembers = [
@@ -99,32 +98,9 @@ const About: React.FC = () => {
           <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
         </svg>
 
-        <div className="relative z-10 container mx-auto px-4 py-8">
-          {/* Header */}
-          <header className="flex items-center justify-between mb-12">
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch group-hover:shadow-sketch-lg transition-all">
-                <BookOpen className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="font-cairo font-bold text-xl text-sketch-ink dark:text-white">عربي مع إنجليزي</h1>
-                <p className="text-xs text-sketch-pencil dark:text-gray-400">منصة تعلم اللغة الإنجليزية</p>
-              </div>
-            </Link>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={toggleTheme}
-                className="w-10 h-10 sketch-border-sm bg-white dark:bg-dark-800 flex items-center justify-center hover:shadow-sketch transition-all"
-              >
-                {theme === 'dark' ? <Sun className="w-5 h-5 text-gold-500" /> : <Moon className="w-5 h-5 text-sketch-ink" />}
-              </button>
-              <Link to="/register" className="sketch-button text-sm py-2 px-4">
-                سجل الآن
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
-            </div>
-          </header>
+        <PublicNavbar showAboutButton={false} />
 
+        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
           {/* Hero Section - Creative Design */}
           <motion.section 
             initial={{ opacity: 0 }}

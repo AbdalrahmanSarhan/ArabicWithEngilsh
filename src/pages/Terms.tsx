@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, FileText, BookOpen, CheckCircle, AlertCircle, CreditCard, Shield, Users, RefreshCw, MessageCircle, Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { FileText, BookOpen, CheckCircle, AlertCircle, CreditCard, Shield, Users, RefreshCw, MessageCircle, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import PublicNavbar from '../components/layout/PublicNavbar';
 
 const Terms: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
 
   const sections = [
     {
@@ -66,28 +67,9 @@ const Terms: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
       </svg>
 
-      <div className="relative z-10 container mx-auto px-3 sm:px-4 py-4 sm:py-8">
-        <header className="flex items-center justify-between mb-6 sm:mb-8">
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 group">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch">
-              <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <span className="font-cairo font-bold text-base sm:text-xl text-sketch-ink dark:text-white hidden xs:inline">عربي مع إنجليزي</span>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={toggleTheme}
-              className="w-9 h-9 sm:w-10 sm:h-10 sketch-border-sm bg-white dark:bg-dark-800 flex items-center justify-center hover:shadow-sketch transition-all"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-gold-500" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink" />}
-            </button>
-            <Link to="/" className="sketch-button-secondary text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-4">
-              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span>الرئيسية</span>
-            </Link>
-          </div>
-        </header>
+        <PublicNavbar showHomeButton={true} showAboutButton={false} />
 
+        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
