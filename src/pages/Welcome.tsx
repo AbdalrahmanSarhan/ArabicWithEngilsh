@@ -6,12 +6,13 @@ import {
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
   Clock, Shield, Headphones, Gift, Pencil, Heart,
-  Moon, Sun
+  Moon, Sun, Target, ChevronDown, ChevronUp, Rocket
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const Welcome: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -100,6 +101,62 @@ const Welcome: React.FC = () => {
     { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', emoji: '🎓' },
     { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', emoji: '⭐' },
     { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', emoji: '✈️' }
+  ];
+
+  const teamMembers = [
+    { role: 'مدربون معتمدون', desc: 'شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات', icon: Award },
+    { role: 'تخصصات متنوعة', desc: 'العمل، الدراسة، IELTS, TOEFL', icon: Target },
+    { role: 'نتائج مثبتة', desc: '+6,100 طالب حققوا أهدافهم اللغوية', icon: Star }
+  ];
+
+  const faqs = [
+    {
+      q: 'هل المنصة الرقمية متاحة الآن؟',
+      a: 'نحن حالياً في مرحلة ما قبل الإطلاق الرسمي للمنصة. في هذه الأثناء، نقدم جميع خدماتنا التعليمية بشكل مباشر وتفاعلي عبر الإنترنت مع مدربينا المحترفين. المشتركون الأوائل سيحصلون على وصول حصري ومميزات خاصة عند إطلاق المنصة.'
+    },
+    {
+      q: 'كيف تتم الدروس حالياً؟',
+      a: 'تتم الدروس بشكل مباشر (Live) عبر برامج مؤتمرات الفيديو مثل Zoom أو Google Meet. ستتلقى مواد تعليمية تفاعلية مصممة خصيصاً لدرسك، وستكون في تواصل مباشر مع مدربك.'
+    },
+    {
+      q: 'ما الذي يميزكم طالما أن المنصة لم تنطلق بعد؟',
+      a: 'تميزنا يكمن في جودة مدربينا ومنهجنا المخصص. نحن لا نبيعك تطبيقاً، بل نوفر لك مدرباً وخبيراً لغوياً يرافقك خطوة بخطوة. هذا التركيز البشري هو ما يضمن تحقيق نتائج حقيقية وسريعة.'
+    },
+    {
+      q: 'هل يمكنني تجربة الخدمة مجاناً؟',
+      a: 'بالتأكيد. نحن نقدم جلسة استشارية مجانية في حال قمت بتسجيل بأحد دوراتنا مع أحد خبرائنا لتقييم مستواك ومناقشة أهدافك، وتصميم خطة مبدئية لك.'
+    },
+    {
+      q: 'هل أحصل على شهادة؟',
+      a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".'
+    }
+  ];
+
+  const howToStart = [
+    { 
+      num: 1, 
+      title: 'تواصل معنا وحدد أهدافك', 
+      desc: 'املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.',
+      time: '5 دقائق',
+      icon: MessageCircle,
+      emoji: '💬'
+    },
+    { 
+      num: 2, 
+      title: 'احصل على استشارة مجانية', 
+      desc: 'سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية مجانية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.',
+      time: '30 دقيقة',
+      icon: Users,
+      emoji: '👨‍🏫'
+    },
+    { 
+      num: 3, 
+      title: 'ابدأ دروسك التفاعلية المباشرة', 
+      desc: 'ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.',
+      time: 'حسب جدولك',
+      icon: Rocket,
+      emoji: '🚀'
+    }
   ];
 
   return (
@@ -452,6 +509,204 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
+      {/* About Us Section */}
+      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-8 sm:mb-12"
+          >
+            <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-3 sm:mb-4 px-3 sm:px-4 py-1.5 sm:py-2">من نحن</span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
+              كسر حواجز اللغة، وبناء جسور المستقبل
+            </h2>
+            <p className="text-sm sm:text-lg text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              في "عربي مع إنجليزي"، نحن لا نُعلّم لغة فحسب، بل نفتح أبواباً لفرص لا حدود لها. 
+              انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي مفتاح للنمو الشخصي والمهني.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-8 sm:mb-12">
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="sketch-card p-4 sm:p-6 bg-gradient-to-br from-primary-50 to-secondary-50 dark:from-dark-800 dark:to-dark-700 border-primary-400"
+            >
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mb-3 sm:mb-4">
+                <Heart className="w-6 h-6 sm:w-7 sm:h-7 text-primary-600" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رسالتنا</h3>
+              <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-300 leading-relaxed">
+                قبل إطلاق منصتنا الرقمية المتكاملة، نركز اليوم على تقديم جوهر خدمتنا: 
+                <span className="font-bold text-primary-600"> تعليم حقيقي وتفاعلي</span> من خلال مدربين محترفين 
+                ودروس مصممة خصيصاً لتلبية احتياجاتك.
+              </p>
+            </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="sketch-card p-4 sm:p-6 bg-gradient-to-br from-gold-50 to-secondary-50 dark:from-dark-800 dark:to-dark-700 border-gold-400"
+            >
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gold-100 dark:bg-gold-900 sketch-border-sm border-gold-400 flex items-center justify-center mb-3 sm:mb-4">
+                <Target className="w-6 h-6 sm:w-7 sm:h-7 text-gold-600" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رؤيتنا</h3>
+              <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-300 leading-relaxed">
+                نسعى لنكون الأكاديمية الرائدة في تعليم اللغة الإنجليزية للناطقين بالعربية، 
+                من خلال تقديم تجربة تعليمية شخصية ومركزة. 
+                <span className="font-bold text-gold-600"> يمكنك البدء في رحلتك التعليمية معنا اليوم!</span>
+              </p>
+            </motion.div>
+          </div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="sketch-card p-4 sm:p-8 bg-gradient-to-r from-accent-50 to-primary-50 dark:from-dark-800 dark:to-dark-700 border-accent-400 text-center mb-8 sm:mb-12"
+          >
+            <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-accent-500 mx-auto mb-3 sm:mb-4" />
+            <blockquote className="text-base sm:text-xl lg:text-2xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 leading-relaxed">
+              "هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. 
+              ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها."
+            </blockquote>
+            <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base">— فريق عربي مع إنجليزي</p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Team Section */}
+      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-6 sm:mb-8"
+          >
+            <span className="inline-block sketch-badge text-xs sm:text-sm mb-3 px-3 sm:px-4 py-1.5 sm:py-2">فريقنا</span>
+            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
+              نخبة من المدربين المحترفين في خدمتك 👨‍🏫
+            </h3>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+            {teamMembers.map((member, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                whileHover={{ y: -5 }}
+                className="sketch-card p-4 sm:p-6 text-center"
+              >
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                  <member.icon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-600" />
+                </div>
+                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-1 sm:mb-2">{member.role}</h4>
+                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{member.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How to Start Section */}
+      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-6 sm:mb-8"
+          >
+            <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-3 px-3 sm:px-4 py-1.5 sm:py-2">كيف تبدأ</span>
+            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
+              رحلتك نحو الإتقان في 3 خطوات بسيطة 🎯
+            </h3>
+            <p className="text-sketch-pencil dark:text-gray-400 mt-2 text-sm sm:text-base">ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!</p>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+            {howToStart.map((step, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="sketch-card p-4 sm:p-6 relative overflow-hidden"
+              >
+                <div className="absolute top-3 sm:top-4 left-3 sm:left-4 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
+                  {step.num}
+                </div>
+                <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">{step.emoji}</div>
+                <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-1 sm:mb-2">{step.title}</h4>
+                <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mb-2 sm:mb-3">{step.desc}</p>
+                <div className="flex items-center gap-2 text-xs text-primary-600">
+                  <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span>{step.time}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+        <div className="max-w-3xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-6 sm:mb-8"
+          >
+            <span className="inline-block sketch-badge text-xs sm:text-sm mb-3 px-3 sm:px-4 py-1.5 sm:py-2">أسئلة شائعة</span>
+            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
+              إجابات على أسئلتك ❓
+            </h3>
+          </motion.div>
+          <div className="space-y-3 sm:space-y-4">
+            {faqs.map((faq, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.05 }}
+                className="sketch-card overflow-hidden"
+              >
+                <button
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="w-full p-4 sm:p-5 flex items-center justify-between text-right hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors"
+                >
+                  <span className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white">{faq.q}</span>
+                  {openFaq === i ? (
+                    <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-pencil flex-shrink-0" />
+                  )}
+                </button>
+                {openFaq === i && (
+                  <motion.div 
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    className="px-4 sm:px-5 pb-4 sm:pb-5"
+                  >
+                    <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-400 leading-relaxed">{faq.a}</p>
+                  </motion.div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA Section */}
       <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
         <div className="max-w-4xl mx-auto">
           <motion.div
