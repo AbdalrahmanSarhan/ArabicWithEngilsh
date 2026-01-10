@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Moon, Sun, Users, Pencil, Home } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import Logo from '../ui/Logo';
 
 interface PublicNavbarProps {
   showRegisterButton?: boolean;
@@ -24,10 +25,8 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-500 sketch-border flex items-center justify-center shadow-sketch">
-            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2 sm:gap-3">
+          <Logo size="md" className="w-10 h-10 sm:w-12 sm:h-12" />
           <span className="font-bold text-lg sm:text-xl text-sketch-ink dark:text-white font-cairo hidden sm:inline">عربي مع إنجليزي</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
