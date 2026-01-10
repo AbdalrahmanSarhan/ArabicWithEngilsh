@@ -211,7 +211,7 @@ const Welcome: React.FC = () => {
                 className="inline-flex items-center gap-1 sm:gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-4 sm:mb-6"
               >
                 <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="font-bold">عضوية مميزة + خصومات 50%</span>
+                <span className="font-bold">عضوية مميزة + خصومات تصل الى 50% + هدايا قيمة </span>
               </motion.div>
               
               {/* Main Title with Emojis */}
