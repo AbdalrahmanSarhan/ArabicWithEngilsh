@@ -26,7 +26,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
     <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3">
-          <Logo size="md" className="w-10 h-10 sm:w-12 sm:h-12" />
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1.5">
+            <Logo size="md" className="w-full h-full" />
+          </div>
           <span className="font-bold text-lg sm:text-xl text-sketch-ink dark:text-white font-cairo hidden sm:inline">عربي مع إنجليزي</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
