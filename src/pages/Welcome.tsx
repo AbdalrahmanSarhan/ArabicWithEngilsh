@@ -122,7 +122,7 @@ const Welcome: React.FC = () => {
   const teamMembers = [
     { role: 'مدربون معتمدون', desc: 'شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات', icon: Award },
     { role: 'تخصصات متنوعة', desc: 'العمل، الدراسة، IELTS, TOEFL', icon: Target },
-    { role: 'نتائج مثبتة', desc: '+6,100 طالب حققوا أهدافهم اللغوية', icon: Star }
+    { role: 'نتائج مثبتة', desc: '+2,100 طالب حققوا أهدافهم اللغوية مع مدربينا', icon: Star }
   ];
 
   const faqs = [

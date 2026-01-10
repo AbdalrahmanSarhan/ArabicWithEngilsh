@@ -1,126 +1,159 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  BookOpen, Users, Target, Award, Star, MessageCircle, 
-  ChevronDown, ChevronUp, Clock, Sparkles, Heart, Rocket, ArrowLeft
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
-import PublicNavbar from '../components/layout/PublicNavbar';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  BookOpen,
+  Users,
+  Target,
+  Award,
+  Star,
+  MessageCircle,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Sparkles,
+  Heart,
+  Rocket,
+  ArrowLeft,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
+import PublicNavbar from "../components/layout/PublicNavbar";
 
 const About: React.FC = () => {
   const { theme } = useTheme();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const teamMembers = [
-    { role: 'مدربون معتمدون', desc: 'شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات', icon: Award },
-    { role: 'تخصصات متنوعة', desc: 'العمل، الدراسة، IELTS, TOEFL', icon: Target },
-    { role: 'نتائج مثبتة', desc: '+6,100 طالب حققوا أهدافهم اللغوية', icon: Star }
+    {
+      role: "مدربون معتمدون",
+      desc: "شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات",
+      icon: Award,
+    },
+    {
+      role: "تخصصات متنوعة",
+      desc: "العمل، الدراسة، IELTS, TOEFL",
+      icon: Target,
+    },
+    {
+      role: "نتائج مثبتة",
+      desc: "+2,100 طالب حققوا أهدافهم اللغوية مع مدربينا",
+      icon: Star,
+    },
   ];
 
   const leadershipQuotes = [
-    { 
-      name: 'المدير التنفيذي', 
-      role: 'المؤسس والرئيس التنفيذي', 
-      text: 'هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها.',
-      emoji: '👔'
+    {
+      name: "عبدالرحمن سرحان",
+      role: " الرئيس التنفيذي والمطور",
+      text: "هدفنا ليس فقط تعلم اللغة الإنجليزية، بل تطوير طريقة التفكير والتعبير بها، من خلال تجربة تعليمية مبنية على الفهم والتطبيق",
+      // emoji: "👔",
     },
-    { 
-      name: 'المعلمة الأولى', 
-      role: 'رئيسة قسم التدريب', 
-      text: 'كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا، ونحن ملتزمون بمرافقتك في كل خطوة.',
-      emoji: '👩‍🏫'
+    {
+      name: "راما عبدربه",
+      role: "المعلمة الأولى ومديره التسويق والعلاقات العامة",
+      text: "كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا، ونحن ملتزمون بمرافقتك في كل خطوة.",
+      emoji: "👩‍🏫",
     },
-    { 
-      name: 'مديرة التسويق', 
-      role: 'مديرة التسويق والعلاقات العامة', 
-      text: 'نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.',
-      emoji: '📢'
-    }
+    {
+      name: "د.جينا",
+      role: "شريك معتمد لدى Cambridge Leaders ومستشارة تعليمية لمنصة ARABICWITHENGLISH",
+      text: "نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.",
+      emoji: "📢",
+    },
   ];
 
   const faqs = [
     {
-      q: 'هل المنصة الرقمية متاحة الآن؟',
-      a: 'نحن حالياً في مرحلة ما قبل الإطلاق الرسمي للمنصة. في هذه الأثناء، نقدم جميع خدماتنا التعليمية بشكل مباشر وتفاعلي عبر الإنترنت مع مدربينا المحترفين. المشتركون الأوائل سيحصلون على وصول حصري ومميزات خاصة عند إطلاق المنصة.'
+      q: "هل المنصة الرقمية متاحة الآن؟",
+      a: "نحن حالياً في مرحلة ما قبل الإطلاق الرسمي للمنصة. في هذه الأثناء، نقدم جميع خدماتنا التعليمية بشكل مباشر وتفاعلي عبر الإنترنت مع مدربينا المحترفين. المشتركون الأوائل سيحصلون على وصول حصري ومميزات خاصة عند إطلاق المنصة.",
     },
     {
-      q: 'كيف تتم الدروس حالياً؟',
-      a: 'تتم الدروس بشكل مباشر (Live) عبر برامج مؤتمرات الفيديو مثل Zoom أو Google Meet. ستتلقى مواد تعليمية تفاعلية مصممة خصيصاً لدرسك، وستكون في تواصل مباشر مع مدربك.'
+      q: "كيف تتم الدروس حالياً؟",
+      a: "تتم الدروس بشكل مباشر (Live) عبر برامج مؤتمرات الفيديو مثل Zoom أو Google Meet. ستتلقى مواد تعليمية تفاعلية مصممة خصيصاً لدرسك، وستكون في تواصل مباشر مع مدربك.",
     },
     {
-      q: 'ما الذي يميزكم طالما أن المنصة لم تنطلق بعد؟',
-      a: 'تميزنا يكمن في جودة مدربينا ومنهجنا المخصص. نحن لا نبيعك تطبيقاً، بل نوفر لك مدرباً وخبيراً لغوياً يرافقك خطوة بخطوة. هذا التركيز البشري هو ما يضمن تحقيق نتائج حقيقية وسريعة.'
+      q: "ما الذي يميزكم طالما أن المنصة لم تنطلق بعد؟",
+      a: "تميزنا يكمن في جودة مدربينا ومنهجنا المخصص. نحن لا نبيعك تطبيقاً، بل نوفر لك مدرباً وخبيراً لغوياً يرافقك خطوة بخطوة. هذا التركيز البشري هو ما يضمن تحقيق نتائج حقيقية وسريعة.",
     },
     {
-      q: 'هل أحصل على استشارة عند التسجيل؟',
-      a: 'نعم! عند التسجيل بأحد دوراتنا، ستحصل على جلسة استشارية مخصصة لتحديد مستواك ومناقشة أهدافك، وتصميم خطة تعلم شخصية لك.'
+      q: "هل أحصل على استشارة عند التسجيل؟",
+      a: "نعم! عند التسجيل بأحد دوراتنا، ستحصل على جلسة استشارية مخصصة لتحديد مستواك ومناقشة أهدافك، وتصميم خطة تعلم شخصية لك.",
     },
     {
-      q: 'هل أحصل على شهادة؟',
-      a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".'
-    }
+      q: "هل أحصل على شهادة؟",
+      a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".',
+    },
   ];
 
   const steps = [
-    { 
-      num: 1, 
-      title: 'تواصل معنا وحدد أهدافك', 
-      desc: 'املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.',
-      time: '5 دقائق',
-      icon: MessageCircle
+    {
+      num: 1,
+      title: "تواصل معنا وحدد أهدافك",
+      desc: "املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.",
+      time: "5 دقائق",
+      icon: MessageCircle,
     },
-    { 
-      num: 2, 
-      title: 'سجّل بأحد دوراتنا واحصل على استشارة', 
-      desc: 'عند التسجيل، سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة مخصصة لتحديد مستواك. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم شخصية.',
-      time: '30 دقيقة',
-      icon: Users
+    {
+      num: 2,
+      title: "سجّل بأحد دوراتنا واحصل على استشارة",
+      desc: "عند التسجيل، سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة مخصصة لتحديد مستواك. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم شخصية.",
+      time: "30 دقيقة",
+      icon: Users,
     },
-    { 
-      num: 3, 
-      title: 'ابدأ دروسك التفاعلية المباشرة', 
-      desc: 'ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.',
-      time: 'حسب جدولك',
-      icon: Rocket
-    }
+    {
+      num: 3,
+      title: "ابدأ دروسك التفاعلية المباشرة",
+      desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
+      time: "حسب جدولك",
+      icon: Rocket,
+    },
   ];
 
   return (
-    <div className={theme === 'dark' ? 'dark' : ''}>
+    <div className={theme === "dark" ? "dark" : ""}>
       <div className="min-h-screen doodle-bg relative" dir="rtl">
-        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-30"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <defs>
-            <pattern id="sketch-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.3"/>
+            <pattern
+              id="sketch-dots"
+              x="0"
+              y="0"
+              width="20"
+              height="20"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.3" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
+          <rect width="100%" height="100%" fill="url(#sketch-dots)" />
         </svg>
 
         <PublicNavbar showAboutButton={false} />
 
         <div className="relative z-10 container-responsive pt-20 sm:pt-24 pb-8">
           {/* Hero Section - Creative Design */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="relative mb-12 sm:mb-16 lg:mb-20"
           >
             {/* Decorative Elements - Hidden on Mobile */}
-            <motion.div 
+            <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
               className="hidden sm:block absolute -top-4 right-10 w-16 lg:w-20 h-16 lg:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-60"
             />
-            <motion.div 
+            <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.5 }}
               className="hidden md:block absolute top-20 left-5 w-10 lg:w-12 h-10 lg:h-12 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12"
             />
-            <motion.div 
+            <motion.div
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 0.5 }}
               transition={{ delay: 0.7 }}
@@ -145,13 +178,13 @@ const About: React.FC = () => {
               </motion.div>
 
               {/* Animated Icons Row */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
                 className="flex justify-center gap-2 sm:gap-4 mb-6 sm:mb-8 mt-4"
               >
-                {['🎯', '📚', '🌟', '🚀', '💡'].map((emoji, i) => (
+                {["🎯", "📚", "🌟", "🚀", "💡"].map((emoji, i) => (
                   <motion.span
                     key={i}
                     initial={{ scale: 0 }}
@@ -165,18 +198,20 @@ const About: React.FC = () => {
               </motion.div>
 
               {/* Main Title with Animation */}
-              <motion.h2 
+              <motion.h2
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
                 className="text-responsive-3xl sm:text-responsive-4xl lg:text-responsive-5xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 font-cairo leading-tight"
               >
                 <span className="block">نكسر حواجز اللغة 🔓</span>
-                <span className="block text-primary-500 mt-1 sm:mt-2">ونبني جسور المستقبل 🌉</span>
+                <span className="block text-primary-500 mt-1 sm:mt-2">
+                  ونبني جسور المستقبل 🌉
+                </span>
               </motion.h2>
 
               {/* Animated Underline */}
-              <motion.div 
+              <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
@@ -184,28 +219,38 @@ const About: React.FC = () => {
               />
 
               {/* Description with Highlights */}
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.7 }}
                 className="text-responsive-base sm:text-responsive-lg text-sketch-pencil dark:text-gray-300 max-w-3xl mx-auto leading-relaxed mb-6 sm:mb-8 px-2"
               >
-                في <span className="font-bold text-primary-600 sketch-highlight">"عربي مع إنجليزي"</span>، 
-                نحن لا نُعلّم لغة فحسب، بل <span className="font-bold text-gold-600">نفتح أبواباً لفرص لا حدود لها</span>. 
-                انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي <span className="font-bold text-accent-600">مفتاح للنمو الشخصي والمهني</span>.
+                في{" "}
+                <span className="font-bold text-primary-600 sketch-highlight">
+                  "عربي مع إنجليزي"
+                </span>
+                ، نحن لا نُعلّم لغة فحسب، بل{" "}
+                <span className="font-bold text-gold-600">
+                  نفتح أبواباً لفرص لا حدود لها
+                </span>
+                . انطلقنا من إيمان عميق بأن اللغة الإنجليزية هي{" "}
+                <span className="font-bold text-accent-600">
+                  مفتاح للنمو الشخصي والمهني
+                </span>
+                .
               </motion.p>
 
               {/* Stats Row - Responsive Grid */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
                 className="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto"
               >
                 {[
-                  { num: '+6,100', label: 'طالب ناجح', emoji: '🎓' },
-                  { num: '+50', label: 'مدرب محترف', emoji: '👨‍🏫' },
-                  { num: '98%', label: 'رضا الطلاب', emoji: '⭐' }
+                  { num: "+6,100", label: "طالب ناجح", emoji: "🎓" },
+                  { num: "+50", label: "مدرب محترف", emoji: "👨‍🏫" },
+                  { num: "98%", label: "رضا الطلاب", emoji: "⭐" },
                 ].map((stat, i) => (
                   <motion.div
                     key={i}
@@ -214,9 +259,15 @@ const About: React.FC = () => {
                     transition={{ delay: 0.9 + i * 0.1, type: "spring" }}
                     className="sketch-card-responsive p-2 sm:p-4 text-center"
                   >
-                    <span className="text-xl sm:text-2xl mb-1 block">{stat.emoji}</span>
-                    <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-primary-600 block">{stat.num}</span>
-                    <span className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2">{stat.label}</span>
+                    <span className="text-xl sm:text-2xl mb-1 block">
+                      {stat.emoji}
+                    </span>
+                    <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-primary-600 block">
+                      {stat.num}
+                    </span>
+                    <span className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2">
+                      {stat.label}
+                    </span>
                   </motion.div>
                 ))}
               </motion.div>
@@ -228,7 +279,10 @@ const About: React.FC = () => {
                 transition={{ delay: 1.2 }}
                 className="mt-6 sm:mt-8"
               >
-                <Link to="/register" className="sketch-button btn-responsive text-sm sm:text-base lg:text-lg py-2.5 sm:py-3 px-5 sm:px-8 inline-flex items-center gap-2 sm:gap-3 touch-target">
+                <Link
+                  to="/register"
+                  className="sketch-button btn-responsive text-sm sm:text-base lg:text-lg py-2.5 sm:py-3 px-5 sm:px-8 inline-flex items-center gap-2 sm:gap-3 touch-target"
+                >
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   ابدأ رحلتك الآن
                   <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -238,7 +292,7 @@ const About: React.FC = () => {
           </motion.section>
 
           {/* Vision Cards */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -248,28 +302,39 @@ const About: React.FC = () => {
               <div className="w-12 h-12 sm:w-14 sm:h-14 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center mb-3 sm:mb-4">
                 <Heart className="w-6 h-6 sm:w-7 sm:h-7 text-primary-600" />
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رسالتنا</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">
+                رسالتنا
+              </h3>
               <p className="text-responsive-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">
-                قبل إطلاق منصتنا الرقمية المتكاملة، نركز اليوم على تقديم جوهر خدمتنا: 
-                <span className="font-bold text-primary-600"> تعليم حقيقي وتفاعلي</span> من خلال مدربين محترفين 
-                ودروس مصممة خصيصاً لتلبية احتياجاتك.
+                قبل إطلاق منصتنا الرقمية المتكاملة، نركز اليوم على تقديم جوهر
+                خدمتنا:
+                <span className="font-bold text-primary-600">
+                  {" "}
+                  تعليم حقيقي وتفاعلي
+                </span>{" "}
+                من خلال مدربين محترفين ودروس مصممة خصيصاً لتلبية احتياجاتك.
               </p>
             </div>
             <div className="card-stamp p-responsive sm:pl-16">
               <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-3 sm:mb-4">
                 <Target className="w-6 h-6 sm:w-7 sm:h-7 text-gold-600" />
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">رؤيتنا</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">
+                رؤيتنا
+              </h3>
               <p className="text-responsive-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">
-                نسعى لنكون الأكاديمية الرائدة في تعليم اللغة الإنجليزية للناطقين بالعربية، 
-                من خلال تقديم تجربة تعليمية شخصية ومركزة. 
-                <span className="font-bold text-gold-600"> يمكنك البدء في رحلتك التعليمية معنا اليوم!</span>
+                نسعى لنكون الأكاديمية الرائدة في تعليم اللغة الإنجليزية للناطقين
+                بالعربية، من خلال تقديم تجربة تعليمية شخصية ومركزة.
+                <span className="font-bold text-gold-600">
+                  {" "}
+                  يمكنك البدء في رحلتك التعليمية معنا اليوم!
+                </span>
               </p>
             </div>
           </motion.section>
 
           {/* Quote */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -279,28 +344,33 @@ const About: React.FC = () => {
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" />
             </div>
             <blockquote className="text-responsive-lg sm:text-responsive-xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 leading-relaxed px-2">
-              "هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. 
-              ابدأ الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة عند إطلاقها."
+              "هدفنا ليس فقط أن تتحدث الإنجليزية، بل أن تفكر وتبدع بها. ابدأ
+              الآن مع مدربينا، وكن من الأوائل الذين سيختبرون منصتنا المتكاملة
+              عند إطلاقها."
             </blockquote>
-            <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400">— فريق عربي مع إنجليزي</p>
+            <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400">
+              — فريق عربي مع إنجليزي
+            </p>
           </motion.section>
 
           {/* Team Section */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             className="mb-10 sm:mb-16"
           >
             <div className="text-center mb-6 sm:mb-8">
-              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">فريقنا</span>
+              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">
+                فريقنا
+              </span>
               <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 نخبة من المدربين المحترفين في خدمتك
               </h3>
             </div>
             <div className="grid-responsive-3">
               {teamMembers.map((member, i) => (
-                <motion.div 
+                <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -310,29 +380,35 @@ const About: React.FC = () => {
                   <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-400 flex items-center justify-center mx-auto mb-3 sm:mb-4">
                     <member.icon className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-primary-600" />
                   </div>
-                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">{member.role}</h4>
-                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{member.desc}</p>
+                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">
+                    {member.role}
+                  </h4>
+                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                    {member.desc}
+                  </p>
                 </motion.div>
               ))}
             </div>
           </motion.section>
 
           {/* Leadership Quotes Section */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
             className="mb-10 sm:mb-16"
           >
             <div className="text-center mb-6 sm:mb-8">
-              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">كلمة فريق القيادة</span>
+              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">
+                كلمة فريق القيادة
+              </span>
               <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
-                رسائل ملهمة من قادة "عربي مع إنجليزي" 💬
+                رسائل ملهمة من قادة "عربي مع إنجليزي"
               </h3>
             </div>
             <div className="grid-responsive-3">
               {leadershipQuotes.map((leader, i) => (
-                <motion.div 
+                <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -346,8 +422,12 @@ const About: React.FC = () => {
                     "{leader.text}"
                   </p>
                   <div className="pt-3 sm:pt-4 border-t border-primary-100 dark:border-primary-800">
-                    <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white">{leader.name}</h4>
-                    <p className="text-xs sm:text-sm text-primary-500 font-medium">{leader.role}</p>
+                    <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white">
+                      {leader.name}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-primary-500 font-medium">
+                      {leader.role}
+                    </p>
                   </div>
                 </motion.div>
               ))}
@@ -355,22 +435,26 @@ const About: React.FC = () => {
           </motion.section>
 
           {/* How to Start */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="mb-10 sm:mb-16"
           >
             <div className="text-center mb-6 sm:mb-8">
-              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">كيف تبدأ</span>
+              <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-2 sm:mb-3">
+                كيف تبدأ
+              </span>
               <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 رحلتك نحو الإتقان في 3 خطوات بسيطة
               </h3>
-              <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 mt-2 px-2">ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!</p>
+              <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 mt-2 px-2">
+                ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!
+              </p>
             </div>
             <div className="grid-responsive-3">
               {steps.map((step, i) => (
-                <motion.div 
+                <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -383,8 +467,12 @@ const About: React.FC = () => {
                   <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gold-100 dark:bg-gold-900/50 sketch-border-sm border-gold-400 flex items-center justify-center mb-3 sm:mb-4 mr-auto">
                     <step.icon className="w-6 h-6 sm:w-7 sm:h-7 text-gold-600" />
                   </div>
-                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2 sm:mb-3">{step.title}</h4>
-                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4 leading-relaxed">{step.desc}</p>
+                  <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2 sm:mb-3">
+                    {step.title}
+                  </h4>
+                  <p className="text-responsive-xs sm:text-responsive-sm text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4 leading-relaxed">
+                    {step.desc}
+                  </p>
                   <div className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400">
                     <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>{step.time}</span>
@@ -395,21 +483,23 @@ const About: React.FC = () => {
           </motion.section>
 
           {/* FAQ Section */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
             className="mb-10 sm:mb-16"
           >
             <div className="text-center mb-6 sm:mb-8">
-              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">أسئلة شائعة</span>
+              <span className="inline-block sketch-badge text-xs sm:text-sm mb-2 sm:mb-3">
+                أسئلة شائعة
+              </span>
               <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold text-sketch-ink dark:text-white px-2">
                 إجابات على أسئلتك
               </h3>
             </div>
             <div className="max-w-3xl mx-auto space-y-3 sm:space-y-4">
               {faqs.map((faq, i) => (
-                <motion.div 
+                <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -420,7 +510,9 @@ const About: React.FC = () => {
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="w-full p-3 sm:p-5 flex items-center justify-between text-right hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors touch-target"
                   >
-                    <span className="font-bold text-responsive-sm sm:text-responsive-base text-sketch-ink dark:text-white">{faq.q}</span>
+                    <span className="font-bold text-responsive-sm sm:text-responsive-base text-sketch-ink dark:text-white">
+                      {faq.q}
+                    </span>
                     {openFaq === i ? (
                       <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0 mr-2" />
                     ) : (
@@ -428,12 +520,14 @@ const About: React.FC = () => {
                     )}
                   </button>
                   {openFaq === i && (
-                    <motion.div 
+                    <motion.div
                       initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
+                      animate={{ height: "auto", opacity: 1 }}
                       className="px-3 sm:px-5 pb-3 sm:pb-5"
                     >
-                      <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{faq.a}</p>
+                      <p className="text-responsive-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                        {faq.a}
+                      </p>
                     </motion.div>
                   )}
                 </motion.div>
@@ -442,16 +536,20 @@ const About: React.FC = () => {
           </motion.section>
 
           {/* CTA Section */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
             className="sketch-card p-responsive bg-gradient-to-r from-primary-500 to-primary-600 text-white text-center"
           >
-            <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold mb-3 sm:mb-4">جاهز لبدء الخطوة الأولى؟</h3>
-            <p className="text-primary-100 mb-4 sm:mb-6 text-responsive-sm">انضم لأكثر من 6,100 طالب حققوا أهدافهم معنا</p>
-            <Link 
-              to="/register" 
+            <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold mb-3 sm:mb-4">
+              جاهز لبدء الخطوة الأولى؟
+            </h3>
+            <p className="text-primary-100 mb-4 sm:mb-6 text-responsive-sm">
+              انضم لأكثر من 6,100 طالب حققوا أهدافهم معنا
+            </p>
+            <Link
+              to="/register"
               className="inline-flex items-center gap-2 bg-white text-primary-600 font-bold py-2.5 sm:py-3 px-5 sm:px-8 sketch-border hover:shadow-sketch-lg transition-all touch-target text-sm sm:text-base"
             >
               سجل اهتمامك الآن
@@ -466,9 +564,24 @@ const About: React.FC = () => {
                 © 2026 عربي مع إنجليزي. جميع الحقوق محفوظة.
               </p>
               <div className="flex items-center gap-4">
-                <Link to="/terms" className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors">الشروط والأحكام</Link>
-                <Link to="/privacy" className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors">سياسة الخصوصية</Link>
-                <Link to="/contact" className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors">تواصل معنا</Link>
+                <Link
+                  to="/terms"
+                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
+                >
+                  الشروط والأحكام
+                </Link>
+                <Link
+                  to="/privacy"
+                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
+                >
+                  سياسة الخصوصية
+                </Link>
+                <Link
+                  to="/contact"
+                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
+                >
+                  تواصل معنا
+                </Link>
               </div>
             </div>
           </footer>
