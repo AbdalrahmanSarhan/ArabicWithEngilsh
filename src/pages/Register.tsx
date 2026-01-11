@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   User, GraduationCap, ChevronLeft, ChevronRight,
@@ -206,32 +206,30 @@ const Register: React.FC = () => {
     navigate(formData.trainerPreference === 'wait' ? '/welcome?type=early' : '/welcome?type=registered');
   };
 
-  const slideVariants = {
+  const slideVariants = useMemo(() => ({
     enter: { x: 50, opacity: 0 },
     center: { x: 0, opacity: 1 },
     exit: { x: -50, opacity: 0 }
-  };
+  }), []);
 
-  const StepProgress = () => (
+  const stepProgressElement = useMemo(() => (
     <div className="flex items-center justify-center gap-0.5 sm:gap-1 mb-4 sm:mb-8 overflow-x-auto px-2">
       {Array.from({ length: totalSteps }).map((_, i) => (
         <React.Fragment key={i}>
-          <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: i + 1 === currentStep ? 1.1 : 1 }}
+          <div
             className={`step-sketch flex-shrink-0 ${
               i + 1 < currentStep ? 'completed' : i + 1 === currentStep ? 'active' : 'pending'
             }`}
           >
             {i + 1 < currentStep ? <Check className="w-3 h-3 sm:w-5 sm:h-5" /> : i + 1}
-          </motion.div>
+          </div>
           {i < totalSteps - 1 && (
             <div className={`w-4 sm:w-6 md:w-10 sketch-line flex-shrink-0 ${i + 1 < currentStep ? 'completed' : ''}`} />
           )}
         </React.Fragment>
       ))}
     </div>
-  );
+  ), [currentStep, totalSteps]);
 
   const SummaryCard = () => {
     const pricing = getOrderPricing();
@@ -478,7 +476,7 @@ const Register: React.FC = () => {
                   </p>
                 </div>
 
-                <StepProgress />
+                {stepProgressElement}
 
                 <AnimatePresence mode="wait">
                   {currentStep === 1 && (
