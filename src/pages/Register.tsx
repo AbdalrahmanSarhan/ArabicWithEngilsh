@@ -71,11 +71,11 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 203, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
-    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 245, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 245, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
-    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 203, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
-    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 29, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 264, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
+    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 319, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 319, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
+    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 264, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
+    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 39, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
   ];
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
@@ -86,9 +86,9 @@ const Register: React.FC = () => {
   ];
 
   const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 218, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
-    { id: 'duo', name: 'ثنائي', basePrice: 181, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 37 },
-    { id: 'group', name: 'جماعي', basePrice: 145, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 73 }
+    { id: 'individual', name: 'فردي', basePrice: 283, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+    { id: 'duo', name: 'ثنائي', basePrice: 235, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 48 },
+    { id: 'group', name: 'جماعي', basePrice: 189, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 94 }
   ];
 
   const durations = [
@@ -105,11 +105,11 @@ const Register: React.FC = () => {
     { id: 'bank', label: 'تحويل بنكي', desc: 'Western Union', icon: Building, recommended: false }
   ];
 
-  const newYearCouponExpiry = new Date('2026-01-31T23:59:59');
-  const isNewYearCouponValid = new Date() <= newYearCouponExpiry;
+  const preLaunchCouponExpiry = new Date('2026-03-01T23:59:59');
+  const isPreLaunchCouponValid = new Date() <= preLaunchCouponExpiry;
   
   const coupons: { [key: string]: { discount: number; expiry?: Date } } = { 
-    'NEWYEAR26': { discount: 50, expiry: newYearCouponExpiry },
+    'PRELAUNCH50': { discount: 50, expiry: preLaunchCouponExpiry },
     'ARWITHEN': { discount: 50 }, 
     'EARLY50': { discount: 50 }, 
     'WELCOME20': { discount: 20 }, 
@@ -135,7 +135,7 @@ const Register: React.FC = () => {
     const afterDurationDiscount = afterFriendsDiscount * (1 - durationDiscountPercent / 100);
     const afterCouponDiscount = afterDurationDiscount * (1 - couponDiscountPercent / 100);
     
-    const assessmentFee = formData.wantsAssessment ? 5 : 0;
+    const assessmentFee = formData.wantsAssessment ? 7 : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
     const totalSavings = Math.round(subtotalAll - afterCouponDiscount);
@@ -263,7 +263,7 @@ const Register: React.FC = () => {
               <span className="text-sketch-pencil">الكورس</span>
               <div className="text-left">
                 <span className="font-bold text-sketch-ink">{pricing.courseLabel}</span>
-                <span className="text-xs text-primary-500 mr-1">({pricing.courseBasePrice} د.أ/شهر)</span>
+                <span className="text-xs text-primary-500 mr-1">({pricing.courseBasePrice} $/شهر)</span>
               </div>
             </div>
           )}
@@ -287,34 +287,34 @@ const Register: React.FC = () => {
           <div className="bg-gray-50 sketch-border-sm p-3 mb-4 space-y-2 text-xs">
             <div className="flex justify-between">
               <span className="text-sketch-pencil">السعر الأساسي ({pricing.participantCount} أشخاص × {pricing.months} شهر)</span>
-              <span className="text-sketch-ink">{pricing.subtotalAll} د.أ</span>
+              <span className="text-sketch-ink">{pricing.subtotalAll} $</span>
             </div>
             
             {pricing.friendsDiscountPercent > 0 && (
               <div className="flex justify-between text-success-600">
                 <span>خصم الأصدقاء ({pricing.friendsDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.subtotalAll - pricing.afterFriendsDiscount)} د.أ</span>
+                <span>- {Math.round(pricing.subtotalAll - pricing.afterFriendsDiscount)} $</span>
               </div>
             )}
             
             {pricing.durationDiscountPercent > 0 && (
               <div className="flex justify-between text-success-600">
                 <span>خصم المدة ({pricing.durationDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.afterFriendsDiscount - pricing.afterDurationDiscount)} د.أ</span>
+                <span>- {Math.round(pricing.afterFriendsDiscount - pricing.afterDurationDiscount)} $</span>
               </div>
             )}
             
             {pricing.couponDiscountPercent > 0 && (
               <div className="flex justify-between text-gold-600">
                 <span>كوبون الخصم ({pricing.couponDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.afterDurationDiscount - pricing.afterCouponDiscount)} د.أ</span>
+                <span>- {Math.round(pricing.afterDurationDiscount - pricing.afterCouponDiscount)} $</span>
               </div>
             )}
             
             {pricing.assessmentFee > 0 && (
               <div className="flex justify-between text-secondary-600">
                 <span>جلسة التقييم</span>
-                <span>+ {pricing.assessmentFee} د.أ</span>
+                <span>+ {pricing.assessmentFee} $</span>
               </div>
             )}
           </div>
@@ -323,9 +323,9 @@ const Register: React.FC = () => {
         {formData.courseType && (
           <div className="bg-success-50 sketch-border-sm border-success-500 p-4 text-center">
             <span className="text-sketch-pencil text-xs">الإجمالي</span>
-            <div className="text-2xl font-bold text-success-600">{pricing.finalTotal} <span className="text-sm">د.أ</span></div>
+            <div className="text-2xl font-bold text-success-600">{pricing.finalTotal} <span className="text-sm">$</span></div>
             {pricing.totalSavings > 0 && (
-              <p className="text-xs text-success-500 mt-1">وفرت {pricing.totalSavings} د.أ! 🎉</p>
+              <p className="text-xs text-success-500 mt-1">وفرت {pricing.totalSavings} $! 🎉</p>
             )}
           </div>
         )}
@@ -356,11 +356,11 @@ const Register: React.FC = () => {
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
-      {isNewYearCouponValid && (
+      {isPreLaunchCouponValid && (
         <motion.div 
           initial={{ scale: 0.95 }}
           animate={{ scale: 1 }}
-          className="mb-5 p-4 bg-gradient-to-r from-accent-500 to-accent-600 sketch-border border-accent-700 text-white text-center relative overflow-hidden"
+          className="mb-5 p-4 bg-gradient-to-r from-primary-500 to-primary-600 sketch-border border-primary-700 text-white text-center relative overflow-hidden"
         >
           <div className="absolute top-0 left-0 w-full h-full opacity-10">
             <div className="absolute -top-4 -left-4 w-16 h-16 border-4 border-white rounded-full"></div>
@@ -369,19 +369,19 @@ const Register: React.FC = () => {
           <div className="relative z-10">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Sparkles className="w-5 h-5 animate-pulse" />
-              <span className="text-sm font-bold">عرض رأس السنة 2026</span>
+              <span className="text-sm font-bold">عرض ما قبل الإطلاق 🚀</span>
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
-            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">NEWYEAR26</div>
-            <div className="inline-block bg-white text-accent-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
+            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">PRELAUNCH50</div>
+            <div className="inline-block bg-white text-primary-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
               خصم 50% على جميع الدورات!
             </div>
             <div className="text-xs opacity-90 mb-3">
-              ⏰ ينتهي العرض: 31 يناير 2026
+              ⏰ ينتهي العرض: 1 مارس 2026
             </div>
             <button
               onClick={() => {
-                navigator.clipboard.writeText('NEWYEAR26');
+                navigator.clipboard.writeText('PRELAUNCH50');
                 setCouponCopied(true);
                 setTimeout(() => setCouponCopied(false), 2000);
               }}
@@ -626,7 +626,7 @@ const Register: React.FC = () => {
                                 <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
                                 <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1">
                                   <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
-                                  <span className="text-[10px] text-primary-500"> د.أ</span>
+                                  <span className="text-[10px] text-primary-500"> $</span>
                                 </div>
                                 <span className="text-[9px] text-sketch-pencil mt-1">{course.sessions} حصة × {course.duration} دقيقة</span>
                               </button>
@@ -725,13 +725,13 @@ const Register: React.FC = () => {
                             <p className="text-sketch-pencil">45 دقيقة مع مدرب محترف</p>
                           </div>
                           <div className="text-left">
-                            <p className="text-sm text-sketch-pencil line-through">25 د.أ</p>
-                            <p className="text-3xl font-bold text-primary-500">5 <span className="text-lg">د.أ</span></p>
+                            <p className="text-sm text-sketch-pencil line-through">$33</p>
+                            <p className="text-3xl font-bold text-primary-500">$7</p>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 mb-6">
-                          {['تحديد مستواك الحقيقي', 'خطة دراسة مخصصة', 'تقرير مفصل', 'خصم 5 د.أ من أول باقة'].map((item, i) => (
+                          {['تحديد مستواك الحقيقي', 'خطة دراسة مخصصة', 'تقرير مفصل', 'خصم $7 من أول باقة'].map((item, i) => (
                             <div key={i} className="flex items-center gap-2 bg-success-50 sketch-border-sm border-success-300 p-3">
                               <CheckCircle className="w-5 h-5 text-success-500 flex-shrink-0" />
                               <span className="text-sm text-sketch-ink">{item}</span>
@@ -1057,7 +1057,7 @@ const Register: React.FC = () => {
                           <span className="text-white/80">المبلغ الإجمالي</span>
                           <div>
                             <span className="text-4xl font-bold">{calculatePrice()}</span>
-                            <span className="text-lg mr-1">د.أ</span>
+                            <span className="text-lg mr-1">$</span>
                           </div>
                         </div>
                       </div>
@@ -1127,7 +1127,7 @@ const Register: React.FC = () => {
                               </div>
                               <div className="border-t border-gray-200 pt-3">
                                 <p className="text-xs text-sketch-pencil">المبلغ المطلوب تحويله:</p>
-                                <p className="text-2xl font-bold text-success-600">{calculatePrice()} د.أ</p>
+                                <p className="text-2xl font-bold text-success-600">{calculatePrice()} $</p>
                               </div>
                             </div>
                             <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3">
@@ -1190,7 +1190,7 @@ const Register: React.FC = () => {
                         <div className="sketch-card bg-success-500 text-white p-5 border-success-700">
                           <div className="flex items-center justify-between">
                             <span>المبلغ المطلوب</span>
-                            <span className="text-3xl font-bold">{calculatePrice()} د.أ</span>
+                            <span className="text-3xl font-bold">{calculatePrice()} $</span>
                           </div>
                         </div>
 
