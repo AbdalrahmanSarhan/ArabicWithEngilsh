@@ -71,24 +71,24 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 264, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
-    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 319, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 319, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
-    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 264, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
-    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 39, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 244, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
+    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 294, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 294, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
+    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 244, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
+    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 36, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
   ];
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
 
   const trainerOptions = [
     { id: 'now', label: 'ابدأ فوراً!', desc: 'احجز مقعدك الآن - 7 مقاعد متبقية', icon: Rocket, urgency: true },
-    { id: 'wait', label: 'سجل اهتمامك', desc: 'احصل على خصم 50% عند الإطلاق', icon: Clock, urgency: false }
+    { id: 'wait', label: 'سجل اهتمامك', desc: 'احصل على خصم 40% عند الإطلاق', icon: Clock, urgency: false }
   ];
 
   const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 283, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
-    { id: 'duo', name: 'ثنائي', basePrice: 235, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 48 },
-    { id: 'group', name: 'جماعي', basePrice: 189, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 94 }
+    { id: 'individual', name: 'فردي', basePrice: 262, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+    { id: 'duo', name: 'ثنائي', basePrice: 217, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 45 },
+    { id: 'group', name: 'جماعي', basePrice: 174, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 88 }
   ];
 
   const durations = [
@@ -109,7 +109,7 @@ const Register: React.FC = () => {
   const isPreLaunchCouponValid = new Date() <= preLaunchCouponExpiry;
   
   const coupons: { [key: string]: { discount: number; expiry?: Date } } = { 
-    'PRELAUNCH50': { discount: 50, expiry: preLaunchCouponExpiry },
+    'PRELAUNCH40': { discount: 40, expiry: preLaunchCouponExpiry },
     'ARWITHEN': { discount: 50 }, 
     'EARLY50': { discount: 50 }, 
     'WELCOME20': { discount: 20 }, 
@@ -135,7 +135,7 @@ const Register: React.FC = () => {
     const afterDurationDiscount = afterFriendsDiscount * (1 - durationDiscountPercent / 100);
     const afterCouponDiscount = afterDurationDiscount * (1 - couponDiscountPercent / 100);
     
-    const assessmentFee = formData.wantsAssessment ? 7 : 0;
+    const assessmentFee = formData.wantsAssessment ? 6 : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
     const totalSavings = Math.round(subtotalAll - afterCouponDiscount);
@@ -370,16 +370,16 @@ const Register: React.FC = () => {
               <span className="text-sm font-bold">عرض ما قبل الإطلاق 🚀</span>
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
-            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">PRELAUNCH50</div>
+            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">PRELAUNCH40</div>
             <div className="inline-block bg-white text-primary-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
-              خصم 50% على جميع الدورات!
+              خصم 40% على جميع الدورات!
             </div>
             <div className="text-xs opacity-90 mb-3">
               ⏰ ينتهي العرض: 1 مارس 2026
             </div>
             <button
               onClick={() => {
-                navigator.clipboard.writeText('PRELAUNCH50');
+                navigator.clipboard.writeText('PRELAUNCH40');
                 setCouponCopied(true);
                 setTimeout(() => setCouponCopied(false), 2000);
               }}
@@ -403,7 +403,7 @@ const Register: React.FC = () => {
       <div className="space-y-3 mb-5">
         {[
           { icon: Crown, text: 'عضوية مميزة لمدة سنة كاملة' },
-          { icon: Percent, text: 'خصومات حصرية تصل إلى 50% على الباقات' },
+          { icon: Percent, text: 'خصومات حصرية تصل إلى 40% على الباقات' },
           { icon: Star, text: 'أولوية الحجز مع أفضل المدربين' },
           { icon: MessageCircle, text: 'جلسة تعارف مع المدرب' },
           { icon: Sparkles, text: 'شارة "رائد" المميزة على ملفك الشخصي' },
@@ -977,7 +977,7 @@ const Register: React.FC = () => {
                             مزاياك الحصرية
                           </h4>
                           <div className="grid grid-cols-2 gap-3">
-                            {['خصم 50% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم حصرية', 'الوصول المبكر للميزات'].map((item, i) => (
+                            {['خصم 40% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم حصرية', 'الوصول المبكر للميزات'].map((item, i) => (
                               <div key={i} className="flex items-center gap-2 bg-white sketch-border-sm p-3">
                                 <CheckCircle className="w-5 h-5 text-success-500" />
                                 <span className="text-sm text-sketch-ink">{item}</span>

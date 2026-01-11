@@ -70,14 +70,14 @@ const Welcome: React.FC = () => {
 
   const stats = [
     { number: '12', label: 'جلسة تدريبية', icon: BookOpen },
-    { number: 'حتى 50%', label: 'خصومات حصرية', icon: Gift },
+    { number: 'حتى 40%', label: 'خصومات حصرية', icon: Gift },
     { number: 'سنة', label: 'عضوية مميزة', icon: Award },
     { number: '1:1', label: 'تدريب فردي', icon: Users }
   ];
 
   const earlyBirdBenefits = [
     'عضوية مميزة لمدة سنة كاملة',
-    'خصومات حصرية تصل إلى 50% على الباقات',
+    'خصومات حصرية تصل إلى 40% على الباقات',
     'أولوية الحجز مع أفضل المدربين',
     'جلسة تعارف مع المدرب',
     'شارة "رائد" المميزة على ملفك الشخصي',
@@ -211,7 +211,7 @@ const Welcome: React.FC = () => {
                 className="inline-flex items-center gap-1 sm:gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-4 sm:mb-6"
               >
                 <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="font-bold">عضوية مميزة + خصومات تصل الى 50% + هدايا قيمة </span>
+                <span className="font-bold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة </span>
               </motion.div>
               
               {/* Main Title with Emojis */}
@@ -307,7 +307,7 @@ const Welcome: React.FC = () => {
                       <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-primary-600" />
                     </motion.div>
                     <h3 className="text-base sm:text-xl font-bold text-sketch-ink dark:text-white mb-1 sm:mb-2">الإطلاق الكامل قريباً ⏰</h3>
-                    <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400">سجل الآن واحصل على خصم 50%</p>
+                    <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400">سجل الآن واحصل على خصم 40%</p>
                   </div>
                   
                   <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
@@ -758,7 +758,7 @@ const Welcome: React.FC = () => {
               جاهز لتحقيق حلمك؟ 🚀
             </h2>
             <p className="text-sm sm:text-xl text-gray-400 mb-5 sm:mb-8 max-w-xl mx-auto">
-              سجل الآن واحصل على خصومات حصرية تصل إلى 50% + جلسة استشارية
+              سجل الآن واحصل على خصومات حصرية تصل إلى 40% + جلسة استشارية
             </p>
             <Link to="/register" className="inline-block w-full sm:w-auto">
               <motion.button
