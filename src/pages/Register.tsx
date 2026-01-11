@@ -42,6 +42,7 @@ const Register: React.FC = () => {
     cardExpiry: '',
     cardCvv: '',
     cardName: '',
+    receiptImage: null as File | null,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
@@ -123,31 +124,47 @@ const Register: React.FC = () => {
     
     const courseBasePrice = course?.basePrice || 120;
     const months = dur?.months || 1;
-    const participantCount = 1 + formData.friends.length;
-    const friendsDiscountPercent = Math.min(formData.friends.length, 5) * 5;
+    const isIndividual = formData.selectedPlan === 'individual' || formData.selectedPlan === '';
+    const participantCount = isIndividual ? 1 : (1 + formData.friends.length);
+    const friendsDiscountPercent = isIndividual ? 0 : Math.min(formData.friends.length, 5) * 5;
     const durationDiscountPercent = dur?.discount || 0;
     const couponDiscountPercent = formData.couponApplied ? formData.couponDiscount : 0;
     
-    const subtotalPerPerson = courseBasePrice * months;
+    const pricePerPersonPerMonth = courseBasePrice;
+    const subtotalPerPerson = pricePerPersonPerMonth * months;
     const subtotalAll = subtotalPerPerson * participantCount;
     
-    const afterFriendsDiscount = subtotalAll * (1 - friendsDiscountPercent / 100);
-    const afterDurationDiscount = afterFriendsDiscount * (1 - durationDiscountPercent / 100);
-    const afterCouponDiscount = afterDurationDiscount * (1 - couponDiscountPercent / 100);
+    const friendsDiscountAmount = Math.round(subtotalAll * friendsDiscountPercent / 100);
+    const afterFriendsDiscount = subtotalAll - friendsDiscountAmount;
+    
+    const durationDiscountAmount = Math.round(afterFriendsDiscount * durationDiscountPercent / 100);
+    const afterDurationDiscount = afterFriendsDiscount - durationDiscountAmount;
+    
+    const couponDiscountAmount = Math.round(afterDurationDiscount * couponDiscountPercent / 100);
+    const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
     
     const assessmentFee = formData.wantsAssessment ? 6 : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
-    const totalSavings = Math.round(subtotalAll - afterCouponDiscount);
+    const totalSavings = friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
+    
+    const planLabel = isIndividual ? 'فردي' : `مع ${formData.friends.length} ${formData.friends.length === 1 ? 'صديق' : 'أصدقاء'}`;
     
     return {
       courseLabel: course?.label || '',
       courseBasePrice,
+      pricePerPersonPerMonth,
       months,
       participantCount,
+      isIndividual,
+      planLabel,
       friendsDiscountPercent,
+      friendsDiscountAmount,
       durationDiscountPercent,
+      durationDiscountAmount,
       couponDiscountPercent,
+      couponDiscountAmount,
+      subtotalPerPerson,
       subtotalAll,
       afterFriendsDiscount,
       afterDurationDiscount,
@@ -268,9 +285,13 @@ const Register: React.FC = () => {
           {formData.selectedPlan && (
             <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
               <span className="text-sketch-pencil">نوع التعلم</span>
-              <span className="font-bold text-sketch-ink">
-                {formData.selectedPlan === 'individual' ? 'فردي' : `مع ${formData.friends.length} أصدقاء`}
-              </span>
+              <span className="font-bold text-sketch-ink">{pricing.planLabel}</span>
+            </div>
+          )}
+          {!pricing.isIndividual && pricing.participantCount > 1 && (
+            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
+              <span className="text-sketch-pencil">عدد المشتركين</span>
+              <span className="font-bold text-sketch-ink">{pricing.participantCount} أشخاص</span>
             </div>
           )}
           {formData.packageDuration && (
@@ -288,24 +309,24 @@ const Register: React.FC = () => {
               <span className="text-sketch-ink">{pricing.subtotalAll} $</span>
             </div>
             
-            {pricing.friendsDiscountPercent > 0 && (
+            {pricing.friendsDiscountAmount > 0 && (
               <div className="flex justify-between text-success-600">
                 <span>خصم الأصدقاء ({pricing.friendsDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.subtotalAll - pricing.afterFriendsDiscount)} $</span>
+                <span>- {pricing.friendsDiscountAmount} $</span>
               </div>
             )}
             
-            {pricing.durationDiscountPercent > 0 && (
+            {pricing.durationDiscountAmount > 0 && (
               <div className="flex justify-between text-success-600">
                 <span>خصم المدة ({pricing.durationDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.afterFriendsDiscount - pricing.afterDurationDiscount)} $</span>
+                <span>- {pricing.durationDiscountAmount} $</span>
               </div>
             )}
             
-            {pricing.couponDiscountPercent > 0 && (
+            {pricing.couponDiscountAmount > 0 && (
               <div className="flex justify-between text-gold-600">
                 <span>كوبون الخصم ({pricing.couponDiscountPercent}%)</span>
-                <span>- {Math.round(pricing.afterDurationDiscount - pricing.afterCouponDiscount)} $</span>
+                <span>- {pricing.couponDiscountAmount} $</span>
               </div>
             )}
             
@@ -1128,29 +1149,75 @@ const Register: React.FC = () => {
                                 <p className="text-2xl font-bold text-success-600">{calculatePrice()} $</p>
                               </div>
                             </div>
-                            <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3">
-                              <p className="text-gold-700 text-sm flex items-start gap-2">
-                                <Gift className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                                <span>بعد التحويل، أرسل صورة الإيصال عبر WhatsApp للتأكيد الفوري</span>
-                              </p>
+                            <div className="bg-white sketch-border-sm p-4 space-y-3">
+                              <p className="text-sm font-bold text-sketch-ink">بعد التحويل، اختر إحدى الطريقتين:</p>
+                              <div className="grid grid-cols-2 gap-3">
+                                <label className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-primary-300 bg-primary-50 cursor-pointer hover:bg-primary-100 transition-colors">
+                                  <svg className="w-8 h-8 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                  <span className="text-sm font-bold text-primary-700">إرفاق صورة الإيصال</span>
+                                  <input type="file" accept="image/*" className="hidden" onChange={(e) => setFormData(prev => ({ ...prev, receiptImage: e.target.files?.[0] || null }))} />
+                                </label>
+                                <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
+                                  <MessageCircle className="w-8 h-8 text-success-500" />
+                                  <span className="text-sm font-bold text-success-700">تواصل معنا</span>
+                                </a>
+                              </div>
+                              {formData.receiptImage && (
+                                <div className="flex items-center gap-2 bg-success-100 p-2 sketch-border-sm border-success-400">
+                                  <CheckCircle className="w-4 h-4 text-success-600" />
+                                  <span className="text-sm text-success-700">تم إرفاق: {formData.receiptImage.name}</span>
+                                </div>
+                              )}
                             </div>
                           </motion.div>
                         )}
 
                         {formData.paymentMethod === 'wallet' && (
-                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 bg-gold-50 border-gold-300 space-y-3">
+                          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="sketch-card p-5 bg-gold-50 border-gold-300 space-y-4">
                             <div className="flex items-center gap-2 text-gold-700 font-bold">
                               <Wallet className="w-5 h-5" />
                               <span>الدفع عبر المحفظة الإلكترونية</span>
                             </div>
-                            <div className="bg-white sketch-border-sm p-4 space-y-2">
+                            <div className="bg-white sketch-border-sm p-4 space-y-3">
                               <p className="text-sm text-sketch-pencil">المحافظ المتاحة:</p>
                               <div className="flex gap-3">
                                 <span className="bg-orange-100 text-orange-700 px-3 py-1 sketch-border-sm border-orange-300 text-sm font-bold">زين كاش</span>
                                 <span className="bg-orange-100 text-orange-700 px-3 py-1 sketch-border-sm border-orange-300 text-sm font-bold">أورانج موني</span>
                               </div>
+                              <div className="border-t border-gray-200 pt-3">
+                                <p className="text-xs text-sketch-pencil">رقم المحفظة:</p>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-lg text-gold-700 font-mono">0791234567</span>
+                                  <button type="button" onClick={() => navigator.clipboard.writeText('0791234567')} className="text-gold-500 hover:text-gold-700 p-1">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="border-t border-gray-200 pt-3">
+                                <p className="text-xs text-sketch-pencil">المبلغ المطلوب:</p>
+                                <p className="text-2xl font-bold text-gold-600">{calculatePrice()} $</p>
+                              </div>
                             </div>
-                            <p className="text-gold-600 text-sm">سيتم إرسال تفاصيل الدفع عبر WhatsApp فور التسجيل</p>
+                            <div className="bg-white sketch-border-sm p-4 space-y-3">
+                              <p className="text-sm font-bold text-sketch-ink">بعد التحويل، اختر إحدى الطريقتين:</p>
+                              <div className="grid grid-cols-2 gap-3">
+                                <label className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-gold-300 bg-gold-50 cursor-pointer hover:bg-gold-100 transition-colors">
+                                  <svg className="w-8 h-8 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                  <span className="text-sm font-bold text-gold-700">إرفاق صورة الإيصال</span>
+                                  <input type="file" accept="image/*" className="hidden" onChange={(e) => setFormData(prev => ({ ...prev, receiptImage: e.target.files?.[0] || null }))} />
+                                </label>
+                                <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
+                                  <MessageCircle className="w-8 h-8 text-success-500" />
+                                  <span className="text-sm font-bold text-success-700">تواصل معنا</span>
+                                </a>
+                              </div>
+                              {formData.receiptImage && (
+                                <div className="flex items-center gap-2 bg-success-100 p-2 sketch-border-sm border-success-400">
+                                  <CheckCircle className="w-4 h-4 text-success-600" />
+                                  <span className="text-sm text-success-700">تم إرفاق: {formData.receiptImage.name}</span>
+                                </div>
+                              )}
+                            </div>
                           </motion.div>
                         )}
 
