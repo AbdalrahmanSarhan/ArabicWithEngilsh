@@ -949,32 +949,42 @@ const Register: React.FC = () => {
                         </motion.div>
                       )}
 
-                      {formData.selectedPlan && (
+                      {formData.selectedPlan && formData.courseType && (
                         <motion.div 
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           className="sketch-card p-5 bg-gradient-to-br from-success-50 to-primary-50 border-success-400"
                         >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-sm text-sketch-pencil">السعر للفرد الواحد</p>
-                              <div className="flex items-center gap-3">
-                                {formData.friends.length > 0 && (
-                                  <span className="text-xl text-gray-400 line-through">$400</span>
-                                )}
-                                <span className="text-3xl font-bold text-primary-600">
-                                  ${400 - (formData.friends.length * 20)}
-                                </span>
-                              </div>
-                            </div>
-                            {formData.friends.length > 0 && (
-                              <div className="text-left">
-                                <div className="sketch-badge-success px-3 py-1">
-                                  وفرت حتى الآن ${formData.friends.length * 20}!
+                          {(() => {
+                            const pricing = getOrderPricing();
+                            const pricePerPersonPerMonth = pricing.participantCount > 0 && pricing.months > 0
+                              ? Math.round(pricing.afterFriendsDiscount / pricing.participantCount / pricing.months)
+                              : pricing.courseBasePrice;
+                            const savedPerPersonPerMonth = pricing.courseBasePrice - pricePerPersonPerMonth;
+                            
+                            return (
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="text-sm text-sketch-pencil">السعر للفرد الواحد / شهر</p>
+                                  <div className="flex items-center gap-3">
+                                    {pricing.friendsDiscountPercent > 0 && (
+                                      <span className="text-xl text-gray-400 line-through">${pricing.courseBasePrice}</span>
+                                    )}
+                                    <span className="text-3xl font-bold text-primary-600">
+                                      ${pricePerPersonPerMonth}
+                                    </span>
+                                  </div>
                                 </div>
+                                {pricing.friendsDiscountPercent > 0 && (
+                                  <div className="text-left">
+                                    <div className="sketch-badge-success px-3 py-1">
+                                      خصم {pricing.friendsDiscountPercent}% = ${savedPerPersonPerMonth} وفرت!
+                                    </div>
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
+                            );
+                          })()}
                         </motion.div>
                       )}
 
