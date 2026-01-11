@@ -72,11 +72,11 @@ const Register: React.FC = () => {
   ];
 
   const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 317, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
-    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 382, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 382, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
-    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 317, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
-    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 47, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
+    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
+    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
+    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
+    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
+    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
   ];
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
@@ -87,9 +87,9 @@ const Register: React.FC = () => {
   ];
 
   const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 341, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
-    { id: 'duo', name: 'ثنائي', basePrice: 282, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 59 },
-    { id: 'group', name: 'جماعي', basePrice: 226, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 115 }
+    { id: 'individual', name: 'فردي', basePrice: 409, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+    { id: 'duo', name: 'ثنائي', basePrice: 338, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 71 },
+    { id: 'group', name: 'جماعي', basePrice: 271, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 138 }
   ];
 
   const durations = [
@@ -143,7 +143,7 @@ const Register: React.FC = () => {
     const couponDiscountAmount = Math.round(afterDurationDiscount * couponDiscountPercent / 100);
     const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
     
-    const assessmentFee = formData.wantsAssessment ? 6 : 0;
+    const assessmentFee = formData.wantsAssessment ? (formData.selectedPlan ? 0 : 25) : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
     const totalSavings = friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
@@ -537,7 +537,7 @@ const Register: React.FC = () => {
                             <div className="flex-1 text-right">
                               <div className="flex items-center gap-2 mb-0.5">
                                 <span className="font-bold text-sketch-ink text-xs sm:text-base">غير متأكد من مستواك؟</span>
-                                <span className="sketch-badge-gold text-[9px] sm:text-[10px]">+$6 فقط</span>
+                                <span className="sketch-badge-gold text-[9px] sm:text-[10px]">$25 أو مجاناً مع الدورة</span>
                               </div>
                               <p className="text-[10px] sm:text-xs text-sketch-pencil">دع مدربنا المتخصص يحدد مستواك بدقة في جلسة تقييم شاملة</p>
                             </div>
