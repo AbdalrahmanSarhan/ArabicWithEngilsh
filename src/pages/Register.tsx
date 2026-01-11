@@ -352,7 +352,7 @@ const Register: React.FC = () => {
     >
       <div className="text-center mb-5">
         <span className="inline-block sketch-badge-gold text-xs mb-3">عرض حصري للمسجلين المبكرين</span>
-        <h3 className="font-bold text-xl text-sketch-ink mb-1">اكسب العضوية المميزة مجاناً! 🎁</h3>
+        <h3 className="font-bold text-xl text-sketch-ink mb-1">احصل على العضوية المميزة! 🎁</h3>
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
@@ -404,10 +404,10 @@ const Register: React.FC = () => {
 
       <div className="space-y-3 mb-5">
         {[
-          { icon: Crown, text: 'عضوية مميزة مجانية لمدة سنة كاملة' },
+          { icon: Crown, text: 'عضوية مميزة لمدة سنة كاملة' },
           { icon: Percent, text: 'خصومات حصرية تصل إلى 50% على الباقات' },
           { icon: Star, text: 'أولوية الحجز مع أفضل المدربين' },
-          { icon: MessageCircle, text: 'جلسة تعارف مجانية مع المدرب' },
+          { icon: MessageCircle, text: 'جلسة تعارف مع المدرب' },
           { icon: Sparkles, text: 'شارة "رائد" المميزة على ملفك الشخصي' },
           { icon: Shield, text: 'دعم فني أولوي على مدار الساعة' }
         ].map((item, i) => (
@@ -422,7 +422,7 @@ const Register: React.FC = () => {
 
       <div className="bg-success-50 sketch-border-sm border-success-400 p-4 text-center">
         <p className="text-success-700 font-bold text-sm">احصل على العضوية المميزة الآن</p>
-        <p className="text-xs text-success-600 mt-1">بدون أي التزام - مجاني 100%</p>
+        <p className="text-xs text-success-600 mt-1">سجل الآن واحجز مقعدك!</p>
       </div>
     </motion.div>
   );
@@ -979,7 +979,7 @@ const Register: React.FC = () => {
                             مزاياك الحصرية
                           </h4>
                           <div className="grid grid-cols-2 gap-3">
-                            {['خصم 50% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم مجانية', 'الوصول المبكر للميزات'].map((item, i) => (
+                            {['خصم 50% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم حصرية', 'الوصول المبكر للميزات'].map((item, i) => (
                               <div key={i} className="flex items-center gap-2 bg-white sketch-border-sm p-3">
                                 <CheckCircle className="w-5 h-5 text-success-500" />
                                 <span className="text-sm text-sketch-ink">{item}</span>

@@ -65,7 +65,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               className="sketch-button text-xs sm:text-sm py-2 px-3 sm:py-2.5 sm:px-4"
             >
               <Pencil className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">سجل مجاناً</span>
+              <span className="hidden sm:inline">سجل الآن</span>
               <span className="sm:hidden">سجل</span>
             </Link>
           )}
