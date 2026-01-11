@@ -18,7 +18,7 @@ interface Friend {
 }
 
 const Register: React.FC = () => {
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const { theme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -46,6 +46,7 @@ const Register: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const getTotalSteps = () => formData.trainerPreference === 'wait' ? 4 : 5;
   const totalSteps = getTotalSteps();
@@ -213,7 +214,146 @@ const Register: React.FC = () => {
     setIsLoading(true);
     await new Promise(resolve => setTimeout(resolve, 1500));
     setIsLoading(false);
-    navigate(formData.trainerPreference === 'wait' ? '/welcome?type=early' : '/welcome?type=registered');
+    setIsSubmitted(true);
+  };
+
+  const SuccessPage = () => {
+    const pricing = getOrderPricing();
+    const level = levels.find(l => l.id === formData.level);
+    const dream = dreams.find(d => d.id === formData.dream);
+    const studyTime = studyTimes.find(s => s.id === formData.studyTime);
+    const course = courseTypes.find(c => c.id === formData.courseType);
+    const plan = plans.find(p => p.id === formData.selectedPlan);
+    const duration = durations.find(d => d.id === formData.packageDuration);
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="min-h-screen doodle-bg py-8 px-4"
+      >
+        <div className="max-w-2xl mx-auto">
+          <div className="sketch-card p-6 sm:p-8 text-center mb-6">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", delay: 0.2 }}
+              className="w-20 h-20 bg-success-100 sketch-border border-success-500 rounded-full flex items-center justify-center mx-auto mb-4"
+            >
+              <CheckCircle className="w-10 h-10 text-success-600" />
+            </motion.div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2">تم التسجيل بنجاح! 🎉</h1>
+            <p className="text-sketch-pencil">شكراً لك على التسجيل! لقد استلمنا معلوماتك واختيار الدورة.</p>
+          </div>
+
+          <div className="sketch-card p-6 mb-6">
+            <h2 className="font-bold text-lg text-sketch-ink mb-4 flex items-center gap-2">
+              <User className="w-5 h-5 text-primary-500" />
+              معلوماتك
+            </h2>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
+                <span className="text-sketch-pencil">الاسم الكامل:</span>
+                <span className="font-bold text-sketch-ink">{formData.name}</span>
+              </div>
+              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
+                <span className="text-sketch-pencil">البريد الإلكتروني:</span>
+                <span className="font-bold text-sketch-ink text-sm">{formData.email}</span>
+              </div>
+              <div className="flex justify-between items-center py-2">
+                <span className="text-sketch-pencil">رقم الهاتف:</span>
+                <span className="font-bold text-sketch-ink" dir="ltr">{formData.phone}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="sketch-card p-6 mb-6">
+            <h2 className="font-bold text-lg text-sketch-ink mb-4 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-primary-500" />
+              ملخص الدورة
+            </h2>
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              {level && (
+                <div className="bg-primary-50 sketch-border-sm border-primary-300 p-3 text-center">
+                  <div className="text-2xl mb-1">{level.emoji}</div>
+                  <div className="text-sm font-bold text-primary-700">{level.label}</div>
+                </div>
+              )}
+              {studyTime && (
+                <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3 text-center">
+                  <div className="text-2xl mb-1">{studyTime.emoji}</div>
+                  <div className="text-sm font-bold text-gold-700">{studyTime.label}</div>
+                </div>
+              )}
+              {dream && (
+                <div className="bg-secondary-50 sketch-border-sm border-secondary-300 p-3 text-center">
+                  <dream.icon className="w-6 h-6 mx-auto mb-1 text-secondary-600" />
+                  <div className="text-sm font-bold text-secondary-700">{dream.label}</div>
+                </div>
+              )}
+              {plan && (
+                <div className="bg-success-50 sketch-border-sm border-success-300 p-3 text-center">
+                  <plan.icon className="w-6 h-6 mx-auto mb-1 text-success-600" />
+                  <div className="text-sm font-bold text-success-700">{plan.name}</div>
+                </div>
+              )}
+            </div>
+            {course && (
+              <div className="bg-accent-50 sketch-border-sm border-accent-300 p-3 mb-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <course.icon className="w-5 h-5 text-accent-600" />
+                  <span className="font-bold text-accent-700">{course.label}</span>
+                </div>
+                <p className="text-xs text-accent-600">{course.desc}</p>
+              </div>
+            )}
+            <div className="bg-sketch-paper sketch-border p-4">
+              <div className="flex justify-between items-center text-lg">
+                <span className="font-bold text-sketch-ink">السعر الإجمالي:</span>
+                <span className="font-bold text-primary-600 text-xl">${pricing.finalTotal}</span>
+              </div>
+              {duration && (
+                <div className="text-sm text-sketch-pencil text-center mt-1">
+                  لمدة {duration.months} {duration.months === 1 ? 'شهر' : 'أشهر'}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="sketch-card p-6 mb-6 bg-gradient-to-br from-primary-50 to-secondary-50">
+            <h2 className="font-bold text-lg text-sketch-ink mb-4 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-primary-500" />
+              ماذا يحدث بعد ذلك؟
+            </h2>
+            <div className="space-y-3">
+              {[
+                'سنراجع تسجيلك خلال 24 ساعة',
+                'سيتواصل معك فريقنا لتأكيد التفاصيل والجدولة',
+                'ستتلقى بريد إلكتروني للتأكيد مع الخطوات التالية'
+              ].map((step, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-6 h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                    {i + 1}
+                  </div>
+                  <span className="text-sketch-ink">{step}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/" className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2">
+              <ChevronRight className="w-5 h-5" />
+              العودة للرئيسية
+            </Link>
+            <Link to="/contact" className="flex-1 sketch-button-secondary py-3 text-center flex items-center justify-center gap-2">
+              <MessageCircle className="w-5 h-5" />
+              تواصل معنا
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+    );
   };
 
   const slideVariants = useMemo(() => ({
@@ -438,6 +578,10 @@ const Register: React.FC = () => {
       </div>
     </motion.div>
   );
+
+  if (isSubmitted) {
+    return <SuccessPage />;
+  }
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
