@@ -1,10 +1,46 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { PieChart, DollarSign, Users, BookOpen, Tag, Download } from 'lucide-react';
+import { PieChart, DollarSign, Users, BookOpen, Tag, Download, CheckCircle } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 
 const Reports: React.FC = () => {
   const { registrations, payments, coupons, courses, users } = useAdmin();
+  const [exporting, setExporting] = useState(false);
+  const [exportSuccess, setExportSuccess] = useState(false);
+
+  const exportToCSV = (data: any[], filename: string) => {
+    if (data.length === 0) return;
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(h => `"${row[h] || ''}"`).join(','))
+    ].join('\n');
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+  };
+
+  const handleExport = () => {
+    setExporting(true);
+    setTimeout(() => {
+      const reportData = registrations.map(r => ({
+        'الاسم': r.name,
+        'البريد': r.email,
+        'الهاتف': r.phone,
+        'الدورة': r.course,
+        'الباقة': r.plan,
+        'المبلغ': r.amount,
+        'الحالة': r.status === 'approved' ? 'مقبول' : r.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة',
+        'التاريخ': r.date,
+      }));
+      exportToCSV(reportData, 'تقرير_التسجيلات');
+      setExporting(false);
+      setExportSuccess(true);
+      setTimeout(() => setExportSuccess(false), 3000);
+    }, 500);
+  };
 
   const monthlyRevenue = payments.filter(p => p.status === 'completed').reduce((a, b) => a + b.amount, 0);
   const totalStudents = users.filter(u => u.role === 'student').length;
@@ -37,9 +73,19 @@ const Reports: React.FC = () => {
           <PieChart className="w-5 h-5 text-primary-500" />
           التقارير والإحصائيات
         </h2>
-        <button className="sketch-button-primary flex items-center gap-2 px-4 py-2">
-          <Download className="w-4 h-4" />
-          تصدير التقرير
+        <button 
+          onClick={handleExport}
+          disabled={exporting}
+          className="sketch-button-primary flex items-center gap-2 px-4 py-2 disabled:opacity-50"
+        >
+          {exporting ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : exportSuccess ? (
+            <CheckCircle className="w-4 h-4" />
+          ) : (
+            <Download className="w-4 h-4" />
+          )}
+          {exporting ? 'جاري التصدير...' : exportSuccess ? 'تم التصدير!' : 'تصدير التقرير'}
         </button>
       </div>
 

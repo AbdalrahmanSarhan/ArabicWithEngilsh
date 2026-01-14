@@ -72,7 +72,12 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     { id: 1, message: 'مرحباً بك في لوحة التحكم', time: 'الآن', read: false, type: 'system' },
   ]);
 
-  const [activityLogs] = useState<ActivityLog[]>([]);
+  const [activityLogs] = useState<ActivityLog[]>([
+    { id: 1, type: 'registration', action: 'تسجيل جديد', target: 'أحمد محمد', user: 'النظام', date: 'منذ 5 دقائق' },
+    { id: 2, type: 'payment', action: 'دفعة مكتملة', target: 'سارة علي', user: 'النظام', date: 'منذ 15 دقيقة' },
+    { id: 3, type: 'coupon', action: 'استخدام كوبون', target: 'PRELAUNCH40', user: 'محمد خالد', date: 'منذ 30 دقيقة' },
+    { id: 4, type: 'user', action: 'تحديث الحالة', target: 'ليلى أحمد', user: 'المدير', date: 'منذ ساعة' },
+  ]);
 
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
