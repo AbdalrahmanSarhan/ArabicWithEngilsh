@@ -1,5 +1,6 @@
 export interface Registration {
   id: number;
+  dbId: string;
   name: string;
   email: string;
   phone: string;
@@ -13,6 +14,9 @@ export interface Registration {
   notes?: string;
   paymentMethod?: string;
   couponUsed?: string;
+  durationMonths?: number;
+  goals?: string;
+  registrationPath?: string;
 }
 
 export interface Coupon {

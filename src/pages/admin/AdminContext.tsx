@@ -97,6 +97,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         const regsData = await regsRes.json();
         const mappedRegs: Registration[] = regsData.map((r: any, index: number) => ({
           id: index + 1,
+          dbId: r.id,
           name: r.fullName || 'غير محدد',
           email: r.email || '',
           phone: r.phone || '',
@@ -109,6 +110,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           studyTime: studyTimeLabels[r.studyTimes?.[0]] || r.studyTimes?.[0] || '',
           paymentMethod: r.paymentMethod || 'card',
           couponUsed: r.couponCode || undefined,
+          durationMonths: r.durationMonths || 1,
+          goals: r.goals || '',
+          registrationPath: r.registrationPath || 'now',
         }));
         setRegistrations(mappedRegs);
       }
