@@ -18,7 +18,7 @@ interface Friend {
 }
 
 const Register: React.FC = () => {
-  const _navigate = useNavigate();
+  useNavigate();
   const { theme } = useTheme();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({

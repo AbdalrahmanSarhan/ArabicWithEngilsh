@@ -5,7 +5,7 @@ import {
   UserPlus, CheckCircle, XCircle, Eye, Edit2, X, Save,
   BarChart3, PieChart, Activity, Bell, Search, Plus,
   Download, RefreshCw, Moon, Sun, Home, Trash2,
-  GraduationCap, MessageCircle, Star, Award, Mail, Phone,
+  GraduationCap, Award, Mail, Phone,
   Settings, Clock, FileText, AlertCircle, Tag, Percent,
   CreditCard, Wallet, Copy, Lock, Unlock, UserX, UserCheck,
   Globe, Image, Palette, Database, Shield, Key
@@ -83,6 +83,18 @@ interface ActivityLog {
   type: 'registration' | 'payment' | 'coupon' | 'user' | 'system';
 }
 
+interface Course {
+  id: number;
+  name: string;
+  description: string;
+  sessions: number;
+  duration: number;
+  basePrice: number;
+  status: 'active' | 'inactive' | 'draft';
+  category: string;
+  features: string[];
+}
+
 const AdminDashboard: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<'overview' | 'registrations' | 'courses' | 'payments' | 'coupons' | 'users' | 'reports' | 'settings'>('overview');
@@ -96,6 +108,8 @@ const AdminDashboard: React.FC = () => {
   const [showNewCouponModal, setShowNewCouponModal] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; onConfirm: () => void} | null>(null);
   const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding'>('general');
+  const [showCourseModal, setShowCourseModal] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
   const [registrations, setRegistrations] = useState<Registration[]>([
     { id: 1, name: 'أحمد محمد', email: 'ahmad@email.com', phone: '+962791234567', course: 'محادثة', plan: 'فردي', status: 'pending', date: '2026-01-14', amount: 228, level: 'متوسط', studyTime: 'مساءً', paymentMethod: 'card', couponUsed: 'PRELAUNCH40' },
@@ -151,6 +165,20 @@ const AdminDashboard: React.FC = () => {
     code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', status: 'active'
   });
 
+  const [courses, setCourses] = useState<Course[]>([
+    { id: 1, name: 'المحادثة', description: 'كسر حاجز الخوف والخجل عند التحدث', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: ['كسر حاجز الخوف والخجل', 'تمارين تطبيقية ولعب أدوار', 'تصحيح فوري للأخطاء', '3 مستويات تدريجية'] },
+    { id: 2, name: 'التأسيس', description: 'بناء أساس قوي للمبتدئين تماماً', sessions: 15, duration: 40, basePrice: 458, status: 'active', category: 'foundation', features: ['بناء أساس قوي', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع', 'تدريبات تطبيقية'] },
+    { id: 3, name: 'IELTS', description: 'اجتياز قسم المحادثة بثقة', sessions: 15, duration: 40, basePrice: 458, status: 'active', category: 'exam', features: ['تدريب على Part 1, 2, 3', 'محاكاة واقعية للاختبار', 'تصحيح فوري وتحسين النطق', 'تعابير متقدمة'] },
+    { id: 4, name: 'الأطفال', description: 'لهجة أمريكية وطلاقة', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'kids', features: ['تطوير لهجة أمريكية', 'زيادة الطلاقة والشجاعة', 'تحسين المخزون اللغوي', 'اهتمام شخصي'] },
+    { id: 5, name: 'مقابلة السفارة', description: 'تدريب عملي للمقابلة', sessions: 1, duration: 50, basePrice: 56, status: 'active', category: 'embassy', features: ['التعريف عن النفس', 'شرح المستندات', 'نبرة الصوت ولغة الجسد', 'إجابات نموذجية'] },
+  ]);
+
+  const [newCourse, setNewCourse] = useState<Partial<Course>>({
+    name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: []
+  });
+
+  const [newFeature, setNewFeature] = useState('');
+
   const stats = [
     { title: 'إجمالي المسجلين', value: registrations.length, change: 12, icon: Users, color: 'primary' as const },
     { title: 'الإيرادات الشهرية', value: `$${payments.filter(p => p.status === 'completed').reduce((a, b) => a + b.amount, 0).toLocaleString()}`, change: 8, icon: DollarSign, color: 'success' as const },
@@ -158,12 +186,6 @@ const AdminDashboard: React.FC = () => {
     { title: 'بانتظار المراجعة', value: registrations.filter(r => r.status === 'pending').length, change: -2, icon: Clock, color: 'accent' as const },
   ];
 
-  const courseStats = [
-    { name: 'محادثة', students: registrations.filter(r => r.course === 'محادثة').length, sessions: 12, price: 228, color: 'bg-primary-500', icon: MessageCircle },
-    { name: 'IELTS', students: registrations.filter(r => r.course === 'IELTS').length, sessions: 16, price: 275, color: 'bg-success-500', icon: Award },
-    { name: 'تأسيس', students: registrations.filter(r => r.course === 'تأسيس').length, sessions: 12, price: 275, color: 'bg-gold-500', icon: GraduationCap },
-    { name: 'سفارة', students: registrations.filter(r => r.course === 'سفارة').length, sessions: 4, price: 34, color: 'bg-accent-500', icon: Star },
-  ];
 
   const handleStatusChange = (id: number, newStatus: 'approved' | 'rejected') => {
     setRegistrations(prev => prev.map(r => r.id === id ? { ...r, status: newStatus } : r));
@@ -205,6 +227,74 @@ const AdminDashboard: React.FC = () => {
 
   const handleDeleteCoupon = (id: number) => {
     setCoupons(prev => prev.filter(c => c.id !== id));
+  };
+
+  const handleSaveCourse = () => {
+    if (newCourse.name && newCourse.description && newCourse.basePrice) {
+      if (editingCourse) {
+        setCourses(prev => prev.map(c => c.id === editingCourse.id ? {
+          ...c,
+          name: newCourse.name || c.name,
+          description: newCourse.description || c.description,
+          sessions: newCourse.sessions || c.sessions,
+          duration: newCourse.duration || c.duration,
+          basePrice: newCourse.basePrice || c.basePrice,
+          status: newCourse.status || c.status,
+          category: newCourse.category || c.category,
+          features: newCourse.features || c.features,
+        } : c));
+      } else {
+        const course: Course = {
+          id: courses.length + 1,
+          name: newCourse.name,
+          description: newCourse.description,
+          sessions: newCourse.sessions || 12,
+          duration: newCourse.duration || 40,
+          basePrice: newCourse.basePrice,
+          status: (newCourse.status as 'active' | 'inactive' | 'draft') || 'active',
+          category: newCourse.category || 'conversation',
+          features: newCourse.features || [],
+        };
+        setCourses(prev => [...prev, course]);
+      }
+      setShowCourseModal(false);
+      setEditingCourse(null);
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [] });
+    }
+  };
+
+  const handleEditCourse = (course: Course) => {
+    setEditingCourse(course);
+    setNewCourse({
+      name: course.name,
+      description: course.description,
+      sessions: course.sessions,
+      duration: course.duration,
+      basePrice: course.basePrice,
+      status: course.status,
+      category: course.category,
+      features: [...course.features],
+    });
+    setShowCourseModal(true);
+  };
+
+  const handleDeleteCourse = (id: number) => {
+    setCourses(prev => prev.filter(c => c.id !== id));
+  };
+
+  const handleCourseStatusChange = (id: number, newStatus: 'active' | 'inactive') => {
+    setCourses(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
+  };
+
+  const addFeature = () => {
+    if (newFeature.trim()) {
+      setNewCourse(prev => ({ ...prev, features: [...(prev.features || []), newFeature.trim()] }));
+      setNewFeature('');
+    }
+  };
+
+  const removeFeature = (index: number) => {
+    setNewCourse(prev => ({ ...prev, features: (prev.features || []).filter((_, i) => i !== index) }));
   };
 
   const getStatusBadge = (status: string, _type: 'registration' | 'payment' | 'coupon' | 'user' = 'registration') => {
@@ -1049,41 +1139,94 @@ const AdminDashboard: React.FC = () => {
 
             {activeTab === 'courses' && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                  {courseStats.map((course, i) => (
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+                    <BookOpen className="w-6 h-6 text-primary-500" />
+                    إدارة الدورات
+                  </h2>
+                  <button 
+                    onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [] }); setShowCourseModal(true); }}
+                    className="sketch-button-primary text-sm py-2 px-4 flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    إضافة دورة جديدة
+                  </button>
+                </div>
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {courses.map((course, i) => (
                     <motion.div
-                      key={i}
+                      key={course.id}
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: i * 0.1 }}
                       className="sketch-card p-4"
                     >
-                      <div className={`w-12 h-12 sketch-border-sm ${course.color.replace('-500', '-100')} dark:bg-opacity-30 flex items-center justify-center mb-3`}>
-                        <course.icon className={`w-6 h-6 ${course.color.replace('bg-', 'text-')}`} />
-                      </div>
-                      <h3 className="font-bold text-sketch-ink dark:text-white mb-2">دورة {course.name}</h3>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-sketch-pencil dark:text-gray-400">الطلاب</span>
-                          <span className="font-bold text-sketch-ink dark:text-white">{course.students}</span>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 sketch-border-sm bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                            <BookOpen className="w-6 h-6 text-primary-500" />
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-sketch-ink dark:text-white">{course.name}</h3>
+                            <p className="text-xs text-sketch-pencil dark:text-gray-400">{course.description}</p>
+                          </div>
                         </div>
+                        {getStatusBadge(course.status)}
+                      </div>
+                      
+                      <div className="space-y-2 text-sm mb-4">
                         <div className="flex justify-between">
                           <span className="text-sketch-pencil dark:text-gray-400">الجلسات</span>
-                          <span className="font-bold text-sketch-ink dark:text-white">{course.sessions}</span>
+                          <span className="font-bold text-sketch-ink dark:text-white">{course.sessions} جلسة</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sketch-pencil dark:text-gray-400">المدة</span>
+                          <span className="font-bold text-sketch-ink dark:text-white">{course.duration} دقيقة</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-sketch-pencil dark:text-gray-400">السعر</span>
-                          <span className="font-bold text-success-600">${course.price}</span>
+                          <span className="font-bold text-success-600">${course.basePrice}</span>
                         </div>
                       </div>
-                      <div className="flex gap-2 mt-4">
-                        <button className="flex-1 sketch-button-secondary text-xs py-2 flex items-center justify-center gap-1">
+
+                      {course.features.length > 0 && (
+                        <div className="mb-4 p-2 bg-gray-50 dark:bg-gray-800 sketch-border-sm">
+                          <div className="text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-1">المميزات:</div>
+                          <ul className="text-xs space-y-1">
+                            {course.features.slice(0, 3).map((f, idx) => (
+                              <li key={idx} className="flex items-center gap-1 text-sketch-ink dark:text-gray-300">
+                                <CheckCircle className="w-3 h-3 text-success-500" />
+                                {f}
+                              </li>
+                            ))}
+                            {course.features.length > 3 && (
+                              <li className="text-primary-500">+{course.features.length - 3} المزيد</li>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={() => handleEditCourse(course)}
+                          className="flex-1 sketch-button-secondary text-xs py-2 flex items-center justify-center gap-1"
+                        >
                           <Edit2 className="w-3 h-3" />
                           تعديل
                         </button>
-                        <button className="flex-1 sketch-button text-xs py-2 flex items-center justify-center gap-1">
-                          <Eye className="w-3 h-3" />
-                          عرض
+                        <button 
+                          onClick={() => handleCourseStatusChange(course.id, course.status === 'active' ? 'inactive' : 'active')}
+                          className={`flex-1 text-xs py-2 flex items-center justify-center gap-1 sketch-border-sm ${course.status === 'active' ? 'bg-gold-50 text-gold-700 hover:bg-gold-100' : 'bg-success-50 text-success-700 hover:bg-success-100'}`}
+                        >
+                          {course.status === 'active' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                          {course.status === 'active' ? 'تعطيل' : 'تفعيل'}
+                        </button>
+                        <button 
+                          onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, onConfirm: () => { handleDeleteCourse(course.id); setShowConfirmDialog(null); } })}
+                          className="w-9 h-9 sketch-border-sm bg-accent-50 dark:bg-accent-900/30 flex items-center justify-center hover:bg-accent-100"
+                        >
+                          <Trash2 className="w-4 h-4 text-accent-600" />
                         </button>
                       </div>
                     </motion.div>
@@ -1091,25 +1234,23 @@ const AdminDashboard: React.FC = () => {
                 </div>
 
                 <div className="sketch-card p-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-bold text-sketch-ink dark:text-white">ملخص الدورات</h3>
-                    <button className="sketch-button text-sm py-2 px-3 flex items-center gap-2">
-                      <Plus className="w-4 h-4" />
-                      إضافة دورة
-                    </button>
-                  </div>
-                  <div className="grid sm:grid-cols-3 gap-4">
+                  <h3 className="font-bold text-sketch-ink dark:text-white mb-4">ملخص الدورات</h3>
+                  <div className="grid sm:grid-cols-4 gap-4">
                     <div className="p-4 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
-                      <div className="text-2xl font-bold text-primary-600 mb-1">{courseStats.reduce((a, b) => a + b.students, 0)}</div>
-                      <div className="text-sm text-sketch-pencil dark:text-gray-400">إجمالي الطلاب</div>
+                      <div className="text-2xl font-bold text-primary-600 mb-1">{courses.length}</div>
+                      <div className="text-sm text-sketch-pencil dark:text-gray-400">إجمالي الدورات</div>
                     </div>
                     <div className="p-4 sketch-border-sm bg-success-50 dark:bg-success-900/20">
-                      <div className="text-2xl font-bold text-success-600 mb-1">{courseStats.reduce((a, b) => a + b.sessions, 0)}</div>
-                      <div className="text-sm text-sketch-pencil dark:text-gray-400">إجمالي الجلسات</div>
+                      <div className="text-2xl font-bold text-success-600 mb-1">{courses.filter(c => c.status === 'active').length}</div>
+                      <div className="text-sm text-sketch-pencil dark:text-gray-400">الدورات النشطة</div>
                     </div>
                     <div className="p-4 sketch-border-sm bg-gold-50 dark:bg-gold-900/20">
-                      <div className="text-2xl font-bold text-gold-600 mb-1">4</div>
-                      <div className="text-sm text-sketch-pencil dark:text-gray-400">الدورات النشطة</div>
+                      <div className="text-2xl font-bold text-gold-600 mb-1">{courses.reduce((a, b) => a + b.sessions, 0)}</div>
+                      <div className="text-sm text-sketch-pencil dark:text-gray-400">إجمالي الجلسات</div>
+                    </div>
+                    <div className="p-4 sketch-border-sm bg-accent-50 dark:bg-accent-900/20">
+                      <div className="text-2xl font-bold text-accent-600 mb-1">${Math.round(courses.reduce((a, b) => a + b.basePrice, 0) / courses.length)}</div>
+                      <div className="text-sm text-sketch-pencil dark:text-gray-400">متوسط السعر</div>
                     </div>
                   </div>
                 </div>
@@ -1536,6 +1677,96 @@ const AdminDashboard: React.FC = () => {
                       </button>
                     </div>
                   )}
+                </div>
+              </motion.div>
+            </>
+          )}
+
+          {showCourseModal && (
+            <>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/50 z-50" onClick={() => { setShowCourseModal(false); setEditingCourse(null); }} />
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="fixed inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg bg-white dark:bg-dark-800 sketch-border shadow-sketch z-50 max-h-[90vh] overflow-y-auto">
+                <div className="p-4 border-b-2 border-dashed border-sketch-border dark:border-dark-600 flex items-center justify-between sticky top-0 bg-white dark:bg-dark-800">
+                  <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-primary-500" />
+                    {editingCourse ? 'تعديل الدورة' : 'إضافة دورة جديدة'}
+                  </h3>
+                  <button onClick={() => { setShowCourseModal(false); setEditingCourse(null); }} className="w-8 h-8 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="p-4 space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الدورة *</label>
+                    <input type="text" value={newCourse.name} onChange={e => setNewCourse({...newCourse, name: e.target.value})} placeholder="مثال: المحادثة" className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الوصف *</label>
+                    <textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} placeholder="وصف مختصر للدورة..." rows={2} className="sketch-input w-full py-2" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">عدد الجلسات</label>
+                      <input type="number" value={newCourse.sessions} onChange={e => setNewCourse({...newCourse, sessions: Number(e.target.value)})} className="sketch-input w-full py-2" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مدة الجلسة (دقيقة)</label>
+                      <input type="number" value={newCourse.duration} onChange={e => setNewCourse({...newCourse, duration: Number(e.target.value)})} className="sketch-input w-full py-2" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">السعر الأساسي ($)</label>
+                      <input type="number" value={newCourse.basePrice} onChange={e => setNewCourse({...newCourse, basePrice: Number(e.target.value)})} className="sketch-input w-full py-2" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
+                      <select value={newCourse.status} onChange={e => setNewCourse({...newCourse, status: e.target.value as 'active' | 'inactive' | 'draft'})} className="sketch-input w-full py-2">
+                        <option value="active">نشطة</option>
+                        <option value="inactive">معطلة</option>
+                        <option value="draft">مسودة</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
+                    <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
+                      <option value="conversation">محادثة</option>
+                      <option value="foundation">تأسيس</option>
+                      <option value="exam">اختبارات دولية</option>
+                      <option value="kids">أطفال</option>
+                      <option value="embassy">مقابلات</option>
+                      <option value="business">أعمال</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">مميزات الدورة</label>
+                    <div className="flex gap-2 mb-2">
+                      <input type="text" value={newFeature} onChange={e => setNewFeature(e.target.value)} onKeyPress={e => e.key === 'Enter' && addFeature()} placeholder="أضف ميزة..." className="sketch-input flex-1 py-2" />
+                      <button onClick={addFeature} className="sketch-button-primary px-3 py-2">
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    {(newCourse.features || []).length > 0 && (
+                      <div className="space-y-1 p-2 bg-gray-50 dark:bg-gray-800 sketch-border-sm">
+                        {(newCourse.features || []).map((f, i) => (
+                          <div key={i} className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-1 text-sketch-ink dark:text-gray-300">
+                              <CheckCircle className="w-3 h-3 text-success-500" />
+                              {f}
+                            </span>
+                            <button onClick={() => removeFeature(i)} className="text-accent-500 hover:text-accent-600">
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <button onClick={handleSaveCourse} disabled={!newCourse.name || !newCourse.description || !newCourse.basePrice} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <Save className="w-4 h-4" />
+                    {editingCourse ? 'حفظ التعديلات' : 'إضافة الدورة'}
+                  </button>
                 </div>
               </motion.div>
             </>
