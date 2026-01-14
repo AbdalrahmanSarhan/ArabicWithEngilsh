@@ -6,46 +6,59 @@ import { getStatusBadge } from '../utils';
 import { Course } from '../types';
 
 const Courses: React.FC = () => {
-  const { courses, setCourses } = useAdmin();
+  const { courses, refreshData } = useAdmin();
   const [showCourseModal, setShowCourseModal] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [, setSaving] = useState(false);
+  const [, setDeleting] = useState<number | null>(null);
   const [newCourse, setNewCourse] = useState<Partial<Course>>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: []
   });
   const [newFeature, setNewFeature] = useState('');
-  const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; onConfirm: () => void} | null>(null);
+  const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
 
-  const handleSaveCourse = () => {
-    if (newCourse.name && newCourse.description && newCourse.basePrice) {
-      if (editingCourse) {
-        setCourses(prev => prev.map(c => c.id === editingCourse.id ? {
-          ...c,
-          name: newCourse.name || c.name,
-          description: newCourse.description || c.description,
-          sessions: newCourse.sessions || c.sessions,
-          duration: newCourse.duration || c.duration,
-          basePrice: newCourse.basePrice || c.basePrice,
-          status: newCourse.status || c.status,
-          category: newCourse.category || c.category,
-          features: newCourse.features || c.features,
-        } : c));
+  const handleSaveCourse = async () => {
+    if (!newCourse.name || !newCourse.description || !newCourse.basePrice) return;
+    
+    setSaving(true);
+    try {
+      const courseData = {
+        name: newCourse.name,
+        nameAr: newCourse.name,
+        description: newCourse.description,
+        descriptionAr: newCourse.description,
+        sessions: newCourse.sessions || 12,
+        sessionDuration: newCourse.duration || 40,
+        basePrice: newCourse.basePrice,
+        isActive: newCourse.status === 'active',
+        category: newCourse.category || 'conversation',
+        features: newCourse.features || [],
+      };
+
+      if (editingCourse && editingCourse.dbId) {
+        const res = await fetch(`/api/courses/${editingCourse.dbId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
+        });
+        if (!res.ok) throw new Error('Failed to update course');
       } else {
-        const course: Course = {
-          id: courses.length + 1,
-          name: newCourse.name,
-          description: newCourse.description,
-          sessions: newCourse.sessions || 12,
-          duration: newCourse.duration || 40,
-          basePrice: newCourse.basePrice,
-          status: (newCourse.status as 'active' | 'inactive' | 'draft') || 'active',
-          category: newCourse.category || 'conversation',
-          features: newCourse.features || [],
-        };
-        setCourses(prev => [...prev, course]);
+        const res = await fetch('/api/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData),
+        });
+        if (!res.ok) throw new Error('Failed to create course');
       }
+
+      await refreshData();
       setShowCourseModal(false);
       setEditingCourse(null);
       setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [] });
+    } catch (error) {
+      console.error('Error saving course:', error);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -64,13 +77,38 @@ const Courses: React.FC = () => {
     setShowCourseModal(true);
   };
 
-  const handleDeleteCourse = (id: number) => {
-    setCourses(prev => prev.filter(c => c.id !== id));
-    setShowConfirmDialog(null);
+  const handleDeleteCourse = async (id: number) => {
+    const course = courses.find(c => c.id === id);
+    if (!course?.dbId) return;
+
+    setDeleting(id);
+    try {
+      const res = await fetch(`/api/courses/${course.dbId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete course');
+      await refreshData();
+    } catch (error) {
+      console.error('Error deleting course:', error);
+    } finally {
+      setDeleting(null);
+      setShowConfirmDialog(null);
+    }
   };
 
-  const handleCourseStatusChange = (id: number, newStatus: 'active' | 'inactive') => {
-    setCourses(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
+  const handleCourseStatusChange = async (id: number, newStatus: 'active' | 'inactive') => {
+    const course = courses.find(c => c.id === id);
+    if (!course?.dbId) return;
+
+    try {
+      const res = await fetch(`/api/courses/${course.dbId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: newStatus === 'active' }),
+      });
+      if (!res.ok) throw new Error('Failed to update status');
+      await refreshData();
+    } catch (error) {
+      console.error('Error updating status:', error);
+    }
   };
 
   const addFeature = () => {
@@ -143,7 +181,7 @@ const Courses: React.FC = () => {
                 {course.status === 'active' ? <XCircle className="w-3 h-3" /> : <CheckCircle className="w-3 h-3" />}
                 {course.status === 'active' ? 'تعطيل' : 'تفعيل'}
               </button>
-              <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, onConfirm: () => handleDeleteCourse(course.id) })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2">
+              <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, courseId: course.id })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
@@ -250,7 +288,7 @@ const Courses: React.FC = () => {
                 <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4">هل أنت متأكد من {showConfirmDialog.action} "{showConfirmDialog.target}"؟</p>
                 <div className="flex gap-3">
                   <button onClick={() => setShowConfirmDialog(null)} className="flex-1 sketch-button-secondary py-2">إلغاء</button>
-                  <button onClick={showConfirmDialog.onConfirm} className="flex-1 sketch-button bg-accent-500 border-accent-600 py-2">تأكيد</button>
+                  <button onClick={() => handleDeleteCourse(showConfirmDialog.courseId)} className="flex-1 sketch-button bg-accent-500 border-accent-600 py-2">تأكيد</button>
                 </div>
               </div>
             </motion.div>

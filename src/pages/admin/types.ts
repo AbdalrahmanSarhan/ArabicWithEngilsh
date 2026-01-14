@@ -69,6 +69,7 @@ export interface ActivityLog {
 
 export interface Course {
   id: number;
+  dbId?: string;
   name: string;
   description: string;
   sessions: number;
