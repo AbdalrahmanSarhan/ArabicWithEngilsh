@@ -6,10 +6,11 @@ import { registerCourseRoutes } from "./routes/courses";
 import { registerCouponRoutes } from "./routes/coupons";
 import { registerPaymentRoutes } from "./routes/payments";
 import { registerAdminRoutes } from "./routes/admin";
+import { registerUserRoutes } from "./routes/users";
 import path from "path";
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = parseInt(process.env.PORT || "3001", 10);
 
 app.use(cors());
 app.use(express.json());
@@ -25,11 +26,12 @@ async function startServer() {
   registerCouponRoutes(app);
   registerPaymentRoutes(app);
   registerAdminRoutes(app);
+  registerUserRoutes(app);
 
   // Serve static files in production
   if (process.env.NODE_ENV === "production") {
     app.use(express.static(path.join(__dirname, "../dist")));
-    app.get("*", (req, res) => {
+    app.get("*", (_req, res) => {
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }

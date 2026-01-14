@@ -80,11 +80,12 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [regsRes, couponsRes, paymentsRes, coursesRes] = await Promise.all([
+      const [regsRes, couponsRes, paymentsRes, coursesRes, usersRes] = await Promise.all([
         fetch('/api/registrations'),
         fetch('/api/coupons'),
         fetch('/api/payments'),
         fetch('/api/courses'),
+        fetch('/api/users'),
       ]);
 
       if (regsRes.ok) {
@@ -151,6 +152,22 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           features: c.tags || [],
         }));
         setCourses(mappedCourses);
+      }
+
+      if (usersRes.ok) {
+        const usersData = await usersRes.json();
+        const mappedUsers: User[] = usersData.map((u: any, index: number) => ({
+          id: index + 1,
+          name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'غير محدد',
+          email: u.email || '',
+          role: 'student',
+          status: 'active',
+          joinDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : '',
+          lastActive: u.updatedAt ? new Date(u.updatedAt).toISOString().split('T')[0] : '',
+          coursesEnrolled: 0,
+          avatar: u.profileImageUrl || undefined,
+        }));
+        setUsers(mappedUsers);
       }
     } catch (error) {
       console.error('Error fetching admin data:', error);
