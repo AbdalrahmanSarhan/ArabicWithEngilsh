@@ -25,7 +25,9 @@ import Privacy from './pages/Privacy';
 import Contact from './pages/Contact';
 import Welcome from './pages/Welcome';
 import About from './pages/About';
-import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminLayout from './pages/admin/AdminLayout';
+import { AdminProvider } from './pages/admin/AdminContext';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -121,7 +123,29 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/admin'].includes(location.pathname);
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about'].includes(location.pathname);
+  const isAdminPage = location.pathname.startsWith('/admin');
+
+  if (isAdminPage) {
+    return (
+      <div dir={dir} className="font-tajawal">
+        <AdminProvider>
+          <Routes>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Overview />} />
+              <Route path="registrations" element={<Registrations />} />
+              <Route path="courses" element={<AdminCourses />} />
+              <Route path="payments" element={<AdminPayments />} />
+              <Route path="coupons" element={<Coupons />} />
+              <Route path="users" element={<Users />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
+          </Routes>
+        </AdminProvider>
+      </div>
+    );
+  }
 
   if (isPublicPage) {
     return (
@@ -134,7 +158,6 @@ const AppContent: React.FC = () => {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/about" element={<About />} />
-          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </div>
     );

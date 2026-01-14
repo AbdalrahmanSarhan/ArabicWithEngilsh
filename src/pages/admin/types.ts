@@ -1,0 +1,80 @@
+export interface Registration {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  course: string;
+  plan: string;
+  status: 'pending' | 'approved' | 'rejected';
+  date: string;
+  amount: number;
+  level?: string;
+  studyTime?: string;
+  notes?: string;
+  paymentMethod?: string;
+  couponUsed?: string;
+}
+
+export interface Coupon {
+  id: number;
+  code: string;
+  discount: number;
+  type: 'percent' | 'fixed';
+  usageLimit: number;
+  usedCount: number;
+  expiryDate: string;
+  status: 'active' | 'expired' | 'disabled';
+  minAmount?: number;
+}
+
+export interface Payment {
+  id: number;
+  registrationId: number;
+  studentName: string;
+  amount: number;
+  method: 'card' | 'wallet' | 'bank' | 'cash';
+  status: 'completed' | 'pending' | 'failed' | 'refunded';
+  date: string;
+  transactionId?: string;
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  role: 'student' | 'instructor' | 'admin';
+  status: 'active' | 'suspended' | 'pending';
+  joinDate: string;
+  lastActive: string;
+  coursesEnrolled: number;
+}
+
+export interface Notification {
+  id: number;
+  message: string;
+  time: string;
+  read: boolean;
+  type: 'registration' | 'payment' | 'system' | 'coupon';
+}
+
+export interface ActivityLog {
+  id: number;
+  action: string;
+  user: string;
+  target: string;
+  date: string;
+  type: 'registration' | 'payment' | 'coupon' | 'user' | 'system';
+}
+
+export interface Course {
+  id: number;
+  name: string;
+  description: string;
+  sessions: number;
+  duration: number;
+  basePrice: number;
+  status: 'active' | 'inactive' | 'draft';
+  category: string;
+  features: string[];
+}

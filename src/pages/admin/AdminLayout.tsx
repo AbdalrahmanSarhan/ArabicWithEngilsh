@@ -1,0 +1,121 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Link, useLocation, Outlet } from 'react-router-dom';
+import { 
+  BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw
+} from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import Logo from '../../components/ui/Logo';
+import { useAdmin } from './AdminContext';
+
+const AdminLayout: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const { notifications } = useAdmin();
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const unreadNotifications = notifications.filter(n => !n.read).length;
+
+  const tabs = [
+    { id: 'overview', path: '/admin', label: 'نظرة عامة', icon: BarChart3 },
+    { id: 'registrations', path: '/admin/registrations', label: 'التسجيلات', icon: UserPlus },
+    { id: 'payments', path: '/admin/payments', label: 'المدفوعات', icon: CreditCard },
+    { id: 'coupons', path: '/admin/coupons', label: 'الكوبونات', icon: Tag },
+    { id: 'users', path: '/admin/users', label: 'المستخدمين', icon: Users },
+    { id: 'courses', path: '/admin/courses', label: 'الدورات', icon: BookOpen },
+    { id: 'reports', path: '/admin/reports', label: 'التقارير', icon: PieChart },
+    { id: 'settings', path: '/admin/settings', label: 'الإعدادات', icon: Settings },
+  ];
+
+  const isActive = (path: string) => {
+    if (path === '/admin') {
+      return location.pathname === '/admin' || location.pathname === '/admin/';
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  return (
+    <div className={theme === 'dark' ? 'dark' : ''}>
+      <div className="min-h-screen doodle-bg" dir="rtl">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1.5">
+                <Logo size="md" className="w-full h-full" />
+              </div>
+              <div>
+                <span className="font-bold text-lg text-sketch-ink dark:text-white font-cairo">لوحة التحكم</span>
+                <span className="text-xs text-sketch-pencil dark:text-gray-400 block">SaaS Admin</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Link to="/" className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
+                <Home className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+              </Link>
+              <button onClick={() => window.location.reload()} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
+                <RefreshCw className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+              </button>
+              <div className="relative">
+                <button onClick={() => setShowNotifications(!showNotifications)} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors relative">
+                  <Bell className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+                  {unreadNotifications > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-accent-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                      {unreadNotifications}
+                    </span>
+                  )}
+                </button>
+                <AnimatePresence>
+                  {showNotifications && (
+                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="absolute left-0 top-full mt-2 w-80 bg-white dark:bg-dark-800 sketch-border shadow-sketch z-50">
+                      <div className="p-3 border-b-2 border-dashed border-sketch-border dark:border-dark-600">
+                        <span className="font-bold text-sketch-ink dark:text-white">الإشعارات</span>
+                      </div>
+                      <div className="max-h-64 overflow-y-auto">
+                        {notifications.map(n => (
+                          <div key={n.id} className={`p-3 border-b border-dashed border-sketch-border/50 dark:border-dark-600/50 ${!n.read ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}>
+                            <p className="text-sm text-sketch-ink dark:text-white">{n.message}</p>
+                            <span className="text-xs text-sketch-pencil dark:text-gray-400">{n.time}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+              <button onClick={toggleTheme} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-500" /> : <Moon className="w-4 h-4 text-sketch-pencil" />}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="pt-20 pb-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex flex-wrap gap-2 mb-6 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch">
+              {tabs.map(tab => (
+                <Link
+                  key={tab.id}
+                  to={tab.path}
+                  className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-all sketch-border-sm ${
+                    isActive(tab.path)
+                      ? 'bg-primary-500 text-white border-primary-600'
+                      : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </Link>
+              ))}
+            </nav>
+
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLayout;
