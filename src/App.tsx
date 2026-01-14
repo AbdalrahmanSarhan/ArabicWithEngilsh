@@ -13,10 +13,6 @@ import Dictionary from './pages/Dictionary';
 import Progress from './pages/Progress';
 import Community from './pages/Community';
 import Certificates from './pages/Certificates';
-import Admin from './pages/Admin';
-import CourseManagement from './pages/admin/CourseManagement';
-import LessonManagement from './pages/admin/LessonManagement';
-import UserManagement from './pages/admin/UserManagement';
 import Payments from './pages/Payments';
 import { ToastProvider } from './components/ui/ToastContainer';
 import Points from './pages/Points';
@@ -156,11 +152,7 @@ const AppContent: React.FC = () => {
         <Route path="/progress" element={<Progress />} />
         <Route path="/community" element={<Community />} />
         <Route path="/certificates" element={<Certificates />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin/courses" element={<CourseManagement />} />
-        <Route path="/admin/courses/:courseId/lessons" element={<LessonManagement />} />
-        <Route path="/admin/users" element={<UserManagement />} />
-        <Route path="/payments" element={<Payments />} />
+                <Route path="/payments" element={<Payments />} />
         <Route path="/points" element={<Points />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />

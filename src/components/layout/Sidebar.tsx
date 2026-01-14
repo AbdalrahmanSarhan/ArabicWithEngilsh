@@ -14,11 +14,9 @@ import {
   Book,
   TrendingUp,
   Users,
-  Award,
-  Shield
+  Award
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { useTheme } from '../../context/ThemeContext';
 import Logo from '../ui/Logo';
 
 interface SidebarProps {
@@ -30,7 +28,6 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activePage, onNavigate }) => {
   const { t, dir } = useLanguage();
-  const { theme } = useTheme();
   const navigate = useNavigate();
 
   const menuItems = [
@@ -46,7 +43,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activePage, onNaviga
     { id: 'certificates', icon: Award, label: 'الشهادات', path: '/certificates' },
     { id: 'payments', icon: CreditCard, label: t('payments'), path: '/payments' },
     { id: 'points', icon: Star, label: t('points'), path: '/points' },
-    { id: 'admin', icon: Shield, label: 'الإدارة', path: '/admin' },
   ];
 
 
