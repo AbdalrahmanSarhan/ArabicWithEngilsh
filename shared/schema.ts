@@ -1,0 +1,14 @@
+// Replit Auth models (mandatory - do not remove)
+export * from "./models/auth";
+
+// Registration models
+export * from "./models/registration";
+
+// Course models
+export * from "./models/course";
+
+// Coupon models
+export * from "./models/coupon";
+
+// Payment models
+export * from "./models/payment";

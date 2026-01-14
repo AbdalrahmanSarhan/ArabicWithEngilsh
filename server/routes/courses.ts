@@ -1,0 +1,86 @@
+import type { Express } from "express";
+import { db } from "../db";
+import { courses, type InsertCourse } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
+
+export function registerCourseRoutes(app: Express): void {
+  // Get all courses
+  app.get("/api/courses", async (_req, res) => {
+    try {
+      const allCourses = await db.select().from(courses).orderBy(desc(courses.createdAt));
+      res.json(allCourses);
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+      res.status(500).json({ message: "Failed to fetch courses" });
+    }
+  });
+
+  // Get active courses only
+  app.get("/api/courses/active", async (_req, res) => {
+    try {
+      const activeCourses = await db.select().from(courses).where(eq(courses.isActive, true)).orderBy(desc(courses.createdAt));
+      res.json(activeCourses);
+    } catch (error) {
+      console.error("Error fetching active courses:", error);
+      res.status(500).json({ message: "Failed to fetch active courses" });
+    }
+  });
+
+  // Get single course
+  app.get("/api/courses/:id", async (req, res) => {
+    try {
+      const [course] = await db.select().from(courses).where(eq(courses.id, req.params.id));
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+      res.json(course);
+    } catch (error) {
+      console.error("Error fetching course:", error);
+      res.status(500).json({ message: "Failed to fetch course" });
+    }
+  });
+
+  // Create new course
+  app.post("/api/courses", async (req, res) => {
+    try {
+      const data: InsertCourse = req.body;
+      const [newCourse] = await db.insert(courses).values(data).returning();
+      res.status(201).json(newCourse);
+    } catch (error) {
+      console.error("Error creating course:", error);
+      res.status(500).json({ message: "Failed to create course" });
+    }
+  });
+
+  // Update course
+  app.put("/api/courses/:id", async (req, res) => {
+    try {
+      const [updated] = await db
+        .update(courses)
+        .set({ ...req.body, updatedAt: new Date() })
+        .where(eq(courses.id, req.params.id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating course:", error);
+      res.status(500).json({ message: "Failed to update course" });
+    }
+  });
+
+  // Delete course
+  app.delete("/api/courses/:id", async (req, res) => {
+    try {
+      const [deleted] = await db.delete(courses).where(eq(courses.id, req.params.id)).returning();
+      if (!deleted) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+      res.json({ message: "Course deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting course:", error);
+      res.status(500).json({ message: "Failed to delete course" });
+    }
+  });
+}

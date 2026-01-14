@@ -6,12 +6,20 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@assets': path.resolve(__dirname, 'attached_assets')
+      '@assets': path.resolve(__dirname, 'attached_assets'),
+      '@shared': path.resolve(__dirname, 'shared'),
+      '@': path.resolve(__dirname, 'src')
     }
   },
   server: {
     port: 5000,
     host: '0.0.0.0',
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true
+      }
+    }
   }
 })

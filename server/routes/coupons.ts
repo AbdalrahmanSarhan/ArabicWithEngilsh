@@ -1,0 +1,152 @@
+import type { Express } from "express";
+import { db } from "../db";
+import { coupons, type InsertCoupon } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
+
+export function registerCouponRoutes(app: Express): void {
+  // Get all coupons
+  app.get("/api/coupons", async (_req, res) => {
+    try {
+      const allCoupons = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
+      res.json(allCoupons);
+    } catch (error) {
+      console.error("Error fetching coupons:", error);
+      res.status(500).json({ message: "Failed to fetch coupons" });
+    }
+  });
+
+  // Validate coupon code
+  app.get("/api/coupons/validate/:code", async (req, res) => {
+    try {
+      const now = new Date();
+      const [coupon] = await db
+        .select()
+        .from(coupons)
+        .where(
+          and(
+            eq(coupons.code, req.params.code.toUpperCase()),
+            eq(coupons.isActive, true)
+          )
+        );
+
+      if (!coupon) {
+        return res.status(404).json({ valid: false, message: "Coupon not found" });
+      }
+
+      // Check validity dates
+      if (coupon.validFrom && new Date(coupon.validFrom) > now) {
+        return res.json({ valid: false, message: "Coupon not yet valid" });
+      }
+      if (coupon.validUntil && new Date(coupon.validUntil) < now) {
+        return res.json({ valid: false, message: "Coupon expired" });
+      }
+
+      // Check usage limits
+      if (coupon.maxUsage && coupon.currentUsage && coupon.currentUsage >= coupon.maxUsage) {
+        return res.json({ valid: false, message: "Coupon usage limit reached" });
+      }
+
+      res.json({
+        valid: true,
+        coupon: {
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+          nameAr: coupon.nameAr,
+          nameEn: coupon.nameEn,
+        },
+      });
+    } catch (error) {
+      console.error("Error validating coupon:", error);
+      res.status(500).json({ message: "Failed to validate coupon" });
+    }
+  });
+
+  // Get auto-apply coupon (for pre-launch)
+  app.get("/api/coupons/auto-apply", async (_req, res) => {
+    try {
+      const now = new Date();
+      const [coupon] = await db
+        .select()
+        .from(coupons)
+        .where(
+          and(
+            eq(coupons.isActive, true),
+            eq(coupons.isAutoApply, true)
+          )
+        );
+
+      if (!coupon) {
+        return res.json({ coupon: null });
+      }
+
+      // Check validity
+      if (coupon.validFrom && new Date(coupon.validFrom) > now) {
+        return res.json({ coupon: null });
+      }
+      if (coupon.validUntil && new Date(coupon.validUntil) < now) {
+        return res.json({ coupon: null });
+      }
+
+      res.json({
+        coupon: {
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+          nameAr: coupon.nameAr,
+          nameEn: coupon.nameEn,
+        },
+      });
+    } catch (error) {
+      console.error("Error fetching auto-apply coupon:", error);
+      res.status(500).json({ message: "Failed to fetch auto-apply coupon" });
+    }
+  });
+
+  // Create new coupon
+  app.post("/api/coupons", async (req, res) => {
+    try {
+      const data: InsertCoupon = {
+        ...req.body,
+        code: req.body.code.toUpperCase(),
+      };
+      const [newCoupon] = await db.insert(coupons).values(data).returning();
+      res.status(201).json(newCoupon);
+    } catch (error) {
+      console.error("Error creating coupon:", error);
+      res.status(500).json({ message: "Failed to create coupon" });
+    }
+  });
+
+  // Update coupon
+  app.put("/api/coupons/:id", async (req, res) => {
+    try {
+      const [updated] = await db
+        .update(coupons)
+        .set({ ...req.body, updatedAt: new Date() })
+        .where(eq(coupons.id, req.params.id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "Coupon not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating coupon:", error);
+      res.status(500).json({ message: "Failed to update coupon" });
+    }
+  });
+
+  // Delete coupon
+  app.delete("/api/coupons/:id", async (req, res) => {
+    try {
+      const [deleted] = await db.delete(coupons).where(eq(coupons.id, req.params.id)).returning();
+      if (!deleted) {
+        return res.status(404).json({ message: "Coupon not found" });
+      }
+      res.json({ message: "Coupon deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting coupon:", error);
+      res.status(500).json({ message: "Failed to delete coupon" });
+    }
+  });
+}
