@@ -57,15 +57,15 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Aref Ruqaa Ink', 'Cairo', serif;
+    font-family: var(--font-family-arabic);
   }
 
   .font-sketch {
-    font-family: 'Kalam', 'Caveat', cursive;
+    font-family: var(--font-family-arabic);
   }
 
   .font-handwritten {
-    font-family: 'Aref Ruqaa Ink', serif;
+    font-family: var(--font-family-arabic);
   }
 }
 
@@ -324,16 +324,16 @@
   .sketch-highlight {
     background: linear-gradient(180deg, transparent 60%, #f9e79f 60%);
     padding: 0 4px;
-    font-family: 'Aref Ruqaa Ink', serif;
+    font-family: var(--font-family-arabic);
   }
 
   .sketch-title {
-    font-family: 'Aref Ruqaa Ink', serif;
+    font-family: var(--font-family-arabic);
     font-weight: 700;
   }
 
   .sketch-text {
-    font-family: 'Aref Ruqaa Ink', serif;
+    font-family: var(--font-family-arabic);
   }
 
   /* Sketch-Style Creative Card Variants */

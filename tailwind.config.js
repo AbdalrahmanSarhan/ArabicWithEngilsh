@@ -139,12 +139,13 @@ module.exports = {
         }
       },
       fontFamily: {
-        tajawal: ['Tajawal', 'sans-serif'],
-        cairo: ['Cairo', 'sans-serif'],
+        tajawal: ['var(--font-family-arabic)', 'Tajawal', 'sans-serif'],
+        cairo: ['var(--font-family-arabic)', 'Cairo', 'sans-serif'],
         inter: ['Inter', 'sans-serif'],
-        sketch: ['Kalam', 'Caveat', 'cursive'],
-        ruqaa: ['Aref Ruqaa Ink', 'serif'],
-        handwritten: ['Aref Ruqaa Ink', 'Kalam', 'cursive'],
+        sketch: ['var(--font-family-arabic)', 'Kalam', 'Caveat', 'cursive'],
+        ruqaa: ['var(--font-family-arabic)', 'Aref Ruqaa Ink', 'serif'],
+        handwritten: ['var(--font-family-arabic)', 'Aref Ruqaa Ink', 'Kalam', 'cursive'],
+        arabic: ['var(--font-family-arabic)', 'sans-serif'],
       },
       animation: {
         'wiggle': 'wiggle 0.5s ease-in-out',
