@@ -212,9 +212,47 @@ const Register: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setIsSubmitted(true);
+    
+    try {
+      const pricing = getOrderPricing();
+      const registrationData = {
+        fullName: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        registrationPath: formData.trainerPreference,
+        level: formData.level,
+        courseType: formData.courseType,
+        studyTimes: [formData.studyTime],
+        goals: formData.dream,
+        packageType: formData.selectedPlan,
+        durationMonths: parseInt(formData.packageDuration) || 1,
+        friends: formData.friends,
+        paymentMethod: formData.paymentMethod,
+        basePrice: pricing.basePrice,
+        durationDiscount: pricing.durationDiscount,
+        couponDiscount: pricing.couponDiscount,
+        finalPrice: pricing.finalTotal,
+        couponCode: formData.couponApplied ? formData.couponCode : null,
+        wantsAssessment: formData.wantsAssessment,
+      };
+
+      const response = await fetch('/api/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registrationData),
+      });
+
+      if (!response.ok) {
+        throw new Error('فشل في إرسال التسجيل');
+      }
+
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error('Registration error:', error);
+      alert('حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const SuccessPage = () => {
