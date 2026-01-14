@@ -2,7 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&family=Aref+Ruqaa+Ink:wght@400;700&family=Kalam:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&family=Aref+Ruqaa+Ink:wght@400;700&family=Kalam:wght@300;400;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --shadow-sketch: 4px 4px 0 rgba(44, 62, 80, 0.25);
+  --font-family-arabic: 'Tajawal', 'Cairo', sans-serif;
+  --color-primary: #3498db;
+}
+
+[data-shadow="none"] {
+  --shadow-sketch: none;
+}
+
+[data-shadow="minimal"] {
+  --shadow-sketch: 2px 2px 0 rgba(44, 62, 80, 0.15);
+}
+
+[data-shadow="normal"] {
+  --shadow-sketch: 4px 4px 0 rgba(44, 62, 80, 0.25);
+}
+
+[data-shadow="strong"] {
+  --shadow-sketch: 6px 6px 0 rgba(44, 62, 80, 0.35);
+}
 
 @layer base {
   * {
@@ -68,13 +90,35 @@
     background: #ffffff;
     border: 3px solid #2c3e50;
     border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-    box-shadow: 4px 4px 0 #2c3e50;
+    box-shadow: var(--shadow-sketch, 4px 4px 0 #2c3e50);
     transition: all 0.2s ease;
   }
 
   .sketch-card:hover {
-    box-shadow: 6px 6px 0 #2c3e50;
+    box-shadow: var(--shadow-sketch, 6px 6px 0 #2c3e50);
     transform: translate(-2px, -2px);
+  }
+
+  [data-shadow="none"] .sketch-card,
+  [data-shadow="none"] .sketch-card:hover {
+    box-shadow: none;
+    transform: none;
+  }
+
+  [data-shadow="minimal"] .sketch-card {
+    box-shadow: 2px 2px 0 rgba(44, 62, 80, 0.15);
+  }
+
+  [data-shadow="minimal"] .sketch-card:hover {
+    box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.2);
+  }
+
+  [data-shadow="strong"] .sketch-card {
+    box-shadow: 6px 6px 0 rgba(44, 62, 80, 0.35);
+  }
+
+  [data-shadow="strong"] .sketch-card:hover {
+    box-shadow: 8px 8px 0 rgba(44, 62, 80, 0.4);
   }
 
   .sketch-card-primary {
