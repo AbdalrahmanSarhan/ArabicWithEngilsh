@@ -32,7 +32,7 @@
   }
   
   body {
-    font-family: 'Tajawal', sans-serif;
+    font-family: var(--font-family-arabic, 'Tajawal', sans-serif);
     margin: 0;
     padding: 0;
     background-color: #fdfbf7;
@@ -41,6 +41,10 @@
     direction: rtl;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  
+  body * {
+    font-family: inherit;
   }
   
   .dark body {
