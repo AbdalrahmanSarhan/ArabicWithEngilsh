@@ -5,7 +5,7 @@ import { useTheme } from '../../../context/ThemeContext';
 
 const Settings: React.FC = () => {
   const { fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, fontSize, setFontSize } = useTheme();
-  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding'>('general');
+  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding'>('branding');
   const [colorInput, setColorInput] = useState(primaryColor);
   const [saved, setSaved] = useState(false);
 

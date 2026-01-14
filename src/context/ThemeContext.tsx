@@ -72,6 +72,34 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved || '#3498db';
   });
 
+  // Apply all settings on initial load
+  useEffect(() => {
+    // Apply font family
+    document.documentElement.style.setProperty('--font-family-arabic', fontFamilyValues[fontFamily]);
+    document.body.style.fontFamily = fontFamilyValues[fontFamily];
+    
+    // Apply font size
+    document.documentElement.style.fontSize = fontSizeValues[fontSize];
+    
+    // Apply shadow level
+    document.documentElement.style.setProperty('--shadow-sketch', shadowValues[shadowLevel]);
+    document.documentElement.setAttribute('data-shadow', shadowLevel);
+    
+    // Apply primary color
+    document.documentElement.style.setProperty('--color-primary', primaryColor);
+    const rgb = hexToRgb(primaryColor);
+    if (rgb) {
+      document.documentElement.style.setProperty('--color-primary-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+    }
+    
+    // Apply theme
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
   useEffect(() => {
     localStorage.setItem('theme', theme);
     if (theme === 'dark') {
