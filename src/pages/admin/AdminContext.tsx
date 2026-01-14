@@ -148,14 +148,14 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         const mappedCourses: Course[] = coursesData.map((c: any, index: number) => ({
           id: index + 1,
           dbId: c.id,
-          name: c.nameAr || c.name || 'غير محدد',
-          description: c.descriptionAr || c.description || '',
-          sessions: c.sessions || c.sessionsPerPackage || 12,
-          duration: c.sessionDuration || c.sessionDurationMinutes || 40,
-          basePrice: c.basePrice || c.individualPrice || 0,
+          name: c.nameAr || c.nameEn || 'غير محدد',
+          description: c.descriptionAr || c.descriptionEn || '',
+          sessions: c.sessionsPerPackage || 12,
+          duration: c.sessionDurationMinutes || 40,
+          basePrice: c.individualPrice || 0,
           status: c.isActive ? 'active' : 'inactive',
-          category: c.category || c.courseType || 'general',
-          features: c.features || c.tags || [],
+          category: c.courseType || 'general',
+          features: c.tags || [],
         }));
         setCourses(mappedCourses);
       }

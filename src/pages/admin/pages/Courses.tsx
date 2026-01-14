@@ -23,16 +23,19 @@ const Courses: React.FC = () => {
     setSaving(true);
     try {
       const courseData = {
-        name: newCourse.name,
         nameAr: newCourse.name,
-        description: newCourse.description,
+        nameEn: newCourse.name,
         descriptionAr: newCourse.description,
-        sessions: newCourse.sessions || 12,
-        sessionDuration: newCourse.duration || 40,
-        basePrice: newCourse.basePrice,
+        descriptionEn: newCourse.description,
+        courseType: newCourse.category || 'conversation',
+        level: 'beginner',
+        individualPrice: newCourse.basePrice,
+        duoPrice: Math.round((newCourse.basePrice || 380) * 0.85),
+        groupPrice: Math.round((newCourse.basePrice || 380) * 0.7),
+        sessionsPerPackage: newCourse.sessions || 12,
+        sessionDurationMinutes: newCourse.duration || 40,
         isActive: newCourse.status === 'active',
-        category: newCourse.category || 'conversation',
-        features: newCourse.features || [],
+        tags: newCourse.features || [],
       };
 
       if (editingCourse && editingCourse.dbId) {
