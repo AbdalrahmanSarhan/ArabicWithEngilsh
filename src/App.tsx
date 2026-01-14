@@ -25,6 +25,7 @@ import Privacy from './pages/Privacy';
 import Contact from './pages/Contact';
 import Welcome from './pages/Welcome';
 import About from './pages/About';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -120,7 +121,7 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about'].includes(location.pathname);
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/admin'].includes(location.pathname);
 
   if (isPublicPage) {
     return (
@@ -133,6 +134,7 @@ const AppContent: React.FC = () => {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/about" element={<About />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </div>
     );
