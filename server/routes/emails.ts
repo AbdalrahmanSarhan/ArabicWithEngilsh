@@ -7,6 +7,23 @@ import { getResendClient, replaceVariables } from '../utils/emailService';
 
 const router = Router();
 
+router.get('/debug-resend', async (_req, res) => {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    res.json({ 
+      success: true, 
+      fromEmail,
+      message: 'Resend connected successfully'
+    });
+  } catch (error: any) {
+    console.error('Debug Resend error:', error);
+    res.status(500).json({ 
+      success: false, 
+      error: error.message 
+    });
+  }
+});
+
 router.use(requireAdminAuth as any);
 router.use(requirePermission('emails') as any);
 

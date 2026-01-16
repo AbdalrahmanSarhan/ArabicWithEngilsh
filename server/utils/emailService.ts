@@ -11,11 +11,18 @@ export async function getResendClient() {
     ? 'depl ' + process.env.WEB_REPL_RENEWAL 
     : null;
 
+  console.log('getResendClient: hostname =', hostname);
+  console.log('getResendClient: token type =', process.env.REPL_IDENTITY ? 'REPL_IDENTITY' : process.env.WEB_REPL_RENEWAL ? 'WEB_REPL_RENEWAL' : 'NONE');
+
   if (!xReplitToken) {
     throw new Error('X_REPLIT_TOKEN not found for repl/depl');
   }
 
-  const connectionSettings = await fetch(
+  if (!hostname) {
+    throw new Error('REPLIT_CONNECTORS_HOSTNAME not found');
+  }
+
+  const response = await fetch(
     'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
     {
       headers: {
@@ -23,11 +30,19 @@ export async function getResendClient() {
         'X_REPLIT_TOKEN': xReplitToken
       }
     }
-  ).then(res => res.json()).then(data => data.items?.[0]);
+  );
+  
+  const data = await response.json();
+  console.log('getResendClient: response status =', response.status);
+  
+  const connectionSettings = data.items?.[0];
 
-  if (!connectionSettings || (!connectionSettings.settings.api_key)) {
-    throw new Error('Resend not connected');
+  if (!connectionSettings || (!connectionSettings.settings?.api_key)) {
+    console.error('Resend connection error:', JSON.stringify(data));
+    throw new Error('Resend not connected or API key missing');
   }
+  
+  console.log('getResendClient: from_email =', connectionSettings.settings.from_email);
   
   return {
     client: new Resend(connectionSettings.settings.api_key),
