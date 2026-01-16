@@ -14,11 +14,16 @@ interface CourseService {
   nameAr: string;
   descriptionAr: string;
   courseType: string;
+  courseCategory?: string;
+  level?: string;
   individualPrice: number;
+  duoPrice?: number;
+  groupPrice?: number;
   sessionsPerPackage: number;
   sessionDurationMinutes: number;
   tags: string[];
   overview?: string;
+  notes?: string;
 }
 
 const Services: React.FC = () => {
@@ -152,13 +157,32 @@ const Services: React.FC = () => {
                           <IconComponent className="w-7 h-7 sm:w-8 sm:h-8" />
                         </div>
                         
-                        <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2 font-cairo">
-                          {service.nameAr}
-                        </h3>
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                            {service.nameAr}
+                          </h3>
+                          {service.level && (
+                            <span className="text-xs bg-white/70 dark:bg-dark-600 sketch-border-sm px-2 py-0.5 text-sketch-pencil dark:text-gray-400">
+                              {service.level === 'beginner' ? 'مبتدئ' : service.level === 'intermediate' ? 'متوسط' : service.level === 'advanced' ? 'متقدم' : 'جميع المستويات'}
+                            </span>
+                          )}
+                        </div>
+
+                        {service.courseCategory && (
+                          <p className="text-xs text-primary-500 dark:text-primary-400 font-medium mb-2">
+                            {service.courseCategory}
+                          </p>
+                        )}
                         
-                        <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-4 line-clamp-2">
+                        <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-3 line-clamp-2">
                           {service.descriptionAr}
                         </p>
+
+                        {service.overview && (
+                          <p className="text-xs text-sketch-pencil dark:text-gray-500 mb-3 line-clamp-2 italic">
+                            {service.overview}
+                          </p>
+                        )}
 
                         <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4">
                           <div className="flex items-center gap-1.5 bg-white dark:bg-dark-700 sketch-border-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm">

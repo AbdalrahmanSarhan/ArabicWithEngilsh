@@ -17,10 +17,13 @@ interface CourseService {
   nameAr: string;
   descriptionAr: string;
   courseType: string;
+  courseCategory?: string;
+  level?: string;
   individualPrice: number;
   sessionsPerPackage: number;
   sessionDurationMinutes: number;
   tags: string[];
+  overview?: string;
 }
 
 const Welcome: React.FC = () => {
