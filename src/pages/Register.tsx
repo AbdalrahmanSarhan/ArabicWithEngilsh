@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   User, GraduationCap, ChevronLeft, ChevronRight,
@@ -11,6 +11,18 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+
+interface CourseFromDB {
+  id: string;
+  courseType: string;
+  nameAr: string;
+  descriptionAr: string;
+  individualPrice: number;
+  sessionsPerPackage: number;
+  sessionDurationMinutes: number;
+  isActive: boolean;
+  tags: string[];
+}
 
 interface Friend {
   name: string;
@@ -47,6 +59,22 @@ const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const res = await fetch('/api/courses');
+        if (res.ok) {
+          const data = await res.json();
+          setDbCourses(data.filter((c: CourseFromDB) => c.isActive));
+        }
+      } catch (error) {
+        console.error('Error fetching courses:', error);
+      }
+    };
+    fetchCourses();
+  }, []);
 
   const getTotalSteps = () => formData.trainerPreference === 'wait' ? 4 : 5;
   const totalSteps = getTotalSteps();
@@ -72,13 +100,44 @@ const Register: React.FC = () => {
     { id: 'night', label: 'ليلاً', time: '8-12', emoji: '🌙', slots: '3 مواعيد فقط!' }
   ];
 
-  const courseTypes = [
-    { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'] },
-    { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'] },
-    { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'] },
-    { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'] },
-    { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'] }
-  ];
+  const courseIconMap: Record<string, any> = {
+    conversation: MessageCircle,
+    foundation: BookOpen,
+    ielts: Target,
+    kids: Star,
+    embassy: Building,
+  };
+
+  const defaultCourseDetails: Record<string, string[]> = {
+    conversation: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'],
+    foundation: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'],
+    ielts: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'],
+    kids: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'],
+    embassy: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'],
+  };
+
+  const courseTypes = useMemo(() => {
+    if (dbCourses.length > 0) {
+      return dbCourses.map((c, index) => ({
+        id: c.courseType || c.id,
+        label: c.nameAr,
+        icon: courseIconMap[c.courseType] || MessageCircle,
+        popular: index === 0,
+        desc: c.descriptionAr,
+        basePrice: c.individualPrice,
+        sessions: c.sessionsPerPackage,
+        duration: c.sessionDurationMinutes,
+        details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),
+      }));
+    }
+    return [
+      { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation },
+      { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation },
+      { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts },
+      { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids },
+      { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy },
+    ];
+  }, [dbCourses]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
 
