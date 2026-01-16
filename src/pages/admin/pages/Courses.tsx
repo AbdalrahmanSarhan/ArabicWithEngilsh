@@ -12,6 +12,7 @@ interface ExtendedCourse extends Partial<Course> {
   notes?: string;
   pdfFile?: File | null;
   pdfUrl?: string;
+  allowedPlans?: string[];
 }
 
 const LEVEL_OPTIONS = [
@@ -22,6 +23,12 @@ const LEVEL_OPTIONS = [
   { id: 'advanced', label: 'متقدم' },
 ];
 
+const PLAN_OPTIONS = [
+  { id: 'individual', label: 'فردي', icon: '👤', desc: 'جلسات فردية فقط' },
+  { id: 'duo', label: 'ثنائي', icon: '👥', desc: 'مع صديق واحد' },
+  { id: 'group', label: 'جماعي', icon: '👨‍👩‍👧‍👦', desc: 'مجموعات 3-5 أشخاص' },
+];
+
 const Courses: React.FC = () => {
   const { courses, refreshData } = useAdmin();
   const [showCourseModal, setShowCourseModal] = useState(false);
@@ -30,7 +37,7 @@ const Courses: React.FC = () => {
   const [, setDeleting] = useState<number | null>(null);
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
-    courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: ''
+    courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group']
   });
   const [isSaving, setIsSaving] = useState(false);
   const [newFeature, setNewFeature] = useState('');
@@ -84,6 +91,7 @@ const Courses: React.FC = () => {
         sessionDurationMinutes: newCourse.duration || 40,
         isActive: newCourse.status === 'active',
         tags: newCourse.features || [],
+        allowedPlans: newCourse.allowedPlans || ['individual', 'duo', 'group'],
       };
 
       if (editingCourse && editingCourse.dbId) {
@@ -105,7 +113,7 @@ const Courses: React.FC = () => {
       await refreshData();
       setShowCourseModal(false);
       setEditingCourse(null);
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '' });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'] });
     } catch (error) {
       console.error('Error saving course:', error);
     } finally {
@@ -134,6 +142,7 @@ const Courses: React.FC = () => {
       notes: (course as any).notes || '',
       pdfFile: null,
       pdfUrl: (course as any).pdfUrl || '',
+      allowedPlans: (course as any).allowedPlans || ['individual', 'duo', 'group'],
     });
     setShowCourseModal(true);
   };
@@ -337,6 +346,36 @@ const Courses: React.FC = () => {
                             className="w-4 h-4 text-primary-500"
                           />
                           <span className="text-sm text-sketch-ink dark:text-white">{level.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نوع المشاركة المسموح</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {PLAN_OPTIONS.map(plan => {
+                      const isChecked = newCourse.allowedPlans?.includes(plan.id) || false;
+                      return (
+                        <label key={plan.id} className={`flex flex-col items-center gap-1 p-3 sketch-border-sm cursor-pointer transition-all ${isChecked ? 'bg-primary-100 border-primary-400 dark:bg-primary-900/30' : 'bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600'}`}>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              let newPlans = [...(newCourse.allowedPlans || ['individual', 'duo', 'group'])];
+                              if (e.target.checked) {
+                                if (!newPlans.includes(plan.id)) newPlans.push(plan.id);
+                              } else {
+                                newPlans = newPlans.filter(p => p !== plan.id);
+                                if (newPlans.length === 0) newPlans = ['individual'];
+                              }
+                              setNewCourse({...newCourse, allowedPlans: newPlans});
+                            }}
+                            className="w-4 h-4 text-primary-500 mb-1"
+                          />
+                          <span className="text-xl">{plan.icon}</span>
+                          <span className="text-sm font-bold text-sketch-ink dark:text-white">{plan.label}</span>
+                          <span className="text-xs text-sketch-pencil dark:text-gray-400 text-center">{plan.desc}</span>
                         </label>
                       );
                     })}

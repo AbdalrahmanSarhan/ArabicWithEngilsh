@@ -34,6 +34,9 @@ export const courses = pgTable("courses", {
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
   
+  // Participation type: which plans are allowed
+  allowedPlans: jsonb("allowed_plans").$type<string[]>().default(['individual', 'duo', 'group']),
+  
   // Media
   thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
   

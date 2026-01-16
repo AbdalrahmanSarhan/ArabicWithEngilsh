@@ -22,6 +22,7 @@ interface CourseFromDB {
   sessionDurationMinutes: number;
   isActive: boolean;
   tags: string[];
+  allowedPlans?: string[];
 }
 
 interface Friend {
@@ -205,16 +206,27 @@ const Register: React.FC = () => {
         sessions: c.sessionsPerPackage,
         duration: c.sessionDurationMinutes,
         details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),
+        allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
       }));
     }
     return [
-      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation },
-      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation },
-      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts },
-      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids },
-      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy },
+      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation, allowedPlans: ['individual', 'duo', 'group'] },
+      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation, allowedPlans: ['individual', 'duo', 'group'] },
+      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts, allowedPlans: ['individual', 'duo', 'group'] },
+      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids, allowedPlans: ['individual', 'duo', 'group'] },
+      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'] },
     ];
   }, [dbCourses]);
+
+  const selectedCourse = useMemo(() => {
+    return courseTypes.find(c => c.id === formData.courseType);
+  }, [courseTypes, formData.courseType]);
+
+  const allowsFriends = useMemo(() => {
+    if (!selectedCourse) return true;
+    const plans = selectedCourse.allowedPlans || ['individual', 'duo', 'group'];
+    return plans.includes('duo') || plans.includes('group');
+  }, [selectedCourse]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
 
@@ -1127,7 +1139,7 @@ const Register: React.FC = () => {
                           <span className="sketch-highlight">اختر نوع التعلم</span>
                           <span className="text-[10px] font-normal text-gold-600 bg-gold-50 px-2 py-0.5 sketch-border-sm border-gold-300">كل صديق = خصم إضافي!</span>
                         </label>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className={`grid gap-4 ${allowsFriends ? 'grid-cols-2' : 'grid-cols-1 max-w-xs mx-auto'}`}>
                           <motion.button
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -1148,27 +1160,41 @@ const Register: React.FC = () => {
                             )}
                           </motion.button>
 
-                          <motion.button
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15 }}
-                            type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
-                            className={`relative option-sketch p-5 text-center ${formData.selectedPlan === 'friends' ? 'selected border-gold-500' : ''}`}
-                          >
-                            <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge-gold text-[10px]">خصم حتى 25%!</span>
-                            <div className="w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center bg-gold-100 border-gold-500">
-                              <Users className="w-7 h-7 text-gold-600" />
-                            </div>
-                            <h4 className="font-bold text-sketch-ink">مع أصدقاء</h4>
-                            <p className="text-xs text-sketch-pencil mt-1">5% خصم لكل صديق</p>
-                            {formData.selectedPlan === 'friends' && (
-                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
-                                <CheckCircle className="w-6 h-6 text-gold-500" />
-                              </motion.div>
-                            )}
-                          </motion.button>
+                          {allowsFriends && (
+                            <motion.button
+                              initial={{ opacity: 0, y: 15 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.15 }}
+                              type="button"
+                              onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
+                              className={`relative option-sketch p-5 text-center ${formData.selectedPlan === 'friends' ? 'selected border-gold-500' : ''}`}
+                            >
+                              <span className="absolute -top-2 left-1/2 -translate-x-1/2 sketch-badge-gold text-[10px]">خصم حتى 25%!</span>
+                              <div className="w-14 h-14 mx-auto mb-3 sketch-border-sm flex items-center justify-center bg-gold-100 border-gold-500">
+                                <Users className="w-7 h-7 text-gold-600" />
+                              </div>
+                              <h4 className="font-bold text-sketch-ink">مع أصدقاء</h4>
+                              <p className="text-xs text-sketch-pencil mt-1">5% خصم لكل صديق</p>
+                              {formData.selectedPlan === 'friends' && (
+                                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
+                                  <CheckCircle className="w-6 h-6 text-gold-500" />
+                                </motion.div>
+                              )}
+                            </motion.button>
+                          )}
                         </div>
+                        
+                        {!allowsFriends && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 sketch-border-sm border-blue-200 dark:border-blue-800 text-center"
+                          >
+                            <p className="text-sm text-blue-700 dark:text-blue-300">
+                              هذه الدورة متاحة للتعلم الفردي فقط للحصول على أفضل نتائج
+                            </p>
+                          </motion.div>
+                        )}
                       </div>
 
                       <AnimatePresence>
@@ -1292,7 +1318,18 @@ const Register: React.FC = () => {
                         </div>
                         <div>
                           <label className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
-                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input ${errors.phone ? 'border-accent-500' : ''}`} placeholder="07X XXX XXXX" dir="ltr" />
+                          <div className="flex gap-2" dir="ltr">
+                            <select
+                              value={formData.countryCode}
+                              onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
+                              className="sketch-input w-28 text-sm py-2"
+                            >
+                              {countryCodes.map(cc => (
+                                <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
+                              ))}
+                            </select>
+                            <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} placeholder="7X XXX XXXX" />
+                          </div>
                           {errors.phone && <p className="text-accent-500 text-xs mt-1">{errors.phone}</p>}
                         </div>
                       </div>
@@ -1416,7 +1453,18 @@ const Register: React.FC = () => {
                         <div className="grid md:grid-cols-2 gap-4">
                           <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="sketch-input md:col-span-2" />
                           <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="sketch-input" dir="ltr" />
-                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="رقم الهاتف" className="sketch-input" dir="ltr" />
+                          <div className="flex gap-2" dir="ltr">
+                            <select
+                              value={formData.countryCode}
+                              onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
+                              className="sketch-input w-24 text-xs py-2"
+                            >
+                              {countryCodes.map(cc => (
+                                <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
+                              ))}
+                            </select>
+                            <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="7X XXX XXXX" className="sketch-input flex-1" />
+                          </div>
                         </div>
 
                         <div>
