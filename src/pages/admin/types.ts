@@ -33,13 +33,16 @@ export interface Coupon {
 
 export interface Payment {
   id: number;
-  registrationId: number;
+  dbId: string;
+  registrationId: string;
   studentName: string;
   amount: number;
-  method: 'card' | 'wallet' | 'bank' | 'cash';
+  method: 'cliq' | 'wallet' | 'card' | 'bank' | 'cash';
   status: 'completed' | 'pending' | 'failed' | 'refunded';
   date: string;
   transactionId?: string;
+  description?: string;
+  paymentProvider?: string;
 }
 
 export interface User {

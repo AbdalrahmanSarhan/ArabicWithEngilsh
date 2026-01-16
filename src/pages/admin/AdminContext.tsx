@@ -93,8 +93,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         fetch('/api/users'),
       ]);
 
+      let regsData: any[] = [];
       if (regsRes.ok) {
-        const regsData = await regsRes.json();
+        regsData = await regsRes.json();
         const mappedRegs: Registration[] = regsData.map((r: any, index: number) => ({
           id: index + 1,
           dbId: r.id,
@@ -134,15 +135,20 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       if (paymentsRes.ok) {
         const paymentsData = await paymentsRes.json();
+        const regsMap = new Map(regsData.map((r: any) => [r.id, r.fullName]));
+        
         const mappedPayments: Payment[] = paymentsData.map((p: any, index: number) => ({
           id: index + 1,
-          registrationId: 0,
-          studentName: 'غير محدد',
+          dbId: p.id,
+          registrationId: p.registrationId || '',
+          studentName: regsMap.get(p.registrationId) || 'غير محدد',
           amount: p.amount || 0,
           method: p.paymentMethod || 'card',
           status: p.status || 'pending',
           date: p.createdAt ? new Date(p.createdAt).toISOString().split('T')[0] : '',
           transactionId: p.transactionId || undefined,
+          description: p.description || '',
+          paymentProvider: p.paymentProvider || '',
         }));
         setPayments(mappedPayments);
       }

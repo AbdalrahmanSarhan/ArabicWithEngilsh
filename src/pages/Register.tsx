@@ -246,6 +246,30 @@ const Register: React.FC = () => {
         throw new Error('فشل في إرسال التسجيل');
       }
 
+      const registration = await response.json();
+
+      const paymentProviders: Record<string, string> = {
+        cliq: 'manual',
+        wallet: 'orange_money',
+        card: 'stripe',
+        bank: 'manual',
+      };
+
+      const paymentData = {
+        registrationId: registration.id,
+        amount: pricing.finalTotal,
+        paymentMethod: formData.paymentMethod,
+        paymentProvider: paymentProviders[formData.paymentMethod] || 'manual',
+        status: 'pending',
+        description: `دفعة تسجيل - ${formData.courseType}`,
+      };
+
+      await fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(paymentData),
+      });
+
       setIsSubmitted(true);
     } catch (error) {
       console.error('Registration error:', error);
