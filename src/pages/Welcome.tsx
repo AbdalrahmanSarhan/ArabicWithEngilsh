@@ -475,14 +475,21 @@ const Welcome: React.FC = () => {
               viewport={{ once: true }}
               className="text-center mb-8 sm:mb-10"
             >
-              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-3 sm:mb-4">
+              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-4 sm:px-6 py-2 mb-4">
                 <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span className="font-bold">خدماتنا التعليمية</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
                 <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية 📚
               </h2>
-              <p className="text-base sm:text-xl text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+                className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-3 rounded-full"
+              />
+              <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
                 اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية
               </p>
             </motion.div>
@@ -499,58 +506,63 @@ const Welcome: React.FC = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
-                    whileHover={{ y: -5 }}
-                    className="sketch-card p-4 sm:p-6"
+                    whileHover={{ y: -8, rotate: -1 }}
+                    className="card-taped group"
                   >
-                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center mb-3 sm:mb-4`}>
-                      <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                    </div>
-                    
-                    <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2">
-                      {service.nameAr}
-                    </h3>
-                    
-                    <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 sm:mb-4 line-clamp-2">
-                      {service.descriptionAr}
-                    </p>
-
-                    <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm">
-                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
-                        <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-primary-500" />
-                        <span>{service.sessionsPerPackage} جلسة</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
-                        <Users className="w-3 h-3 sm:w-4 sm:h-4 text-gold-500" />
-                        <span>{service.sessionDurationMinutes} دقيقة</span>
-                      </div>
-                    </div>
-
-                    {service.tags && service.tags.length > 0 && (
-                      <div className="mb-3 sm:mb-4 space-y-1">
-                        {service.tags.slice(0, 2).map((tag, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
-                            <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
-                            <span>{tag}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between pt-3 sm:pt-4 border-t border-dashed border-sketch-border dark:border-dark-600">
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
-                        <span className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white">
-                          ${service.individualPrice}
-                        </span>
+                    <div className="p-5 sm:p-6 sketch-border-sm bg-white dark:bg-dark-800 border-sketch-border dark:border-dark-600">
+                      <div className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm bg-gradient-to-br ${colorClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                        <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                       </div>
                       
-                      <Link
-                        to="/register"
-                        className="sketch-button-primary px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
-                      >
-                        سجل الآن
-                        <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
-                      </Link>
+                      <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2 font-cairo">
+                        {service.nameAr}
+                      </h3>
+                      
+                      <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 sm:mb-4 line-clamp-2">
+                        {service.descriptionAr}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                        <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 sketch-border-sm border-primary-300 px-2 py-1 text-xs">
+                          <Clock className="w-3 h-3 text-primary-500" />
+                          <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
+                        </div>
+                        <div className="flex items-center gap-1 bg-gold-50 dark:bg-gold-900/30 sketch-border-sm border-gold-300 px-2 py-1 text-xs">
+                          <Users className="w-3 h-3 text-gold-500" />
+                          <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
+                        </div>
+                      </div>
+
+                      {service.tags && service.tags.length > 0 && (
+                        <div className="mb-3 sm:mb-4 bg-gray-50 dark:bg-dark-700/50 sketch-border-sm p-2 sm:p-3">
+                          {service.tags.slice(0, 2).map((tag, idx) => (
+                            <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400 mb-1 last:mb-0">
+                              <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
+                              <span>{tag}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between pt-3 sm:pt-4 border-t-2 border-dashed border-sketch-border dark:border-dark-600">
+                        <div className="flex items-center gap-1">
+                          <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
+                          <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                            {service.individualPrice}
+                          </span>
+                        </div>
+                        
+                        <Link to="/register">
+                          <motion.button
+                            whileHover={{ x: -2, y: -2 }}
+                            whileTap={{ x: 1, y: 1 }}
+                            className="sketch-button text-xs py-1.5 sm:py-2 px-3 sm:px-4"
+                          >
+                            <span>سجل الآن</span>
+                            <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                          </motion.button>
+                        </Link>
+                      </div>
                     </div>
                   </motion.div>
                 );
@@ -563,12 +575,15 @@ const Welcome: React.FC = () => {
               viewport={{ once: true }}
               className="text-center"
             >
-              <Link
-                to="/services"
-                className="inline-flex items-center gap-2 sketch-button-secondary px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base"
-              >
-                عرض جميع الخدمات
-                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Link to="/services">
+                <motion.button
+                  whileHover={{ x: -3, y: -3 }}
+                  whileTap={{ x: 2, y: 2 }}
+                  className="sketch-button-secondary text-sm sm:text-base py-2.5 sm:py-3 px-6 sm:px-8"
+                >
+                  <span>عرض جميع الخدمات</span>
+                  <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </motion.button>
               </Link>
             </motion.div>
           </div>

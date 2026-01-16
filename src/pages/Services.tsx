@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { 
   MessageCircle, BookOpen, Target, Star, Building, 
   Clock, Users, DollarSign, CheckCircle, ArrowLeft,
-  Sparkles, GraduationCap
+  Sparkles, GraduationCap, Award, Zap
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
@@ -36,14 +36,24 @@ const Services: React.FC = () => {
     business: GraduationCap,
   };
 
-  const courseColorMap: Record<string, string> = {
-    conversation: 'from-primary-500 to-primary-600',
-    foundation: 'from-secondary-500 to-secondary-600',
-    ielts: 'from-gold-500 to-gold-600',
-    kids: 'from-accent-400 to-accent-500',
-    embassy: 'from-success-500 to-success-600',
-    exam: 'from-purple-500 to-purple-600',
-    business: 'from-indigo-500 to-indigo-600',
+  const courseBgMap: Record<string, string> = {
+    conversation: 'bg-primary-100 dark:bg-primary-900/40 border-primary-400',
+    foundation: 'bg-secondary-100 dark:bg-secondary-900/40 border-secondary-400',
+    ielts: 'bg-gold-100 dark:bg-gold-900/40 border-gold-400',
+    kids: 'bg-accent-100 dark:bg-accent-900/40 border-accent-400',
+    embassy: 'bg-success-100 dark:bg-success-900/40 border-success-400',
+    exam: 'bg-purple-100 dark:bg-purple-900/40 border-purple-400',
+    business: 'bg-indigo-100 dark:bg-indigo-900/40 border-indigo-400',
+  };
+
+  const courseIconBgMap: Record<string, string> = {
+    conversation: 'bg-primary-500 text-white',
+    foundation: 'bg-secondary-500 text-white',
+    ielts: 'bg-gold-500 text-white',
+    kids: 'bg-accent-500 text-white',
+    embassy: 'bg-success-500 text-white',
+    exam: 'bg-purple-500 text-white',
+    business: 'bg-indigo-500 text-white',
   };
 
   useEffect(() => {
@@ -64,150 +74,214 @@ const Services: React.FC = () => {
   }, []);
 
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'bg-dark-900' : 'bg-sketch-paper'}`}>
-      <PublicNavbar />
-      
-      <main className="pt-20 pb-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
-          >
-            <div className="inline-flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 px-4 py-2 rounded-full text-sm font-medium mb-4">
-              <Sparkles className="w-4 h-4" />
-              خدماتنا التعليمية
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-4">
-              دورات متخصصة لتعلم الإنجليزية
-            </h1>
-            <p className="text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
-              اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية مع أفضل المدربين
-            </p>
-          </motion.div>
+    <div className={theme === 'dark' ? 'dark' : ''}>
+      <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
+        <svg className="fixed inset-0 w-full h-full pointer-events-none opacity-20 z-0" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="sketch-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.4"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
+        </svg>
 
-          {loading ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="sketch-card p-6 animate-pulse">
-                  <div className="h-12 w-12 bg-gray-200 dark:bg-dark-700 rounded-xl mb-4"></div>
-                  <div className="h-6 bg-gray-200 dark:bg-dark-700 rounded w-3/4 mb-2"></div>
-                  <div className="h-4 bg-gray-200 dark:bg-dark-700 rounded w-full mb-4"></div>
-                  <div className="h-10 bg-gray-200 dark:bg-dark-700 rounded"></div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {services.map((service, index) => {
-                const IconComponent = courseIconMap[service.courseType] || MessageCircle;
-                const colorClass = courseColorMap[service.courseType] || 'from-primary-500 to-primary-600';
-                
-                return (
-                  <motion.div
-                    key={service.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="sketch-card p-6 hover:shadow-sketch-lg transition-all duration-300 group"
-                  >
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                      <IconComponent className="w-7 h-7 text-white" />
-                    </div>
-                    
-                    <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">
-                      {service.nameAr}
-                    </h3>
-                    
-                    <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-4 line-clamp-2">
-                      {service.descriptionAr}
-                    </p>
+        <PublicNavbar />
+        
+        <main className="pt-20 sm:pt-24 pb-16 relative z-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-10 sm:mb-14"
+            >
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 }}
+                className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-4 sm:px-6 py-2 mb-4"
+              >
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="font-bold">خدماتنا التعليمية</span>
+              </motion.div>
+              
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
+                <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية 📚
+              </h1>
+              
+              <motion.div 
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.3, duration: 0.5 }}
+                className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-4 rounded-full"
+              />
+              
+              <p className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 max-w-2xl mx-auto">
+                اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية مع أفضل المدربين
+              </p>
+            </motion.div>
 
-                    <div className="flex items-center gap-4 mb-4 text-sm">
-                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
-                        <Clock className="w-4 h-4 text-primary-500" />
-                        <span>{service.sessionsPerPackage} جلسة</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
-                        <Users className="w-4 h-4 text-gold-500" />
-                        <span>{service.sessionDurationMinutes} دقيقة</span>
-                      </div>
-                    </div>
+            {loading ? (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="card-taped p-5 sm:p-6 animate-pulse">
+                    <div className="h-14 w-14 bg-gray-200 dark:bg-dark-700 sketch-border-sm mb-4"></div>
+                    <div className="h-6 bg-gray-200 dark:bg-dark-700 rounded w-3/4 mb-3"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-dark-700 rounded w-full mb-4"></div>
+                    <div className="h-10 bg-gray-200 dark:bg-dark-700 rounded"></div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {services.map((service, index) => {
+                  const IconComponent = courseIconMap[service.courseType] || MessageCircle;
+                  const bgClass = courseBgMap[service.courseType] || 'bg-primary-100 dark:bg-primary-900/40 border-primary-400';
+                  const iconBgClass = courseIconBgMap[service.courseType] || 'bg-primary-500 text-white';
+                  
+                  return (
+                    <motion.div
+                      key={service.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      whileHover={{ y: -8, rotate: -1 }}
+                      className="card-taped group"
+                    >
+                      <div className={`p-5 sm:p-6 sketch-border-sm ${bgClass}`}>
+                        <div className={`w-14 h-14 sm:w-16 sm:h-16 sketch-border-sm ${iconBgClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                          <IconComponent className="w-7 h-7 sm:w-8 sm:h-8" />
+                        </div>
+                        
+                        <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2 font-cairo">
+                          {service.nameAr}
+                        </h3>
+                        
+                        <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-4 line-clamp-2">
+                          {service.descriptionAr}
+                        </p>
 
-                    {service.tags && service.tags.length > 0 && (
-                      <div className="mb-4 space-y-2">
-                        <p className="text-xs font-medium text-sketch-ink dark:text-white">ماذا ستتعلم؟</p>
-                        <div className="space-y-1">
-                          {service.tags.slice(0, 3).map((tag, idx) => (
-                            <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
-                              <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
-                              <span>{tag}</span>
+                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4">
+                          <div className="flex items-center gap-1.5 bg-white dark:bg-dark-700 sketch-border-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm">
+                            <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-500" />
+                            <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 bg-white dark:bg-dark-700 sketch-border-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm">
+                            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-500" />
+                            <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
+                          </div>
+                        </div>
+
+                        {service.tags && service.tags.length > 0 && (
+                          <div className="mb-4 bg-white/50 dark:bg-dark-800/50 sketch-border-sm p-3">
+                            <p className="text-xs font-bold text-sketch-ink dark:text-white mb-2 flex items-center gap-1">
+                              <Zap className="w-3 h-3 text-gold-500" />
+                              ماذا ستتعلم؟
+                            </p>
+                            <div className="space-y-1.5">
+                              {service.tags.slice(0, 3).map((tag, idx) => (
+                                <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
+                                  <CheckCircle className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
+                                  <span>{tag}</span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between pt-4 border-t-2 border-dashed border-sketch-border dark:border-dark-600">
+                          <div className="flex items-center gap-1">
+                            <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" />
+                            <span className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
+                              {service.individualPrice}
+                            </span>
+                          </div>
+                          
+                          <Link to="/register">
+                            <motion.button
+                              whileHover={{ x: -3, y: -3 }}
+                              whileTap={{ x: 2, y: 2 }}
+                              className="sketch-button text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-5"
+                            >
+                              <span>سجل الآن</span>
+                              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            </motion.button>
+                          </Link>
                         </div>
                       </div>
-                    )}
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
 
-                    <div className="flex items-center justify-between pt-4 border-t border-dashed border-sketch-border dark:border-dark-600">
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-5 h-5 text-success-500" />
-                        <span className="text-xl font-bold text-sketch-ink dark:text-white">
-                          ${service.individualPrice}
-                        </span>
-                      </div>
-                      
-                      <Link
-                        to="/register"
-                        className="sketch-button-primary px-4 py-2 flex items-center gap-2 text-sm group-hover:scale-105 transition-transform"
-                      >
-                        سجل الآن
-                        <ArrowLeft className="w-4 h-4" />
-                      </Link>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-
-          {!loading && services.length === 0 && (
-            <div className="text-center py-12">
-              <GraduationCap className="w-16 h-16 text-gray-300 dark:text-dark-600 mx-auto mb-4" />
-              <p className="text-sketch-pencil dark:text-gray-400">لا توجد خدمات متاحة حالياً</p>
-            </div>
-          )}
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mt-16 text-center"
-          >
-            <div className="sketch-card p-8 bg-gradient-to-br from-primary-50 to-secondary-50 dark:from-dark-800 dark:to-dark-700 max-w-3xl mx-auto">
-              <h2 className="text-2xl font-bold text-sketch-ink dark:text-white mb-4">
-                🎯 عرض خاص للمسجلين الجدد!
-              </h2>
-              <p className="text-sketch-pencil dark:text-gray-400 mb-6">
-                احصل على خصم 40% على جميع الدورات عند التسجيل المبكر. استخدم كود PRELAUNCH40
-              </p>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 sketch-button-primary px-8 py-3 text-lg"
+            {!loading && services.length === 0 && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="text-center py-16"
               >
-                <Sparkles className="w-5 h-5" />
-                سجل الآن واحصل على الخصم
-                <ArrowLeft className="w-5 h-5" />
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </main>
+                <div className="w-20 h-20 mx-auto mb-4 bg-gray-100 dark:bg-dark-700 sketch-border-sm flex items-center justify-center">
+                  <GraduationCap className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                </div>
+                <p className="text-lg text-sketch-pencil dark:text-gray-400">لا توجد خدمات متاحة حالياً</p>
+              </motion.div>
+            )}
 
-      <footer className="py-8 border-t-2 border-dashed border-sketch-border dark:border-dark-700">
-        <div className="max-w-7xl mx-auto px-4 text-center text-sm text-sketch-pencil dark:text-gray-400">
-          <p>© 2026 عربي مع إنجليزي. جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="mt-12 sm:mt-16"
+            >
+              <div className="sketch-card p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-gold-50 to-primary-50 dark:from-dark-800 dark:to-dark-700 border-gold-400 max-w-4xl mx-auto relative overflow-hidden">
+                <div className="absolute top-2 right-2 sm:top-4 sm:right-4 text-4xl sm:text-5xl opacity-20">🎁</div>
+                <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 text-3xl sm:text-4xl opacity-20">✨</div>
+                
+                <div className="text-center relative z-10">
+                  <div className="inline-flex items-center gap-2 bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-400 sketch-border-sm border-gold-400 px-4 py-1.5 text-sm font-bold mb-4">
+                    <Award className="w-4 h-4" />
+                    عرض حصري
+                  </div>
+                  
+                  <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                    خصم 40% للمسجلين المبكرين! 🎯
+                  </h2>
+                  
+                  <p className="text-sketch-pencil dark:text-gray-400 mb-6 text-sm sm:text-base max-w-xl mx-auto">
+                    احصل على خصم 40% على جميع الدورات عند التسجيل المبكر. الكود مطبق تلقائياً!
+                  </p>
+                  
+                  <div className="inline-block bg-white dark:bg-dark-700 sketch-border-sm border-gold-400 px-4 sm:px-6 py-2 mb-6">
+                    <span className="text-lg sm:text-xl font-bold text-gold-600 dark:text-gold-400 font-mono tracking-wider">PRELAUNCH40</span>
+                  </div>
+                  
+                  <div>
+                    <Link to="/register">
+                      <motion.button
+                        whileHover={{ x: -3, y: -3 }}
+                        whileTap={{ x: 2, y: 2 }}
+                        className="sketch-button text-base sm:text-lg py-3 sm:py-4 px-6 sm:px-10"
+                      >
+                        <Sparkles className="w-5 h-5" />
+                        <span>سجل الآن واحصل على الخصم</span>
+                        <ArrowLeft className="w-5 h-5" />
+                      </motion.button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </main>
+
+        <footer className="py-6 sm:py-8 border-t-2 border-dashed border-sketch-border dark:border-dark-700 relative z-10">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <p className="text-sm text-sketch-pencil dark:text-gray-400">
+              © 2026 عربي مع إنجليزي. جميع الحقوق محفوظة. ❤️
+            </p>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 };
