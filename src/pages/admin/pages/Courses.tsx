@@ -327,9 +327,9 @@ const Courses: React.FC = () => {
                   {uploadingPdf && <p className="text-xs text-sketch-pencil mt-1">جاري رفع الملف...</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">مميزات الدورة</label>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">ماذا ستتعلم؟ (تظهر في الموقع)</label>
                   <div className="flex gap-2 mb-2">
-                    <input type="text" value={newFeature} onChange={e => setNewFeature(e.target.value)} onKeyPress={e => e.key === 'Enter' && addFeature()} placeholder="أضف ميزة..." className="sketch-input flex-1 py-2" />
+                    <input type="text" value={newFeature} onChange={e => setNewFeature(e.target.value)} onKeyPress={e => e.key === 'Enter' && addFeature()} placeholder="مثال: كسر حاجز الخوف عند التحدث..." className="sketch-input flex-1 py-2" />
                     <button onClick={addFeature} className="sketch-button-primary px-3 py-2">
                       <Plus className="w-4 h-4" />
                     </button>
