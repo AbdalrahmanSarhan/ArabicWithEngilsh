@@ -119,7 +119,8 @@ const Register: React.FC = () => {
   const courseTypes = useMemo(() => {
     if (dbCourses.length > 0) {
       return dbCourses.map((c, index) => ({
-        id: c.courseType || c.id,
+        id: c.id,
+        courseType: c.courseType,
         label: c.nameAr,
         icon: courseIconMap[c.courseType] || MessageCircle,
         popular: index === 0,
@@ -131,11 +132,11 @@ const Register: React.FC = () => {
       }));
     }
     return [
-      { id: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation },
-      { id: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation },
-      { id: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts },
-      { id: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids },
-      { id: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy },
+      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation },
+      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation },
+      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts },
+      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids },
+      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy },
     ];
   }, [dbCourses]);
 
