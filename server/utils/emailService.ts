@@ -86,6 +86,8 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
     const fromAddress = `${senderName} <${fromEmail}>`;
     const replyTo = settings?.replyTo || fromEmail;
 
+    console.log('Sending welcome email with:', { from: fromAddress, to: recipientEmail, subject });
+    
     const result = await client.emails.send({
       from: fromAddress,
       to: recipientEmail,
@@ -94,6 +96,8 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
       text: bodyText,
       replyTo,
     });
+
+    console.log('Resend result:', JSON.stringify(result));
 
     await db.insert(emailLogs).values({
       templateId: welcomeTemplate.id,
@@ -105,7 +109,7 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
       sentAt: new Date(),
     });
 
-    console.log(`Welcome email sent to ${recipientEmail}: ${result.error ? 'failed' : 'success'}`);
+    console.log(`Welcome email sent to ${recipientEmail}: ${result.error ? 'failed - ' + result.error.message : 'success'}`);
     return !result.error;
   } catch (error) {
     console.error('Error sending welcome email:', error);
