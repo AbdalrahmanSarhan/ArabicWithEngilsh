@@ -149,6 +149,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           transactionId: p.transactionId || undefined,
           description: p.description || '',
           paymentProvider: p.paymentProvider || '',
+          paymentProofUrl: p.paymentProofUrl || undefined,
         }));
         setPayments(mappedPayments);
       }

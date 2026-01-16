@@ -20,6 +20,9 @@ export const payments = pgTable("payments", {
   // Transaction info
   transactionId: varchar("transaction_id", { length: 255 }),
   
+  // Payment proof (receipt image URL)
+  paymentProofUrl: text("payment_proof_url"),
+  
   // Status
   status: varchar("status", { length: 50 }).default("pending"), // pending, completed, failed, refunded
   

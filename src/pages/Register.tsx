@@ -264,11 +264,23 @@ const Register: React.FC = () => {
         description: `دفعة تسجيل - ${formData.courseType}`,
       };
 
-      await fetch('/api/payments', {
+      const paymentRes = await fetch('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(paymentData),
       });
+
+      if (paymentRes.ok && formData.receiptImage) {
+        const paymentResult = await paymentRes.json();
+        const uploadData = new FormData();
+        uploadData.append('file', formData.receiptImage);
+        uploadData.append('paymentId', paymentResult.id);
+        
+        await fetch('/api/upload/payment-proof', {
+          method: 'POST',
+          body: uploadData,
+        });
+      }
 
       setIsSubmitted(true);
     } catch (error) {

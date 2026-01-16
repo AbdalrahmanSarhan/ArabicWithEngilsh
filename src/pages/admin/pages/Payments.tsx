@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Download, CheckCircle, XCircle, X, Eye, RefreshCw, Smartphone, Wallet, CreditCard, Building, Banknote } from 'lucide-react';
+import { Search, Download, CheckCircle, XCircle, X, Eye, RefreshCw, Smartphone, Wallet, CreditCard, Building, Banknote, Image } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Payment } from '../types';
@@ -161,9 +161,16 @@ const Payments: React.FC = () => {
                     <td className="p-3">{getStatusBadge(payment.status)}</td>
                     <td className="p-3 hidden md:table-cell text-sm text-sketch-pencil dark:text-gray-400">{payment.date}</td>
                     <td className="p-3">
-                      <button onClick={() => setSelectedPayment(payment)} className="sketch-button-secondary p-2">
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {payment.paymentProofUrl && (
+                          <span className="text-success-500" title="يوجد إثبات دفع">
+                            <Image className="w-4 h-4" />
+                          </span>
+                        )}
+                        <button onClick={() => setSelectedPayment(payment)} className="sketch-button-secondary p-2">
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -217,6 +224,36 @@ const Payments: React.FC = () => {
                   <div className="p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
                     <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">الوصف</div>
                     <div className="text-sm text-sketch-ink dark:text-white">{selectedPayment.description}</div>
+                  </div>
+                )}
+
+                {selectedPayment.paymentProofUrl && (
+                  <div className="p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 border-success-300">
+                    <div className="text-xs text-success-600 dark:text-success-400 mb-2 font-bold flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4" />
+                      إثبات الدفع مرفق
+                    </div>
+                    <a 
+                      href={selectedPayment.paymentProofUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="block"
+                    >
+                      <img 
+                        src={selectedPayment.paymentProofUrl} 
+                        alt="إثبات الدفع" 
+                        className="w-full max-h-48 object-contain sketch-border-sm bg-white cursor-pointer hover:opacity-90 transition-opacity"
+                      />
+                    </a>
+                    <a 
+                      href={selectedPayment.paymentProofUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 mt-2 text-sm text-primary-600 hover:text-primary-700"
+                    >
+                      <Eye className="w-4 h-4" />
+                      عرض بالحجم الكامل
+                    </a>
                   </div>
                 )}
 

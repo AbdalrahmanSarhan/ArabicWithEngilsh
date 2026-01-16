@@ -7,6 +7,7 @@ import { registerCouponRoutes } from "./routes/coupons";
 import { registerPaymentRoutes } from "./routes/payments";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerUserRoutes } from "./routes/users";
+import { registerUploadRoutes } from "./routes/upload";
 import path from "path";
 
 const app = express();
@@ -27,6 +28,7 @@ async function startServer() {
   registerPaymentRoutes(app);
   registerAdminRoutes(app);
   registerUserRoutes(app);
+  registerUploadRoutes(app);
 
   // Serve static files in production
   if (process.env.NODE_ENV === "production") {

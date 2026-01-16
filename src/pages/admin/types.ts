@@ -43,6 +43,7 @@ export interface Payment {
   transactionId?: string;
   description?: string;
   paymentProvider?: string;
+  paymentProofUrl?: string;
 }
 
 export interface User {
