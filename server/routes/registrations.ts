@@ -3,6 +3,7 @@ import { db } from "../db";
 import { registrations, type InsertRegistration } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
+import { sendWelcomeEmail } from "../utils/emailService";
 
 export function registerRegistrationRoutes(app: Express): void {
   // Get all registrations
@@ -39,6 +40,12 @@ export function registerRegistrationRoutes(app: Express): void {
       }
       const data = validation.sanitizedData as InsertRegistration;
       const [newRegistration] = await db.insert(registrations).values(data).returning();
+      
+      // Send welcome email asynchronously (don't block registration response)
+      sendWelcomeEmail(newRegistration.email, newRegistration.fullName).catch(err => {
+        console.error("Failed to send welcome email:", err);
+      });
+      
       res.status(201).json(newRegistration);
     } catch (error) {
       console.error("Error creating registration:", error);
