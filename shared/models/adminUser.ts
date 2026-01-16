@@ -1,0 +1,84 @@
+import { pgTable, varchar, text, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+export type AdminRole = 'super_admin' | 'admin' | 'moderator' | 'viewer';
+
+export interface AdminPermissions {
+  dashboard: boolean;
+  registrations: boolean;
+  users: boolean;
+  courses: boolean;
+  coupons: boolean;
+  payments: boolean;
+  paymentSettings: boolean;
+  reports: boolean;
+  settings: boolean;
+  adminUsers: boolean;
+}
+
+export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
+  super_admin: {
+    dashboard: true,
+    registrations: true,
+    users: true,
+    courses: true,
+    coupons: true,
+    payments: true,
+    paymentSettings: true,
+    reports: true,
+    settings: true,
+    adminUsers: true,
+  },
+  admin: {
+    dashboard: true,
+    registrations: true,
+    users: true,
+    courses: true,
+    coupons: true,
+    payments: true,
+    paymentSettings: false,
+    reports: true,
+    settings: false,
+    adminUsers: false,
+  },
+  moderator: {
+    dashboard: true,
+    registrations: true,
+    users: false,
+    courses: false,
+    coupons: false,
+    payments: false,
+    paymentSettings: false,
+    reports: false,
+    settings: false,
+    adminUsers: false,
+  },
+  viewer: {
+    dashboard: true,
+    registrations: false,
+    users: false,
+    courses: false,
+    coupons: false,
+    payments: false,
+    paymentSettings: false,
+    reports: true,
+    settings: false,
+    adminUsers: false,
+  },
+};
+
+export const adminUsers = pgTable("admin_users", {
+  id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  role: varchar("role", { length: 50 }).notNull().default('viewer'),
+  permissions: jsonb("permissions").$type<AdminPermissions>(),
+  isActive: boolean("is_active").notNull().default(true),
+  lastLoginAt: timestamp("last_login_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = typeof adminUsers.$inferInsert;

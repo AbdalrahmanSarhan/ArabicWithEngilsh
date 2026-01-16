@@ -15,3 +15,6 @@ export * from "./models/payment";
 
 // Payment Settings models
 export * from "./models/paymentSettings";
+
+// Admin User models
+export * from "./models/adminUser";
