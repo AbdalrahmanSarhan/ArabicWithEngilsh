@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { registrations, type InsertRegistration } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
+import { validateRegistration, isValidUUID } from "../utils/validation";
 
 export function registerRegistrationRoutes(app: Express): void {
   // Get all registrations
@@ -32,7 +33,11 @@ export function registerRegistrationRoutes(app: Express): void {
   // Create new registration
   app.post("/api/registrations", async (req, res) => {
     try {
-      const data: InsertRegistration = req.body;
+      const validation = validateRegistration(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
+      }
+      const data = validation.sanitizedData as InsertRegistration;
       const [newRegistration] = await db.insert(registrations).values(data).returning();
       res.status(201).json(newRegistration);
     } catch (error) {
@@ -44,6 +49,9 @@ export function registerRegistrationRoutes(app: Express): void {
   // Update registration
   app.put("/api/registrations/:id", async (req, res) => {
     try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف التسجيل غير صالح" });
+      }
       const [updated] = await db
         .update(registrations)
         .set({ ...req.body, updatedAt: new Date() })

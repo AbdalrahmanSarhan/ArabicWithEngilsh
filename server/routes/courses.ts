@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { courses, type InsertCourse } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
+import { validateCourse, isValidUUID } from "../utils/validation";
 
 export function registerCourseRoutes(app: Express): void {
   // Get all courses
@@ -43,7 +44,11 @@ export function registerCourseRoutes(app: Express): void {
   // Create new course
   app.post("/api/courses", async (req, res) => {
     try {
-      const data: InsertCourse = req.body;
+      const validation = validateCourse(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
+      }
+      const data = validation.sanitizedData as InsertCourse;
       const [newCourse] = await db.insert(courses).values(data).returning();
       res.status(201).json(newCourse);
     } catch (error) {
@@ -55,9 +60,16 @@ export function registerCourseRoutes(app: Express): void {
   // Update course
   app.put("/api/courses/:id", async (req, res) => {
     try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف الدورة غير صالح" });
+      }
+      const validation = validateCourse(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
+      }
       const [updated] = await db
         .update(courses)
-        .set({ ...req.body, updatedAt: new Date() })
+        .set({ ...validation.sanitizedData, updatedAt: new Date() })
         .where(eq(courses.id, req.params.id))
         .returning();
       if (!updated) {

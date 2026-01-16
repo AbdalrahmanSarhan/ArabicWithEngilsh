@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { payments, type InsertPayment } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
+import { validatePayment, isValidUUID } from "../utils/validation";
 
 export function registerPaymentRoutes(app: Express): void {
   // Get all payments
@@ -47,7 +48,11 @@ export function registerPaymentRoutes(app: Express): void {
   // Create new payment
   app.post("/api/payments", async (req, res) => {
     try {
-      const data: InsertPayment = req.body;
+      const validation = validatePayment(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
+      }
+      const data = validation.sanitizedData as InsertPayment;
       const [newPayment] = await db.insert(payments).values(data).returning();
       res.status(201).json(newPayment);
     } catch (error) {
@@ -59,6 +64,9 @@ export function registerPaymentRoutes(app: Express): void {
   // Update payment status
   app.put("/api/payments/:id", async (req, res) => {
     try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف الدفعة غير صالح" });
+      }
       const [updated] = await db
         .update(payments)
         .set({ ...req.body, updatedAt: new Date() })

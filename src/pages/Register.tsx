@@ -60,6 +60,29 @@ const Register: React.FC = () => {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Validation helpers
+  const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValidPhone = (phone: string) => /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/.test(phone.replace(/\s/g, ''));
+  const sanitizeInput = (input: string) => input.trim().replace(/<[^>]*>/g, '').replace(/[<>\"\'`;]/g, '').substring(0, 500);
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!formData.name || formData.name.trim().length < 3) {
+      newErrors.name = 'الاسم يجب أن يكون 3 أحرف على الأقل';
+    }
+    if (!formData.email || !isValidEmail(formData.email)) {
+      newErrors.email = 'البريد الإلكتروني غير صالح';
+    }
+    if (!formData.phone || !isValidPhone(formData.phone)) {
+      newErrors.phone = 'رقم الهاتف غير صالح';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -271,14 +294,19 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     setIsLoading(true);
     
     try {
       const pricing = getOrderPricing();
       const registrationData = {
-        fullName: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        fullName: sanitizeInput(formData.name),
+        email: formData.email.toLowerCase().trim(),
+        phone: formData.phone.replace(/[^\d+\-\s()]/g, '').trim(),
         registrationPath: formData.trainerPreference,
         level: formData.level,
         courseType: formData.courseType,
@@ -1207,15 +1235,18 @@ const Register: React.FC = () => {
                       <div className="grid gap-4">
                         <div>
                           <label className="block text-sm font-bold text-sketch-ink mb-2">الاسم الكامل</label>
-                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className="sketch-input" placeholder="أدخل اسمك الكامل" />
+                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className={`sketch-input ${errors.name ? 'border-accent-500' : ''}`} placeholder="أدخل اسمك الكامل" />
+                          {errors.name && <p className="text-accent-500 text-xs mt-1">{errors.name}</p>}
                         </div>
                         <div>
                           <label className="block text-sm font-bold text-sketch-ink mb-2">البريد الإلكتروني</label>
-                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className="sketch-input" placeholder="example@email.com" dir="ltr" />
+                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className={`sketch-input ${errors.email ? 'border-accent-500' : ''}`} placeholder="example@email.com" dir="ltr" />
+                          {errors.email && <p className="text-accent-500 text-xs mt-1">{errors.email}</p>}
                         </div>
                         <div>
                           <label className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
-                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className="sketch-input" placeholder="07X XXX XXXX" dir="ltr" />
+                          <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input ${errors.phone ? 'border-accent-500' : ''}`} placeholder="07X XXX XXXX" dir="ltr" />
+                          {errors.phone && <p className="text-accent-500 text-xs mt-1">{errors.phone}</p>}
                         </div>
                       </div>
                       <div className="flex gap-4">

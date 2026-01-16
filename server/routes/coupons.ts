@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { coupons, type InsertCoupon } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
+// import { validateCoupon, isValidUUID, sanitizeString } from "../utils/validation";
 
 export function registerCouponRoutes(app: Express): void {
   // Get all coupons
