@@ -66,6 +66,17 @@ Gamification through a points system, progress tracking with analytics, communit
 ### Administration
 Covers CRUD operations for courses and lessons, user management, and platform analytics.
 
+### Email Management System
+Comprehensive email system with:
+- **Email Templates**: Create and manage customizable email templates with dynamic variables ({{name}}, {{email}}, {{meetingLink}}, {{assessmentLink}})
+- **Recipient Filtering**: Send emails to all registrants, paid users only, or pending users
+- **Social Links**: Configure social media links (Facebook, Instagram, YouTube, WhatsApp, Telegram) for email footers
+- **Meeting & Assessment Links**: Include custom links for meetings (Zoom, etc.) and level assessment tests
+- **Email Logs**: Track all sent emails with status (sent/failed) and timestamps
+- **Settings**: Configure sender name, reply-to address, and default links
+
+Uses Resend integration for transactional email delivery. Protected by admin authentication and permission system.
+
 ### Payment System
 Supports subscription plans, multiple payment methods (credit card, e-wallet, bank transfer, cash), and transaction tracking.
 
@@ -100,3 +111,6 @@ Supports subscription plans, multiple payment methods (credit card, e-wallet, ba
 
 ## Authentication
 - **Replit Auth** (OpenID Connect)
+
+## Email Service
+- **Resend** (transactional email delivery)

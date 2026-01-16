@@ -3,8 +3,12 @@ import { db } from '../db';
 import { emailTemplates, emailLogs, emailSettings, registrations } from '@shared/schema';
 import { eq, inArray, desc } from 'drizzle-orm';
 import { Resend } from 'resend';
+import { requireAdminAuth, requirePermission } from './adminAuth';
 
 const router = Router();
+
+router.use(requireAdminAuth as any);
+router.use(requirePermission('emails') as any);
 
 async function getResendClient() {
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
