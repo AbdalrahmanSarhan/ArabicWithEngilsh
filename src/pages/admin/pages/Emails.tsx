@@ -112,9 +112,9 @@ const Emails: React.FC = () => {
     try {
       setLoading(true);
       const [templatesRes, logsRes, settingsRes] = await Promise.all([
-        axios.get('/api/emails/templates'),
-        axios.get('/api/emails/logs'),
-        axios.get('/api/emails/settings')
+        axios.get('/api/emails/templates', { withCredentials: true }),
+        axios.get('/api/emails/logs', { withCredentials: true }),
+        axios.get('/api/emails/settings', { withCredentials: true })
       ]);
       setTemplates(templatesRes.data);
       setLogs(logsRes.data);
@@ -129,7 +129,7 @@ const Emails: React.FC = () => {
   const fetchRecipients = async () => {
     try {
       const params = recipientFilter !== 'all' ? `?filter=${recipientFilter}` : '';
-      const res = await axios.get(`/api/emails/recipients${params}`);
+      const res = await axios.get(`/api/emails/recipients${params}`, { withCredentials: true });
       setRecipients(res.data);
     } catch (error) {
       console.error('Error fetching recipients:', error);
@@ -144,9 +144,9 @@ const Emails: React.FC = () => {
       };
       
       if (editingTemplate) {
-        await axios.put(`/api/emails/templates/${editingTemplate.id}`, data);
+        await axios.put(`/api/emails/templates/${editingTemplate.id}`, data, { withCredentials: true });
       } else {
-        await axios.post('/api/emails/templates', data);
+        await axios.post('/api/emails/templates', data, { withCredentials: true });
       }
       
       setShowTemplateModal(false);
@@ -161,7 +161,7 @@ const Emails: React.FC = () => {
   const handleDeleteTemplate = async (id: string) => {
     if (!confirm('هل أنت متأكد من حذف هذا القالب؟')) return;
     try {
-      await axios.delete(`/api/emails/templates/${id}`);
+      await axios.delete(`/api/emails/templates/${id}`, { withCredentials: true });
       fetchData();
     } catch (error) {
       console.error('Error deleting template:', error);
@@ -196,7 +196,7 @@ const Emails: React.FC = () => {
 
   const handleSaveSettings = async () => {
     try {
-      await axios.put('/api/emails/settings', settings);
+      await axios.put('/api/emails/settings', settings, { withCredentials: true });
       alert('تم حفظ الإعدادات بنجاح');
     } catch (error) {
       console.error('Error saving settings:', error);
@@ -231,7 +231,7 @@ const Emails: React.FC = () => {
         recipientIds: selectedRecipients,
         customSubject: customSubject || undefined,
         customBody: customBody || undefined
-      });
+      }, { withCredentials: true });
       
       setSendResult(res.data);
       fetchData();
