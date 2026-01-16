@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -21,6 +21,7 @@ interface AdminPermissions {
   reports: boolean;
   settings: boolean;
   adminUsers: boolean;
+  emails: boolean;
 }
 
 interface AdminUser {
@@ -78,6 +79,7 @@ const AdminLayout: React.FC = () => {
     { id: 'reports', path: '/admin/reports', label: 'التقارير', icon: PieChart, permission: 'reports' as keyof AdminPermissions },
     { id: 'settings', path: '/admin/settings', label: 'الإعدادات', icon: Settings, permission: 'settings' as keyof AdminPermissions },
     { id: 'admin-users', path: '/admin/admin-users', label: 'المستخدمين الإداريين', icon: Shield, permission: 'adminUsers' as keyof AdminPermissions },
+    { id: 'emails', path: '/admin/emails', label: 'البريد الإلكتروني', icon: Mail, permission: 'emails' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

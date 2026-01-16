@@ -1,0 +1,829 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Mail, Plus, Edit, Trash2, X, Save, Send,
+  Users, Clock, CheckCircle, AlertCircle,
+  Link as LinkIcon, Facebook, Instagram, Youtube, MessageCircle, Send as TelegramIcon
+} from 'lucide-react';
+import axios from 'axios';
+
+interface EmailTemplate {
+  id: string;
+  name: string;
+  subject: string;
+  bodyHtml: string;
+  bodyText?: string;
+  category: string;
+  variables: string[];
+  socialLinks?: {
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+    linkedin?: string;
+    whatsapp?: string;
+    telegram?: string;
+  };
+  meetingLink?: string;
+  assessmentLink?: string;
+  isActive: boolean;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+interface EmailSettings {
+  id?: string;
+  fromName?: string;
+  replyTo?: string;
+  footerText?: string;
+  socialLinks?: {
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    youtube?: string;
+    linkedin?: string;
+    whatsapp?: string;
+    telegram?: string;
+  };
+  defaultMeetingLink?: string;
+  defaultAssessmentLink?: string;
+}
+
+interface Recipient {
+  id: string;
+  fullName: string;
+  email: string;
+  paymentStatus: string;
+  status: string;
+}
+
+interface EmailLog {
+  id: string;
+  templateName?: string;
+  recipientEmail: string;
+  recipientName?: string;
+  recipientType?: string;
+  subject: string;
+  status: string;
+  errorMessage?: string;
+  sentAt?: string;
+  createdAt: string;
+}
+
+const defaultVariables = ['{{name}}', '{{email}}', '{{meetingLink}}', '{{assessmentLink}}'];
+
+const Emails: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'templates' | 'send' | 'logs' | 'settings'>('templates');
+  const [templates, setTemplates] = useState<EmailTemplate[]>([]);
+  const [recipients, setRecipients] = useState<Recipient[]>([]);
+  const [logs, setLogs] = useState<EmailLog[]>([]);
+  const [settings, setSettings] = useState<EmailSettings>({});
+  const [loading, setLoading] = useState(true);
+  
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<EmailTemplate | null>(null);
+  const [templateForm, setTemplateForm] = useState({
+    name: '',
+    subject: '',
+    bodyHtml: '',
+    category: 'general',
+    meetingLink: '',
+    assessmentLink: '',
+    socialLinks: {} as Record<string, string>
+  });
+  
+  const [selectedRecipients, setSelectedRecipients] = useState<string[]>([]);
+  const [recipientFilter, setRecipientFilter] = useState<'all' | 'paid' | 'pending'>('all');
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
+  const [customSubject, setCustomSubject] = useState('');
+  const [customBody, setCustomBody] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    fetchRecipients();
+  }, [recipientFilter]);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [templatesRes, logsRes, settingsRes] = await Promise.all([
+        axios.get('/api/emails/templates'),
+        axios.get('/api/emails/logs'),
+        axios.get('/api/emails/settings')
+      ]);
+      setTemplates(templatesRes.data);
+      setLogs(logsRes.data);
+      setSettings(settingsRes.data || {});
+    } catch (error) {
+      console.error('Error fetching email data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchRecipients = async () => {
+    try {
+      const params = recipientFilter !== 'all' ? `?filter=${recipientFilter}` : '';
+      const res = await axios.get(`/api/emails/recipients${params}`);
+      setRecipients(res.data);
+    } catch (error) {
+      console.error('Error fetching recipients:', error);
+    }
+  };
+
+  const handleSaveTemplate = async () => {
+    try {
+      const data = {
+        ...templateForm,
+        variables: defaultVariables
+      };
+      
+      if (editingTemplate) {
+        await axios.put(`/api/emails/templates/${editingTemplate.id}`, data);
+      } else {
+        await axios.post('/api/emails/templates', data);
+      }
+      
+      setShowTemplateModal(false);
+      setEditingTemplate(null);
+      resetTemplateForm();
+      fetchData();
+    } catch (error) {
+      console.error('Error saving template:', error);
+    }
+  };
+
+  const handleDeleteTemplate = async (id: string) => {
+    if (!confirm('هل أنت متأكد من حذف هذا القالب؟')) return;
+    try {
+      await axios.delete(`/api/emails/templates/${id}`);
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting template:', error);
+    }
+  };
+
+  const handleEditTemplate = (template: EmailTemplate) => {
+    setEditingTemplate(template);
+    setTemplateForm({
+      name: template.name,
+      subject: template.subject,
+      bodyHtml: template.bodyHtml,
+      category: template.category || 'general',
+      meetingLink: template.meetingLink || '',
+      assessmentLink: template.assessmentLink || '',
+      socialLinks: template.socialLinks || {}
+    });
+    setShowTemplateModal(true);
+  };
+
+  const resetTemplateForm = () => {
+    setTemplateForm({
+      name: '',
+      subject: '',
+      bodyHtml: '',
+      category: 'general',
+      meetingLink: '',
+      assessmentLink: '',
+      socialLinks: {}
+    });
+  };
+
+  const handleSaveSettings = async () => {
+    try {
+      await axios.put('/api/emails/settings', settings);
+      alert('تم حفظ الإعدادات بنجاح');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (selectedRecipients.length === recipients.length) {
+      setSelectedRecipients([]);
+    } else {
+      setSelectedRecipients(recipients.map(r => r.id));
+    }
+  };
+
+  const handleSendEmails = async () => {
+    if (selectedRecipients.length === 0) {
+      alert('الرجاء اختيار مستلمين');
+      return;
+    }
+    
+    if (!selectedTemplate && !customSubject) {
+      alert('الرجاء اختيار قالب أو كتابة عنوان مخصص');
+      return;
+    }
+    
+    try {
+      setSending(true);
+      setSendResult(null);
+      
+      const res = await axios.post('/api/emails/send', {
+        templateId: selectedTemplate || undefined,
+        recipientIds: selectedRecipients,
+        customSubject: customSubject || undefined,
+        customBody: customBody || undefined
+      });
+      
+      setSendResult(res.data);
+      fetchData();
+    } catch (error: any) {
+      alert(error.response?.data?.error || 'حدث خطأ أثناء الإرسال');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleUseTemplate = (template: EmailTemplate) => {
+    setSelectedTemplate(template.id);
+    setCustomSubject(template.subject);
+    setCustomBody(template.bodyHtml);
+    setActiveTab('send');
+  };
+
+  const tabs = [
+    { id: 'templates', label: 'القوالب', icon: Mail },
+    { id: 'send', label: 'إرسال', icon: Send },
+    { id: 'logs', label: 'السجل', icon: Clock },
+    { id: 'settings', label: 'الإعدادات', icon: Users }
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-sketch-pencil dark:text-dark-50 flex items-center gap-2">
+          <Mail className="w-6 h-6 text-primary-500" />
+          إدارة البريد الإلكتروني
+        </h1>
+      </div>
+
+      <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-dark-800 sketch-border">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id as typeof activeTab)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+              activeTab === tab.id
+                ? 'bg-primary-500 text-white'
+                : 'text-sketch-pencil dark:text-dark-100 hover:bg-gray-100 dark:hover:bg-dark-700'
+            }`}
+          >
+            <tab.icon className="w-4 h-4" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'templates' && (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-sketch-pencil dark:text-dark-50">قوالب البريد</h2>
+            <button
+              onClick={() => {
+                resetTemplateForm();
+                setEditingTemplate(null);
+                setShowTemplateModal(true);
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              قالب جديد
+            </button>
+          </div>
+
+          <div className="grid gap-4">
+            {templates.length === 0 ? (
+              <div className="text-center py-8 text-gray-500 dark:text-dark-300">
+                لا توجد قوالب بعد
+              </div>
+            ) : (
+              templates.map(template => (
+                <motion.div
+                  key={template.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">{template.name}</h3>
+                      <p className="text-sm text-gray-600 dark:text-dark-300 mt-1">{template.subject}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-dark-700 rounded">
+                          {template.category}
+                        </span>
+                        {template.meetingLink && (
+                          <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded flex items-center gap-1">
+                            <LinkIcon className="w-3 h-3" />
+                            رابط اجتماع
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleUseTemplate(template)}
+                        className="p-2 text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
+                        title="استخدام للإرسال"
+                      >
+                        <Send className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleEditTemplate(template)}
+                        className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                        title="تعديل"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteTemplate(template.id)}
+                        className="p-2 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/30 rounded-lg transition-colors"
+                        title="حذف"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'send' && (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch">
+            <h3 className="font-semibold text-sketch-pencil dark:text-dark-50 mb-4">اختيار المستلمين</h3>
+            
+            <div className="flex flex-wrap gap-2 mb-4">
+              {(['all', 'paid', 'pending'] as const).map(filter => (
+                <button
+                  key={filter}
+                  onClick={() => setRecipientFilter(filter)}
+                  className={`px-4 py-2 rounded-lg transition-colors ${
+                    recipientFilter === filter
+                      ? 'bg-primary-500 text-white'
+                      : 'bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-dark-100 hover:bg-gray-200 dark:hover:bg-dark-600'
+                  }`}
+                >
+                  {filter === 'all' && 'الكل'}
+                  {filter === 'paid' && 'المدفوع'}
+                  {filter === 'pending' && 'قيد الانتظار'}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4 mb-4">
+              <button
+                onClick={handleSelectAll}
+                className="text-primary-500 hover:text-primary-600 text-sm"
+              >
+                {selectedRecipients.length === recipients.length ? 'إلغاء تحديد الكل' : 'تحديد الكل'}
+              </button>
+              <span className="text-sm text-gray-500 dark:text-dark-400">
+                {selectedRecipients.length} مختار من {recipients.length}
+              </span>
+            </div>
+
+            <div className="max-h-64 overflow-y-auto space-y-2">
+              {recipients.map(recipient => (
+                <label
+                  key={recipient.id}
+                  className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-dark-700 rounded-lg cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedRecipients.includes(recipient.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedRecipients([...selectedRecipients, recipient.id]);
+                      } else {
+                        setSelectedRecipients(selectedRecipients.filter(id => id !== recipient.id));
+                      }
+                    }}
+                    className="w-4 h-4 text-primary-500 rounded"
+                  />
+                  <div className="flex-1">
+                    <span className="text-sketch-pencil dark:text-dark-50">{recipient.fullName}</span>
+                    <span className="text-sm text-gray-500 dark:text-dark-400 mr-2">{recipient.email}</span>
+                  </div>
+                  <span className={`text-xs px-2 py-1 rounded ${
+                    recipient.paymentStatus === 'paid'
+                      ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                      : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
+                  }`}>
+                    {recipient.paymentStatus === 'paid' ? 'مدفوع' : 'قيد الانتظار'}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch space-y-4">
+            <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">محتوى الرسالة</h3>
+            
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                اختيار قالب (اختياري)
+              </label>
+              <select
+                value={selectedTemplate}
+                onChange={(e) => {
+                  setSelectedTemplate(e.target.value);
+                  const template = templates.find(t => t.id === e.target.value);
+                  if (template) {
+                    setCustomSubject(template.subject);
+                    setCustomBody(template.bodyHtml);
+                  }
+                }}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+              >
+                <option value="">-- بدون قالب --</option>
+                {templates.map(t => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                عنوان الرسالة
+              </label>
+              <input
+                type="text"
+                value={customSubject}
+                onChange={(e) => setCustomSubject(e.target.value)}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                placeholder="أدخل عنوان الرسالة..."
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                محتوى الرسالة (HTML)
+              </label>
+              <div className="text-xs text-gray-500 dark:text-dark-400 mb-2">
+                المتغيرات المتاحة: {defaultVariables.join(' - ')}
+              </div>
+              <textarea
+                value={customBody}
+                onChange={(e) => setCustomBody(e.target.value)}
+                rows={10}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 font-mono text-sm"
+                placeholder="<div>مرحباً {{name}}،</div>"
+                dir="ltr"
+              />
+            </div>
+
+            {sendResult && (
+              <div className={`p-4 rounded-lg ${
+                sendResult.failed === 0 
+                  ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                  : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'
+              }`}>
+                تم إرسال {sendResult.sent} رسالة بنجاح
+                {sendResult.failed > 0 && ` - فشل ${sendResult.failed} رسالة`}
+              </div>
+            )}
+
+            <button
+              onClick={handleSendEmails}
+              disabled={sending || selectedRecipients.length === 0}
+              className="flex items-center justify-center gap-2 w-full px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {sending ? (
+                <>
+                  <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+                  جاري الإرسال...
+                </>
+              ) : (
+                <>
+                  <Send className="w-5 h-5" />
+                  إرسال إلى {selectedRecipients.length} مستلم
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'logs' && (
+        <div className="bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-dark-700">
+                <tr>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">المستلم</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">العنوان</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">الحالة</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">التاريخ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200 dark:divide-dark-600">
+                {logs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-gray-500 dark:text-dark-400">
+                      لا توجد رسائل مرسلة بعد
+                    </td>
+                  </tr>
+                ) : (
+                  logs.map(log => (
+                    <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-dark-700">
+                      <td className="px-4 py-3">
+                        <div className="text-sm text-sketch-pencil dark:text-dark-50">{log.recipientName}</div>
+                        <div className="text-xs text-gray-500 dark:text-dark-400">{log.recipientEmail}</div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-sketch-pencil dark:text-dark-100">{log.subject}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${
+                          log.status === 'sent'
+                            ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                            : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                        }`}>
+                          {log.status === 'sent' ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                          {log.status === 'sent' ? 'تم الإرسال' : 'فشل'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-500 dark:text-dark-400">
+                        {new Date(log.sentAt || log.createdAt).toLocaleString('ar-SA')}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'settings' && (
+        <div className="bg-white dark:bg-dark-800 sketch-border p-6 shadow-sketch space-y-6">
+          <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">إعدادات البريد</h3>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                اسم المرسل
+              </label>
+              <input
+                type="text"
+                value={settings.fromName || ''}
+                onChange={(e) => setSettings({ ...settings, fromName: e.target.value })}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                placeholder="عربي مع إنجليزي"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                بريد الرد (Reply-To)
+              </label>
+              <input
+                type="email"
+                value={settings.replyTo || ''}
+                onChange={(e) => setSettings({ ...settings, replyTo: e.target.value })}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                placeholder="support@example.com"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+              نص التذييل الافتراضي
+            </label>
+            <textarea
+              value={settings.footerText || ''}
+              onChange={(e) => setSettings({ ...settings, footerText: e.target.value })}
+              rows={3}
+              className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+              placeholder="مع تحيات فريق عربي مع إنجليزي"
+            />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                رابط الاجتماع الافتراضي
+              </label>
+              <input
+                type="url"
+                value={settings.defaultMeetingLink || ''}
+                onChange={(e) => setSettings({ ...settings, defaultMeetingLink: e.target.value })}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                placeholder="https://zoom.us/..."
+                dir="ltr"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                رابط تحديد المستوى الافتراضي
+              </label>
+              <input
+                type="url"
+                value={settings.defaultAssessmentLink || ''}
+                onChange={(e) => setSettings({ ...settings, defaultAssessmentLink: e.target.value })}
+                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                placeholder="https://forms.google.com/..."
+                dir="ltr"
+              />
+            </div>
+          </div>
+
+          <div>
+            <h4 className="font-medium text-sketch-pencil dark:text-dark-100 mb-4">روابط التواصل الاجتماعي</h4>
+            <div className="grid md:grid-cols-2 gap-4">
+              {[
+                { key: 'facebook', icon: Facebook, label: 'Facebook' },
+                { key: 'instagram', icon: Instagram, label: 'Instagram' },
+                { key: 'youtube', icon: Youtube, label: 'YouTube' },
+                { key: 'whatsapp', icon: MessageCircle, label: 'WhatsApp' },
+                { key: 'telegram', icon: TelegramIcon, label: 'Telegram' }
+              ].map(social => (
+                <div key={social.key} className="flex items-center gap-2">
+                  <social.icon className="w-5 h-5 text-gray-500 dark:text-dark-400" />
+                  <input
+                    type="url"
+                    value={settings.socialLinks?.[social.key as keyof typeof settings.socialLinks] || ''}
+                    onChange={(e) => setSettings({
+                      ...settings,
+                      socialLinks: { ...settings.socialLinks, [social.key]: e.target.value }
+                    })}
+                    className="flex-1 p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                    placeholder={social.label}
+                    dir="ltr"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={handleSaveSettings}
+            className="flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+          >
+            <Save className="w-5 h-5" />
+            حفظ الإعدادات
+          </button>
+        </div>
+      )}
+
+      <AnimatePresence>
+        {showTemplateModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowTemplateModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              className="bg-white dark:bg-dark-800 sketch-border shadow-sketch w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-dark-600">
+                <h3 className="text-lg font-semibold text-sketch-pencil dark:text-dark-50">
+                  {editingTemplate ? 'تعديل القالب' : 'قالب جديد'}
+                </h3>
+                <button onClick={() => setShowTemplateModal(false)} className="text-gray-500 hover:text-gray-700">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    اسم القالب
+                  </label>
+                  <input
+                    type="text"
+                    value={templateForm.name}
+                    onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                    placeholder="مثال: ترحيب المشتركين الجدد"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    التصنيف
+                  </label>
+                  <select
+                    value={templateForm.category}
+                    onChange={(e) => setTemplateForm({ ...templateForm, category: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                  >
+                    <option value="general">عام</option>
+                    <option value="welcome">ترحيب</option>
+                    <option value="payment">دفع</option>
+                    <option value="reminder">تذكير</option>
+                    <option value="assessment">تحديد مستوى</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    عنوان الرسالة
+                  </label>
+                  <input
+                    type="text"
+                    value={templateForm.subject}
+                    onChange={(e) => setTemplateForm({ ...templateForm, subject: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                    placeholder="مرحباً {{name}}، مرحباً بك في منصتنا!"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    محتوى الرسالة (HTML)
+                  </label>
+                  <div className="text-xs text-gray-500 dark:text-dark-400 mb-2">
+                    المتغيرات: {defaultVariables.join(' - ')}
+                  </div>
+                  <textarea
+                    value={templateForm.bodyHtml}
+                    onChange={(e) => setTemplateForm({ ...templateForm, bodyHtml: e.target.value })}
+                    rows={8}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 font-mono text-sm"
+                    placeholder="<div>...</div>"
+                    dir="ltr"
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                      رابط الاجتماع
+                    </label>
+                    <input
+                      type="url"
+                      value={templateForm.meetingLink}
+                      onChange={(e) => setTemplateForm({ ...templateForm, meetingLink: e.target.value })}
+                      className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                      placeholder="https://..."
+                      dir="ltr"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                      رابط تحديد المستوى
+                    </label>
+                    <input
+                      type="url"
+                      value={templateForm.assessmentLink}
+                      onChange={(e) => setTemplateForm({ ...templateForm, assessmentLink: e.target.value })}
+                      className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                      placeholder="https://..."
+                      dir="ltr"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 p-4 border-t border-gray-200 dark:border-dark-600">
+                <button
+                  onClick={() => setShowTemplateModal(false)}
+                  className="px-4 py-2 text-gray-600 dark:text-dark-300 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg transition-colors"
+                >
+                  إلغاء
+                </button>
+                <button
+                  onClick={handleSaveTemplate}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                >
+                  <Save className="w-4 h-4" />
+                  حفظ
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default Emails;

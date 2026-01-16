@@ -13,6 +13,7 @@ interface AdminPermissions {
   reports: boolean;
   settings: boolean;
   adminUsers: boolean;
+  emails: boolean;
 }
 
 interface AdminUser {
@@ -44,13 +45,14 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   reports: 'التقارير',
   settings: 'الإعدادات',
   adminUsers: 'المستخدمين الإداريين',
+  emails: 'البريد الإلكتروني',
 };
 
 const defaultPermissions: Record<string, AdminPermissions> = {
-  super_admin: { dashboard: true, registrations: true, users: true, courses: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true },
-  admin: { dashboard: true, registrations: true, users: true, courses: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false },
-  moderator: { dashboard: true, registrations: true, users: false, courses: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false },
-  viewer: { dashboard: true, registrations: false, users: false, courses: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false },
+  super_admin: { dashboard: true, registrations: true, users: true, courses: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true },
+  admin: { dashboard: true, registrations: true, users: true, courses: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true },
+  moderator: { dashboard: true, registrations: true, users: false, courses: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false },
+  viewer: { dashboard: true, registrations: false, users: false, courses: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false },
 };
 
 export default function AdminUsers() {
