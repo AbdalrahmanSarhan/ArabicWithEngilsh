@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
+
+interface ExtendedCourse extends Partial<Course> {
+  courseCategory?: string;
+  overview?: string;
+  notes?: string;
+  pdfFile?: File | null;
+  pdfUrl?: string;
+}
 
 const Courses: React.FC = () => {
   const { courses, refreshData } = useAdmin();
@@ -11,24 +19,53 @@ const Courses: React.FC = () => {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [, setSaving] = useState(false);
   const [, setDeleting] = useState<number | null>(null);
-  const [newCourse, setNewCourse] = useState<Partial<Course>>({
-    name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: []
+  const [newCourse, setNewCourse] = useState<ExtendedCourse>({
+    name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
+    courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: ''
   });
   const [newFeature, setNewFeature] = useState('');
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadPdfFile = async (file: File): Promise<string | null> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res = await fetch('/api/upload/course-pdf', { method: 'POST', body: formData });
+      if (res.ok) {
+        const data = await res.json();
+        return data.url;
+      }
+    } catch (error) {
+      console.error('PDF upload error:', error);
+    }
+    return null;
+  };
 
   const handleSaveCourse = async () => {
     if (!newCourse.name || !newCourse.description || !newCourse.basePrice) return;
     
     setSaving(true);
+    setUploadingPdf(!!newCourse.pdfFile);
     try {
+      let pdfUrl = newCourse.pdfUrl || '';
+      if (newCourse.pdfFile) {
+        const uploadedUrl = await uploadPdfFile(newCourse.pdfFile);
+        if (uploadedUrl) pdfUrl = uploadedUrl;
+      }
+
       const courseData = {
         nameAr: newCourse.name,
         nameEn: newCourse.name,
         descriptionAr: newCourse.description,
         descriptionEn: newCourse.description,
         courseType: newCourse.category || 'conversation',
+        courseCategory: newCourse.courseCategory || null,
         level: 'beginner',
+        overview: newCourse.overview || null,
+        notes: newCourse.notes || null,
+        pdfUrl: pdfUrl || null,
         individualPrice: newCourse.basePrice,
         duoPrice: Math.round((newCourse.basePrice || 380) * 0.85),
         groupPrice: Math.round((newCourse.basePrice || 380) * 0.7),
@@ -57,11 +94,12 @@ const Courses: React.FC = () => {
       await refreshData();
       setShowCourseModal(false);
       setEditingCourse(null);
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [] });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' });
     } catch (error) {
       console.error('Error saving course:', error);
     } finally {
       setSaving(false);
+      setUploadingPdf(false);
     }
   };
 
@@ -76,6 +114,11 @@ const Courses: React.FC = () => {
       status: course.status,
       category: course.category,
       features: [...course.features],
+      courseCategory: (course as any).courseCategory || '',
+      overview: (course as any).overview || '',
+      notes: (course as any).notes || '',
+      pdfFile: null,
+      pdfUrl: (course as any).pdfUrl || '',
     });
     setShowCourseModal(true);
   };
@@ -248,6 +291,40 @@ const Courses: React.FC = () => {
                     <option value="embassy">سفارة</option>
                     <option value="business">أعمال</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة (اختياري)</label>
+                  <input type="text" value={newCourse.courseCategory || ''} onChange={e => setNewCourse({...newCourse, courseCategory: e.target.value})} placeholder="مثال: مكثفة، عادية، VIP..." className="sketch-input w-full py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نبذة عن الدورة (اختياري)</label>
+                  <textarea value={newCourse.overview || ''} onChange={e => setNewCourse({...newCourse, overview: e.target.value})} placeholder="نبذة مختصرة عن محتوى الدورة وأهدافها..." rows={3} className="sketch-input w-full py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملاحظات الدورة (اختياري)</label>
+                  <textarea value={newCourse.notes || ''} onChange={e => setNewCourse({...newCourse, notes: e.target.value})} placeholder="ملاحظات إضافية للمدرب أو المشرف..." rows={2} className="sketch-input w-full py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملف PDF (اختياري)</label>
+                  <input type="file" ref={pdfInputRef} accept=".pdf" onChange={e => { if (e.target.files?.[0]) setNewCourse({...newCourse, pdfFile: e.target.files[0]}); }} className="hidden" />
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => pdfInputRef.current?.click()} className="sketch-button-secondary flex items-center gap-2 px-4 py-2 flex-1">
+                      <Upload className="w-4 h-4" />
+                      {newCourse.pdfFile ? newCourse.pdfFile.name : (newCourse.pdfUrl ? 'تغيير الملف' : 'رفع ملف PDF')}
+                    </button>
+                    {(newCourse.pdfFile || newCourse.pdfUrl) && (
+                      <button type="button" onClick={() => setNewCourse({...newCourse, pdfFile: null, pdfUrl: ''})} className="sketch-button-secondary border-accent-300 text-accent-600 px-3 py-2">
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                  {newCourse.pdfUrl && !newCourse.pdfFile && (
+                    <a href={newCourse.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-500 hover:underline flex items-center gap-1 mt-1">
+                      <FileText className="w-3 h-3" />
+                      عرض الملف الحالي
+                    </a>
+                  )}
+                  {uploadingPdf && <p className="text-xs text-sketch-pencil mt-1">جاري رفع الملف...</p>}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">مميزات الدورة</label>

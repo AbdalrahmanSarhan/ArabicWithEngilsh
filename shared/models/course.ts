@@ -13,7 +13,13 @@ export const courses = pgTable("courses", {
   
   // Type & level
   courseType: varchar("course_type", { length: 50 }).notNull(), // conversation, ielts, toefl, business, general
+  courseCategory: varchar("course_category", { length: 100 }), // optional category after type
   level: varchar("level", { length: 50 }).notNull(), // beginner, elementary, intermediate, advanced
+  
+  // Optional details
+  overview: text("overview"), // course overview
+  notes: text("notes"), // course notes
+  pdfUrl: varchar("pdf_url", { length: 500 }), // optional PDF file
   
   // Pricing (per 12 sessions)
   individualPrice: integer("individual_price").default(150),

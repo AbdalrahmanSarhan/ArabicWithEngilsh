@@ -7,15 +7,19 @@ import path from "path";
 import fs from "fs";
 import express from "express";
 
-const UPLOAD_DIR = path.join(process.cwd(), "uploads", "payment-proofs");
+const PAYMENT_PROOFS_DIR = path.join(process.cwd(), "uploads", "payment-proofs");
+const COURSE_PDF_DIR = path.join(process.cwd(), "uploads", "course-pdfs");
 
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+if (!fs.existsSync(PAYMENT_PROOFS_DIR)) {
+  fs.mkdirSync(PAYMENT_PROOFS_DIR, { recursive: true });
+}
+if (!fs.existsSync(COURSE_PDF_DIR)) {
+  fs.mkdirSync(COURSE_PDF_DIR, { recursive: true });
 }
 
-const storage = multer.diskStorage({
+const paymentStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    cb(null, UPLOAD_DIR);
+    cb(null, PAYMENT_PROOFS_DIR);
   },
   filename: (_req, file, cb) => {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -23,8 +27,18 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({
-  storage,
+const pdfStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, COURSE_PDF_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, `course_${uniqueSuffix}${path.extname(file.originalname)}`);
+  },
+});
+
+const uploadPaymentProof = multer({
+  storage: paymentStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|pdf|webp/;
@@ -37,10 +51,22 @@ const upload = multer({
   },
 });
 
+const uploadCoursePdf = multer({
+  storage: pdfStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext === ".pdf") {
+      return cb(null, true);
+    }
+    cb(new Error("Only PDF files are allowed"));
+  },
+});
+
 export function registerUploadRoutes(app: Express): void {
   app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-  app.post("/api/upload/payment-proof", upload.single("file"), async (req, res) => {
+  app.post("/api/upload/payment-proof", uploadPaymentProof.single("file"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -82,6 +108,25 @@ export function registerUploadRoutes(app: Express): void {
     } catch (error) {
       console.error("Error fetching proof:", error);
       res.status(500).json({ message: "Failed to fetch proof" });
+    }
+  });
+
+  app.post("/api/upload/course-pdf", uploadCoursePdf.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const fileUrl = `/uploads/course-pdfs/${req.file.filename}`;
+
+      res.json({
+        success: true,
+        url: fileUrl,
+        fileName: req.file.filename,
+      });
+    } catch (error) {
+      console.error("Error uploading PDF:", error);
+      res.status(500).json({ message: "Failed to upload PDF" });
     }
   });
 }

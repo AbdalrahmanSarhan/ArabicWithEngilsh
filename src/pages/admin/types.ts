@@ -86,4 +86,8 @@ export interface Course {
   status: 'active' | 'inactive' | 'draft';
   category: string;
   features: string[];
+  courseCategory?: string;
+  overview?: string;
+  notes?: string;
+  pdfUrl?: string;
 }

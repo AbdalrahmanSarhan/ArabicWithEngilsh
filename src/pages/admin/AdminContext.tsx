@@ -167,6 +167,10 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           status: c.isActive ? 'active' : 'inactive',
           category: c.courseType || 'general',
           features: c.tags || [],
+          courseCategory: c.courseCategory || '',
+          overview: c.overview || '',
+          notes: c.notes || '',
+          pdfUrl: c.pdfUrl || '',
         }));
         setCourses(mappedCourses);
       }
