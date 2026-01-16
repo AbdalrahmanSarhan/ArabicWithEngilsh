@@ -9,6 +9,7 @@ import { registerAdminRoutes } from "./routes/admin";
 import { registerUserRoutes } from "./routes/users";
 import { registerUploadRoutes } from "./routes/upload";
 import { registerPaymentSettingsRoutes } from "./routes/paymentSettings";
+import { registerAdminAuthRoutes } from "./routes/adminAuth";
 import path from "path";
 
 const app = express();
@@ -31,6 +32,7 @@ async function startServer() {
   registerUserRoutes(app);
   registerUploadRoutes(app);
   registerPaymentSettingsRoutes(app);
+  registerAdminAuthRoutes(app);
 
   // Serve static files in production
   if (process.env.NODE_ENV === "production") {

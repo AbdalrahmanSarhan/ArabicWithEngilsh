@@ -29,6 +29,7 @@ import Services from './pages/Services';
 import AdminLayout from './pages/admin/AdminLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
 import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
+import AdminUsers from './pages/admin/pages/AdminUsers';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -141,6 +142,7 @@ const AppContent: React.FC = () => {
               <Route path="users" element={<Users />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="admin-users" element={<AdminUsers />} />
             </Route>
           </Routes>
         </AdminProvider>

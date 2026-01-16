@@ -1,32 +1,88 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
 import { useAdmin } from './AdminContext';
+import AdminLogin from './AdminLogin';
+
+interface AdminPermissions {
+  dashboard: boolean;
+  registrations: boolean;
+  users: boolean;
+  courses: boolean;
+  coupons: boolean;
+  payments: boolean;
+  paymentSettings: boolean;
+  reports: boolean;
+  settings: boolean;
+  adminUsers: boolean;
+}
+
+interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  permissions: AdminPermissions;
+}
 
 const AdminLayout: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const { notifications } = useAdmin();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const res = await fetch('/api/admin/auth/me', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setAdminUser(data.user);
+      }
+    } catch (error) {
+      console.error('Auth check failed:', error);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST', credentials: 'include' });
+      setAdminUser(null);
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
 
   const unreadNotifications = notifications.filter(n => !n.read).length;
 
-  const tabs = [
-    { id: 'overview', path: '/admin', label: 'نظرة عامة', icon: BarChart3 },
-    { id: 'registrations', path: '/admin/registrations', label: 'التسجيلات', icon: UserPlus },
-    { id: 'payments', path: '/admin/payments', label: 'المدفوعات', icon: CreditCard },
-    { id: 'coupons', path: '/admin/coupons', label: 'الكوبونات', icon: Tag },
-    { id: 'users', path: '/admin/users', label: 'المستخدمين', icon: Users },
-    { id: 'courses', path: '/admin/courses', label: 'الدورات', icon: BookOpen },
-    { id: 'reports', path: '/admin/reports', label: 'التقارير', icon: PieChart },
-    { id: 'settings', path: '/admin/settings', label: 'الإعدادات', icon: Settings },
+  const allTabs = [
+    { id: 'overview', path: '/admin', label: 'نظرة عامة', icon: BarChart3, permission: 'dashboard' as keyof AdminPermissions },
+    { id: 'registrations', path: '/admin/registrations', label: 'التسجيلات', icon: UserPlus, permission: 'registrations' as keyof AdminPermissions },
+    { id: 'payments', path: '/admin/payments', label: 'المدفوعات', icon: CreditCard, permission: 'payments' as keyof AdminPermissions },
+    { id: 'coupons', path: '/admin/coupons', label: 'الكوبونات', icon: Tag, permission: 'coupons' as keyof AdminPermissions },
+    { id: 'users', path: '/admin/users', label: 'المستخدمين', icon: Users, permission: 'users' as keyof AdminPermissions },
+    { id: 'courses', path: '/admin/courses', label: 'الدورات', icon: BookOpen, permission: 'courses' as keyof AdminPermissions },
+    { id: 'reports', path: '/admin/reports', label: 'التقارير', icon: PieChart, permission: 'reports' as keyof AdminPermissions },
+    { id: 'settings', path: '/admin/settings', label: 'الإعدادات', icon: Settings, permission: 'settings' as keyof AdminPermissions },
+    { id: 'admin-users', path: '/admin/admin-users', label: 'المستخدمين الإداريين', icon: Shield, permission: 'adminUsers' as keyof AdminPermissions },
   ];
+
+  const tabs = adminUser 
+    ? allTabs.filter(tab => adminUser.permissions[tab.permission])
+    : [];
 
   const isActive = (path: string) => {
     if (path === '/admin') {
@@ -34,6 +90,18 @@ const AdminLayout: React.FC = () => {
     }
     return location.pathname.startsWith(path);
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-sketch-paper dark:bg-dark-900 flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!adminUser) {
+    return <AdminLogin onLogin={setAdminUser} />;
+  }
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
@@ -46,7 +114,7 @@ const AdminLayout: React.FC = () => {
               </div>
               <div>
                 <span className="font-bold text-lg text-sketch-ink dark:text-white font-cairo">لوحة التحكم</span>
-                <span className="text-xs text-sketch-pencil dark:text-gray-400 block">SaaS Admin</span>
+                <span className="text-xs text-sketch-pencil dark:text-gray-400 block">{adminUser.name}</span>
               </div>
             </div>
 
@@ -86,6 +154,9 @@ const AdminLayout: React.FC = () => {
               </div>
               <button onClick={toggleTheme} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-500" /> : <Moon className="w-4 h-4 text-sketch-pencil" />}
+              </button>
+              <button onClick={handleLogout} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-accent-100 dark:hover:bg-accent-900/30 transition-colors" title="تسجيل الخروج">
+                <LogOut className="w-4 h-4 text-accent-500" />
               </button>
             </div>
           </div>

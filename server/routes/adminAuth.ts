@@ -210,7 +210,7 @@ export function registerAdminAuthRoutes(app: Express): void {
         updateData.passwordHash = await bcrypt.hash(password, 12);
       }
 
-      const [updated] = await db.update(adminUsers).set(updateData).where(eq(adminUsers.id, id)).returning();
+      const [updated] = await db.update(adminUsers).set(updateData).where(eq(adminUsers.id, id as string)).returning();
 
       if (!updated) {
         return res.status(404).json({ message: "المستخدم غير موجود" });
@@ -239,7 +239,7 @@ export function registerAdminAuthRoutes(app: Express): void {
         return res.status(400).json({ message: "لا يمكنك حذف حسابك الخاص" });
       }
 
-      const [deleted] = await db.delete(adminUsers).where(eq(adminUsers.id, id)).returning();
+      const [deleted] = await db.delete(adminUsers).where(eq(adminUsers.id, id as string)).returning();
 
       if (!deleted) {
         return res.status(404).json({ message: "المستخدم غير موجود" });
