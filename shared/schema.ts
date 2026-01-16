@@ -18,3 +18,6 @@ export * from "./models/paymentSettings";
 
 // Admin User models
 export * from "./models/adminUser";
+
+// Email Template models
+export * from "./models/emailTemplate";
