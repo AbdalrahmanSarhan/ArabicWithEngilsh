@@ -42,23 +42,23 @@ const Services: React.FC = () => {
   };
 
   const courseBgMap: Record<string, string> = {
-    conversation: 'bg-primary-100 dark:bg-primary-900/40 border-primary-400',
-    foundation: 'bg-secondary-100 dark:bg-secondary-900/40 border-secondary-400',
-    ielts: 'bg-gold-100 dark:bg-gold-900/40 border-gold-400',
-    kids: 'bg-accent-100 dark:bg-accent-900/40 border-accent-400',
-    embassy: 'bg-success-100 dark:bg-success-900/40 border-success-400',
-    exam: 'bg-purple-100 dark:bg-purple-900/40 border-purple-400',
-    business: 'bg-indigo-100 dark:bg-indigo-900/40 border-indigo-400',
+    conversation: 'bg-primary-50 dark:bg-primary-900/30 border-primary-300',
+    foundation: 'bg-primary-50 dark:bg-primary-900/30 border-primary-300',
+    ielts: 'bg-gold-50 dark:bg-gold-900/30 border-gold-300',
+    kids: 'bg-primary-50 dark:bg-primary-900/30 border-primary-300',
+    embassy: 'bg-gold-50 dark:bg-gold-900/30 border-gold-300',
+    exam: 'bg-primary-50 dark:bg-primary-900/30 border-primary-300',
+    business: 'bg-gold-50 dark:bg-gold-900/30 border-gold-300',
   };
 
   const courseIconBgMap: Record<string, string> = {
     conversation: 'bg-primary-500 text-white',
-    foundation: 'bg-secondary-500 text-white',
+    foundation: 'bg-primary-600 text-white',
     ielts: 'bg-gold-500 text-white',
-    kids: 'bg-accent-500 text-white',
-    embassy: 'bg-success-500 text-white',
-    exam: 'bg-purple-500 text-white',
-    business: 'bg-indigo-500 text-white',
+    kids: 'bg-primary-400 text-white',
+    embassy: 'bg-gold-600 text-white',
+    exam: 'bg-primary-500 text-white',
+    business: 'bg-gold-500 text-white',
   };
 
   useEffect(() => {

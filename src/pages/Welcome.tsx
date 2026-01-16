@@ -49,12 +49,12 @@ const Welcome: React.FC = () => {
 
   const courseColorMap: Record<string, string> = {
     conversation: 'from-primary-500 to-primary-600',
-    foundation: 'from-secondary-500 to-secondary-600',
+    foundation: 'from-primary-600 to-primary-700',
     ielts: 'from-gold-500 to-gold-600',
-    kids: 'from-accent-400 to-accent-500',
-    embassy: 'from-success-500 to-success-600',
-    exam: 'from-purple-500 to-purple-600',
-    business: 'from-indigo-500 to-indigo-600',
+    kids: 'from-primary-400 to-primary-500',
+    embassy: 'from-gold-600 to-gold-700',
+    exam: 'from-primary-500 to-primary-600',
+    business: 'from-gold-500 to-gold-600',
   };
 
   useEffect(() => {
