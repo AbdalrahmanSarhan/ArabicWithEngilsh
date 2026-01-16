@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus, Shield,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, Crown, HelpCircle, X
+  Rocket, Pencil, Crown, HelpCircle, X, Globe
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -127,7 +127,23 @@ const Register: React.FC = () => {
         
         if (paymentRes.ok) {
           const methods = await paymentRes.json();
-          setPaymentMethods(methods.filter((m: any) => m.isActive));
+          const iconMap: Record<string, any> = {
+            'Smartphone': Smartphone,
+            'Wallet': Wallet,
+            'CreditCard': CreditCard,
+            'Building2': Building,
+            'Globe': Globe,
+          };
+          const transformedMethods = methods
+            .filter((m: any) => m.isActive)
+            .map((m: any) => ({
+              id: m.methodId,
+              label: m.nameAr,
+              desc: m.description || '',
+              icon: iconMap[m.icon] || CreditCard,
+              recommended: m.methodId === 'cliq',
+            }));
+          setPaymentMethods(transformedMethods);
         }
       } catch (error) {
         console.error('Error fetching data:', error);
