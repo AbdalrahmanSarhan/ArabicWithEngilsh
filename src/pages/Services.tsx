@@ -61,6 +61,21 @@ const Services: React.FC = () => {
     business: 'bg-gold-500 text-white',
   };
 
+  const levelLabels: Record<string, string> = {
+    all: 'جميع المستويات',
+    beginner: 'مبتدئ',
+    elementary: 'أساسي',
+    intermediate: 'متوسط',
+    advanced: 'متقدم',
+  };
+
+  const formatLevels = (levelStr?: string): string => {
+    if (!levelStr) return 'جميع المستويات';
+    const levels = levelStr.split(',').map(l => l.trim());
+    if (levels.includes('all')) return 'جميع المستويات';
+    return levels.map(l => levelLabels[l] || l).join(' • ');
+  };
+
   useEffect(() => {
     const fetchServices = async () => {
       try {
@@ -163,7 +178,7 @@ const Services: React.FC = () => {
                           </h3>
                           {service.level && (
                             <span className="text-xs bg-white/70 dark:bg-dark-600 sketch-border-sm px-2 py-0.5 text-sketch-pencil dark:text-gray-400">
-                              {service.level === 'beginner' ? 'مبتدئ' : service.level === 'intermediate' ? 'متوسط' : service.level === 'advanced' ? 'متقدم' : 'جميع المستويات'}
+                              {formatLevels(service.level)}
                             </span>
                           )}
                         </div>

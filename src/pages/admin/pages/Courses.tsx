@@ -7,12 +7,20 @@ import { Course } from '../types';
 
 interface ExtendedCourse extends Partial<Course> {
   courseCategory?: string;
-  level?: string;
+  levels?: string[];
   overview?: string;
   notes?: string;
   pdfFile?: File | null;
   pdfUrl?: string;
 }
+
+const LEVEL_OPTIONS = [
+  { id: 'all', label: 'جميع المستويات' },
+  { id: 'beginner', label: 'مبتدئ' },
+  { id: 'elementary', label: 'أساسي' },
+  { id: 'intermediate', label: 'متوسط' },
+  { id: 'advanced', label: 'متقدم' },
+];
 
 const Courses: React.FC = () => {
   const { courses, refreshData } = useAdmin();
@@ -22,8 +30,9 @@ const Courses: React.FC = () => {
   const [, setDeleting] = useState<number | null>(null);
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
-    courseCategory: '', level: 'all', overview: '', notes: '', pdfFile: null, pdfUrl: ''
+    courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: ''
   });
+  const [isSaving, setIsSaving] = useState(false);
   const [newFeature, setNewFeature] = useState('');
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -45,8 +54,9 @@ const Courses: React.FC = () => {
   };
 
   const handleSaveCourse = async () => {
-    if (!newCourse.name || !newCourse.description || !newCourse.basePrice) return;
+    if (!newCourse.name || !newCourse.description || !newCourse.basePrice || isSaving) return;
     
+    setIsSaving(true);
     setSaving(true);
     setUploadingPdf(!!newCourse.pdfFile);
     try {
@@ -63,7 +73,7 @@ const Courses: React.FC = () => {
         descriptionEn: newCourse.description,
         courseType: newCourse.category || 'conversation',
         courseCategory: newCourse.courseCategory || null,
-        level: newCourse.level || 'all',
+        level: (newCourse.levels && newCourse.levels.length > 0) ? newCourse.levels.join(',') : 'all',
         overview: newCourse.overview || null,
         notes: newCourse.notes || null,
         pdfUrl: pdfUrl || null,
@@ -95,10 +105,11 @@ const Courses: React.FC = () => {
       await refreshData();
       setShowCourseModal(false);
       setEditingCourse(null);
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '' });
     } catch (error) {
       console.error('Error saving course:', error);
     } finally {
+      setIsSaving(false);
       setSaving(false);
       setUploadingPdf(false);
     }
@@ -106,6 +117,8 @@ const Courses: React.FC = () => {
 
   const handleEditCourse = (course: Course) => {
     setEditingCourse(course);
+    const levelStr = (course as any).level || 'all';
+    const levelsArr = levelStr.includes(',') ? levelStr.split(',') : [levelStr];
     setNewCourse({
       name: course.name,
       description: course.description,
@@ -116,7 +129,7 @@ const Courses: React.FC = () => {
       category: course.category,
       features: [...course.features],
       courseCategory: (course as any).courseCategory || '',
-      level: (course as any).level || 'all',
+      levels: levelsArr,
       overview: (course as any).overview || '',
       notes: (course as any).notes || '',
       pdfFile: null,
@@ -189,7 +202,7 @@ const Courses: React.FC = () => {
           <BookOpen className="w-5 h-5 text-primary-500" />
           إدارة الدورات
         </h2>
-        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', level: 'all', features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
           <Plus className="w-4 h-4" />
           إضافة دورة
         </button>
@@ -295,15 +308,38 @@ const Courses: React.FC = () => {
                       <option value="business">أعمال</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">المستوى</label>
-                    <select value={newCourse.level} onChange={e => setNewCourse({...newCourse, level: e.target.value})} className="sketch-input w-full py-2">
-                      <option value="all">جميع المستويات</option>
-                      <option value="beginner">مبتدئ</option>
-                      <option value="elementary">أساسي</option>
-                      <option value="intermediate">متوسط</option>
-                      <option value="advanced">متقدم</option>
-                    </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">المستوى (اختر واحد أو أكثر)</label>
+                  <div className="flex flex-wrap gap-2">
+                    {LEVEL_OPTIONS.map(level => {
+                      const isChecked = newCourse.levels?.includes(level.id) || false;
+                      return (
+                        <label key={level.id} className={`flex items-center gap-2 px-3 py-2 sketch-border-sm cursor-pointer transition-all ${isChecked ? 'bg-primary-100 border-primary-400 dark:bg-primary-900/30' : 'bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600'}`}>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              let newLevels = [...(newCourse.levels || [])];
+                              if (e.target.checked) {
+                                if (level.id === 'all') {
+                                  newLevels = ['all'];
+                                } else {
+                                  newLevels = newLevels.filter(l => l !== 'all');
+                                  if (!newLevels.includes(level.id)) newLevels.push(level.id);
+                                }
+                              } else {
+                                newLevels = newLevels.filter(l => l !== level.id);
+                                if (newLevels.length === 0) newLevels = ['all'];
+                              }
+                              setNewCourse({...newCourse, levels: newLevels});
+                            }}
+                            className="w-4 h-4 text-primary-500"
+                          />
+                          <span className="text-sm text-sketch-ink dark:text-white">{level.label}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 </div>
                 <div>
