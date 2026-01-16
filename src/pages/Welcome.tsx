@@ -6,10 +6,22 @@ import {
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
   Clock, Shield, Headphones, Gift, Heart,
-  Target, ChevronDown, ChevronUp, Rocket
+  Target, ChevronDown, ChevronUp, Rocket,
+  Building, DollarSign, ArrowLeft
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+
+interface CourseService {
+  id: string;
+  nameAr: string;
+  descriptionAr: string;
+  courseType: string;
+  individualPrice: number;
+  sessionsPerPackage: number;
+  sessionDurationMinutes: number;
+  tags: string[];
+}
 
 const Welcome: React.FC = () => {
   const { theme } = useTheme();
@@ -20,6 +32,42 @@ const Welcome: React.FC = () => {
     minutes: 0,
     seconds: 0
   });
+  const [services, setServices] = useState<CourseService[]>([]);
+
+  const courseIconMap: Record<string, any> = {
+    conversation: MessageCircle,
+    foundation: BookOpen,
+    ielts: Target,
+    kids: Star,
+    embassy: Building,
+    exam: Target,
+    business: GraduationCap,
+  };
+
+  const courseColorMap: Record<string, string> = {
+    conversation: 'from-primary-500 to-primary-600',
+    foundation: 'from-secondary-500 to-secondary-600',
+    ielts: 'from-gold-500 to-gold-600',
+    kids: 'from-accent-400 to-accent-500',
+    embassy: 'from-success-500 to-success-600',
+    exam: 'from-purple-500 to-purple-600',
+    business: 'from-indigo-500 to-indigo-600',
+  };
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const res = await fetch('/api/courses');
+        if (res.ok) {
+          const data = await res.json();
+          setServices(data.filter((c: any) => c.isActive).slice(0, 3));
+        }
+      } catch (error) {
+        console.error('Error fetching services:', error);
+      }
+    };
+    fetchServices();
+  }, []);
 
   useEffect(() => {
     const launchDate = new Date('2026-03-01T00:00:00');
@@ -417,6 +465,115 @@ const Welcome: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {services.length > 0 && (
+        <section className="py-10 sm:py-14 px-4 relative z-10">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-8 sm:mb-10"
+            >
+              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-3 sm:mb-4">
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="font-bold">خدماتنا التعليمية</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
+                <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية 📚
+              </h2>
+              <p className="text-base sm:text-xl text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+                اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
+              {services.map((service, index) => {
+                const IconComponent = courseIconMap[service.courseType] || MessageCircle;
+                const colorClass = courseColorMap[service.courseType] || 'from-primary-500 to-primary-600';
+                
+                return (
+                  <motion.div
+                    key={service.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={{ y: -5 }}
+                    className="sketch-card p-4 sm:p-6"
+                  >
+                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center mb-3 sm:mb-4`}>
+                      <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                    </div>
+                    
+                    <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-2">
+                      {service.nameAr}
+                    </h3>
+                    
+                    <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 sm:mb-4 line-clamp-2">
+                      {service.descriptionAr}
+                    </p>
+
+                    <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm">
+                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-primary-500" />
+                        <span>{service.sessionsPerPackage} جلسة</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-sketch-pencil dark:text-gray-400">
+                        <Users className="w-3 h-3 sm:w-4 sm:h-4 text-gold-500" />
+                        <span>{service.sessionDurationMinutes} دقيقة</span>
+                      </div>
+                    </div>
+
+                    {service.tags && service.tags.length > 0 && (
+                      <div className="mb-3 sm:mb-4 space-y-1">
+                        {service.tags.slice(0, 2).map((tag, idx) => (
+                          <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
+                            <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
+                            <span>{tag}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pt-3 sm:pt-4 border-t border-dashed border-sketch-border dark:border-dark-600">
+                      <div className="flex items-center gap-1">
+                        <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
+                        <span className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white">
+                          ${service.individualPrice}
+                        </span>
+                      </div>
+                      
+                      <Link
+                        to="/register"
+                        className="sketch-button-primary px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                      >
+                        سجل الآن
+                        <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                      </Link>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center"
+            >
+              <Link
+                to="/services"
+                className="inline-flex items-center gap-2 sketch-button-secondary px-6 sm:px-8 py-2 sm:py-3 text-sm sm:text-base"
+              >
+                عرض جميع الخدمات
+                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </Link>
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">

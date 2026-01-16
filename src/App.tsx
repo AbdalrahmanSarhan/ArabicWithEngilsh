@@ -25,6 +25,7 @@ import Privacy from './pages/Privacy';
 import Contact from './pages/Contact';
 import Welcome from './pages/Welcome';
 import About from './pages/About';
+import Services from './pages/Services';
 import AdminLayout from './pages/admin/AdminLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
 import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
@@ -123,7 +124,7 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about'].includes(location.pathname);
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname);
   const isAdminPage = location.pathname.startsWith('/admin');
 
   if (isAdminPage) {
@@ -158,6 +159,7 @@ const AppContent: React.FC = () => {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
         </Routes>
       </div>
     );
