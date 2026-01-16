@@ -12,3 +12,6 @@ export * from "./models/coupon";
 
 // Payment models
 export * from "./models/payment";
+
+// Payment Settings models
+export * from "./models/paymentSettings";

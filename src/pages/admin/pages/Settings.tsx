@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
+import PaymentSettings from './PaymentSettings';
 
 const Settings: React.FC = () => {
   const { fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, fontSize, setFontSize } = useTheme();
@@ -109,33 +110,7 @@ const Settings: React.FC = () => {
           </div>
         )}
 
-        {settingsTab === 'payment' && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">العملة الافتراضية</label>
-              <select className="sketch-input w-full py-2">
-                <option value="USD">USD - دولار أمريكي</option>
-                <option value="JOD">JOD - دينار أردني</option>
-                <option value="EUR">EUR - يورو</option>
-              </select>
-            </div>
-            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-              <h4 className="font-bold text-sketch-ink dark:text-white mb-3">طرق الدفع المفعلة</h4>
-              <div className="space-y-2">
-                {['بطاقة ائتمان', 'محفظة إلكترونية', 'تحويل بنكي', 'الدفع نقداً'].map(method => (
-                  <label key={method} className="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="w-4 h-4 accent-primary-500" />
-                    <span className="text-sm text-sketch-ink dark:text-white">{method}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">الضريبة (%)</label>
-              <input type="number" defaultValue="0" className="sketch-input w-full py-2" />
-            </div>
-          </div>
-        )}
+        {settingsTab === 'payment' && <PaymentSettings />}
 
         {settingsTab === 'notifications' && (
           <div className="space-y-6">

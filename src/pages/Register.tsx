@@ -36,6 +36,7 @@ const Register: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    countryCode: '+962',
     phone: '',
     level: '',
     dream: '',
@@ -61,6 +62,33 @@ const Register: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+
+  const countryCodes = [
+    { code: '+962', country: 'الأردن', flag: '🇯🇴' },
+    { code: '+966', country: 'السعودية', flag: '🇸🇦' },
+    { code: '+971', country: 'الإمارات', flag: '🇦🇪' },
+    { code: '+965', country: 'الكويت', flag: '🇰🇼' },
+    { code: '+973', country: 'البحرين', flag: '🇧🇭' },
+    { code: '+974', country: 'قطر', flag: '🇶🇦' },
+    { code: '+968', country: 'عمان', flag: '🇴🇲' },
+    { code: '+20', country: 'مصر', flag: '🇪🇬' },
+    { code: '+970', country: 'فلسطين', flag: '🇵🇸' },
+    { code: '+961', country: 'لبنان', flag: '🇱🇧' },
+    { code: '+963', country: 'سوريا', flag: '🇸🇾' },
+    { code: '+964', country: 'العراق', flag: '🇮🇶' },
+    { code: '+967', country: 'اليمن', flag: '🇾🇪' },
+    { code: '+249', country: 'السودان', flag: '🇸🇩' },
+    { code: '+212', country: 'المغرب', flag: '🇲🇦' },
+    { code: '+213', country: 'الجزائر', flag: '🇩🇿' },
+    { code: '+216', country: 'تونس', flag: '🇹🇳' },
+    { code: '+218', country: 'ليبيا', flag: '🇱🇾' },
+    { code: '+1', country: 'أمريكا/كندا', flag: '🇺🇸' },
+    { code: '+44', country: 'بريطانيا', flag: '🇬🇧' },
+    { code: '+49', country: 'ألمانيا', flag: '🇩🇪' },
+    { code: '+33', country: 'فرنسا', flag: '🇫🇷' },
+    { code: '+90', country: 'تركيا', flag: '🇹🇷' },
+  ];
 
   // Validation helpers
   const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -85,18 +113,27 @@ const Register: React.FC = () => {
   };
 
   useEffect(() => {
-    const fetchCourses = async () => {
+    const fetchData = async () => {
       try {
-        const res = await fetch('/api/courses');
-        if (res.ok) {
-          const data = await res.json();
+        const [coursesRes, paymentRes] = await Promise.all([
+          fetch('/api/courses'),
+          fetch('/api/payment-settings')
+        ]);
+        
+        if (coursesRes.ok) {
+          const data = await coursesRes.json();
           setDbCourses(data.filter((c: CourseFromDB) => c.isActive));
         }
+        
+        if (paymentRes.ok) {
+          const methods = await paymentRes.json();
+          setPaymentMethods(methods.filter((m: any) => m.isActive));
+        }
       } catch (error) {
-        console.error('Error fetching courses:', error);
+        console.error('Error fetching data:', error);
       }
     };
-    fetchCourses();
+    fetchData();
   }, []);
 
   const getTotalSteps = () => formData.trainerPreference === 'wait' ? 4 : 5;
@@ -183,12 +220,6 @@ const Register: React.FC = () => {
     { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة! 🔥' }
   ];
 
-  const paymentMethods = [
-    { id: 'cliq', label: 'CliQ', desc: 'تحويل فوري وآمن', icon: Smartphone, recommended: true },
-    { id: 'wallet', label: 'محفظة إلكترونية', desc: 'زين كاش، أورانج', icon: Wallet, recommended: false },
-    { id: 'card', label: 'بطاقة ائتمان', desc: 'Visa, Mastercard', icon: CreditCard, recommended: false },
-    { id: 'bank', label: 'تحويل بنكي', desc: 'Western Union', icon: Building, recommended: false }
-  ];
 
   const preLaunchCouponExpiry = new Date('2026-03-01T23:59:59');
   const isPreLaunchCouponValid = new Date() <= preLaunchCouponExpiry;
