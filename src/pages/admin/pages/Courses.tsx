@@ -7,6 +7,7 @@ import { Course } from '../types';
 
 interface ExtendedCourse extends Partial<Course> {
   courseCategory?: string;
+  level?: string;
   overview?: string;
   notes?: string;
   pdfFile?: File | null;
@@ -21,7 +22,7 @@ const Courses: React.FC = () => {
   const [, setDeleting] = useState<number | null>(null);
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
-    courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: ''
+    courseCategory: '', level: 'all', overview: '', notes: '', pdfFile: null, pdfUrl: ''
   });
   const [newFeature, setNewFeature] = useState('');
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
@@ -62,7 +63,7 @@ const Courses: React.FC = () => {
         descriptionEn: newCourse.description,
         courseType: newCourse.category || 'conversation',
         courseCategory: newCourse.courseCategory || null,
-        level: 'beginner',
+        level: newCourse.level || 'all',
         overview: newCourse.overview || null,
         notes: newCourse.notes || null,
         pdfUrl: pdfUrl || null,
@@ -115,6 +116,7 @@ const Courses: React.FC = () => {
       category: course.category,
       features: [...course.features],
       courseCategory: (course as any).courseCategory || '',
+      level: (course as any).level || 'all',
       overview: (course as any).overview || '',
       notes: (course as any).notes || '',
       pdfFile: null,
@@ -187,7 +189,7 @@ const Courses: React.FC = () => {
           <BookOpen className="w-5 h-5 text-primary-500" />
           إدارة الدورات
         </h2>
-        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', level: 'all', features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
           <Plus className="w-4 h-4" />
           إضافة دورة
         </button>
@@ -281,16 +283,28 @@ const Courses: React.FC = () => {
                     </select>
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
-                  <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
-                    <option value="conversation">محادثة</option>
-                    <option value="foundation">تأسيس</option>
-                    <option value="exam">اختبارات</option>
-                    <option value="kids">أطفال</option>
-                    <option value="embassy">سفارة</option>
-                    <option value="business">أعمال</option>
-                  </select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
+                    <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
+                      <option value="conversation">محادثة</option>
+                      <option value="foundation">تأسيس</option>
+                      <option value="exam">اختبارات</option>
+                      <option value="kids">أطفال</option>
+                      <option value="embassy">سفارة</option>
+                      <option value="business">أعمال</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">المستوى</label>
+                    <select value={newCourse.level} onChange={e => setNewCourse({...newCourse, level: e.target.value})} className="sketch-input w-full py-2">
+                      <option value="all">جميع المستويات</option>
+                      <option value="beginner">مبتدئ</option>
+                      <option value="elementary">أساسي</option>
+                      <option value="intermediate">متوسط</option>
+                      <option value="advanced">متقدم</option>
+                    </select>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة (اختياري)</label>
