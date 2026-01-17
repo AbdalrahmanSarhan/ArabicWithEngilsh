@@ -17,6 +17,8 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = isProduction ? parseInt(process.env.PORT || "5000", 10) : 3001;
 
+let isReady = false;
+
 app.use(cors());
 app.use(express.json());
 
@@ -29,6 +31,9 @@ app.get("/", (_req, res, next) => {
   if (!acceptHeader.includes("text/html") || _req.headers["user-agent"]?.includes("HealthCheck")) {
     return res.status(200).send("ok");
   }
+  if (!isReady) {
+    return res.status(503).send("Server starting...");
+  }
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
     return res.sendFile(path.join(distPath, "index.html"));
@@ -36,42 +41,55 @@ app.get("/", (_req, res, next) => {
   next();
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server listening on port ${PORT}`);
-  initializeApp();
+app.use((req, res, next) => {
+  if (req.path === "/health" || req.path === "/") {
+    return next();
+  }
+  if (!isReady) {
+    return res.status(503).json({ error: "Server initializing", message: "Please wait..." });
+  }
+  next();
 });
 
-async function initializeApp() {
+registerRegistrationRoutes(app);
+registerCourseRoutes(app);
+registerCouponRoutes(app);
+registerPaymentRoutes(app);
+registerAdminRoutes(app);
+registerUserRoutes(app);
+registerUploadRoutes(app);
+registerPaymentSettingsRoutes(app);
+registerAdminAuthRoutes(app);
+app.use('/api/emails', emailRoutes);
+
+if (isProduction) {
+  const distPath = path.resolve(process.cwd(), "dist");
+  app.use(express.static(distPath));
+  
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    if (!isReady) {
+      return res.status(503).send("Server starting...");
+    }
+    res.sendFile(path.join(distPath, "index.html"));
+  });
+}
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on port ${PORT}`);
+  initializeAuth();
+});
+
+async function initializeAuth() {
   try {
     await setupAuth(app);
     registerAuthRoutes(app);
-
-    registerRegistrationRoutes(app);
-    registerCourseRoutes(app);
-    registerCouponRoutes(app);
-    registerPaymentRoutes(app);
-    registerAdminRoutes(app);
-    registerUserRoutes(app);
-    registerUploadRoutes(app);
-    registerPaymentSettingsRoutes(app);
-    registerAdminAuthRoutes(app);
-    app.use('/api/emails', emailRoutes);
-
-    if (isProduction) {
-      const distPath = path.resolve(process.cwd(), "dist");
-      app.use(express.static(distPath));
-      
-      app.use((req, res, next) => {
-        if (req.path.startsWith('/api')) {
-          return next();
-        }
-        res.sendFile(path.join(distPath, "index.html"));
-      });
-    }
-
+    isReady = true;
     console.log("Server fully initialized");
   } catch (error) {
-    console.error("Failed to initialize app:", error);
+    console.error("Failed to initialize auth:", error);
     process.exit(1);
   }
 }
