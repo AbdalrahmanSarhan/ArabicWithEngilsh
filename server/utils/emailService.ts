@@ -10,7 +10,7 @@ export async function getResendClient() {
     console.log('Using direct RESEND_API_KEY from secrets');
     return {
       client: new Resend(directApiKey),
-      fromEmail: 'noreply@arwithen.com'
+      fromEmail: 'noreply@arabicwithenglish.com'
     };
   }
 
