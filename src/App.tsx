@@ -26,7 +26,8 @@ import Contact from './pages/Contact';
 import Welcome from './pages/Welcome';
 import About from './pages/About';
 import Services from './pages/Services';
-import AdminLayout from './pages/admin/AdminLayout';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
 import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
@@ -134,8 +135,10 @@ const AppContent: React.FC = () => {
       <div dir={dir} className="font-tajawal">
         <AdminProvider>
           <Routes>
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Overview />} />
+            <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/admin/*" element={<AdminDashboardLayout />}>
+              <Route path="dashboard" element={<Overview />} />
               <Route path="registrations" element={<Registrations />} />
               <Route path="courses" element={<AdminCourses />} />
               <Route path="payments" element={<AdminPayments />} />
