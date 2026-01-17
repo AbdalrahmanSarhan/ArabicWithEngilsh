@@ -4,6 +4,17 @@ import { eq } from 'drizzle-orm';
 import { Resend } from 'resend';
 
 export async function getResendClient() {
+  // Try direct API key first (from secrets)
+  const directApiKey = process.env.RESEND_API_KEY;
+  if (directApiKey) {
+    console.log('Using direct RESEND_API_KEY from secrets');
+    return {
+      client: new Resend(directApiKey),
+      fromEmail: 'noreply@arwithen.com'
+    };
+  }
+
+  // Fallback to Replit connector
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY 
     ? 'repl ' + process.env.REPL_IDENTITY 
@@ -15,11 +26,11 @@ export async function getResendClient() {
   console.log('getResendClient: token type =', process.env.REPL_IDENTITY ? 'REPL_IDENTITY' : process.env.WEB_REPL_RENEWAL ? 'WEB_REPL_RENEWAL' : 'NONE');
 
   if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+    throw new Error('RESEND_API_KEY not found in secrets and X_REPLIT_TOKEN not available');
   }
 
   if (!hostname) {
-    throw new Error('REPLIT_CONNECTORS_HOSTNAME not found');
+    throw new Error('RESEND_API_KEY not found in secrets and REPLIT_CONNECTORS_HOSTNAME not available');
   }
 
   const response = await fetch(
