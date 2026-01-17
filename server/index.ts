@@ -14,7 +14,8 @@ import emailRoutes from "./routes/emails";
 import path from "path";
 
 const app = express();
-const PORT = parseInt(process.env.PORT || "3001", 10);
+const isProduction = process.env.NODE_ENV === "production";
+const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
 app.use(cors());
 app.use(express.json());
