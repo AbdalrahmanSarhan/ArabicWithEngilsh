@@ -116,9 +116,10 @@ const Register: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [coursesRes, paymentRes] = await Promise.all([
+        const [coursesRes, paymentRes, couponRes] = await Promise.all([
           fetch('/api/courses'),
-          fetch('/api/payment-settings')
+          fetch('/api/payment-settings'),
+          fetch('/api/coupons/auto-apply')
         ]);
         
         if (coursesRes.ok) {
@@ -145,6 +146,23 @@ const Register: React.FC = () => {
               recommended: m.methodId === 'cliq',
             }));
           setPaymentMethods(transformedMethods);
+        }
+        
+        if (couponRes.ok) {
+          const couponData = await couponRes.json();
+          if (couponData && couponData.coupon && couponData.coupon.code) {
+            setAutoCoupon({
+              code: couponData.coupon.code,
+              discount: couponData.coupon.discountValue,
+              nameAr: couponData.coupon.nameAr || 'خصم خاص'
+            });
+            setFormData(prev => ({
+              ...prev,
+              couponCode: couponData.coupon.code,
+              couponApplied: true,
+              couponDiscount: couponData.coupon.discountValue
+            }));
+          }
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -229,11 +247,13 @@ const Register: React.FC = () => {
   }, [selectedCourse]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
+  const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
+  const isPreLaunchCouponValid = autoCoupon !== null || formData.couponApplied;
 
-  const trainerOptions = [
+  const trainerOptions = useMemo(() => [
     { id: 'now', label: 'ابدأ فوراً!', desc: 'احجز مقعدك الآن - 7 مقاعد متبقية', icon: Rocket, urgency: true },
-    { id: 'wait', label: 'سجل اهتمامك', desc: 'احصل على خصم 40% عند الإطلاق', icon: Clock, urgency: false }
-  ];
+    { id: 'wait', label: 'سجل اهتمامك', desc: autoCoupon ? `احصل على خصم ${autoCoupon.discount}% عند الإطلاق` : 'احصل على خصم حصري عند الإطلاق', icon: Clock, urgency: false }
+  ], [autoCoupon]);
 
   const plans = [
     { id: 'individual', name: 'فردي', basePrice: 409, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
@@ -247,19 +267,6 @@ const Register: React.FC = () => {
     { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'توفير جيد' },
     { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة! 🔥' }
   ];
-
-
-  const preLaunchCouponExpiry = new Date('2026-03-01T23:59:59');
-  const isPreLaunchCouponValid = new Date() <= preLaunchCouponExpiry;
-  
-  const coupons: { [key: string]: { discount: number; expiry?: Date } } = { 
-    'PRELAUNCH40': { discount: 40, expiry: preLaunchCouponExpiry },
-    'ARWITHEN': { discount: 50 }, 
-    'EARLY50': { discount: 50 }, 
-    'WELCOME20': { discount: 20 }, 
-    'FRIEND15': { discount: 15 }, 
-    'START10': { discount: 10 } 
-  };
 
   const getOrderPricing = () => {
     const course = courseTypes.find(c => c.id === formData.courseType);
@@ -320,14 +327,35 @@ const Register: React.FC = () => {
 
   const calculatePrice = () => getOrderPricing().finalTotal;
 
-  const applyCoupon = () => {
+  const [couponError, setCouponError] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  
+  const applyCoupon = async () => {
     const code = formData.couponCode.toUpperCase().trim();
-    const coupon = coupons[code];
-    if (coupon) {
-      if (coupon.expiry && new Date() > coupon.expiry) {
-        return;
+    if (!code) return;
+    
+    setCouponLoading(true);
+    setCouponError('');
+    
+    try {
+      const res = await fetch(`/api/coupons/validate/${encodeURIComponent(code)}`);
+      const data = await res.json();
+      
+      if (data.valid && data.coupon) {
+        setFormData(prev => ({ 
+          ...prev, 
+          couponApplied: true, 
+          couponDiscount: data.coupon.discountValue,
+          couponCode: data.coupon.code
+        }));
+      } else {
+        setCouponError(data.message || 'كود الخصم غير صالح');
       }
-      setFormData(prev => ({ ...prev, couponApplied: true, couponDiscount: coupon.discount }));
+    } catch (error) {
+      console.error('Error validating coupon:', error);
+      setCouponError('حدث خطأ في التحقق من الكود');
+    } finally {
+      setCouponLoading(false);
     }
   };
 
@@ -729,7 +757,7 @@ const Register: React.FC = () => {
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
-      {isPreLaunchCouponValid && (
+      {isPreLaunchCouponValid && autoCoupon && (
         <motion.div 
           initial={{ scale: 0.95 }}
           animate={{ scale: 1 }}
@@ -742,21 +770,20 @@ const Register: React.FC = () => {
           <div className="relative z-10">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Sparkles className="w-5 h-5 animate-pulse" />
-              <span className="text-sm font-bold">عرض ما قبل الإطلاق 🚀</span>
+              <span className="text-sm font-bold">{autoCoupon.nameAr} 🚀</span>
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
-            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">PRELAUNCH40</div>
+            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">{autoCoupon.code}</div>
             <div className="inline-block bg-white text-primary-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
-              خصم 40% على جميع الدورات!
-            </div>
-            <div className="text-xs opacity-90 mb-3">
-              ⏰ ينتهي العرض: 1 مارس 2026
+              خصم {autoCoupon.discount}% على جميع الدورات!
             </div>
             <button
               onClick={() => {
-                setFormData(prev => ({ ...prev, couponCode: 'PRELAUNCH40', couponApplied: true, couponDiscount: 40 }));
-                setCouponCopied(true);
-                setTimeout(() => setCouponCopied(false), 2000);
+                if (autoCoupon) {
+                  setFormData(prev => ({ ...prev, couponCode: autoCoupon.code, couponApplied: true, couponDiscount: autoCoupon.discount }));
+                  setCouponCopied(true);
+                  setTimeout(() => setCouponCopied(false), 2000);
+                }
               }}
               className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all border border-white/30"
             >
@@ -778,7 +805,7 @@ const Register: React.FC = () => {
       <div className="space-y-3 mb-5">
         {[
           { icon: Crown, text: 'عضوية مميزة لمدة سنة كاملة' },
-          { icon: Percent, text: 'خصومات حصرية تصل إلى 40% على الباقات' },
+          { icon: Percent, text: autoCoupon ? `خصومات حصرية تصل إلى ${autoCoupon.discount}% على الباقات` : 'خصومات حصرية على الباقات' },
           { icon: Star, text: 'أولوية الحجز مع أفضل المدربين' },
           { icon: MessageCircle, text: 'جلسة تعارف مع المدرب' },
           { icon: Sparkles, text: 'شارة "رائد" المميزة على ملفك الشخصي' },
@@ -1353,7 +1380,7 @@ const Register: React.FC = () => {
                             مزاياك الحصرية
                           </h4>
                           <div className="grid grid-cols-2 gap-3">
-                            {['خصم 40% عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم حصرية', 'الوصول المبكر للميزات'].map((item, i) => (
+                            {[autoCoupon ? `خصم ${autoCoupon.discount}% عند الإطلاق` : 'خصم حصري عند الإطلاق', 'أولوية اختيار المدرب', 'عضوية بريميوم حصرية', 'الوصول المبكر للميزات'].map((item, i) => (
                               <div key={i} className="flex items-center gap-2 bg-white sketch-border-sm p-3">
                                 <CheckCircle className="w-5 h-5 text-success-500" />
                                 <span className="text-sm text-sketch-ink">{item}</span>
