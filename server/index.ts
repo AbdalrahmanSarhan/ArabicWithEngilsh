@@ -37,11 +37,16 @@ async function startServer() {
   registerAdminAuthRoutes(app);
   app.use('/api/emails', emailRoutes);
 
+  // Health check endpoint
+  app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+  });
+
   // Serve static files in production
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.get("*", (_req, res) => {
+    app.get("/{*path}", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
