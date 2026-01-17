@@ -79,7 +79,11 @@ export function registerAdminAuthRoutes(app: Express): void {
           return res.status(500).json({ message: "حدث خطأ في إنشاء الجلسة" });
         }
 
-        await db.update(adminUsers).set({ lastLoginAt: new Date() }).where(eq(adminUsers.id, user.id));
+        try {
+          await db.update(adminUsers).set({ lastLoginAt: new Date() }).where(eq(adminUsers.id, user.id));
+        } catch (updateErr) {
+          console.error("Update last login error:", updateErr);
+        }
 
         res.json({
           user: {
