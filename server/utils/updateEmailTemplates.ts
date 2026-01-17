@@ -438,21 +438,53 @@ https://wa.me/96277958770
   }
 };
 
+const newTemplatesData: Record<string, { name: string; subject: string; variables: string[] }> = {
+  welcome: { name: "رسالة ترحيب - تقييم المستوى", subject: "مرحباً {{name}} - شكراً لتسجيلك في عربي مع إنجليزي", variables: ["name", "email", "assessmentLink"] },
+  payment: { name: "تأكيد الدفع", subject: "تم استلام دفعتك بنجاح - {{name}}", variables: ["name", "email", "meetingLink"] },
+  reminder: { name: "تذكير بموعد الجلسة", subject: "تذكير: موعد جلستك غداً - {{name}}", variables: ["name", "email", "meetingLink"] },
+  assessment: { name: "دعوة لتقييم المستوى", subject: "دعوة لتقييم مستواك في اللغة الإنجليزية - {{name}}", variables: ["name", "email", "assessmentLink"] },
+  general: { name: "إعلان عام عن الدورات", subject: "🎓 اكتشف دوراتنا المميزة في تعلم اللغة الإنجليزية", variables: ["name", "email"] },
+  discount: { name: "خصم خاص لك", subject: "🎁 خصم خاص {{discount}}% - لفترة محدودة!", variables: ["name", "email", "discount", "expiryDate"] },
+  register: { name: "سجّل الآن", subject: "📚 سجّل الآن في دوراتنا المميزة - {{name}}", variables: ["name", "email", "courseName"] },
+  coupon: { name: "كوبون هدية لك", subject: "🎉 كوبون خصم خاص لك: {{couponCode}}", variables: ["name", "email", "couponCode", "discount", "expiryDate"] },
+  urgency: { name: "مقاعد محدودة متبقية", subject: "⚡ تنبيه: {{seatsLeft}} مقاعد متبقية فقط!", variables: ["name", "email", "seatsLeft", "courseName"] },
+  offer: { name: "عرض لفترة محدودة", subject: "⏰ عرض حصري ينتهي قريباً - {{name}}", variables: ["name", "email", "offerDetails", "expiryDate"] },
+  graduation: { name: "تهنئة بالتخرج", subject: "🎓 مبروك {{name}}! أتممت الدورة بنجاح", variables: ["name", "email", "courseName", "certificateLink"] },
+};
+
 export async function updateEmailTemplatesDesign() {
   console.log("Updating email templates with brand design...");
   
   for (const [category, design] of Object.entries(templateDesigns)) {
     try {
-      await db
-        .update(emailTemplates)
-        .set({
-          bodyHtml: design.bodyHtml,
-          bodyText: design.bodyText,
-          updatedAt: new Date()
-        })
-        .where(eq(emailTemplates.category, category));
+      const existing = await db.select().from(emailTemplates).where(eq(emailTemplates.category, category));
       
-      console.log(`Updated ${category} template(s)`);
+      if (existing.length > 0) {
+        await db
+          .update(emailTemplates)
+          .set({
+            bodyHtml: design.bodyHtml,
+            bodyText: design.bodyText,
+            updatedAt: new Date()
+          })
+          .where(eq(emailTemplates.category, category));
+        console.log(`Updated ${category} template(s)`);
+      } else {
+        const templateInfo = newTemplatesData[category];
+        if (templateInfo) {
+          await db.insert(emailTemplates).values({
+            name: templateInfo.name,
+            subject: templateInfo.subject,
+            bodyHtml: design.bodyHtml,
+            bodyText: design.bodyText,
+            category: category,
+            variables: templateInfo.variables,
+            isActive: true,
+            isDefault: category === 'welcome',
+          });
+          console.log(`Created ${category} template`);
+        }
+      }
     } catch (error) {
       console.error(`Error updating ${category} template:`, error);
     }
