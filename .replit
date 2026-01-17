@@ -4,10 +4,10 @@ modules = ["nodejs-20", "python-3.11", "postgresql-16"]
 channel = "stable-25_05"
 
 [deployment]
-run = ["npm", "run", "start"]
-deploymentTarget = "autoscale"
+deploymentTarget = "vm"
 build = ["npm", "run", "build"]
 publicDir = "dist"
+run = ["npm", "run", "start"]
 
 [agent]
 expertMode = true
