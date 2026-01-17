@@ -20,60 +20,58 @@ const PORT = isProduction ? parseInt(process.env.PORT || "5000", 10) : 3001;
 app.use(cors());
 app.use(express.json());
 
-async function startServer() {
-  // Setup authentication (must be before other routes)
-  await setupAuth(app);
-  registerAuthRoutes(app);
+app.get("/health", (_req, res) => {
+  res.status(200).send("ok");
+});
 
-  // API routes
-  registerRegistrationRoutes(app);
-  registerCourseRoutes(app);
-  registerCouponRoutes(app);
-  registerPaymentRoutes(app);
-  registerAdminRoutes(app);
-  registerUserRoutes(app);
-  registerUploadRoutes(app);
-  registerPaymentSettingsRoutes(app);
-  registerAdminAuthRoutes(app);
-  app.use('/api/emails', emailRoutes);
-
-  // Health check endpoints (must be before static files)
-  app.get("/health", (_req, res) => {
-    res.status(200).send("ok");
-  });
-  
-  // Root health check for deployment - responds immediately
-  app.get("/", (_req, res, next) => {
-    // Check if this is a health check request (no Accept: text/html header)
-    const acceptHeader = _req.headers.accept || "";
-    if (!acceptHeader.includes("text/html") || _req.headers["user-agent"]?.includes("HealthCheck")) {
-      return res.status(200).send("ok");
-    }
-    // For browser requests in production, serve index.html
-    if (isProduction) {
-      const distPath = path.resolve(process.cwd(), "dist");
-      return res.sendFile(path.join(distPath, "index.html"));
-    }
-    next();
-  });
-
-  // Serve static files in production
+app.get("/", (_req, res, next) => {
+  const acceptHeader = _req.headers.accept || "";
+  if (!acceptHeader.includes("text/html") || _req.headers["user-agent"]?.includes("HealthCheck")) {
+    return res.status(200).send("ok");
+  }
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    
-    // Serve index.html for all non-API routes (SPA support)
-    app.use((req, res, next) => {
-      if (req.path.startsWith('/api')) {
-        return next();
-      }
-      res.sendFile(path.join(distPath, "index.html"));
-    });
+    return res.sendFile(path.join(distPath, "index.html"));
   }
+  next();
+});
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on port ${PORT}`);
+  initializeApp();
+});
+
+async function initializeApp() {
+  try {
+    await setupAuth(app);
+    registerAuthRoutes(app);
+
+    registerRegistrationRoutes(app);
+    registerCourseRoutes(app);
+    registerCouponRoutes(app);
+    registerPaymentRoutes(app);
+    registerAdminRoutes(app);
+    registerUserRoutes(app);
+    registerUploadRoutes(app);
+    registerPaymentSettingsRoutes(app);
+    registerAdminAuthRoutes(app);
+    app.use('/api/emails', emailRoutes);
+
+    if (isProduction) {
+      const distPath = path.resolve(process.cwd(), "dist");
+      app.use(express.static(distPath));
+      
+      app.use((req, res, next) => {
+        if (req.path.startsWith('/api')) {
+          return next();
+        }
+        res.sendFile(path.join(distPath, "index.html"));
+      });
+    }
+
+    console.log("Server fully initialized");
+  } catch (error) {
+    console.error("Failed to initialize app:", error);
+    process.exit(1);
+  }
 }
-
-startServer().catch(console.error);
