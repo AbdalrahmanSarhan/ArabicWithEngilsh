@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import fs from "fs";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
@@ -31,7 +32,10 @@ app.get("/", (_req, res) => {
   }
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
-    return res.sendFile(path.join(distPath, "index.html"));
+    const indexPath = path.join(distPath, "index.html");
+    if (fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
+    }
   }
   res.status(200).send("ok");
 });
@@ -49,27 +53,34 @@ app.use('/api/emails', emailRoutes);
 
 if (isProduction) {
   const distPath = path.resolve(process.cwd(), "dist");
-  app.use(express.static(distPath));
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+  }
   
   app.use((req, res, next) => {
     if (req.path.startsWith('/api')) {
       return next();
     }
-    res.sendFile(path.join(distPath, "index.html"));
+    const indexPath = path.join(distPath, "index.html");
+    if (fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
+    }
+    res.status(200).send("ok");
   });
 }
 
-const server = app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server listening on port ${PORT}`);
-  initializeAuth().catch((error) => {
-    console.error("Failed to initialize auth:", error);
-    server.close(() => process.exit(1));
-  });
+  initializeAuth();
 });
 
 async function initializeAuth() {
-  console.log("Initializing auth...");
-  await setupAuth(app);
-  registerAuthRoutes(app);
-  console.log("Server fully initialized");
+  try {
+    console.log("Initializing auth...");
+    await setupAuth(app);
+    registerAuthRoutes(app);
+    console.log("Auth initialized successfully");
+  } catch (error) {
+    console.error("Failed to initialize auth:", error);
+  }
 }
