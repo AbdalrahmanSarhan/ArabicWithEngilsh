@@ -213,6 +213,228 @@ https://wa.me/96277958770
 للاستفسارات: واتساب +962 779 58 770
 
 عربي مع English - ArabicWithEnglish.com`
+  },
+  discount: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('🎁 خصم خاص لك!', '#e74c3c 0%, #c0392b 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 🎁</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      لدينا عرض خاص جداً لك! استمتع بخصم حصري على دوراتنا المميزة.
+    </p>
+    <div style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); padding: 30px; border-radius: 15px; border: 3px solid #e74c3c; box-shadow: 4px 4px 0 rgba(231, 76, 60, 0.2); margin: 25px 0; text-align: center;">
+      <p style="color: #991b1b; font-size: 18px; margin: 0 0 10px 0;">خصم حصري</p>
+      <p style="color: #e74c3c; font-size: 48px; font-weight: 800; margin: 0;">{{discount}}%</p>
+      <p style="color: #991b1b; font-size: 14px; margin: 10px 0 0 0;">ينتهي في: {{expiryDate}}</p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">🛒 احصل على الخصم الآن</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+🎁 خصم خاص لك!
+
+لدينا عرض خاص جداً لك! استمتع بخصم {{discount}}% على دوراتنا المميزة.
+
+⏰ ينتهي في: {{expiryDate}}
+
+🛒 احصل على الخصم الآن: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  register: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('📚 سجّل الآن!', '#3498db 0%, #2980b9 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 📚</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      لا تفوّت فرصة الانضمام لدوراتنا المميزة! سجّل الآن وابدأ رحلتك نحو إتقان اللغة الإنجليزية.
+    </p>
+    <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 25px; border-radius: 15px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.2); margin: 25px 0;">
+      <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 20px;">✨ لماذا تختارنا؟</h3>
+      <ul style="color: #4a5568; line-height: 2.2; margin: 0; padding-right: 20px;">
+        <li>مدربون محترفون ومعتمدون</li>
+        <li>منهج عملي وتفاعلي</li>
+        <li>مجموعات صغيرة لتعلم أفضل</li>
+        <li>شهادة معتمدة عند الإتمام</li>
+      </ul>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">📝 سجّل الآن</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+📚 سجّل الآن في دوراتنا المميزة!
+
+لا تفوّت فرصة الانضمام لدوراتنا المميزة!
+
+✨ لماذا تختارنا؟
+- مدربون محترفون ومعتمدون
+- منهج عملي وتفاعلي
+- مجموعات صغيرة لتعلم أفضل
+- شهادة معتمدة عند الإتمام
+
+📝 سجّل الآن: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  coupon: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('🎉 كوبون هدية لك!', '#10b981 0%, #059669 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 🎉</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      لديك كوبون خصم خاص! استخدمه الآن واحصل على خصم مميز على أي دورة.
+    </p>
+    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 30px; border-radius: 15px; border: 3px dashed #10b981; margin: 25px 0; text-align: center;">
+      <p style="color: #065f46; font-size: 16px; margin: 0 0 15px 0;">كوبون الخصم الخاص بك:</p>
+      <div style="background: white; display: inline-block; padding: 15px 40px; border-radius: 10px; border: 3px solid #10b981;">
+        <p style="color: #10b981; font-size: 32px; font-weight: 800; margin: 0; letter-spacing: 3px;">{{couponCode}}</p>
+      </div>
+      <p style="color: #065f46; font-size: 20px; font-weight: 700; margin: 15px 0 5px 0;">خصم {{discount}}%</p>
+      <p style="color: #047857; font-size: 14px; margin: 0;">صالح حتى: {{expiryDate}}</p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">🎁 استخدم الكوبون الآن</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+🎉 كوبون هدية لك!
+
+كوبون الخصم الخاص بك: {{couponCode}}
+خصم: {{discount}}%
+صالح حتى: {{expiryDate}}
+
+🎁 استخدم الكوبون الآن: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  urgency: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('⚡ مقاعد محدودة متبقية!', '#f59e0b 0%, #d97706 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} ⚡</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      تنبيه مهم! الأماكن تنفد بسرعة في دورة <strong style="color: #d97706;">{{courseName}}</strong>. لا تفوّت فرصتك!
+    </p>
+    <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); padding: 30px; border-radius: 15px; border: 3px solid #f59e0b; box-shadow: 4px 4px 0 rgba(245, 158, 11, 0.2); margin: 25px 0; text-align: center;">
+      <p style="color: #92400e; font-size: 18px; margin: 0 0 10px 0;">المقاعد المتبقية:</p>
+      <p style="color: #f59e0b; font-size: 64px; font-weight: 800; margin: 0;">{{seatsLeft}}</p>
+      <p style="color: #92400e; font-size: 16px; margin: 10px 0 0 0;">مقاعد فقط!</p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">🚀 احجز مقعدك الآن</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+⚡ تنبيه مهم! مقاعد محدودة متبقية!
+
+الأماكن تنفد بسرعة في دورة {{courseName}}.
+
+المقاعد المتبقية: {{seatsLeft}} مقاعد فقط!
+
+🚀 احجز مقعدك الآن: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  offer: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('⏰ عرض لفترة محدودة!', '#8b5cf6 0%, #7c3aed 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} ⏰</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      عرض حصري لفترة محدودة! لا تفوّت هذه الفرصة الذهبية.
+    </p>
+    <div style="background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); padding: 25px; border-radius: 15px; border: 3px solid #8b5cf6; box-shadow: 4px 4px 0 rgba(139, 92, 246, 0.2); margin: 25px 0;">
+      <h3 style="color: #5b21b6; margin: 0 0 15px 0; font-size: 20px; text-align: center;">🌟 تفاصيل العرض</h3>
+      <p style="color: #4a5568; line-height: 1.8; text-align: center; font-size: 16px; margin: 0;">{{offerDetails}}</p>
+    </div>
+    <div style="background: #fef3c7; padding: 15px; border-radius: 10px; border: 2px solid #f59e0b; margin: 20px 0; text-align: center;">
+      <p style="color: #92400e; margin: 0; font-size: 16px;">⏰ العرض ينتهي في: <strong>{{expiryDate}}</strong></p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">🎯 احصل على العرض</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+⏰ عرض لفترة محدودة!
+
+🌟 تفاصيل العرض:
+{{offerDetails}}
+
+⏰ العرض ينتهي في: {{expiryDate}}
+
+🎯 احصل على العرض: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  graduation: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('🎓 مبروك التخرج!', '#10b981 0%, #059669 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مبروك {{name}}! 🎓</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      تهانينا! لقد أتممت دورة <strong style="color: #10b981;">{{courseName}}</strong> بنجاح. نحن فخورون بإنجازك!
+    </p>
+    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 30px; border-radius: 15px; border: 3px solid #10b981; box-shadow: 4px 4px 0 rgba(16, 185, 129, 0.2); margin: 25px 0; text-align: center;">
+      <p style="color: #065f46; font-size: 48px; margin: 0 0 15px 0;">🏆</p>
+      <p style="color: #065f46; font-size: 22px; font-weight: 700; margin: 0;">شهادة إتمام الدورة</p>
+      <p style="color: #047857; font-size: 16px; margin: 10px 0 0 0;">{{courseName}}</p>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="{{certificateLink}}" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">📜 تحميل الشهادة</a>
+    </div>
+    <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin: 25px 0; text-align: center;">
+      <p style="color: #64748b; margin: 0 0 10px 0; font-size: 15px;">استمر في رحلة التعلم! اكتشف دوراتنا الأخرى:</p>
+      <a href="https://arabicwithenglish.com" style="color: #3498db; text-decoration: none; font-weight: 600;">تصفح الدورات</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مبروك {{name}}! 🎓
+
+تهانينا! لقد أتممت دورة {{courseName}} بنجاح.
+
+🏆 شهادة إتمام الدورة جاهزة!
+
+📜 تحميل الشهادة: {{certificateLink}}
+
+استمر في رحلة التعلم! تصفح دوراتنا الأخرى: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
   }
 };
 
