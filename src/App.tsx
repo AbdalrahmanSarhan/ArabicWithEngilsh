@@ -31,6 +31,7 @@ import { AdminProvider } from './pages/admin/AdminContext';
 import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -127,7 +128,16 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   
   const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname);
-  const isAdminPage = location.pathname.startsWith('/admin');
+  const isAdminLoginPage = location.pathname === '/admin/login';
+  const isAdminPage = location.pathname.startsWith('/admin') && !isAdminLoginPage;
+
+  if (isAdminLoginPage) {
+    return (
+      <div dir={dir} className="font-tajawal">
+        <AdminLoginPage />
+      </div>
+    );
+  }
 
   if (isAdminPage) {
     return (

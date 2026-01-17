@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useLocation, Outlet } from 'react-router-dom';
+import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
   PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail
@@ -8,7 +8,6 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
 import { useAdmin } from './AdminContext';
-import AdminLogin from './AdminLogin';
 
 interface AdminPermissions {
   dashboard: boolean;
@@ -35,6 +34,7 @@ interface AdminUser {
 const AdminLayout: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const { notifications } = useAdmin();
   const [showNotifications, setShowNotifications] = useState(false);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
@@ -52,14 +52,24 @@ const AdminLayout: React.FC = () => {
           const text = await res.text();
           if (text) {
             const data = JSON.parse(text);
-            setAdminUser(data.user);
+            if (data.user) {
+              setAdminUser(data.user);
+            } else {
+              navigate('/admin/login', { replace: true });
+            }
+          } else {
+            navigate('/admin/login', { replace: true });
           }
         } catch (e) {
           console.error('Error parsing auth response:', e);
+          navigate('/admin/login', { replace: true });
         }
+      } else {
+        navigate('/admin/login', { replace: true });
       }
     } catch (error) {
       console.error('Auth check failed:', error);
+      navigate('/admin/login', { replace: true });
     } finally {
       setAuthLoading(false);
     }
@@ -69,6 +79,7 @@ const AdminLayout: React.FC = () => {
     try {
       await fetch('/api/admin/auth/logout', { method: 'POST', credentials: 'include' });
       setAdminUser(null);
+      navigate('/admin/login', { replace: true });
     } catch (error) {
       console.error('Logout failed:', error);
     }
@@ -109,7 +120,7 @@ const AdminLayout: React.FC = () => {
   }
 
   if (!adminUser) {
-    return <AdminLogin onLogin={setAdminUser} />;
+    return null;
   }
 
   return (
