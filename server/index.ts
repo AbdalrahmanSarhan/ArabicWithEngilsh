@@ -14,7 +14,8 @@ import emailRoutes from "./routes/emails";
 import path from "path";
 
 const app = express();
-const PORT = parseInt(process.env.PORT || "3001", 10);
+const isProduction = process.env.NODE_ENV === "production";
+const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
 app.use(cors());
 app.use(express.json());
@@ -37,10 +38,11 @@ async function startServer() {
   app.use('/api/emails', emailRoutes);
 
   // Serve static files in production
-  if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname, "../dist")));
+  if (isProduction) {
+    const distPath = path.resolve(process.cwd(), "dist");
+    app.use(express.static(distPath));
     app.get("*", (_req, res) => {
-      res.sendFile(path.join(__dirname, "../dist/index.html"));
+      res.sendFile(path.join(distPath, "index.html"));
     });
   }
 
