@@ -28,12 +28,20 @@ app.get("/health", (_req, res) => {
 
 app.get("/", (_req, res, next) => {
   const acceptHeader = _req.headers.accept || "";
-  if (!acceptHeader.includes("text/html") || _req.headers["user-agent"]?.includes("HealthCheck")) {
+  const userAgent = _req.headers["user-agent"] || "";
+  const isHealthCheck = userAgent.includes("HealthCheck") || 
+                        userAgent.includes("GoogleHC") ||
+                        userAgent.includes("kube-probe") ||
+                        !acceptHeader.includes("text/html");
+  
+  if (isHealthCheck) {
     return res.status(200).send("ok");
   }
+  
   if (!isReady) {
     return res.status(503).send("Server starting...");
   }
+  
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
     return res.sendFile(path.join(distPath, "index.html"));
@@ -77,19 +85,18 @@ if (isProduction) {
   });
 }
 
-app.listen(PORT, "0.0.0.0", () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server listening on port ${PORT}`);
-  initializeAuth();
+  initializeAuth().catch((error) => {
+    console.error("Failed to initialize auth:", error);
+    server.close(() => process.exit(1));
+  });
 });
 
 async function initializeAuth() {
-  try {
-    await setupAuth(app);
-    registerAuthRoutes(app);
-    isReady = true;
-    console.log("Server fully initialized");
-  } catch (error) {
-    console.error("Failed to initialize auth:", error);
-    process.exit(1);
-  }
+  console.log("Initializing auth in background...");
+  await setupAuth(app);
+  registerAuthRoutes(app);
+  isReady = true;
+  console.log("Server fully initialized");
 }
