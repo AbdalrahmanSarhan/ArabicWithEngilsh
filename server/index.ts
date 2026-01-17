@@ -37,9 +37,24 @@ async function startServer() {
   registerAdminAuthRoutes(app);
   app.use('/api/emails', emailRoutes);
 
-  // Health check endpoint
+  // Health check endpoints (must be before static files)
   app.get("/health", (_req, res) => {
-    res.status(200).json({ status: "ok" });
+    res.status(200).send("ok");
+  });
+  
+  // Root health check for deployment - responds immediately
+  app.get("/", (_req, res, next) => {
+    // Check if this is a health check request (no Accept: text/html header)
+    const acceptHeader = _req.headers.accept || "";
+    if (!acceptHeader.includes("text/html") || _req.headers["user-agent"]?.includes("HealthCheck")) {
+      return res.status(200).send("ok");
+    }
+    // For browser requests in production, serve index.html
+    if (isProduction) {
+      const distPath = path.resolve(process.cwd(), "dist");
+      return res.sendFile(path.join(distPath, "index.html"));
+    }
+    next();
   });
 
   // Serve static files in production
