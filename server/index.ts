@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import fs from "fs";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
@@ -15,72 +14,39 @@ import emailRoutes from "./routes/emails";
 import path from "path";
 
 const app = express();
-const isProduction = process.env.NODE_ENV === "production";
-const PORT = isProduction ? parseInt(process.env.PORT || "5000", 10) : 3001;
+const PORT = parseInt(process.env.PORT || "3001", 10);
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  res.status(200).send("ok");
-});
+async function startServer() {
+  // Setup authentication (must be before other routes)
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
-app.get("/", (_req, res) => {
-  const acceptHeader = _req.headers.accept || "";
-  if (!acceptHeader.includes("text/html")) {
-    return res.status(200).send("ok");
-  }
-  if (isProduction) {
-    const distPath = path.resolve(process.cwd(), "dist");
-    const indexPath = path.join(distPath, "index.html");
-    if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
-    }
-  }
-  res.status(200).send("ok");
-});
+  // API routes
+  registerRegistrationRoutes(app);
+  registerCourseRoutes(app);
+  registerCouponRoutes(app);
+  registerPaymentRoutes(app);
+  registerAdminRoutes(app);
+  registerUserRoutes(app);
+  registerUploadRoutes(app);
+  registerPaymentSettingsRoutes(app);
+  registerAdminAuthRoutes(app);
+  app.use('/api/emails', emailRoutes);
 
-registerRegistrationRoutes(app);
-registerCourseRoutes(app);
-registerCouponRoutes(app);
-registerPaymentRoutes(app);
-registerAdminRoutes(app);
-registerUserRoutes(app);
-registerUploadRoutes(app);
-registerPaymentSettingsRoutes(app);
-registerAdminAuthRoutes(app);
-app.use('/api/emails', emailRoutes);
-
-if (isProduction) {
-  const distPath = path.resolve(process.cwd(), "dist");
-  if (fs.existsSync(distPath)) {
-    app.use(express.static(distPath));
+  // Serve static files in production
+  if (process.env.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname, "../dist")));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(__dirname, "../dist/index.html"));
+    });
   }
-  
-  app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) {
-      return next();
-    }
-    const indexPath = path.join(distPath, "index.html");
-    if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
-    }
-    res.status(200).send("ok");
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
   });
 }
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server listening on port ${PORT}`);
-  initializeAuth();
-});
-
-async function initializeAuth() {
-  try {
-    console.log("Initializing auth...");
-    await setupAuth(app);
-    registerAuthRoutes(app);
-    console.log("Auth initialized successfully");
-  } catch (error) {
-    console.error("Failed to initialize auth:", error);
-  }
-}
+startServer().catch(console.error);
