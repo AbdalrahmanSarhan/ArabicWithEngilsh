@@ -43,6 +43,20 @@ export function requirePermission(permission: keyof AdminPermissions) {
 }
 
 export function registerAdminAuthRoutes(app: Express): void {
+  // Debug endpoint to check admin users
+  app.get("/api/admin/auth/debug-users", async (_req, res) => {
+    try {
+      const users = await db.select({
+        email: adminUsers.email,
+        isActive: adminUsers.isActive,
+        role: adminUsers.role
+      }).from(adminUsers);
+      res.json({ count: users.length, users });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.post("/api/admin/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
