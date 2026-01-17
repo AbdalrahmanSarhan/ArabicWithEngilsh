@@ -17,8 +17,6 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = isProduction ? parseInt(process.env.PORT || "5000", 10) : 3001;
 
-let isReady = false;
-
 app.use(cors());
 app.use(express.json());
 
@@ -26,37 +24,16 @@ app.get("/health", (_req, res) => {
   res.status(200).send("ok");
 });
 
-app.get("/", (_req, res, next) => {
+app.get("/", (_req, res) => {
   const acceptHeader = _req.headers.accept || "";
-  const userAgent = _req.headers["user-agent"] || "";
-  const isHealthCheck = userAgent.includes("HealthCheck") || 
-                        userAgent.includes("GoogleHC") ||
-                        userAgent.includes("kube-probe") ||
-                        !acceptHeader.includes("text/html");
-  
-  if (isHealthCheck) {
+  if (!acceptHeader.includes("text/html")) {
     return res.status(200).send("ok");
   }
-  
-  if (!isReady) {
-    return res.status(503).send("Server starting...");
-  }
-  
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
     return res.sendFile(path.join(distPath, "index.html"));
   }
-  next();
-});
-
-app.use((req, res, next) => {
-  if (req.path === "/health" || req.path === "/") {
-    return next();
-  }
-  if (!isReady) {
-    return res.status(503).json({ error: "Server initializing", message: "Please wait..." });
-  }
-  next();
+  res.status(200).send("ok");
 });
 
 registerRegistrationRoutes(app);
@@ -78,9 +55,6 @@ if (isProduction) {
     if (req.path.startsWith('/api')) {
       return next();
     }
-    if (!isReady) {
-      return res.status(503).send("Server starting...");
-    }
     res.sendFile(path.join(distPath, "index.html"));
   });
 }
@@ -94,9 +68,8 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 });
 
 async function initializeAuth() {
-  console.log("Initializing auth in background...");
+  console.log("Initializing auth...");
   await setupAuth(app);
   registerAuthRoutes(app);
-  isReady = true;
   console.log("Server fully initialized");
 }
