@@ -46,12 +46,14 @@ export function registerAdminAuthRoutes(app: Express): void {
   app.post("/api/admin/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
+      console.log("Login attempt for:", email);
       
       if (!email || !password) {
         return res.status(400).json({ message: "البريد الإلكتروني وكلمة المرور مطلوبان" });
       }
 
       const [user] = await db.select().from(adminUsers).where(eq(adminUsers.email, email.toLowerCase().trim()));
+      console.log("User found:", user ? "Yes" : "No");
       
       if (!user) {
         return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
@@ -62,6 +64,7 @@ export function registerAdminAuthRoutes(app: Express): void {
       }
 
       const isValidPassword = await bcrypt.compare(password, user.passwordHash);
+      console.log("Password valid:", isValidPassword);
       if (!isValidPassword) {
         return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
       }
