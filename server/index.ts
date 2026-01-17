@@ -14,6 +14,7 @@ import emailRoutes from "./routes/emails";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
+import { seedAllData } from "./utils/seedData";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,8 +27,9 @@ app.use(cors());
 app.use(express.json());
 
 async function startServer() {
-  // Seed default admin user if none exists
+  // Seed default admin user and data if none exists
   await seedDefaultAdmin();
+  await seedAllData();
 
   // Setup authentication (must be before other routes)
   await setupAuth(app);
