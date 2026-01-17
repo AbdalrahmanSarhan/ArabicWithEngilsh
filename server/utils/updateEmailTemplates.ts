@@ -1,0 +1,240 @@
+import { db } from "../db";
+import { emailTemplates } from "@shared/schema";
+import { eq } from "drizzle-orm";
+
+const brandHeader = (title: string, bgColor: string) => `
+  <div style="background: linear-gradient(135deg, ${bgColor}); padding: 40px 30px; border-radius: 20px 20px 0 0; text-align: center; border: 3px solid #2c3e50; border-bottom: none;">
+    <div style="background: #fdfbf7; display: inline-block; padding: 15px 30px; border-radius: 15px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3); margin-bottom: 15px;">
+      <span style="font-size: 32px; font-weight: 800; color: #3498db;">عربي</span>
+      <span style="font-size: 32px; font-weight: 800; color: #2c3e50;"> مع </span>
+      <span style="font-size: 32px; font-weight: 800; color: #e74c3c;">English</span>
+    </div>
+    <p style="color: #ffffff; margin: 15px 0 0 0; font-size: 18px; opacity: 0.95;">${title}</p>
+  </div>`;
+
+const brandFooter = `
+  <div style="background: #2c3e50; padding: 25px; border-radius: 0 0 20px 20px; text-align: center; border: 3px solid #2c3e50;">
+    <div style="margin-bottom: 15px;">
+      <a href="https://www.facebook.com/arabicwithenglish" style="color: #ffffff; text-decoration: none; margin: 0 10px;">Facebook</a>
+      <a href="https://www.instagram.com/arabicwithenglish" style="color: #ffffff; text-decoration: none; margin: 0 10px;">Instagram</a>
+      <a href="https://www.youtube.com/@arabicwithenglish" style="color: #ffffff; text-decoration: none; margin: 0 10px;">YouTube</a>
+    </div>
+    <p style="color: #94a3b8; margin: 0; font-size: 14px;">عربي مع English - ArabicWithEnglish.com</p>
+    <p style="color: #64748b; margin: 10px 0 0 0; font-size: 12px;">© 2026 جميع الحقوق محفوظة</p>
+  </div>`;
+
+const templateDesigns: Record<string, { bodyHtml: string; bodyText: string }> = {
+  welcome: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('طريقك لإتقان اللغة الإنجليزية', '#3498db 0%, #2980b9 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 👋</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      شكراً لتسجيلك معنا! نحن سعداء جداً بانضمامك لعائلة <strong style="color: #3498db;">عربي مع English</strong>. رحلتك نحو إتقان اللغة الإنجليزية تبدأ الآن!
+    </p>
+    <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 25px; border-radius: 15px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.2); margin: 25px 0;">
+      <h3 style="color: #2c3e50; margin: 0 0 15px 0; font-size: 20px;">📚 الخطوة التالية: تقييم المستوى</h3>
+      <p style="color: #4a5568; margin: 0 0 20px 0; line-height: 1.8;">لحجز موعد مع المدربة لتقييم مستواك وتحديد الدورة المناسبة لك:</p>
+      <a href="{{assessmentLink}}" style="display: inline-block; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 14px 35px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; border: 2px solid #2c3e50; box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.3);">🗓️ احجز موعدك الآن</a>
+    </div>
+    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 25px; border-radius: 15px; border: 3px solid #10b981; box-shadow: 4px 4px 0 rgba(16, 185, 129, 0.2); margin: 25px 0;">
+      <h3 style="color: #065f46; margin: 0 0 12px 0; font-size: 18px;">💬 للاستفسارات الفورية</h3>
+      <p style="color: #047857; margin: 0 0 15px 0;">تواصل معنا مباشرة عبر الواتساب:</p>
+      <a href="https://wa.me/96277958770" style="display: inline-block; background: #25D366; color: white; padding: 12px 25px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 18px; border: 2px solid #128C7E;">📱 +962 779 58 770</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 30px 0 0 0; font-size: 15px;">نحن هنا لدعمك في كل خطوة! 🌟</p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+شكراً لتسجيلك معنا! نحن سعداء جداً بانضمامك لعائلة عربي مع English.
+
+📚 الخطوة التالية: تقييم المستوى
+لحجز موعد مع المدربة لتقييم مستواك:
+{{assessmentLink}}
+
+💬 للاستفسارات الفورية
+تواصل معنا عبر الواتساب: +962 779 58 770
+https://wa.me/96277958770
+
+نحن هنا لدعمك في كل خطوة! 🌟
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  payment: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('✓ تم استلام الدفع بنجاح', '#10b981 0%, #059669 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 🎉</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      نشكرك على ثقتك بنا! تم استلام دفعتك بنجاح وأنت الآن عضو رسمي في عائلة <strong style="color: #3498db;">عربي مع English</strong>!
+    </p>
+    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 25px; border-radius: 15px; border: 3px solid #10b981; box-shadow: 4px 4px 0 rgba(16, 185, 129, 0.2); margin: 25px 0; text-align: center;">
+      <p style="color: #065f46; font-size: 22px; margin: 0; font-weight: 700;">🎊 أهلاً بك في العائلة!</p>
+    </div>
+    <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 25px; border-radius: 15px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.2); margin: 25px 0;">
+      <h3 style="color: #2c3e50; margin: 0 0 15px 0; font-size: 20px;">📅 الخطوة التالية</h3>
+      <p style="color: #4a5568; margin: 0 0 20px 0; line-height: 1.8;">احجز موعد جلستك الأولى الآن:</p>
+      <a href="{{meetingLink}}" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 14px 35px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; border: 2px solid #2c3e50; box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.3);">🗓️ احجز جلستك الأولى</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 30px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+🎉 نشكرك على ثقتك بنا! تم استلام دفعتك بنجاح.
+
+أهلاً بك في عائلة عربي مع English!
+
+📅 الخطوة التالية: احجز جلستك الأولى
+{{meetingLink}}
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  reminder: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('⏰ تذكير بموعد الجلسة', '#f59e0b 0%, #d97706 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} ⏰</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      نود تذكيرك بأن لديك جلسة تعليمية قادمة. نرجو الحضور في الموعد المحدد للاستفادة القصوى من الجلسة.
+    </p>
+    <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); padding: 25px; border-radius: 15px; border: 3px solid #f59e0b; box-shadow: 4px 4px 0 rgba(245, 158, 11, 0.2); margin: 25px 0; border-right: 6px solid #f59e0b;">
+      <h3 style="color: #92400e; margin: 0 0 15px 0; font-size: 20px;">📍 رابط الاجتماع</h3>
+      <p style="color: #78350f; margin: 0 0 20px 0; line-height: 1.8;">انضم للجلسة في الموعد المحدد:</p>
+      <a href="{{meetingLink}}" style="display: inline-block; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 14px 35px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; border: 2px solid #2c3e50; box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.3);">🎥 انضم للجلسة الآن</a>
+    </div>
+    <p style="color: #718096; margin: 25px 0 0 0; font-size: 15px; line-height: 1.8;">💡 في حال عدم تمكنك من الحضور، يرجى إبلاغنا مسبقاً عبر <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">الواتساب</a>.</p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+⏰ تذكير بموعد الجلسة
+
+لديك جلسة تعليمية قادمة. نرجو الحضور في الموعد المحدد.
+
+📍 رابط الاجتماع:
+{{meetingLink}}
+
+في حال عدم تمكنك من الحضور، يرجى إبلاغنا مسبقاً عبر الواتساب: +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  assessment: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('📊 تقييم المستوى', '#8b5cf6 0%, #7c3aed 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 📊</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      ندعوك لإجراء اختبار تقييم المستوى لتحديد الدورة المناسبة لك في <strong style="color: #3498db;">عربي مع English</strong>.
+    </p>
+    <div style="background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); padding: 25px; border-radius: 15px; border: 3px solid #8b5cf6; box-shadow: 4px 4px 0 rgba(139, 92, 246, 0.2); margin: 25px 0;">
+      <h3 style="color: #5b21b6; margin: 0 0 15px 0; font-size: 20px;">🎯 لماذا تقييم المستوى؟</h3>
+      <ul style="color: #4a5568; line-height: 2; margin: 0; padding-right: 20px;">
+        <li>تحديد نقاط القوة والضعف</li>
+        <li>اختيار الدورة المناسبة لمستواك</li>
+        <li>وضع خطة تعليمية مخصصة</li>
+      </ul>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="{{assessmentLink}}" style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">📝 ابدأ تقييم المستوى</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+📊 ندعوك لإجراء اختبار تقييم المستوى لتحديد الدورة المناسبة لك.
+
+🎯 لماذا تقييم المستوى؟
+- تحديد نقاط القوة والضعف
+- اختيار الدورة المناسبة لمستواك
+- وضع خطة تعليمية مخصصة
+
+📝 ابدأ تقييم المستوى:
+{{assessmentLink}}
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  },
+  general: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('🎓 دوراتنا المميزة', '#3498db 0%, #2980b9 100%')}
+  <div style="background: #ffffff; padding: 35px 30px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 26px; font-weight: 700;">مرحباً {{name}} 🎓</h2>
+    <p style="color: #4a5568; line-height: 1.9; font-size: 17px; margin-bottom: 25px;">
+      يسعدنا أن نقدم لك مجموعة متميزة من الدورات المصممة خصيصاً لمساعدتك على إتقان اللغة الإنجليزية.
+    </p>
+    <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 25px; border-radius: 15px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.2); margin: 25px 0;">
+      <h3 style="color: #2c3e50; margin: 0 0 20px 0; font-size: 20px;">📚 دوراتنا المتاحة:</h3>
+      <div style="margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; border-right: 4px solid #3498db;">
+        <strong style="color: #2c3e50;">🎯 التحضير لمقابلات العمل</strong>
+        <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">أتقن اللغة الإنجليزية في بيئة العمل</p>
+      </div>
+      <div style="margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; border-right: 4px solid #10b981;">
+        <strong style="color: #2c3e50;">📝 اللغة الإنجليزية للأعمال</strong>
+        <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">تواصل باحترافية</p>
+      </div>
+      <div style="margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; border-right: 4px solid #f59e0b;">
+        <strong style="color: #2c3e50;">🗣️ المحادثة اليومية</strong>
+        <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">تحدث بثقة وطلاقة</p>
+      </div>
+      <div style="padding: 12px; background: white; border-radius: 10px; border-right: 4px solid #8b5cf6;">
+        <strong style="color: #2c3e50;">📖 القواعد والأساسيات</strong>
+        <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">أسس قوية للغة صحيحة</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="https://arabicwithenglish.com" style="display: inline-block; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 16px 40px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 18px; border: 3px solid #2c3e50; box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);">🌐 تصفح الدورات الآن</a>
+    </div>
+    <p style="color: #718096; text-align: center; margin: 25px 0 0 0; font-size: 15px;">للاستفسارات: <a href="https://wa.me/96277958770" style="color: #3498db; text-decoration: none; font-weight: 600;">واتساب +962 779 58 770</a></p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+🎓 يسعدنا أن نقدم لك دوراتنا المميزة:
+
+📚 دوراتنا المتاحة:
+🎯 التحضير لمقابلات العمل - أتقن اللغة الإنجليزية في بيئة العمل
+📝 اللغة الإنجليزية للأعمال - تواصل باحترافية
+🗣️ المحادثة اليومية - تحدث بثقة وطلاقة
+📖 القواعد والأساسيات - أسس قوية للغة صحيحة
+
+🌐 تصفح الدورات: https://arabicwithenglish.com
+
+للاستفسارات: واتساب +962 779 58 770
+
+عربي مع English - ArabicWithEnglish.com`
+  }
+};
+
+export async function updateEmailTemplatesDesign() {
+  console.log("Updating email templates with brand design...");
+  
+  for (const [category, design] of Object.entries(templateDesigns)) {
+    try {
+      await db
+        .update(emailTemplates)
+        .set({
+          bodyHtml: design.bodyHtml,
+          bodyText: design.bodyText,
+          updatedAt: new Date()
+        })
+        .where(eq(emailTemplates.category, category));
+      
+      console.log(`Updated ${category} template(s)`);
+    } catch (error) {
+      console.error(`Error updating ${category} template:`, error);
+    }
+  }
+  
+  console.log("Email templates design update complete");
+}

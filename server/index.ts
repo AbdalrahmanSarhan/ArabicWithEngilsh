@@ -15,6 +15,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
 import { seedAllData } from "./utils/seedData";
+import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,6 +31,9 @@ async function startServer() {
   // Seed default admin user and data if none exists
   await seedDefaultAdmin();
   await seedAllData();
+  
+  // Update email templates with brand design
+  await updateEmailTemplatesDesign();
 
   // Setup authentication (must be before other routes)
   await setupAuth(app);
