@@ -48,8 +48,15 @@ const AdminLayout: React.FC = () => {
     try {
       const res = await fetch('/api/admin/auth/me', { credentials: 'include' });
       if (res.ok) {
-        const data = await res.json();
-        setAdminUser(data.user);
+        try {
+          const text = await res.text();
+          if (text) {
+            const data = JSON.parse(text);
+            setAdminUser(data.user);
+          }
+        } catch (e) {
+          console.error('Error parsing auth response:', e);
+        }
       }
     } catch (error) {
       console.error('Auth check failed:', error);

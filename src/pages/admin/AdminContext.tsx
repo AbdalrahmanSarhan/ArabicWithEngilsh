@@ -95,7 +95,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
       let regsData: any[] = [];
       if (regsRes.ok) {
-        regsData = await regsRes.json();
+        try {
+          const text = await regsRes.text();
+          regsData = text ? JSON.parse(text) : [];
+        } catch (e) {
+          console.error('Error parsing registrations:', e);
+          regsData = [];
+        }
         const mappedRegs: Registration[] = regsData.map((r: any, index: number) => ({
           id: index + 1,
           dbId: r.id,
@@ -119,7 +125,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
 
       if (couponsRes.ok) {
-        const couponsData = await couponsRes.json();
+        let couponsData: any[] = [];
+        try {
+          const text = await couponsRes.text();
+          couponsData = text ? JSON.parse(text) : [];
+        } catch (e) {
+          console.error('Error parsing coupons:', e);
+        }
         const mappedCoupons: Coupon[] = couponsData.map((c: any, index: number) => ({
           id: index + 1,
           code: c.code,
@@ -134,7 +146,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
 
       if (paymentsRes.ok) {
-        const paymentsData = await paymentsRes.json();
+        let paymentsData: any[] = [];
+        try {
+          const text = await paymentsRes.text();
+          paymentsData = text ? JSON.parse(text) : [];
+        } catch (e) {
+          console.error('Error parsing payments:', e);
+        }
         const regsMap = new Map(regsData.map((r: any) => [r.id, r.fullName]));
         
         const mappedPayments: Payment[] = paymentsData.map((p: any, index: number) => ({
@@ -155,7 +173,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
 
       if (coursesRes.ok) {
-        const coursesData = await coursesRes.json();
+        let coursesData: any[] = [];
+        try {
+          const text = await coursesRes.text();
+          coursesData = text ? JSON.parse(text) : [];
+        } catch (e) {
+          console.error('Error parsing courses:', e);
+        }
         const mappedCourses: Course[] = coursesData.map((c: any, index: number) => ({
           id: index + 1,
           dbId: c.id,
@@ -176,11 +200,18 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       }
 
       if (usersRes.ok) {
-        const usersData = await usersRes.json();
+        let usersData: any[] = [];
+        try {
+          const text = await usersRes.text();
+          usersData = text ? JSON.parse(text) : [];
+        } catch (e) {
+          console.error('Error parsing users:', e);
+        }
         const mappedUsers: User[] = usersData.map((u: any, index: number) => ({
           id: index + 1,
           name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'غير محدد',
           email: u.email || '',
+          phone: u.phone || '',
           role: 'student',
           status: 'active',
           joinDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : '',

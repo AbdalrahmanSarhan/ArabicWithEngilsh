@@ -9,7 +9,7 @@ const router = Router();
 
 router.get('/debug-resend', async (_req, res) => {
   try {
-    const { client, fromEmail } = await getResendClient();
+    const { fromEmail } = await getResendClient();
     res.json({ 
       success: true, 
       fromEmail,
