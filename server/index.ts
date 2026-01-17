@@ -46,7 +46,12 @@ async function startServer() {
   if (isProduction) {
     const distPath = path.resolve(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.use((_req, res) => {
+    
+    // Serve index.html for all non-API routes (SPA support)
+    app.use((req, res, next) => {
+      if (req.path.startsWith('/api')) {
+        return next();
+      }
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
