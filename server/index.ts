@@ -12,6 +12,10 @@ import { registerPaymentSettingsRoutes } from "./routes/paymentSettings";
 import { registerAdminAuthRoutes } from "./routes/adminAuth";
 import emailRoutes from "./routes/emails";
 import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
