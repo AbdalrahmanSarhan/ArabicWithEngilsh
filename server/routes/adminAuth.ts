@@ -43,31 +43,15 @@ export function requirePermission(permission: keyof AdminPermissions) {
 }
 
 export function registerAdminAuthRoutes(app: Express): void {
-  // Debug endpoint to check admin users
-  app.get("/api/admin/auth/debug-users", async (_req, res) => {
-    try {
-      const users = await db.select({
-        email: adminUsers.email,
-        isActive: adminUsers.isActive,
-        role: adminUsers.role
-      }).from(adminUsers);
-      res.json({ count: users.length, users });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-
   app.post("/api/admin/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
-      console.log("Login attempt for:", email);
       
       if (!email || !password) {
         return res.status(400).json({ message: "البريد الإلكتروني وكلمة المرور مطلوبان" });
       }
 
       const [user] = await db.select().from(adminUsers).where(eq(adminUsers.email, email.toLowerCase().trim()));
-      console.log("User found:", user ? "Yes" : "No");
       
       if (!user) {
         return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
@@ -78,7 +62,6 @@ export function registerAdminAuthRoutes(app: Express): void {
       }
 
       const isValidPassword = await bcrypt.compare(password, user.passwordHash);
-      console.log("Password valid:", isValidPassword);
       if (!isValidPassword) {
         return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
       }
@@ -89,16 +72,24 @@ export function registerAdminAuthRoutes(app: Express): void {
       req.session.adminRole = user.role;
       req.session.adminPermissions = permissions;
 
-      await db.update(adminUsers).set({ lastLoginAt: new Date() }).where(eq(adminUsers.id, user.id));
+      // Ensure session is saved before responding
+      req.session.save(async (err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ message: "حدث خطأ في إنشاء الجلسة" });
+        }
 
-      res.json({
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          permissions,
-        },
+        await db.update(adminUsers).set({ lastLoginAt: new Date() }).where(eq(adminUsers.id, user.id));
+
+        res.json({
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            permissions,
+          },
+        });
       });
     } catch (error) {
       console.error("Login error:", error);
