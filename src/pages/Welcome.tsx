@@ -7,7 +7,7 @@ import {
   GraduationCap, CheckCircle, Sparkles,
   Clock, Shield, Headphones, Gift, Heart,
   Target, ChevronDown, ChevronUp, Rocket,
-  Building, DollarSign, ArrowLeft
+  Building, DollarSign, ArrowLeft, Briefcase, Globe
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
@@ -209,73 +209,190 @@ const Welcome: React.FC = () => {
 
       <PublicNavbar />
 
-      <section className="pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-sketch-ink dark:text-white leading-tight mb-6 font-cairo"
+      <section className="pt-20 sm:pt-28 pb-12 sm:pb-20 px-4 relative z-10 overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="order-2 lg:order-1"
             >
-              تعلّم الإنجليزية
-              <span className="text-primary-500 block mt-2">بطريقة مختلفة</span>
-            </motion.h1>
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 }}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-100 to-gold-50 dark:from-gold-900/40 dark:to-gold-800/20 px-4 py-2 rounded-full mb-6 border-2 border-gold-300 dark:border-gold-600"
+              >
+                <Star className="w-4 h-4 text-gold-500 fill-gold-500" />
+                <span className="text-sm font-bold text-gold-700 dark:text-gold-400">خصم 40% للمسجلين الأوائل</span>
+                <Sparkles className="w-4 h-4 text-gold-500" />
+              </motion.div>
 
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-lg sm:text-xl md:text-2xl text-sketch-pencil dark:text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed"
-            >
-              منصة تعليمية مصممة خصيصاً للناطقين بالعربية
-              <br className="hidden sm:block" />
-              مع مدربين متخصصين ونتائج مضمونة
-            </motion.p>
+              <motion.h1 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 font-cairo"
+              >
+                أتقن الإنجليزية في
+                <span className="text-primary-500 block mt-1">90 يوماً فقط</span>
+              </motion.h1>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10"
-            >
-              <Link to="/register">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="sketch-button text-lg py-4 px-10 flex items-center gap-3"
-                >
-                  <Sparkles className="w-5 h-5" />
-                  <span>سجّل الآن مجاناً</span>
-                  <ChevronLeft className="w-5 h-5" />
-                </motion.button>
-              </Link>
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="text-base sm:text-lg md:text-xl text-sketch-pencil dark:text-gray-300 mb-6 leading-relaxed"
+              >
+                منهج علمي مثبت + مدربون معتمدون دولياً + نتائج مضمونة
+                <br className="hidden sm:block" />
+                <span className="text-primary-500 font-semibold">أو استرد أموالك كاملة</span>
+              </motion.p>
+
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4 }}
+                className="grid grid-cols-3 gap-4 mb-8 p-4 bg-white/50 dark:bg-dark-800/50 sketch-border-sm rounded-xl"
+              >
+                <div className="text-center">
+                  <p className="text-2xl sm:text-3xl font-bold text-primary-500">+2,100</p>
+                  <p className="text-xs sm:text-sm text-sketch-pencil">طالب ناجح</p>
+                </div>
+                <div className="text-center border-x-2 border-gray-200 dark:border-gray-700">
+                  <p className="text-2xl sm:text-3xl font-bold text-gold-500">4.9</p>
+                  <p className="text-xs sm:text-sm text-sketch-pencil">تقييم الطلاب</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-2xl sm:text-3xl font-bold text-success-500">98%</p>
+                  <p className="text-xs sm:text-sm text-sketch-pencil">نسبة النجاح</p>
+                </div>
+              </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="flex flex-col sm:flex-row gap-3 mb-6"
+              >
+                <Link to="/register" className="flex-1 sm:flex-none">
+                  <motion.button
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full sketch-button text-base sm:text-lg py-3 sm:py-4 px-6 sm:px-8 flex items-center justify-center gap-2"
+                  >
+                    <Rocket className="w-5 h-5" />
+                    <span>ابدأ رحلتك الآن</span>
+                    <ChevronLeft className="w-5 h-5" />
+                  </motion.button>
+                </Link>
+                <Link to="/about" className="flex-1 sm:flex-none">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-white dark:bg-dark-700 sketch-border-sm py-3 sm:py-4 px-6 sm:px-8 font-bold text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-dark-600 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle className="w-5 h-5 text-primary-500" />
+                    <span>احجز استشارة مجانية</span>
+                  </motion.button>
+                </Link>
+              </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="flex flex-wrap gap-4 text-sm text-sketch-pencil dark:text-gray-400"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-success-500" />
+                  <span>ضمان 14 يوم</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-gold-500" />
+                  <span>شهادة معتمدة</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Headphones className="w-4 h-4 text-primary-500" />
+                  <span>دعم 24/7</span>
+                </div>
+              </motion.div>
             </motion.div>
 
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8 }}
-              className="flex flex-wrap justify-center gap-6 sm:gap-10 text-sketch-pencil dark:text-gray-400"
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="order-1 lg:order-2 relative"
             >
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-success-500" />
-                <span>خصم 40% للمسجلين الأوائل</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-success-500" />
-                <span>ضمان استرداد الأموال</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-success-500" />
-                <span>مدربون معتمدون</span>
+              <div className="relative">
+                <motion.div 
+                  initial={{ rotate: -3, y: 20 }}
+                  animate={{ rotate: -3, y: [20, 10, 20] }}
+                  transition={{ y: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
+                  className="absolute -top-4 -right-4 w-full h-full bg-gold-100 dark:bg-gold-900/30 sketch-border-sm border-gold-300 rounded-2xl"
+                />
+                <motion.div 
+                  initial={{ rotate: 2, y: 10 }}
+                  animate={{ rotate: 2, y: [10, 0, 10] }}
+                  transition={{ y: { duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 } }}
+                  className="absolute -top-2 -right-2 w-full h-full bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-300 rounded-2xl"
+                />
+                
+                <div className="relative bg-white dark:bg-dark-700 sketch-border p-6 sm:p-8 rounded-2xl">
+                  <div className="text-center mb-6">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center">
+                      <GraduationCap className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">ماذا ستحقق؟</h3>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {[
+                      { icon: MessageCircle, text: 'تحدث بطلاقة في المواقف اليومية', color: 'text-primary-500' },
+                      { icon: Briefcase, text: 'اجتز مقابلات العمل بثقة', color: 'text-gold-500' },
+                      { icon: GraduationCap, text: 'احصل على شهادة معترف بها', color: 'text-success-500' },
+                      { icon: Globe, text: 'تواصل مع العالم بلا حدود', color: 'text-accent-500' }
+                    ].map((item, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.5 + i * 0.1 }}
+                        className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-dark-600 rounded-xl"
+                      >
+                        <div className={`w-10 h-10 rounded-full bg-white dark:bg-dark-700 flex items-center justify-center ${item.color}`}>
+                          <item.icon className="w-5 h-5" />
+                        </div>
+                        <span className="font-medium text-sketch-ink dark:text-white">{item.text}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 1 }}
+                    className="mt-6 pt-6 border-t-2 border-dashed border-gray-200 dark:border-gray-600"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex -space-x-2 rtl:space-x-reverse">
+                        {['🧑‍💼', '👩‍🎓', '👨‍💻', '👩‍🏫'].map((emoji, i) => (
+                          <div key={i} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-dark-600 flex items-center justify-center text-lg border-2 border-white dark:border-dark-700">
+                            {emoji}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-sm text-sketch-pencil dark:text-gray-400">
+                        <span className="font-bold text-primary-500">+156</span> سجلوا هذا الأسبوع
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
