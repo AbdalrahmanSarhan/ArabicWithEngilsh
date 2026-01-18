@@ -209,107 +209,73 @@ const Welcome: React.FC = () => {
 
       <PublicNavbar />
 
-      <section className="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 relative z-10">
-        <div className="max-w-7xl mx-auto relative">
-          {/* Decorative Elements - Fixed Position */}
-          <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
-          <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 opacity-50 hidden md:block" />
-          <div className="absolute bottom-10 right-8 sm:right-16 text-4xl sm:text-5xl opacity-30 hidden lg:block">✨</div>
-
-          <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-right order-2 lg:order-1"
+      <section className="pt-24 sm:pt-32 pb-16 sm:pb-24 px-4 relative z-10">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-sketch-ink dark:text-white leading-tight mb-6 font-cairo"
             >
-              {/* Animated Floating Badge */}
-              <motion.div 
-                initial={{ opacity: 0, y: -20, scale: 0.8 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ delay: 0.2, type: "spring" }}
-                className="inline-flex items-center gap-1 sm:gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-4 sm:mb-6"
-              >
-                <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="font-bold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة </span>
-              </motion.div>
-              
-              {/* Main Title with Emojis */}
-              <motion.h1 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
-              >
-                <span className="sketch-highlight inline-flex items-center gap-2">حوّل حلمك 💭</span>
-                <span className="text-primary-500 block mt-1 sm:mt-2 inline-flex items-center gap-2">إلى واقع ✨</span>
-              </motion.h1>
+              تعلّم الإنجليزية
+              <span className="text-primary-500 block mt-2">بطريقة مختلفة</span>
+            </motion.h1>
 
-              {/* Animated Underline */}
-              <motion.div 
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.5, duration: 0.5 }}
-                className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mb-4 sm:mb-6 rounded-full mr-0"
-              />
-              
-              <motion.p 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed"
-              >
-                كن من <span className="font-bold text-primary-500 sketch-underline">أوائل المنضمين</span> لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
-              </motion.p>
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="text-lg sm:text-xl md:text-2xl text-sketch-pencil dark:text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed"
+            >
+              منصة تعليمية مصممة خصيصاً للناطقين بالعربية
+              <br className="hidden sm:block" />
+              مع مدربين متخصصين ونتائج مضمونة
+            </motion.p>
 
-              <motion.p 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                className="text-sm sm:text-lg text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 hidden sm:block"
-              >
-                مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن واحجز مقعدك قبل الإطلاق.
-              </motion.p>
-
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
-                className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8"
-              >
-                <Link to="/register" className="w-full sm:w-auto">
-                  <motion.button
-                    whileHover={{ x: -3, y: -3 }}
-                    whileTap={{ x: 2, y: 2 }}
-                    className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
-                  >
-                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span className="hidden sm:inline">سجل الآن واحصل على الخصم</span>
-                    <span className="sm:hidden">سجل الآن</span>
-                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </motion.button>
-                </Link>
-              </motion.div>
-
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.9 }}
-                className="flex items-center gap-3 sm:gap-4 sketch-card p-3 sm:p-4"
-              >
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 dark:bg-success-900/30 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
-                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
-                  </div>
-                  <div className="text-xs sm:text-sm">
-                    <p className="font-bold text-sketch-ink dark:text-white">قائمة الانتظار مفتوحة 📋</p>
-                    <p className="text-sketch-pencil dark:text-gray-400">المقاعد محدودة — سجل الآن</p>
-                  </div>
-                </div>
-              </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10"
+            >
+              <Link to="/register">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="sketch-button text-lg py-4 px-10 flex items-center gap-3"
+                >
+                  <Sparkles className="w-5 h-5" />
+                  <span>سجّل الآن مجاناً</span>
+                  <ChevronLeft className="w-5 h-5" />
+                </motion.button>
+              </Link>
             </motion.div>
 
-          </div>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="flex flex-wrap justify-center gap-6 sm:gap-10 text-sketch-pencil dark:text-gray-400"
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-success-500" />
+                <span>خصم 40% للمسجلين الأوائل</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-success-500" />
+                <span>ضمان استرداد الأموال</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-success-500" />
+                <span>مدربون معتمدون</span>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
