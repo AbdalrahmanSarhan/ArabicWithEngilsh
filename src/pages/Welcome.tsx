@@ -29,12 +29,6 @@ interface CourseService {
 const Welcome: React.FC = () => {
   const { theme } = useTheme();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0
-  });
   const [services, setServices] = useState<CourseService[]>([]);
 
   const courseIconMap: Record<string, any> = {
@@ -72,25 +66,6 @@ const Welcome: React.FC = () => {
     fetchServices();
   }, []);
 
-  useEffect(() => {
-    const launchDate = new Date('2026-03-01T00:00:00');
-    
-    const timer = setInterval(() => {
-      const now = new Date();
-      const difference = launchDate.getTime() - now.getTime();
-      
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60)
-        });
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
 
   const features = [
     { 
@@ -163,12 +138,6 @@ const Welcome: React.FC = () => {
     { icon: CheckCircle, text: 'خصوصيتك محمية 100%' }
   ];
 
-  const dreams = [
-    { title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة', emoji: '💼' },
-    { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', emoji: '🎓' },
-    { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', emoji: '⭐' },
-    { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', emoji: '✈️' }
-  ];
 
   const teamMembers = [
     { role: 'مدربون معتمدون', desc: 'شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات', icon: Award },
@@ -340,68 +309,6 @@ const Welcome: React.FC = () => {
               </motion.div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative order-1 lg:order-2"
-            >
-              <div className="relative z-10">
-                <div className="card-taped p-4 sm:p-6 lg:p-8">
-                  <div className="text-center mb-4 sm:mb-6">
-                    <motion.div 
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.4, type: "spring" }}
-                      className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-primary-100 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center"
-                    >
-                      <Clock className="w-6 h-6 sm:w-8 sm:h-8 text-primary-600" />
-                    </motion.div>
-                    <h3 className="text-base sm:text-xl font-bold text-sketch-ink dark:text-white mb-1 sm:mb-2">الإطلاق الكامل قريباً ⏰</h3>
-                    <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400">سجل الآن واحصل على خصم 40%</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
-                    {[
-                      { value: timeLeft.days, label: 'يوم' },
-                      { value: timeLeft.hours, label: 'ساعة' },
-                      { value: timeLeft.minutes, label: 'دقيقة' },
-                      { value: timeLeft.seconds, label: 'ثانية' }
-                    ].map((item, i) => (
-                      <motion.div 
-                        key={i} 
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
-                        className="bg-white dark:bg-dark-700 sketch-border-sm p-2 sm:p-3 text-center"
-                      >
-                        <p className="text-xl sm:text-3xl font-bold text-primary-500">{String(item.value).padStart(2, '0')}</p>
-                        <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400">{item.label}</p>
-                      </motion.div>
-                    ))}
-                  </div>
-
-                  <div className="sketch-card p-3 sm:p-5 hidden sm:block">
-                    <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4 text-center">ما الذي يحفزك للتعلم؟</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {dreams.map((dream, i) => (
-                        <motion.div 
-                          key={i} 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.8 + i * 0.1 }}
-                          className="option-sketch p-2 sm:p-3 text-center hover:border-primary-400"
-                        >
-                          <span className="text-xl sm:text-2xl block mb-1">{dream.emoji}</span>
-                          <p className="font-bold text-xs sm:text-sm text-sketch-ink dark:text-white">{dream.title}</p>
-                          <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 hidden sm:block">{dream.desc}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
