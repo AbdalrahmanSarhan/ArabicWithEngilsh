@@ -119,11 +119,11 @@ const Welcome: React.FC = () => {
     }
   ];
 
-  const stats = [
-    { number: '12', label: 'جلسة تدريبية', icon: BookOpen },
-    { number: 'حتى 40%', label: 'خصومات حصرية', icon: Gift },
-    { number: 'سنة', label: 'عضوية مميزة', icon: Award },
-    { number: '1:1', label: 'تدريب فردي', icon: Users }
+  const learningGoals = [
+    { title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة', emoji: '💼' },
+    { title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', emoji: '🎓' },
+    { title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', emoji: '⭐' },
+    { title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', emoji: '✈️' }
   ];
 
   const earlyBirdBenefits = [
@@ -408,21 +408,20 @@ const Welcome: React.FC = () => {
 
       <section className="py-8 sm:py-12 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-bold text-center text-sketch-ink mb-6">هدفك من التعلم؟</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            {stats.map((stat, index) => (
+            {learningGoals.map((goal, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="sketch-card text-center p-3 sm:p-6"
+                className="sketch-card text-center p-3 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 sm:mb-3 bg-primary-100 sketch-border-sm border-primary-300 flex items-center justify-center">
-                  <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" />
-                </div>
-                <h3 className="text-lg sm:text-2xl font-bold text-sketch-ink mb-0.5 sm:mb-1">{stat.number}</h3>
-                <p className="text-sketch-pencil text-xs sm:text-sm">{stat.label}</p>
+                <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">{goal.emoji}</div>
+                <h3 className="text-sm sm:text-lg font-bold text-sketch-ink mb-0.5 sm:mb-1">{goal.title}</h3>
+                <p className="text-sketch-pencil text-xs sm:text-sm">{goal.desc}</p>
               </motion.div>
             ))}
           </div>
