@@ -4,9 +4,9 @@ import {
   User, GraduationCap, ChevronLeft, ChevronRight,
   BookOpen, MessageCircle, CheckCircle, Check,
   Sparkles, Clock, Star, Briefcase, Plane,
-  Users, Percent, CreditCard, Trash2, Plus, Shield,
+  Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, Crown, HelpCircle, X, Globe
+  Rocket, Pencil, HelpCircle, X, Globe
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -327,8 +327,8 @@ const Register: React.FC = () => {
 
   const calculatePrice = () => getOrderPricing().finalTotal;
 
-  const [couponError, setCouponError] = useState('');
-  const [couponLoading, setCouponLoading] = useState(false);
+  const [_couponError, setCouponError] = useState('');
+  const [_couponLoading, setCouponLoading] = useState(false);
   
   const applyCoupon = async () => {
     const code = formData.couponCode.toUpperCase().trim();
@@ -802,22 +802,22 @@ const Register: React.FC = () => {
         </motion.div>
       )}
 
-      <div className="space-y-3 mb-5">
-        {[
-          { icon: Crown, text: 'عضوية مميزة لمدة سنة كاملة' },
-          { icon: Percent, text: autoCoupon ? `خصومات حصرية تصل إلى ${autoCoupon.discount}% على الباقات` : 'خصومات حصرية على الباقات' },
-          { icon: Star, text: 'أولوية الحجز مع أفضل المدربين' },
-          { icon: MessageCircle, text: 'جلسة تعارف مع المدرب' },
-          { icon: Sparkles, text: 'شارة "رائد" المميزة على ملفك الشخصي' },
-          { icon: Shield, text: 'دعم فني أولوي على مدار الساعة' }
-        ].map((item, i) => (
-          <div key={i} className="flex items-center gap-3 bg-white sketch-border-sm p-3">
-            <div className="w-8 h-8 bg-gold-100 sketch-border-sm border-gold-400 flex items-center justify-center flex-shrink-0">
-              <item.icon className="w-4 h-4 text-gold-600" />
+      <div className="mb-5">
+        <h3 className="text-sm font-bold text-sketch-ink mb-3 text-center">هدفك من التعلم؟</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { emoji: '💼', title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة' },
+            { emoji: '🎓', title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي' },
+            { emoji: '⭐', title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك' },
+            { emoji: '✈️', title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم' }
+          ].map((item, i) => (
+            <div key={i} className="bg-white sketch-border-sm p-3 text-center hover:shadow-md transition-shadow cursor-pointer">
+              <div className="text-2xl mb-1">{item.emoji}</div>
+              <h4 className="font-bold text-sketch-ink text-sm">{item.title}</h4>
+              <p className="text-xs text-sketch-pencil mt-1">{item.desc}</p>
             </div>
-            <span className="text-sm text-sketch-ink font-medium">{item.text}</span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       <div className="bg-success-50 sketch-border-sm border-success-400 p-4 text-center">
