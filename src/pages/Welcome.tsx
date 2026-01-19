@@ -224,9 +224,8 @@ const Welcome: React.FC = () => {
                 transition={{ delay: 0.1 }}
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-100 to-gold-50 dark:from-gold-900/40 dark:to-gold-800/20 px-4 py-2 rounded-full mb-6 border-2 border-gold-300 dark:border-gold-600"
               >
-                <Star className="w-4 h-4 text-gold-500 fill-gold-500" />
-                <span className="text-sm font-bold text-gold-700 dark:text-gold-400">خصم 40% للمسجلين الأوائل</span>
-                <Sparkles className="w-4 h-4 text-gold-500" />
+                <Users className="w-4 h-4 text-gold-500" />
+                <span className="text-sm font-bold text-gold-700 dark:text-gold-400">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
               </motion.div>
 
               <motion.h1 
@@ -235,8 +234,11 @@ const Welcome: React.FC = () => {
                 transition={{ delay: 0.2 }}
                 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 font-cairo"
               >
-                أتقن الإنجليزية في
-                <span className="text-primary-500 block mt-1">90 يوماً فقط</span>
+                <span className="inline-flex items-center gap-2">حوّل حلمك <span className="text-3xl sm:text-4xl">☁️</span></span>
+                <span className="text-primary-500 block mt-1 inline-flex items-center gap-2">
+                  <Sparkles className="w-8 h-8 text-gold-400" />
+                  إلى واقع
+                </span>
               </motion.h1>
 
               <motion.p 
@@ -245,56 +247,27 @@ const Welcome: React.FC = () => {
                 transition={{ delay: 0.3 }}
                 className="text-base sm:text-lg md:text-xl text-sketch-pencil dark:text-gray-300 mb-6 leading-relaxed"
               >
-                منهج علمي مثبت + مدربون معتمدون دولياً + نتائج مضمونة
+                كن من أوائل المنضمين لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
                 <br className="hidden sm:block" />
-                <span className="text-primary-500 font-semibold">أو استرد أموالك كاملة</span>
+                مدربون متخصصون. منهج علمي مدروس. ونتائج ملموسة – 
+                <span className="text-primary-500 font-semibold"> سجل الآن واحجز مقعدك قبل الإطلاق.</span>
               </motion.p>
-
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="grid grid-cols-3 gap-4 mb-8 p-4 bg-white/50 dark:bg-dark-800/50 sketch-border-sm rounded-xl"
-              >
-                <div className="text-center">
-                  <p className="text-2xl sm:text-3xl font-bold text-primary-500">+2,100</p>
-                  <p className="text-xs sm:text-sm text-sketch-pencil">طالب ناجح</p>
-                </div>
-                <div className="text-center border-x-2 border-gray-200 dark:border-gray-700">
-                  <p className="text-2xl sm:text-3xl font-bold text-gold-500">4.9</p>
-                  <p className="text-xs sm:text-sm text-sketch-pencil">تقييم الطلاب</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-2xl sm:text-3xl font-bold text-success-500">98%</p>
-                  <p className="text-xs sm:text-sm text-sketch-pencil">نسبة النجاح</p>
-                </div>
-              </motion.div>
 
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="flex flex-col sm:flex-row gap-3 mb-6"
+                className="mb-6"
               >
-                <Link to="/register" className="flex-1 sm:flex-none">
+                <Link to="/register">
                   <motion.button
                     whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full sketch-button text-base sm:text-lg py-3 sm:py-4 px-6 sm:px-8 flex items-center justify-center gap-2"
+                    className="sketch-button text-base sm:text-lg py-3 sm:py-4 px-8 sm:px-10 flex items-center justify-center gap-2"
                   >
-                    <Rocket className="w-5 h-5" />
-                    <span>ابدأ رحلتك الآن</span>
+                    <Sparkles className="w-5 h-5" />
+                    <span>سجل الآن واحصل على الخصم</span>
                     <ChevronLeft className="w-5 h-5" />
-                  </motion.button>
-                </Link>
-                <Link to="/about" className="flex-1 sm:flex-none">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full bg-white dark:bg-dark-700 sketch-border-sm py-3 sm:py-4 px-6 sm:px-8 font-bold text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-dark-600 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-5 h-5 text-primary-500" />
-                    <span>احجز استشارة مجانية</span>
                   </motion.button>
                 </Link>
               </motion.div>
@@ -303,19 +276,14 @@ const Welcome: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-wrap gap-4 text-sm text-sketch-pencil dark:text-gray-400"
+                className="flex items-center gap-3 p-4 bg-white/70 dark:bg-dark-700/70 sketch-border-sm rounded-xl"
               >
-                <div className="flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-success-500" />
-                  <span>ضمان 14 يوم</span>
+                <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 rounded-full flex items-center justify-center">
+                  <Users className="w-5 h-5 text-primary-500" />
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-gold-500" />
-                  <span>شهادة معتمدة</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Headphones className="w-4 h-4 text-primary-500" />
-                  <span>دعم 24/7</span>
+                <div>
+                  <p className="font-bold text-sketch-ink dark:text-white">قائمة الانتظار مفتوحة</p>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400">المقاعد محدودة – سجل الآن</p>
                 </div>
               </motion.div>
             </motion.div>
@@ -343,29 +311,28 @@ const Welcome: React.FC = () => {
                 <div className="relative bg-white dark:bg-dark-700 sketch-border p-6 sm:p-8 rounded-2xl">
                   <div className="text-center mb-6">
                     <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center">
-                      <GraduationCap className="w-8 h-8 text-white" />
+                      <Target className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">ماذا ستحقق؟</h3>
+                    <h3 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">ما الذي يحفزك للتعلم؟</h3>
                   </div>
                   
-                  <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
                     {[
-                      { icon: MessageCircle, text: 'تحدث بطلاقة في المواقف اليومية', color: 'text-primary-500' },
-                      { icon: Briefcase, text: 'اجتز مقابلات العمل بثقة', color: 'text-gold-500' },
-                      { icon: GraduationCap, text: 'احصل على شهادة معترف بها', color: 'text-success-500' },
-                      { icon: Globe, text: 'تواصل مع العالم بلا حدود', color: 'text-accent-500' }
+                      { icon: Briefcase, title: 'التطور الوظيفي', desc: 'اجتز المقابلات بثقة', color: 'bg-gold-50 dark:bg-gold-900/20 border-gold-200 dark:border-gold-700' },
+                      { icon: GraduationCap, title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي', color: 'bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-700' },
+                      { icon: Star, title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك', color: 'bg-accent-50 dark:bg-accent-900/20 border-accent-200 dark:border-accent-700' },
+                      { icon: Globe, title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم', color: 'bg-success-50 dark:bg-success-900/20 border-success-200 dark:border-success-700' }
                     ].map((item, i) => (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.5 + i * 0.1 }}
-                        className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-dark-600 rounded-xl"
+                        className={`p-4 rounded-xl border-2 ${item.color} text-center hover:scale-105 transition-transform cursor-pointer`}
                       >
-                        <div className={`w-10 h-10 rounded-full bg-white dark:bg-dark-700 flex items-center justify-center ${item.color}`}>
-                          <item.icon className="w-5 h-5" />
-                        </div>
-                        <span className="font-medium text-sketch-ink dark:text-white">{item.text}</span>
+                        <item.icon className="w-6 h-6 mx-auto mb-2 text-sketch-ink dark:text-white" />
+                        <p className="font-bold text-sm text-sketch-ink dark:text-white">{item.title}</p>
+                        <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">{item.desc}</p>
                       </motion.div>
                     ))}
                   </div>
