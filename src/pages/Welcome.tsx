@@ -132,8 +132,7 @@ const Welcome: React.FC = () => {
   ];
 
   const trustSignals = [
-    { icon: Shield, text: 'بدون التزام — ألغِ في أي وقت' },
-    { icon: Gift, text: 'ضمان استرداد الأموال خلال 14 يوم' },
+    { icon: Gift, text: 'ضمان استرداد الأموال خلال 7 ايام' },
     { icon: Headphones, text: 'دعم فني متاح 7 أيام في الأسبوع' },
     { icon: CheckCircle, text: 'خصوصيتك محمية 100%' }
   ];
@@ -361,7 +360,7 @@ const Welcome: React.FC = () => {
             className="text-center mb-8 sm:mb-10"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
-              <span className="sketch-highlight">لماذا نحن مختلفون؟</span> 🎯
+              <span className="sketch-highlight">تعرف علينا</span> 👋
             </h2>
             <p className="text-base sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
               نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
@@ -515,7 +514,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
       )}
-
+{/* 
       <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
           <div className="sketch-card bg-primary-500 border-sketch-ink p-5 sm:p-8 lg:p-10 text-white">
@@ -560,7 +559,7 @@ const Welcome: React.FC = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">

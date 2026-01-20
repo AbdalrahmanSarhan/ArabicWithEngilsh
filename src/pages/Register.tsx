@@ -802,7 +802,7 @@ const Register: React.FC = () => {
         </motion.div>
       )}
 
-      <div className="mb-5">
+      {/* <div className="mb-5">
         <h3 className="text-sm font-bold text-sketch-ink mb-3 text-center">هدفك من التعلم؟</h3>
         <div className="grid grid-cols-2 gap-2">
           {[
@@ -819,7 +819,7 @@ const Register: React.FC = () => {
           ))}
         </div>
       </div>
-
+ */}
       <div className="bg-success-50 sketch-border-sm border-success-400 p-4 text-center">
         <p className="text-success-700 font-bold text-sm">احصل على العضوية المميزة الآن</p>
         <p className="text-xs text-success-600 mt-1">سجل الآن واحجز مقعدك!</p>
