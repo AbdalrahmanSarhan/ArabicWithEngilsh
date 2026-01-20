@@ -360,7 +360,7 @@ const Welcome: React.FC = () => {
             className="text-center mb-8 sm:mb-10"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
-              <span className="sketch-highlight">تعرف علينا</span> 👋
+              <span className="sketch-highlight">لماذا نحن مختلفون؟</span> 🎯
             </h2>
             <p className="text-base sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
               نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
@@ -388,6 +388,26 @@ const Welcome: React.FC = () => {
               </motion.div>
             ))}
           </div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.5 }}
+            className="text-center mt-8"
+          >
+            <Link to="/about">
+              <motion.button
+                whileHover={{ x: -3, y: -3 }}
+                whileTap={{ x: 2, y: 2 }}
+                className="sketch-button-secondary text-sm sm:text-base py-3 px-6 inline-flex items-center gap-2"
+              >
+                <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span>تعرف علينا أكثر</span>
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </motion.button>
+            </Link>
+          </motion.div>
         </div>
       </section>
 
