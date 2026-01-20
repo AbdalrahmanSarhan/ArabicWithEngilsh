@@ -66,6 +66,51 @@ const Welcome: React.FC = () => {
     business: "from-gold-500 to-gold-600",
   };
 
+  const courseValueBreakdown: Record<string, string[]> = {
+    foundation: [
+      "جلسات مباشرة مع مدرب متخصص",
+      "خطة دراسية مخصصة لمستواك",
+      "متابعة أسبوعية عبر واتساب",
+      "مواد تعليمية حصرية",
+    ],
+    conversation: [
+      "جلسات محادثة تفاعلية",
+      "تصحيح فوري للنطق والقواعد",
+      "مواقف حياتية واقعية",
+      "تقييم دوري لمستوى التقدم",
+    ],
+    ielts: [
+      "استراتيجيات اختبار مجربة",
+      "اختبارات تجريبية كاملة",
+      "تصحيح مفصل للكتابة والمحادثة",
+      "ضمان تحسين الدرجة",
+    ],
+    kids: [
+      "أنشطة تفاعلية ممتعة",
+      "محتوى مناسب للأعمار",
+      "تقارير أسبوعية للأهل",
+      "شهادات تشجيعية",
+    ],
+    embassy: [
+      "تدريب على مقابلات السفارة",
+      "نماذج أسئلة حقيقية",
+      "جلسات محاكاة للمقابلة",
+      "نصائح لزيادة فرص القبول",
+    ],
+    business: [
+      "مصطلحات الأعمال المتخصصة",
+      "كتابة الإيميلات الرسمية",
+      "مهارات العروض التقديمية",
+      "التفاوض والاجتماعات",
+    ],
+    exam: [
+      "تقنيات الامتحان الفعالة",
+      "بنوك أسئلة متنوعة",
+      "مراجعة شاملة للمنهج",
+      "جلسات مراجعة قبل الاختبار",
+    ],
+  };
+
   useEffect(() => {
     const fetchServices = async () => {
       try {
@@ -534,15 +579,19 @@ const Welcome: React.FC = () => {
                           </div>
                         </div>
 
-                        {service.tags && service.tags.length > 0 && (
-                          <div className="mb-3 sm:mb-4 bg-gray-50 dark:bg-dark-700/50 sketch-border-sm p-2 sm:p-3">
-                            {service.tags.slice(0, 2).map((tag, idx) => (
+                        {courseValueBreakdown[service.courseType] && (
+                          <div className="mb-3 sm:mb-4 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300 p-2 sm:p-3">
+                            <div className="text-xs font-bold text-success-700 dark:text-success-400 mb-2 flex items-center gap-1">
+                              <Gift className="w-3 h-3" />
+                              <span>ما تحصل عليه:</span>
+                            </div>
+                            {courseValueBreakdown[service.courseType].map((item, idx) => (
                               <div
                                 key={idx}
-                                className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400 mb-1 last:mb-0"
+                                className="flex items-start gap-2 text-xs text-sketch-ink dark:text-gray-300 mb-1 last:mb-0"
                               >
                                 <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
-                                <span>{tag}</span>
+                                <span>{item}</span>
                               </div>
                             ))}
                           </div>
@@ -865,7 +914,7 @@ const Welcome: React.FC = () => {
         </section> */}
 
         {/* Team Section */}
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        {/* <section className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -903,7 +952,7 @@ const Welcome: React.FC = () => {
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* FAQ Section */}
         <section className="py-10 sm:py-14 px-4 relative z-10">
