@@ -39,6 +39,7 @@ interface CourseService {
   sessionDurationMinutes: number;
   tags: string[];
   overview?: string;
+  valueBreakdown?: string[];
 }
 
 const Welcome: React.FC = () => {
@@ -579,13 +580,13 @@ const Welcome: React.FC = () => {
                           </div>
                         </div>
 
-                        {courseValueBreakdown[service.courseType] && (
+                        {((service.valueBreakdown && service.valueBreakdown.length > 0) || courseValueBreakdown[service.courseType]) && (
                           <div className="mb-3 sm:mb-4 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300 p-2 sm:p-3">
                             <div className="text-xs font-bold text-success-700 dark:text-success-400 mb-2 flex items-center gap-1">
                               <Gift className="w-3 h-3" />
                               <span>ما تحصل عليه:</span>
                             </div>
-                            {courseValueBreakdown[service.courseType].map((item, idx) => (
+                            {(service.valueBreakdown && service.valueBreakdown.length > 0 ? service.valueBreakdown : courseValueBreakdown[service.courseType] || []).map((item, idx) => (
                               <div
                                 key={idx}
                                 className="flex items-start gap-2 text-xs text-sketch-ink dark:text-gray-300 mb-1 last:mb-0"

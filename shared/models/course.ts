@@ -43,6 +43,9 @@ export const courses = pgTable("courses", {
   // Metadata
   tags: jsonb("tags").$type<string[]>(),
   
+  // Value breakdown - what student gets for the price
+  valueBreakdown: jsonb("value_breakdown").$type<string[]>(),
+  
   // Timestamps
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
