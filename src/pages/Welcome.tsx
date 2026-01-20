@@ -396,6 +396,7 @@ const Welcome: React.FC = () => {
             transition={{ delay: 0.5 }}
             className="text-center mt-8"
           >
+            <p className="text-sketch-pencil text-sm sm:text-base mb-3">من نحن؟</p>
             <Link to="/about">
               <motion.button
                 whileHover={{ x: -3, y: -3 }}
