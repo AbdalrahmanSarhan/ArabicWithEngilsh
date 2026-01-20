@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   MessageCircle, BookOpen, Target, Star, Building, 
-  Clock, Users, DollarSign, CheckCircle, ArrowLeft,
+  Clock, Users, DollarSign, ArrowLeft,
   Sparkles, GraduationCap, Award, Zap, Gift
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -142,125 +142,116 @@ const Services: React.FC = () => {
             </motion.div>
 
             {loading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="card-taped p-5 sm:p-6 animate-pulse">
-                    <div className="h-14 w-14 bg-gray-200 dark:bg-dark-700 sketch-border-sm mb-4"></div>
-                    <div className="h-6 bg-gray-200 dark:bg-dark-700 rounded w-3/4 mb-3"></div>
-                    <div className="h-4 bg-gray-200 dark:bg-dark-700 rounded w-full mb-4"></div>
+                  <div key={i} className="card-taped p-4 sm:p-5 animate-pulse">
+                    <div className="h-12 w-12 bg-gray-200 dark:bg-dark-700 sketch-border-sm mb-3"></div>
+                    <div className="h-5 bg-gray-200 dark:bg-dark-700 rounded w-3/4 mb-2"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-dark-700 rounded w-full mb-3"></div>
                     <div className="h-10 bg-gray-200 dark:bg-dark-700 rounded"></div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {services.map((service, index) => {
                   const IconComponent = courseIconMap[service.courseType] || MessageCircle;
                   const bgClass = courseBgMap[service.courseType] || 'bg-primary-100 dark:bg-primary-900/40 border-primary-400';
                   const iconBgClass = courseIconBgMap[service.courseType] || 'bg-primary-500 text-white';
+                  const hasExtras = (service.tags && service.tags.length > 0) || (service.valueBreakdown && service.valueBreakdown.length > 0);
                   
                   return (
                     <motion.div
                       key={service.id}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      whileHover={{ y: -8, rotate: -1 }}
+                      transition={{ delay: index * 0.08 }}
+                      whileHover={{ y: -6, rotate: -0.5 }}
                       className="card-taped group"
+                      style={{ display: 'flex', flexDirection: 'column' }}
                     >
-                      <div className={`p-5 sm:p-6 sketch-border-sm ${bgClass}`}>
-                        <div className={`w-14 h-14 sm:w-16 sm:h-16 sketch-border-sm ${iconBgClass} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                          <IconComponent className="w-7 h-7 sm:w-8 sm:h-8" />
-                        </div>
-                        
-                        <div className="flex items-center justify-between mb-2">
-                          <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
-                            {service.nameAr}
-                          </h3>
-                          {service.level && (
-                            <span className="text-xs bg-white/70 dark:bg-dark-600 sketch-border-sm px-2 py-0.5 text-sketch-pencil dark:text-gray-400">
-                              {formatLevels(service.level)}
-                            </span>
-                          )}
+                      <div className={`p-4 sm:p-5 sketch-border-sm ${bgClass} flex-1 flex flex-col`}>
+                        {/* Header: Icon + Title + Level */}
+                        <div className="flex items-start gap-3 mb-3">
+                          <div className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm ${iconBgClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
+                            <IconComponent className="w-6 h-6 sm:w-7 sm:h-7" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                              {service.nameAr}
+                            </h3>
+                            {service.level && (
+                              <span className="inline-block text-[10px] sm:text-xs bg-white/80 dark:bg-dark-600 sketch-border-sm px-2 py-0.5 text-sketch-pencil dark:text-gray-400">
+                                {formatLevels(service.level)}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
+                        {/* Category */}
                         {service.courseCategory && (
                           <p className="text-xs text-primary-500 dark:text-primary-400 font-medium mb-2">
                             {service.courseCategory}
                           </p>
                         )}
                         
-                        <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-3 line-clamp-2">
+                        {/* Description */}
+                        <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2 flex-grow-0">
                           {service.descriptionAr}
                         </p>
 
-                        {service.overview && (
-                          <p className="text-xs text-sketch-pencil dark:text-gray-500 mb-3 line-clamp-2 italic">
-                            {service.overview}
-                          </p>
-                        )}
-
-                        <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4">
-                          <div className="flex items-center gap-1.5 bg-white dark:bg-dark-700 sketch-border-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm">
-                            <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-500" />
+                        {/* Session Info Pills */}
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          <div className="flex items-center gap-1 bg-white dark:bg-dark-700 sketch-border-sm px-2 py-1 text-xs">
+                            <Clock className="w-3 h-3 text-primary-500" />
                             <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
                           </div>
-                          <div className="flex items-center gap-1.5 bg-white dark:bg-dark-700 sketch-border-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm">
-                            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-500" />
+                          <div className="flex items-center gap-1 bg-white dark:bg-dark-700 sketch-border-sm px-2 py-1 text-xs">
+                            <Users className="w-3 h-3 text-gold-500" />
                             <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
                           </div>
                         </div>
 
-                        {service.tags && service.tags.length > 0 && (
-                          <div className="mb-4 bg-white/50 dark:bg-dark-800/50 sketch-border-sm p-3">
-                            <p className="text-xs font-bold text-sketch-ink dark:text-white mb-2 flex items-center gap-1">
-                              <Zap className="w-3 h-3 text-gold-500" />
-                              ماذا ستتعلم؟
-                            </p>
-                            <div className="space-y-1.5">
-                              {service.tags.slice(0, 3).map((tag, idx) => (
-                                <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
-                                  <CheckCircle className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
-                                  <span>{tag}</span>
+                        {/* Extras Section - Compact Combined View */}
+                        {hasExtras && (
+                          <div className="mb-3 bg-gradient-to-br from-white/60 to-success-50/60 dark:from-dark-800/60 dark:to-success-900/20 sketch-border-sm p-2.5 flex-grow">
+                            <div className="grid grid-cols-1 gap-1.5">
+                              {service.tags && service.tags.slice(0, 2).map((tag, idx) => (
+                                <div key={`tag-${idx}`} className="flex items-center gap-1.5 text-xs text-sketch-pencil dark:text-gray-400">
+                                  <Zap className="w-3 h-3 text-gold-500 flex-shrink-0" />
+                                  <span className="truncate">{tag}</span>
+                                </div>
+                              ))}
+                              {service.valueBreakdown && service.valueBreakdown.slice(0, 2).map((item, idx) => (
+                                <div key={`val-${idx}`} className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400">
+                                  <Gift className="w-3 h-3 flex-shrink-0" />
+                                  <span className="truncate">{item}</span>
                                 </div>
                               ))}
                             </div>
                           </div>
                         )}
 
-                        {service.valueBreakdown && service.valueBreakdown.length > 0 && (
-                          <div className="mb-4 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300 p-3">
-                            <p className="text-xs font-bold text-success-700 dark:text-success-400 mb-2 flex items-center gap-1">
-                              <Gift className="w-3 h-3" />
-                              ما تحصل عليه:
-                            </p>
-                            <div className="space-y-1.5">
-                              {service.valueBreakdown.slice(0, 4).map((item, idx) => (
-                                <div key={idx} className="flex items-start gap-2 text-xs text-sketch-ink dark:text-gray-300">
-                                  <CheckCircle className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
-                                  <span>{item}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+                        {/* Spacer to push footer to bottom */}
+                        <div className="flex-grow"></div>
 
-                        <div className="flex items-center justify-between pt-4 border-t-2 border-dashed border-sketch-border dark:border-dark-600">
-                          <div className="flex items-center gap-1">
-                            <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" />
-                            <span className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
+                        {/* Footer: Price + CTA */}
+                        <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
+                          <div className="flex items-center gap-0.5">
+                            <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
                               {service.individualPrice}
                             </span>
+                            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
                           </div>
                           
                           <Link to="/register">
                             <motion.button
-                              whileHover={{ x: -3, y: -3 }}
-                              whileTap={{ x: 2, y: 2 }}
-                              className="sketch-button text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-5"
+                              whileHover={{ x: -2, y: -2 }}
+                              whileTap={{ x: 1, y: 1 }}
+                              className="sketch-button text-xs py-2 px-3 sm:px-4"
                             >
                               <span>سجل الآن</span>
-                              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             </motion.button>
                           </Link>
                         </div>
