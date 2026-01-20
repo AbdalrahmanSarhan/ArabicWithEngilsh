@@ -5,7 +5,7 @@ import {
   BookOpen, MessageCircle, Award, Zap, 
   ChevronLeft, Star, Users, 
   GraduationCap, CheckCircle, Sparkles,
-  Clock, Shield, Headphones, Gift, Heart,
+  Clock, Headphones, Gift, Heart,
   Target, ChevronDown, ChevronUp, Rocket,
   Building, DollarSign, ArrowLeft
 } from 'lucide-react';
@@ -110,26 +110,6 @@ const Welcome: React.FC = () => {
     'دعم فني أولوي على مدار الساعة'
   ];
 
-  const leadershipQuotes = [
-    { 
-      name: 'عبدالرحمن سرحان', 
-      role: 'الرئيس التنفيذي والمطور', 
-      text: 'هدفنا ليس فقط تعلم اللغة الإنجليزية، بل تطوير طريقة التفكير والتعبير بها، من خلال تجربة تعليمية مبنية على الفهم والتطبيق.',
-      emoji: '👔'
-    },
-    { 
-      name: 'راما عبدربه', 
-      role: 'المعلمة الأولى ومديرة التسويق والعلاقات العامة', 
-      text: 'كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا، ونحن ملتزمون بمرافقتك في كل خطوة.',
-      emoji: '👩‍🏫'
-    },
-    { 
-      name: 'د.جينا', 
-      role: 'شريك معتمد لدى Cambridge Leaders ومستشارة تعليمية', 
-      text: 'نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.',
-      emoji: '🎓'
-    }
-  ];
 
   const trustSignals = [
     { icon: Gift, text: 'ضمان استرداد الأموال خلال 7 ايام' },
@@ -208,7 +188,7 @@ const Welcome: React.FC = () => {
 
       <PublicNavbar />
 
-      <section className="pt-20 sm:pt-24 pb-8 sm:pb-12 px-4 relative z-10">
+      <section className="pt-20 sm:pt-24 pb-12 sm:pb-16 px-4 relative z-10">
         <div className="max-w-7xl mx-auto relative">
           {/* Decorative Elements - Fixed Position */}
           <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
@@ -265,7 +245,7 @@ const Welcome: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.7 }}
-                className="text-sm sm:text-lg text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 hidden sm:block"
+                className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 hidden sm:block"
               >
                 مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن واحجز مقعدك قبل الإطلاق.
               </motion.p>
@@ -335,7 +315,7 @@ const Welcome: React.FC = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.5 + i * 0.1 }}
-                        className="sketch-card p-4 sm:p-5 text-center hover:shadow-lg transition-all cursor-pointer group"
+                        className="sketch-card p-3 sm:p-6 text-center hover:shadow-lg transition-all cursor-pointer group"
                       >
                         <span className="text-3xl sm:text-4xl block mb-2 group-hover:scale-110 transition-transform">{goal.emoji}</span>
                         <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">{goal.title}</p>
@@ -642,7 +622,7 @@ const Welcome: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-8 sm:py-10 px-4 relative z-10">
+      <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
             {trustSignals.map((signal, index) => (
