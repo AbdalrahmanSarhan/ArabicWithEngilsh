@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, HelpCircle, X, Globe
+  Rocket, Pencil, HelpCircle, X, Globe, Gift
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -23,6 +23,7 @@ interface CourseFromDB {
   isActive: boolean;
   tags: string[];
   allowedPlans?: string[];
+  valueBreakdown?: string[];
 }
 
 interface Friend {
@@ -683,6 +684,26 @@ const Register: React.FC = () => {
             </div>
           )}
         </div>
+
+        {formData.courseType && (() => {
+          const selectedCourse = dbCourses.find(c => c.courseType === formData.courseType);
+          return selectedCourse?.valueBreakdown && selectedCourse.valueBreakdown.length > 0 ? (
+            <div className="bg-success-50 sketch-border-sm border-success-300 p-3 mb-4">
+              <p className="text-xs font-bold text-success-700 mb-2 flex items-center gap-1">
+                <Gift className="w-3 h-3" />
+                ما تحصل عليه:
+              </p>
+              <div className="space-y-1">
+                {selectedCourse.valueBreakdown.map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs text-sketch-ink">
+                    <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null;
+        })()}
 
         {formData.courseType && (
           <div className="bg-gray-50 sketch-border-sm p-3 mb-4 space-y-2 text-xs">

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { 
   MessageCircle, BookOpen, Target, Star, Building, 
   Clock, Users, DollarSign, CheckCircle, ArrowLeft,
-  Sparkles, GraduationCap, Award, Zap
+  Sparkles, GraduationCap, Award, Zap, Gift
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
@@ -24,6 +24,7 @@ interface CourseService {
   tags: string[];
   overview?: string;
   notes?: string;
+  valueBreakdown?: string[];
 }
 
 const Services: React.FC = () => {
@@ -221,6 +222,23 @@ const Services: React.FC = () => {
                                 <div key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
                                   <CheckCircle className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
                                   <span>{tag}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {service.valueBreakdown && service.valueBreakdown.length > 0 && (
+                          <div className="mb-4 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300 p-3">
+                            <p className="text-xs font-bold text-success-700 dark:text-success-400 mb-2 flex items-center gap-1">
+                              <Gift className="w-3 h-3" />
+                              ما تحصل عليه:
+                            </p>
+                            <div className="space-y-1.5">
+                              {service.valueBreakdown.slice(0, 4).map((item, idx) => (
+                                <div key={idx} className="flex items-start gap-2 text-xs text-sketch-ink dark:text-gray-300">
+                                  <CheckCircle className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
+                                  <span>{item}</span>
                                 </div>
                               ))}
                             </div>
