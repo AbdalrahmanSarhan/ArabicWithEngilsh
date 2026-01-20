@@ -102,6 +102,9 @@ export function validateCourse(data: any): ValidationResult {
     allowedPlans: Array.isArray(data.allowedPlans) 
       ? data.allowedPlans.filter((p: any) => ['individual', 'duo', 'group'].includes(p)).slice(0, 3)
       : ['individual', 'duo', 'group'],
+    valueBreakdown: Array.isArray(data.valueBreakdown) 
+      ? data.valueBreakdown.map((v: any) => sanitizeString(String(v))).filter(Boolean).slice(0, 15) 
+      : [],
   };
 
   return { isValid: errors.length === 0, errors, sanitizedData };

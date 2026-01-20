@@ -226,7 +226,7 @@ const Courses: React.FC = () => {
           <BookOpen className="w-5 h-5 text-primary-500" />
           إدارة الدورات
         </h2>
-        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '' }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
           <Plus className="w-4 h-4" />
           إضافة دورة
         </button>
