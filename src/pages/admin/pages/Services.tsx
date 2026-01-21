@@ -121,7 +121,7 @@ const AdminServices: React.FC = () => {
 
   const fetchServices = async () => {
     try {
-      const res = await fetch('/api/services/admin/all');
+      const res = await fetch('/api/services/admin/all', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         setServices(data);
@@ -157,6 +157,7 @@ const AdminServices: React.FC = () => {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(editingService),
       });
 
@@ -178,7 +179,10 @@ const AdminServices: React.FC = () => {
 
   const handleToggle = async (id: string) => {
     try {
-      const res = await fetch(`/api/services/admin/${id}/toggle`, { method: 'PATCH' });
+      const res = await fetch(`/api/services/admin/${id}/toggle`, { 
+        method: 'PATCH',
+        credentials: 'include'
+      });
       if (res.ok) {
         await fetchServices();
       }
@@ -191,7 +195,10 @@ const AdminServices: React.FC = () => {
     if (!confirm('هل أنت متأكد من حذف هذه الخدمة؟')) return;
     
     try {
-      const res = await fetch(`/api/services/admin/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/services/admin/${id}`, { 
+        method: 'DELETE',
+        credentials: 'include'
+      });
       if (res.ok) {
         await fetchServices();
       }
@@ -252,83 +259,95 @@ const AdminServices: React.FC = () => {
 
   return (
     <div className="p-6 font-tajawal" dir="rtl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">إدارة الخدمات</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
-            إضافة وتعديل وحذف الخدمات الديناميكية
-          </p>
+      {/* Header with Sketch Style */}
+      <div className="relative bg-gradient-to-l from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800 rounded-2xl p-6 mb-6 border-2 border-dark-900 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.5)]">
+        <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary-500 rounded-sm rotate-12"></div>
+        <div className="absolute -bottom-2 -left-2 w-3 h-3 bg-gold-500 rounded-sm -rotate-12"></div>
+        
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-dark-900 dark:text-white flex items-center gap-3">
+              <span className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center text-white shadow-md">
+                <Zap className="w-5 h-5" />
+              </span>
+              إدارة الخدمات
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 text-sm mt-2 mr-13">
+              إضافة وتعديل وحذف الخدمات الديناميكية
+            </p>
+          </div>
+          <button
+            onClick={handleCreate}
+            className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-5 py-2.5 rounded-xl transition-all duration-200 border-2 border-primary-700 shadow-[3px_3px_0px_0px_rgba(30,64,175,1)] hover:shadow-[1px_1px_0px_0px_rgba(30,64,175,1)] hover:translate-x-0.5 hover:translate-y-0.5 font-medium"
+          >
+            <Plus className="w-5 h-5" />
+            إضافة خدمة جديدة
+          </button>
         </div>
-        <button
-          onClick={handleCreate}
-          className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          إضافة خدمة جديدة
-        </button>
       </div>
 
-      {/* Search */}
+      {/* Search with Sketch Style */}
       <div className="mb-6">
         <div className="relative max-w-md">
-          <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
             placeholder="البحث في الخدمات..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-dark-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="w-full pr-12 pl-4 py-3 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.3)] transition-all"
           />
         </div>
       </div>
 
-      {/* Services Table */}
+      {/* Services Table with Sketch Style */}
       {loading ? (
-        <div className="bg-white dark:bg-dark-800 rounded-lg p-8 text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full mx-auto"></div>
-          <p className="mt-4 text-gray-500">جاري التحميل...</p>
+        <div className="bg-white dark:bg-dark-800 rounded-2xl p-8 text-center border-2 border-dark-800 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.3)]">
+          <div className="animate-spin w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full mx-auto"></div>
+          <p className="mt-4 text-gray-500 font-medium">جاري التحميل...</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-dark-800 rounded-lg shadow overflow-hidden">
+        <div className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.3)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-dark-700">
+              <thead className="bg-gradient-to-l from-primary-50 to-gray-50 dark:from-primary-900/20 dark:to-dark-700 border-b-2 border-dark-800 dark:border-dark-600">
                 <tr>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">الترتيب</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">الاسم</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">الرابط (Slug)</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">الحالة</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">الإجراءات</th>
+                  <th className="px-5 py-4 text-right text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">الترتيب</th>
+                  <th className="px-5 py-4 text-right text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">الاسم</th>
+                  <th className="px-5 py-4 text-right text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">الرابط (Slug)</th>
+                  <th className="px-5 py-4 text-right text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">الحالة</th>
+                  <th className="px-5 py-4 text-right text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">الإجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-dark-600">
+              <tbody className="divide-y-2 divide-gray-100 dark:divide-dark-700">
                 {filteredServices.map((service) => (
-                  <tr key={service.id} className="hover:bg-gray-50 dark:hover:bg-dark-700">
-                    <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
-                      {service.sortOrder || 0}
+                  <tr key={service.id} className="hover:bg-primary-50/30 dark:hover:bg-primary-900/10 transition-colors">
+                    <td className="px-5 py-4">
+                      <span className="inline-flex items-center justify-center w-8 h-8 bg-gray-100 dark:bg-dark-600 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300">
+                        {service.sortOrder || 0}
+                      </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div>
-                          <p className="font-medium text-gray-900 dark:text-white">{service.nameAr}</p>
+                          <p className="font-bold text-dark-900 dark:text-white">{service.nameAr}</p>
                           {service.nameEn && (
-                            <p className="text-xs text-gray-500 dark:text-gray-400">{service.nameEn}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{service.nameEn}</p>
                           )}
                         </div>
                         {service.isFeatured && (
-                          <span className="bg-gold-100 text-gold-700 text-xs px-2 py-0.5 rounded">مميز</span>
+                          <span className="bg-gradient-to-r from-gold-100 to-gold-200 text-gold-700 text-xs px-2.5 py-1 rounded-lg font-medium border border-gold-300">مميز</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
-                        <code className="text-xs bg-gray-100 dark:bg-dark-600 px-2 py-1 rounded text-primary-600 dark:text-primary-400">
+                        <code className="text-xs bg-primary-50 dark:bg-dark-600 px-3 py-1.5 rounded-lg text-primary-700 dark:text-primary-400 font-medium border border-primary-200 dark:border-dark-500">
                           /services/{service.slug}
                         </code>
                         <button
                           onClick={() => copySlug(service.slug)}
-                          className="text-gray-400 hover:text-gray-600"
+                          className="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                         >
                           {copiedSlug === service.slug ? (
                             <Check className="w-4 h-4 text-success-500" />
@@ -340,45 +359,47 @@ const AdminServices: React.FC = () => {
                           href={`/services/${service.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-gray-400 hover:text-gray-600"
+                          className="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <button
                         onClick={() => handleToggle(service.id)}
-                        className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border-2 ${
                           service.isActive
-                            ? 'bg-success-100 text-success-700 hover:bg-success-200'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            ? 'bg-success-50 text-success-700 border-success-300 hover:bg-success-100 shadow-sm'
+                            : 'bg-gray-50 text-gray-600 border-gray-300 hover:bg-gray-100'
                         }`}
                       >
                         {service.isActive ? (
                           <>
-                            <Eye className="w-3 h-3" />
+                            <Eye className="w-3.5 h-3.5" />
                             مفعّل
                           </>
                         ) : (
                           <>
-                            <EyeOff className="w-3 h-3" />
+                            <EyeOff className="w-3.5 h-3.5" />
                             معطّل
                           </>
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleEdit(service)}
-                          className="p-2 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+                          className="p-2.5 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-xl transition-all border border-transparent hover:border-primary-300"
+                          title="تعديل"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(service.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          className="p-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all border border-transparent hover:border-red-300"
+                          title="حذف"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -388,8 +409,15 @@ const AdminServices: React.FC = () => {
                 ))}
                 {filteredServices.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
-                      {searchQuery ? 'لا توجد نتائج للبحث' : 'لا توجد خدمات بعد. ابدأ بإضافة خدمة جديدة!'}
+                    <td colSpan={5} className="px-5 py-12 text-center">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="w-16 h-16 bg-gray-100 dark:bg-dark-600 rounded-2xl flex items-center justify-center">
+                          <Zap className="w-8 h-8 text-gray-400" />
+                        </div>
+                        <p className="text-gray-500 font-medium">
+                          {searchQuery ? 'لا توجد نتائج للبحث' : 'لا توجد خدمات بعد. ابدأ بإضافة خدمة جديدة!'}
+                        </p>
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -399,38 +427,44 @@ const AdminServices: React.FC = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Edit Modal with Sketch Style */}
       <AnimatePresence>
         {showModal && editingService && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
             onClick={() => setShowModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-dark-800 rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden"
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              className="relative bg-white dark:bg-dark-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden border-2 border-dark-800 dark:border-dark-600 shadow-[6px_6px_0px_0px_rgba(30,41,59,0.8)]"
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="absolute -top-2 -right-2 w-5 h-5 bg-primary-500 rounded-sm rotate-12"></div>
+              <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-gold-500 rounded-sm -rotate-12"></div>
+              
               {/* Modal Header */}
-              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-dark-600">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              <div className="flex items-center justify-between p-5 border-b-2 border-dark-800 dark:border-dark-600 bg-gradient-to-l from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800">
+                <h2 className="text-xl font-bold text-dark-900 dark:text-white flex items-center gap-3">
+                  <span className="w-9 h-9 bg-primary-500 rounded-xl flex items-center justify-center text-white">
+                    {editingService.id ? <Edit2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  </span>
                   {editingService.id ? 'تعديل الخدمة' : 'إضافة خدمة جديدة'}
                 </h2>
                 <button
                   onClick={() => setShowModal(false)}
-                  className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors border border-transparent hover:border-red-200"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Tabs */}
-              <div className="flex border-b border-gray-200 dark:border-dark-600 px-4 overflow-x-auto">
+              {/* Tabs with Sketch Style */}
+              <div className="flex border-b-2 border-gray-200 dark:border-dark-600 px-2 overflow-x-auto bg-gray-50 dark:bg-dark-700/50">
                 {[
                   { id: 'basic', label: 'معلومات أساسية', icon: FileText },
                   { id: 'seo', label: 'SEO', icon: Globe },
@@ -441,14 +475,14 @@ const AdminServices: React.FC = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                    className={`flex items-center gap-2 px-4 py-3.5 text-sm font-bold border-b-3 transition-all ${
                       activeTab === tab.id
-                        ? 'border-primary-500 text-primary-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
+                        ? 'border-primary-500 text-primary-600 bg-white dark:bg-dark-800 rounded-t-xl'
+                        : 'border-transparent text-gray-500 hover:text-primary-600 hover:bg-white/50'
                     }`}
                   >
                     <tab.icon className="w-4 h-4" />
-                    {tab.label}
+                    <span className="hidden sm:inline">{tab.label}</span>
                   </button>
                 ))}
               </div>
@@ -968,18 +1002,18 @@ const AdminServices: React.FC = () => {
                 )}
               </div>
 
-              {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-3 p-4 border-t border-gray-200 dark:border-dark-600">
+              {/* Modal Footer with Sketch Style */}
+              <div className="flex items-center justify-end gap-3 p-5 border-t-2 border-dark-800 dark:border-dark-600 bg-gray-50 dark:bg-dark-700/50">
                 <button
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg transition-colors"
+                  className="px-5 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-dark-600 rounded-xl transition-all font-medium border-2 border-gray-300 dark:border-dark-500"
                 >
                   إلغاء
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={saving || !editingService.nameAr}
-                  className="flex items-center gap-2 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed font-bold border-2 border-primary-700 shadow-[3px_3px_0px_0px_rgba(30,64,175,1)] hover:shadow-[1px_1px_0px_0px_rgba(30,64,175,1)] hover:translate-x-0.5 hover:translate-y-0.5"
                 >
                   {saving ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
