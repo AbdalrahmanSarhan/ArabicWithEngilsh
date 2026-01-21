@@ -36,6 +36,18 @@ interface Service {
   ctaLink?: string;
   isActive: boolean;
   isFeatured?: boolean;
+  relatedCourseIds?: string[];
+}
+
+interface Course {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
+  courseType: string;
+  individualPrice: number;
+  sessionsPerPackage: number;
+  sessionDurationMinutes: number;
+  isActive: boolean;
 }
 
 const iconMap: Record<string, any> = {
@@ -53,6 +65,7 @@ const ServicePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { theme } = useTheme();
   const [service, setService] = useState<Service | null>(null);
+  const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +82,22 @@ const ServicePage: React.FC = () => {
         if (res.ok) {
           const data = await res.json();
           setService(data);
+          
+          // Fetch related courses if any
+          if (data.relatedCourseIds && data.relatedCourseIds.length > 0) {
+            try {
+              const coursesRes = await fetch('/api/courses');
+              if (coursesRes.ok) {
+                const allCourses = await coursesRes.json();
+                const related = allCourses.filter((c: Course) => 
+                  data.relatedCourseIds.includes(c.id) && c.isActive
+                );
+                setRelatedCourses(related);
+              }
+            } catch (err) {
+              console.error('Error fetching related courses:', err);
+            }
+          }
           
           // Update page title and meta
           document.title = data.seoTitleAr || data.nameAr || 'عربي مع إنجليزي';
@@ -325,6 +354,54 @@ const ServicePage: React.FC = () => {
                           <Check className="w-4 h-4 text-success-600" />
                         </div>
                         <span className="text-sketch-pencil dark:text-gray-300">{feature}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Related Courses */}
+            {relatedCourses.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+                className="card-taped mb-8"
+              >
+                <div className="p-6 sm:p-8 sketch-border-sm bg-white dark:bg-dark-800">
+                  <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-6 font-cairo flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-primary-500" />
+                    الدورات المتاحة
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {relatedCourses.map((course, index) => (
+                      <motion.div
+                        key={course.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.25 + index * 0.05 }}
+                        className="p-4 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 hover:shadow-md transition-shadow"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="w-10 h-10 bg-primary-500 text-white sketch-border-sm flex items-center justify-center flex-shrink-0">
+                            <BookOpen className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-bold text-sketch-ink dark:text-white mb-1">
+                              {course.nameAr}
+                            </h3>
+                            <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-2">
+                              {course.sessionsPerPackage} جلسة • {course.sessionDurationMinutes} دقيقة/جلسة
+                            </p>
+                            <div className="flex items-center gap-1">
+                              <span className="font-bold text-primary-600 dark:text-primary-400">
+                                {course.individualPrice}
+                              </span>
+                              <span className="text-xs text-sketch-pencil">USD</span>
+                            </div>
+                          </div>
+                        </div>
                       </motion.div>
                     ))}
                   </div>

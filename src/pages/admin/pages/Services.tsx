@@ -2,9 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
-  Globe, FileText, Zap, DollarSign,
+  Globe, FileText, Zap, DollarSign, BookOpen,
   ExternalLink, Copy, Check
 } from 'lucide-react';
+
+interface Course {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
+  courseType: string;
+  isActive: boolean;
+}
 
 interface Service {
   id: string;
@@ -83,19 +91,33 @@ const colorOptions = [
 
 const AdminServices: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingService, setEditingService] = useState<Partial<Service> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'basic' | 'seo' | 'features' | 'pricing'>('basic');
+  const [activeTab, setActiveTab] = useState<'basic' | 'seo' | 'features' | 'pricing' | 'courses'>('basic');
   const [newFeature, setNewFeature] = useState('');
   const [newKeyword, setNewKeyword] = useState('');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   useEffect(() => {
     fetchServices();
+    fetchCourses();
   }, []);
+
+  const fetchCourses = async () => {
+    try {
+      const res = await fetch('/api/courses', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setCourses(data);
+      }
+    } catch (error) {
+      console.error('Error fetching courses:', error);
+    }
+  };
 
   const fetchServices = async () => {
     try {
@@ -408,12 +430,13 @@ const AdminServices: React.FC = () => {
               </div>
 
               {/* Tabs */}
-              <div className="flex border-b border-gray-200 dark:border-dark-600 px-4">
+              <div className="flex border-b border-gray-200 dark:border-dark-600 px-4 overflow-x-auto">
                 {[
                   { id: 'basic', label: 'معلومات أساسية', icon: FileText },
                   { id: 'seo', label: 'SEO', icon: Globe },
                   { id: 'features', label: 'المميزات', icon: Zap },
                   { id: 'pricing', label: 'الأسعار', icon: DollarSign },
+                  { id: 'courses', label: 'الدورات المرتبطة', icon: BookOpen },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -845,6 +868,99 @@ const AdminServices: React.FC = () => {
                               <option value="EGP">جنيه مصري (EGP)</option>
                             </select>
                           </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Courses Tab */}
+                {activeTab === 'courses' && (
+                  <div className="space-y-4">
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                      اختر الدورات التي تريد ربطها بهذه الخدمة. ستظهر هذه الدورات في صفحة الخدمة.
+                    </p>
+                    
+                    {courses.length === 0 ? (
+                      <div className="text-center py-8 text-gray-500">
+                        <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                        <p>لا توجد دورات متاحة</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-96 overflow-y-auto">
+                        {courses.map((course) => {
+                          const isSelected = editingService.relatedCourseIds?.includes(course.id) || false;
+                          return (
+                            <label
+                              key={course.id}
+                              className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-300 dark:border-primary-700'
+                                  : 'bg-white dark:bg-dark-700 border-gray-200 dark:border-dark-600 hover:bg-gray-50 dark:hover:bg-dark-600'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  const currentIds = editingService.relatedCourseIds || [];
+                                  if (e.target.checked) {
+                                    setEditingService({
+                                      ...editingService,
+                                      relatedCourseIds: [...currentIds, course.id],
+                                    });
+                                  } else {
+                                    setEditingService({
+                                      ...editingService,
+                                      relatedCourseIds: currentIds.filter(id => id !== course.id),
+                                    });
+                                  }
+                                }}
+                                className="w-4 h-4 text-primary-500 rounded"
+                              />
+                              <div className="flex-1">
+                                <p className="font-medium text-gray-900 dark:text-white">{course.nameAr}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  {course.courseType} {!course.isActive && '(غير نشط)'}
+                                </p>
+                              </div>
+                              {isSelected && (
+                                <Check className="w-5 h-5 text-primary-500" />
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                    
+                    {(editingService.relatedCourseIds?.length || 0) > 0 && (
+                      <div className="mt-4 pt-4 border-t border-gray-200 dark:border-dark-600">
+                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          الدورات المختارة ({editingService.relatedCourseIds?.length || 0})
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {editingService.relatedCourseIds?.map(id => {
+                            const course = courses.find(c => c.id === id);
+                            return course ? (
+                              <span
+                                key={id}
+                                className="inline-flex items-center gap-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 px-2 py-1 rounded text-sm"
+                              >
+                                {course.nameAr}
+                                <button
+                                  onClick={() => {
+                                    setEditingService({
+                                      ...editingService,
+                                      relatedCourseIds: editingService.relatedCourseIds?.filter(cid => cid !== id),
+                                    });
+                                  }}
+                                  className="hover:text-red-500"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </span>
+                            ) : null;
+                          })}
                         </div>
                       </div>
                     )}
