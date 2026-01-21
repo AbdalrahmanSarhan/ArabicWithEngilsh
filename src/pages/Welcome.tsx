@@ -42,10 +42,43 @@ interface CourseService {
   valueBreakdown?: string[];
 }
 
+interface DynamicService {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn?: string;
+  descriptionAr?: string;
+  shortDescriptionAr?: string;
+  serviceType?: string;
+  category?: string;
+  icon?: string;
+  iconColor?: string;
+  features?: string[];
+  showPricing?: boolean;
+  priceFrom?: number;
+  priceTo?: number;
+  currency?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  isFeatured?: boolean;
+}
+
 const Welcome: React.FC = () => {
   const { theme } = useTheme();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [services, setServices] = useState<CourseService[]>([]);
+  const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
+
+  const serviceIconMap: Record<string, any> = {
+    MessageCircle,
+    BookOpen,
+    Target,
+    Star,
+    Building,
+    GraduationCap,
+    Zap,
+    Sparkles,
+  };
 
   const courseIconMap: Record<string, any> = {
     conversation: MessageCircle,
@@ -113,18 +146,27 @@ const Welcome: React.FC = () => {
   };
 
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchAll = async () => {
       try {
-        const res = await fetch("/api/courses");
-        if (res.ok) {
-          const data = await res.json();
+        const [coursesRes, servicesRes] = await Promise.all([
+          fetch("/api/courses"),
+          fetch("/api/services")
+        ]);
+        
+        if (coursesRes.ok) {
+          const data = await coursesRes.json();
           setServices(data.filter((c: any) => c.isActive).slice(0, 3));
+        }
+        
+        if (servicesRes.ok) {
+          const data = await servicesRes.json();
+          setDynamicServices(data.slice(0, 3));
         }
       } catch (error) {
         console.error("Error fetching services:", error);
       }
     };
-    fetchServices();
+    fetchAll();
   }, []);
 
   const features = [
@@ -650,6 +692,140 @@ const Welcome: React.FC = () => {
             </div>
           </section>
         )}
+
+        {/* Dynamic Services Section */}
+        {dynamicServices.length > 0 && (
+          <section className="py-10 sm:py-14 px-4 relative z-10 bg-gradient-to-b from-transparent via-primary-50/30 to-transparent dark:via-primary-900/10">
+            <div className="max-w-7xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center mb-8 sm:mb-10"
+              >
+                <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-4 sm:px-6 py-2 mb-4">
+                  <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-bold">خدمات إضافية</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                  اكتشف <span className="sketch-highlight">المزيد</span> من خدماتنا ✨
+                </h2>
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-gold-400 via-primary-400 to-accent-400 mx-auto mb-3 rounded-full"
+                />
+                <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+                  نقدم لك مجموعة متنوعة من الخدمات لدعم رحلتك التعليمية
+                </p>
+              </motion.div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8">
+                {dynamicServices.map((service, index) => {
+                  const IconComponent = service.icon && serviceIconMap[service.icon] ? serviceIconMap[service.icon] : Sparkles;
+                  
+                  return (
+                    <motion.div
+                      key={service.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.08 }}
+                      whileHover={{ y: -6, rotate: -0.5 }}
+                      className="card-taped group"
+                      style={{ display: 'flex', flexDirection: 'column' }}
+                    >
+                      <Link to={`/services/${service.slug}`} className="flex-1 flex flex-col">
+                        <div className="p-4 sm:p-5 sketch-border-sm bg-white dark:bg-dark-800 border-sketch-border dark:border-dark-600 flex-1 flex flex-col">
+                          <div className="flex items-start gap-3 mb-3">
+                            <div className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm ${service.iconColor || 'bg-primary-500 text-white'} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
+                              <IconComponent className="w-6 h-6 sm:w-7 sm:h-7" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                                {service.nameAr}
+                              </h3>
+                              {service.category && (
+                                <span className="inline-block text-[10px] sm:text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border-sm px-2 py-0.5">
+                                  {service.category}
+                                </span>
+                              )}
+                            </div>
+                            {service.isFeatured && (
+                              <Star className="w-5 h-5 text-gold-500 flex-shrink-0" />
+                            )}
+                          </div>
+
+                          <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2 flex-grow-0">
+                            {service.shortDescriptionAr || service.descriptionAr}
+                          </p>
+
+                          {service.features && service.features.length > 0 && (
+                            <div className="mb-3 bg-gradient-to-br from-white/60 to-success-50/60 dark:from-dark-800/60 dark:to-success-900/20 sketch-border-sm border-success-200 p-2.5 flex-grow">
+                              <div className="grid grid-cols-1 gap-1.5">
+                                {service.features.slice(0, 3).map((feature, idx) => (
+                                  <div key={idx} className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400">
+                                    <CheckCircle className="w-3 h-3 flex-shrink-0" />
+                                    <span className="truncate">{feature}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="flex-grow"></div>
+
+                          <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
+                            {service.showPricing && service.priceFrom ? (
+                              <div className="flex items-center gap-0.5">
+                                <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                                  {service.priceFrom}
+                                </span>
+                                <span className="text-xs text-sketch-pencil">{service.currency || 'USD'}</span>
+                              </div>
+                            ) : (
+                              <span className="text-sm text-primary-500 dark:text-primary-400 font-medium">اعرف المزيد</span>
+                            )}
+
+                            <motion.span
+                              whileHover={{ x: -2, y: -2 }}
+                              className="sketch-button text-xs py-2 px-3 sm:px-4 inline-flex items-center gap-1"
+                            >
+                              <span>التفاصيل</span>
+                              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                            </motion.span>
+                          </div>
+                        </div>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <Link to="/services">
+                  <motion.button
+                    whileHover={{ x: -3, y: -3 }}
+                    whileTap={{ x: 2, y: 2 }}
+                    className="sketch-button text-sm sm:text-base py-2.5 sm:py-3 px-6 sm:px-8"
+                  >
+                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>عرض جميع الخدمات</span>
+                    <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </motion.button>
+                </Link>
+              </motion.div>
+            </div>
+          </section>
+        )}
+
         {/* 
       <section className="py-10 sm:py-14 px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
