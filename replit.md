@@ -80,6 +80,21 @@ Uses Resend integration for transactional email delivery. Protected by admin aut
 ### Payment System
 Supports subscription plans, multiple payment methods (credit card, e-wallet, bank transfer, cash), and transaction tracking.
 
+### Dynamic Services System
+Fully dynamic service pages with:
+- **Slug-based Routing**: Each service has a unique URL at `/services/{slug}`
+- **Single Template**: One ServicePage component renders all services dynamically
+- **SEO Control**: Each service has its own SEO title, description, keywords, and canonical URL
+- **Admin Management**: Full CRUD operations from admin panel at `/admin/services`
+- **Active/Inactive Toggle**: Services can be activated/deactivated without deletion
+- **Auto Sitemap**: `/sitemap.xml` automatically includes only active services
+- **404 Handling**: Non-existent or inactive services return 404 with noindex meta tag
+- **Features List**: Each service can have multiple features displayed as checkmarks
+- **Pricing Display**: Optional pricing section with currency support
+- **Icon Customization**: Choose from Lucide icons with color options
+
+Database table: `services` with fields for slug, multilingual content, SEO fields, features array, pricing, and status flags.
+
 # External Dependencies
 
 ## Core Libraries

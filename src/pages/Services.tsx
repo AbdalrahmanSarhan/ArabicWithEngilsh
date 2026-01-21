@@ -27,9 +27,31 @@ interface CourseService {
   valueBreakdown?: string[];
 }
 
+interface DynamicService {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn?: string;
+  descriptionAr?: string;
+  shortDescriptionAr?: string;
+  serviceType?: string;
+  category?: string;
+  icon?: string;
+  iconColor?: string;
+  features?: string[];
+  showPricing?: boolean;
+  priceFrom?: number;
+  priceTo?: number;
+  currency?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  isFeatured?: boolean;
+}
+
 const Services: React.FC = () => {
   const { theme } = useTheme();
   const [services, setServices] = useState<CourseService[]>([]);
+  const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
   const [loading, setLoading] = useState(true);
 
   const courseIconMap: Record<string, any> = {
@@ -77,13 +99,33 @@ const Services: React.FC = () => {
     return levels.map(l => levelLabels[l] || l).join(' • ');
   };
 
+  const serviceIconMap: Record<string, any> = {
+    MessageCircle,
+    BookOpen,
+    Target,
+    Star,
+    Building,
+    GraduationCap,
+    Sparkles,
+    Zap,
+  };
+
   useEffect(() => {
-    const fetchServices = async () => {
+    const fetchAll = async () => {
       try {
-        const res = await fetch('/api/courses');
-        if (res.ok) {
-          const data = await res.json();
-          setServices(data.filter((c: any) => c.isActive));
+        const [coursesRes, servicesRes] = await Promise.all([
+          fetch('/api/courses'),
+          fetch('/api/services')
+        ]);
+        
+        if (coursesRes.ok) {
+          const coursesData = await coursesRes.json();
+          setServices(coursesData.filter((c: any) => c.isActive));
+        }
+        
+        if (servicesRes.ok) {
+          const servicesData = await servicesRes.json();
+          setDynamicServices(servicesData);
         }
       } catch (error) {
         console.error('Error fetching services:', error);
@@ -91,7 +133,7 @@ const Services: React.FC = () => {
         setLoading(false);
       }
     };
-    fetchServices();
+    fetchAll();
   }, []);
 
   return (
@@ -262,7 +304,7 @@ const Services: React.FC = () => {
               </div>
             )}
 
-            {!loading && services.length === 0 && (
+            {!loading && services.length === 0 && dynamicServices.length === 0 && (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -272,6 +314,99 @@ const Services: React.FC = () => {
                   <GraduationCap className="w-10 h-10 text-gray-400 dark:text-gray-500" />
                 </div>
                 <p className="text-lg text-sketch-pencil dark:text-gray-400">لا توجد خدمات متاحة حالياً</p>
+              </motion.div>
+            )}
+
+            {/* Dynamic Services Section */}
+            {!loading && dynamicServices.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-12"
+              >
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo mb-2">
+                    خدمات إضافية
+                  </h2>
+                  <p className="text-sketch-pencil dark:text-gray-400">اكتشف المزيد من خدماتنا المتميزة</p>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                  {dynamicServices.map((service, index) => {
+                    const IconComponent = service.icon && serviceIconMap[service.icon] ? serviceIconMap[service.icon] : Sparkles;
+                    
+                    return (
+                      <motion.div
+                        key={service.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.08 }}
+                        whileHover={{ y: -6, rotate: -0.5 }}
+                        className="card-taped group"
+                        style={{ display: 'flex', flexDirection: 'column' }}
+                      >
+                        <Link to={`/services/${service.slug}`} className="flex-1 flex flex-col">
+                          <div className={`p-4 sm:p-5 sketch-border-sm bg-white dark:bg-dark-800 flex-1 flex flex-col`}>
+                            <div className="flex items-start gap-3 mb-3">
+                              <div className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm ${service.iconColor || 'bg-primary-500 text-white'} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
+                                <IconComponent className="w-6 h-6 sm:w-7 sm:h-7" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                                  {service.nameAr}
+                                </h3>
+                                {service.category && (
+                                  <span className="inline-block text-[10px] sm:text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border-sm px-2 py-0.5">
+                                    {service.category}
+                                  </span>
+                                )}
+                              </div>
+                              {service.isFeatured && (
+                                <Star className="w-5 h-5 text-gold-500 flex-shrink-0" />
+                              )}
+                            </div>
+                            
+                            <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2 flex-grow-0">
+                              {service.shortDescriptionAr || service.descriptionAr}
+                            </p>
+
+                            {service.features && service.features.length > 0 && (
+                              <div className="mb-3 flex-grow">
+                                {service.features.slice(0, 2).map((feature, idx) => (
+                                  <div key={idx} className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400 mb-1">
+                                    <Zap className="w-3 h-3 flex-shrink-0" />
+                                    <span className="truncate">{feature}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            
+                            <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
+                              {service.showPricing && service.priceFrom ? (
+                                <div className="flex items-center gap-0.5">
+                                  <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                                    {service.priceFrom}
+                                  </span>
+                                  <span className="text-xs text-sketch-pencil">{service.currency || 'USD'}</span>
+                                </div>
+                              ) : (
+                                <span className="text-sm text-primary-500 dark:text-primary-400">اعرف المزيد</span>
+                              )}
+                              
+                              <motion.span
+                                whileHover={{ x: -2, y: -2 }}
+                                className="sketch-button text-xs py-2 px-3 sm:px-4 inline-flex items-center gap-1"
+                              >
+                                <span>التفاصيل</span>
+                                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              </motion.span>
+                            </div>
+                          </div>
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </motion.div>
             )}
 

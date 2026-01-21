@@ -15,6 +15,7 @@ export interface AdminPermissions {
   settings: boolean;
   adminUsers: boolean;
   emails: boolean;
+  services: boolean;
 }
 
 export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
@@ -30,6 +31,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     settings: true,
     adminUsers: true,
     emails: true,
+    services: true,
   },
   admin: {
     dashboard: true,
@@ -43,6 +45,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     settings: false,
     adminUsers: false,
     emails: true,
+    services: true,
   },
   moderator: {
     dashboard: true,
@@ -56,6 +59,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     settings: false,
     adminUsers: false,
     emails: false,
+    services: false,
   },
   viewer: {
     dashboard: true,
@@ -69,6 +73,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     settings: false,
     adminUsers: false,
     emails: false,
+    services: false,
   },
 };
 

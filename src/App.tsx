@@ -26,10 +26,11 @@ import Contact from './pages/Contact';
 import Welcome from './pages/Welcome';
 import About from './pages/About';
 import Services from './pages/Services';
+import ServicePage from './pages/ServicePage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -127,7 +128,7 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname);
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname) || location.pathname.startsWith('/services/');
   const isAdminPage = location.pathname.startsWith('/admin');
 
   if (isAdminPage) {
@@ -148,6 +149,7 @@ const AppContent: React.FC = () => {
               <Route path="settings" element={<AdminSettings />} />
               <Route path="admin-users" element={<AdminUsers />} />
               <Route path="emails" element={<AdminEmails />} />
+              <Route path="services" element={<AdminServices />} />
             </Route>
           </Routes>
         </AdminProvider>
@@ -167,6 +169,7 @@ const AppContent: React.FC = () => {
           <Route path="/contact" element={<Contact />} />
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/services/:slug" element={<ServicePage />} />
         </Routes>
       </div>
     );

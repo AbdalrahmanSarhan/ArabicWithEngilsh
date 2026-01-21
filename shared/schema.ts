@@ -21,3 +21,6 @@ export * from "./models/adminUser";
 
 // Email Template models
 export * from "./models/emailTemplate";
+
+// Service models
+export * from "./models/service";
