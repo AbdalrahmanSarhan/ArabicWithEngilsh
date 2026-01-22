@@ -56,7 +56,13 @@ async function startServer() {
   // Serve static files in production
   if (process.env.NODE_ENV === "production") {
     app.use(express.static(path.join(__dirname, "../dist")));
-    app.use((_req, res) => {
+    
+    // SPA fallback - serve index.html for all non-API routes
+    app.get("*", (req, res) => {
+      // Skip API routes
+      if (req.path.startsWith("/api/")) {
+        return res.status(404).json({ message: "API endpoint not found" });
+      }
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }
