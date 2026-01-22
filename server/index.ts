@@ -28,14 +28,7 @@ const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 app.use(cors());
 app.use(express.json());
 
-async function startServer() {
-  // Seed default admin user and data if none exists
-  await seedDefaultAdmin();
-  await seedAllData();
-  
-  // Update email templates with brand design
-  await updateEmailTemplatesDesign();
-
+async function setupRoutes() {
   // Setup authentication (must be before other routes)
   await setupAuth(app);
   registerAuthRoutes(app);
@@ -54,21 +47,44 @@ async function startServer() {
   registerServiceRoutes(app);
 
   // Serve static files in production
-  if (process.env.NODE_ENV === "production") {
+  if (isProduction) {
     app.use(express.static(path.join(__dirname, "../dist")));
     
     // SPA fallback - serve index.html for all non-API routes
-    app.get("*", (req, res) => {
+    // Use middleware instead of '*' for compatibility
+    app.use((req, res, _next) => {
       // Skip API routes
       if (req.path.startsWith("/api/")) {
         return res.status(404).json({ message: "API endpoint not found" });
       }
+      // Serve index.html for all other routes (SPA)
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }
+}
 
+async function runStartupTasks() {
+  try {
+    // Run startup tasks in background after server is listening
+    await seedDefaultAdmin();
+    await seedAllData();
+    await updateEmailTemplatesDesign();
+    console.log("Startup tasks completed");
+  } catch (error) {
+    console.error("Error in startup tasks:", error);
+  }
+}
+
+async function startServer() {
+  // Setup routes first
+  await setupRoutes();
+
+  // Start the server FIRST to pass health checks
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
+    
+    // Run startup tasks AFTER server is listening (non-blocking)
+    runStartupTasks();
   });
 }
 
