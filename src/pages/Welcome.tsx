@@ -342,18 +342,18 @@ const Welcome: React.FC = () => {
                   </span>
                 </motion.div>
 
-                {/* Main Title with Emojis */}
+                {/* Main Title */}
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                   className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
                 >
-                  <span className="sketch-highlight inline-flex items-center gap-2">
-                    حوّل حلمك 💭
+                  <span className="sketch-highlight">
+                    إنجليزيتك…
                   </span>
-                  <span className="text-primary-500 block mt-1 sm:mt-2 inline-flex items-center gap-2">
-                    إلى واقع ✨
+                  <span className="text-primary-500 block mt-1 sm:mt-2">
+                    كما تُستخدم في الحياة الواقعية
                   </span>
                 </motion.h1>
 
@@ -371,22 +371,36 @@ const Welcome: React.FC = () => {
                   transition={{ delay: 0.6 }}
                   className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed"
                 >
-                  كن من{" "}
-                  <span className="font-bold text-primary-500 sketch-underline">
-                    أوائل المنضمين
-                  </span>{" "}
-                  لمنصة تعليمية مصممة خصيصاً للناطقين بالعربية.
+                  نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
+                  <br />
+                  <span className="font-bold text-primary-500">
+                    بدون ترجمة حرفية، وبدون خوف من الخطأ.
+                  </span>
                 </motion.p>
 
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.7 }}
-                  className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 hidden sm:block"
+                  className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 mb-4 hidden sm:block"
                 >
-                  مدربون متخصصون، منهج علمي مدروس، ونتائج ملموسة — سجل الآن
-                  واحجز مقعدك قبل الإطلاق.
+                  منصة شاملة تناسب جميع المراحل والمستويات، من المبتدئ حتى المتقدم.
                 </motion.p>
+
+                {/* Level indicators micro-copy */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.75 }}
+                  className="flex flex-wrap items-center gap-2 sm:gap-4 mb-6 sm:mb-8 text-sm sm:text-base"
+                >
+                  {['مبتدئ', 'أساسي', 'متوسط', 'متقدم'].map((level, i) => (
+                    <span key={i} className="flex items-center gap-1 text-success-600 dark:text-success-400 font-medium">
+                      <CheckCircle className="w-4 h-4" />
+                      {level}
+                    </span>
+                  ))}
+                </motion.div>
 
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -400,11 +414,8 @@ const Welcome: React.FC = () => {
                       whileTap={{ x: 2, y: 2 }}
                       className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
                     >
-                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                      <span className="hidden sm:inline">
-                        سجل الآن واحصل على الخصم
-                      </span>
-                      <span className="sm:hidden">سجل الآن</span>
+                      <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>ابدأ من مستواك</span>
                       <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                     </motion.button>
                   </Link>
