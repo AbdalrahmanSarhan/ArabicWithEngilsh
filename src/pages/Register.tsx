@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, HelpCircle, X, Globe, Gift
+  Rocket, Pencil, HelpCircle, X, Globe, Gift, ShieldCheck
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -1515,6 +1515,27 @@ const Register: React.FC = () => {
                           </div>
                         </div>
 
+                        <motion.div 
+                          initial={{ opacity: 0, y: -10 }} 
+                          animate={{ opacity: 1, y: 0 }}
+                          className="sketch-card p-4 bg-success-50 border-success-400 border-2"
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 bg-success-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
+                              <ShieldCheck className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <h4 className="font-bold text-success-700 mb-1">✅ ضمان استرجاع الأموال لمدة 7 أيام</h4>
+                              <p className="text-sm text-success-600 leading-relaxed">
+                                نحن واثقون من جودة التجربة التعليمية. إذا شعرت أن الدورة غير مناسبة لك، يمكنك استرجاع المبلغ خلال 7 أيام من تاريخ الاشتراك.
+                              </p>
+                              <p className="text-xs text-success-500 mt-1">
+                                * يسري الضمان في حال عدم إكمال أكثر من 3 جلسات مباشرة من الدورة.
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+
                         <div>
                           <label className="block text-sm font-bold text-sketch-ink mb-4">
                             <span className="sketch-highlight">طريقة الدفع</span>
@@ -1723,6 +1744,25 @@ const Register: React.FC = () => {
                       <p className="text-xs text-sketch-pencil">- {review.name}</p>
                     </div>
                   ))}
+                </div>
+              </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="mt-6 sketch-card p-5 bg-success-50 border-success-400 border-2"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-success-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
+                    <ShieldCheck className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-success-700 text-sm mb-1">✅ ضمان استرجاع الأموال</h4>
+                    <p className="text-xs text-success-600 leading-relaxed">
+                      استرجع أموالك خلال 7 أيام إذا لم تكن راضياً
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             </div>
