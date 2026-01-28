@@ -213,9 +213,24 @@ const Welcome: React.FC = () => {
   ];
 
   const trustSignals = [
-    { icon: Gift, text: "ضمان استرداد الأموال خلال 7 ايام" },
-    { icon: Headphones, text: "دعم فني متاح 7 أيام في الأسبوع" },
-    { icon: CheckCircle, text: "خصوصيتك محمية 100%" },
+    { 
+      icon: Gift, 
+      title: "ضمان استرداد الأموال",
+      desc: "خلال 7 أيام من الاشتراك",
+      color: "success"
+    },
+    { 
+      icon: Headphones, 
+      title: "دعم فني على مدار الساعة",
+      desc: "متاح 7 أيام في الأسبوع",
+      color: "primary"
+    },
+    { 
+      icon: CheckCircle, 
+      title: "خصوصيتك محمية 100%",
+      desc: "بياناتك آمنة ومشفرة",
+      color: "gold"
+    },
   ];
 
   const teamMembers = [
@@ -979,24 +994,67 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section className="py-12 sm:py-16 px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
-              {trustSignals.map((signal, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="sketch-card flex items-center gap-2 sm:gap-3 p-2 sm:p-4"
-                >
-                  <signal.icon className="w-4 h-4 sm:w-5 sm:h-5 text-success-500 flex-shrink-0" />
-                  <span className="text-xs sm:text-sm text-sketch-ink">
-                    {signal.text}
-                  </span>
-                </motion.div>
-              ))}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-8"
+            >
+              <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                لماذا تثق بنا؟ 🛡️
+              </h3>
+            </motion.div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {trustSignals.map((signal, index) => {
+                const colorClasses = {
+                  success: {
+                    bg: 'bg-success-50 dark:bg-success-900/20',
+                    border: 'border-success-400',
+                    icon: 'bg-success-500',
+                    title: 'text-success-700 dark:text-success-400',
+                    desc: 'text-success-600 dark:text-success-300'
+                  },
+                  primary: {
+                    bg: 'bg-primary-50 dark:bg-primary-900/20',
+                    border: 'border-primary-400',
+                    icon: 'bg-primary-500',
+                    title: 'text-primary-700 dark:text-primary-400',
+                    desc: 'text-primary-600 dark:text-primary-300'
+                  },
+                  gold: {
+                    bg: 'bg-gold-50 dark:bg-gold-900/20',
+                    border: 'border-gold-400',
+                    icon: 'bg-gold-500',
+                    title: 'text-gold-700 dark:text-gold-400',
+                    desc: 'text-gold-600 dark:text-gold-300'
+                  }
+                };
+                const colors = colorClasses[signal.color as keyof typeof colorClasses];
+                
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20, rotate: -2 }}
+                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.15, type: "spring" }}
+                    whileHover={{ y: -5, rotate: 1 }}
+                    className={`sketch-card ${colors.bg} ${colors.border} border-2 p-5 sm:p-6 text-center shadow-[4px_4px_0px_rgba(0,0,0,0.15)]`}
+                  >
+                    <div className={`w-14 h-14 sm:w-16 sm:h-16 ${colors.icon} rounded-full flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_rgba(0,0,0,0.2)]`}>
+                      <signal.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                    </div>
+                    <h4 className={`font-bold text-base sm:text-lg ${colors.title} mb-2`}>
+                      {signal.title}
+                    </h4>
+                    <p className={`text-sm ${colors.desc}`}>
+                      {signal.desc}
+                    </p>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </section>
