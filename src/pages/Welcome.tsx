@@ -350,10 +350,10 @@ const Welcome: React.FC = () => {
                   className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
                 >
                   <span className="sketch-highlight">
-                    إنجليزيتك…
+                    حوّل حلمك إلى واقع
                   </span>
                   <span className="text-primary-500 block mt-1 sm:mt-2">
-                    كما تُستخدم في الحياة الواقعية
+                    مع منصتنا التعليمية المتكاملة
                   </span>
                 </motion.h1>
 
