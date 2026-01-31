@@ -344,116 +344,76 @@ const Welcome: React.FC = () => {
                 transition={{ duration: 0.6 }}
                 className="text-right order-2 lg:order-1"
               >
-                {/* Animated Floating Badge */}
+                {/* Promo Badge */}
                 <motion.div
                   initial={{ opacity: 0, y: -20, scale: 0.8 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.2, type: "spring" }}
-                  className="inline-flex items-center gap-1 sm:gap-2 sketch-badge text-xs sm:text-base px-3 sm:px-5 py-1.5 sm:py-2 mb-4 sm:mb-6"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-gold-400 to-gold-500 text-white text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg mb-6"
                 >
-                  <Award className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="font-bold">
-                    عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة{" "}
-                  </span>
+                  <Gift className="w-4 h-4" />
+                  <span className="font-bold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
                 </motion.div>
 
-                {/* Main Title */}
+                {/* Main Title - Simple & Bold */}
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
+                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-sketch-ink dark:text-white leading-tight mb-6 font-cairo"
                 >
-                  <span className="sketch-highlight">
-                    إنجليزيتك…
-                  </span>
-                  <span className="text-primary-500 block mt-1 sm:mt-2">
-                    كما تُستخدم في الحياة الواقعية
-                  </span>
+                  <span className="sketch-highlight">حوّل حلمك إلى واقع</span>
+                  <span className="text-primary-500 block mt-2">مع منصتنا التعليمية المتكاملة</span>
                 </motion.h1>
 
-                {/* Animated Underline */}
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.5, duration: 0.5 }}
-                  className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mb-4 sm:mb-6 rounded-full mr-0"
-                />
-
+                {/* Simple Description */}
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                  className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed"
+                  transition={{ delay: 0.5 }}
+                  className="text-lg sm:text-xl text-sketch-pencil dark:text-gray-300 mb-8 leading-relaxed max-w-xl"
                 >
                   نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
-                  <br />
-                  <span className="font-bold text-primary-500">
-                    بدون ترجمة حرفية، وبدون خوف من الخطأ.
-                  </span>
+                  <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
                 </motion.p>
 
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.7 }}
-                  className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 mb-4 hidden sm:block"
-                >
-                  منصة شاملة تناسب جميع المراحل والمستويات، من المبتدئ حتى المتقدم.
-                </motion.p>
-
-                {/* Level indicators micro-copy */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.75 }}
-                  className="flex flex-wrap items-center gap-2 sm:gap-4 mb-6 sm:mb-8 text-sm sm:text-base"
-                >
-                  {['مبتدئ', 'أساسي', 'متوسط', 'متقدم'].map((level, i) => (
-                    <span key={i} className="flex items-center gap-1 text-success-600 dark:text-success-400 font-medium">
-                      <CheckCircle className="w-4 h-4" />
-                      {level}
-                    </span>
-                  ))}
-                </motion.div>
-
+                {/* CTA Button - Big & Clear */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 }}
-                  className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8"
+                  transition={{ delay: 0.6 }}
+                  className="mb-6"
                 >
-                  <Link to="/register" className="w-full sm:w-auto">
+                  <Link to="/register">
                     <motion.button
-                      whileHover={{ x: -3, y: -3 }}
-                      whileTap={{ x: 2, y: 2 }}
-                      className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
+                      whileHover={{ scale: 1.05, y: -3 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white text-lg sm:text-xl font-bold py-4 px-10 rounded-xl shadow-[4px_4px_0px_rgba(0,0,0,0.2)] flex items-center gap-3 mx-auto sm:mx-0"
                     >
-                      <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <Rocket className="w-6 h-6" />
                       <span>ابدأ من مستواك</span>
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <ChevronLeft className="w-6 h-6" />
                     </motion.button>
                   </Link>
                 </motion.div>
 
+                {/* Urgency Signal */}
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.9 }}
-                  className="flex items-center gap-3 sm:gap-4 sketch-card p-3 sm:p-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.7 }}
+                  className="inline-flex items-center gap-3 bg-success-50 dark:bg-success-900/30 border-2 border-success-400 rounded-xl px-5 py-3"
                 >
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 dark:bg-success-900/30 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
-                      <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
-                    </div>
-                    <div className="text-xs sm:text-sm">
-                      <p className="font-bold text-sketch-ink dark:text-white">
-                        قائمة الانتظار مفتوحة 📋
-                      </p>
-                      <p className="text-sketch-pencil dark:text-gray-400">
-                        المقاعد محدودة — سجل الآن
-                      </p>
-                    </div>
+                  <div className="w-10 h-10 bg-success-500 rounded-full flex items-center justify-center animate-pulse">
+                    <Users className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-success-700 dark:text-success-400 text-base">
+                      قائمة الانتظار مفتوحة 📋
+                    </p>
+                    <p className="text-success-600 dark:text-success-300 text-sm font-medium">
+                      المقاعد محدودة — سجل الآن!
+                    </p>
                   </div>
                 </motion.div>
               </motion.div>
