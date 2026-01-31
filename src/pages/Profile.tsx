@@ -11,7 +11,9 @@ import {
   Award,
   BookOpen,
   Star,
-  Clock
+  Clock,
+  Target,
+  Flame
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import StatsCard from '../components/ui/StatsCard';
@@ -36,10 +38,10 @@ const Profile: React.FC = () => {
   ];
 
   const achievements = [
-    { title: 'أول كورس', description: 'أكمل أول كورس بنجاح', date: '2024-01-15', icon: '🎯' },
-    { title: 'متعلم نشط', description: '7 أيام متتالية من التعلم', date: '2024-02-01', icon: '🔥' },
-    { title: 'جامع النقاط', description: 'حصل على 1000 نقطة', date: '2024-02-15', icon: '⭐' },
-    { title: 'خبير القواعد', description: 'أكمل جميع تمارين القواعد', date: '2024-03-01', icon: '📚' }
+    { title: 'أول كورس', description: 'أكمل أول كورس بنجاح', date: '2024-01-15', iconComponent: Target, color: 'text-accent-500', bgColor: 'bg-accent-100' },
+    { title: 'متعلم نشط', description: '7 أيام متتالية من التعلم', date: '2024-02-01', iconComponent: Flame, color: 'text-orange-500', bgColor: 'bg-orange-100' },
+    { title: 'جامع النقاط', description: 'حصل على 1000 نقطة', date: '2024-02-15', iconComponent: Star, color: 'text-gold-500', bgColor: 'bg-gold-100' },
+    { title: 'خبير القواعد', description: 'أكمل جميع تمارين القواعد', date: '2024-03-01', iconComponent: BookOpen, color: 'text-primary-500', bgColor: 'bg-primary-100' }
   ];
 
   return (
@@ -203,7 +205,9 @@ const Profile: React.FC = () => {
               transition={{ delay: index * 0.1 }}
               className="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-dark-800 hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors"
             >
-              <div className="text-3xl">{achievement.icon}</div>
+              <div className={`w-12 h-12 ${achievement.bgColor} dark:bg-opacity-30 rounded-lg flex items-center justify-center`}>
+                <achievement.iconComponent className={`w-6 h-6 ${achievement.color}`} />
+              </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900 dark:text-white">
                   {achievement.title}

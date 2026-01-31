@@ -23,6 +23,14 @@ import {
   Building,
   DollarSign,
   ArrowLeft,
+  Briefcase,
+  Trophy,
+  ClipboardList,
+  Lightbulb,
+  Flame,
+  Quote,
+  TrendingUp,
+  Play,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
@@ -174,33 +182,37 @@ const Welcome: React.FC = () => {
       icon: BookOpen,
       title: "دروس قصيرة ومركزة",
       desc: "15 دقيقة يومياً تكفي للتقدم بسرعة",
-      emoji: "📖",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       icon: MessageCircle,
       title: "محادثات مع متحدثين أصليين",
       desc: "تدرب على مواقف حقيقية من الحياة اليومية",
-      emoji: "💬",
+      color: "text-accent-500",
+      bgColor: "bg-accent-100 dark:bg-accent-900/30",
     },
     {
-      icon: Award,
+      icon: Trophy,
       title: "شهادات معترف بها",
       desc: "أضفها لسيرتك الذاتية وتميز عن الآخرين",
-      emoji: "🏆",
+      color: "text-gold-500",
+      bgColor: "bg-gold-100 dark:bg-gold-900/30",
     },
     {
       icon: Zap,
       title: "نتائج خلال 30 يوم",
       desc: "أو نعيد لك أموالك — ضمان كامل",
-      emoji: "⚡",
+      color: "text-success-500",
+      bgColor: "bg-success-100 dark:bg-success-900/30",
     },
   ];
 
   const learningGoals = [
-    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", emoji: "💼" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", emoji: "🎓" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", emoji: "⭐" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", emoji: "✈️" },
+    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-gold-500", bgColor: "bg-gold-100 dark:bg-gold-900/30" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-accent-500", bgColor: "bg-accent-100 dark:bg-accent-900/30" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-success-500", bgColor: "bg-success-100 dark:bg-success-900/30" },
   ];
 
   const earlyBirdBenefits = [
@@ -281,7 +293,8 @@ const Welcome: React.FC = () => {
       desc: "املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.",
       time: "5 دقائق",
       icon: MessageCircle,
-      emoji: "💬",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       num: 2,
@@ -289,7 +302,8 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      emoji: "👨‍🏫",
+      color: "text-gold-500",
+      bgColor: "bg-gold-100 dark:bg-gold-900/30",
     },
     {
       num: 3,
@@ -297,7 +311,8 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      emoji: "🚀",
+      color: "text-success-500",
+      bgColor: "bg-success-100 dark:bg-success-900/30",
     },
   ];
 
@@ -333,8 +348,8 @@ const Welcome: React.FC = () => {
             {/* Decorative Elements - Fixed Position */}
             <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
             <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 opacity-50 hidden md:block" />
-            <div className="absolute bottom-10 right-8 sm:right-16 text-4xl sm:text-5xl opacity-30 hidden lg:block">
-              ✨
+            <div className="absolute bottom-10 right-8 sm:right-16 opacity-30 hidden lg:block">
+              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-gold-400" />
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
@@ -416,8 +431,9 @@ const Welcome: React.FC = () => {
                     <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base">
-                      قائمة الانتظار مفتوحة 📋
+                    <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base flex items-center gap-2">
+                      قائمة الانتظار مفتوحة
+                      <ClipboardList className="w-4 h-4 text-success-500" />
                     </p>
                     <p className="text-sketch-pencil dark:text-gray-400 text-xs sm:text-sm">
                       المقاعد محدودة — سجل الآن!
@@ -439,9 +455,9 @@ const Welcome: React.FC = () => {
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.4, type: "spring" }}
-                        className="text-6xl sm:text-8xl mb-4"
+                        className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-500 flex items-center justify-center"
                       >
-                        🎓
+                        <GraduationCap className="w-10 h-10 sm:w-14 sm:h-14 text-primary-500" />
                       </motion.div>
                       <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2">
                         هدفك من التعلم؟
@@ -457,9 +473,9 @@ const Welcome: React.FC = () => {
                           transition={{ delay: 0.5 + i * 0.1 }}
                           className="sketch-card p-3 sm:p-6 text-center hover:shadow-lg transition-all cursor-pointer group"
                         >
-                          <span className="text-3xl sm:text-4xl block mb-2 group-hover:scale-110 transition-transform">
-                            {goal.emoji}
-                          </span>
+                          <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2 ${goal.bgColor} sketch-border-sm flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                            <goal.icon className={`w-6 h-6 sm:w-8 sm:h-8 ${goal.color}`} />
+                          </div>
                           <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
                             {goal.title}
                           </p>
@@ -484,8 +500,9 @@ const Welcome: React.FC = () => {
               viewport={{ once: true }}
               className="text-center mb-8 sm:mb-10"
             >
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
-                <span className="sketch-highlight">لماذا نحن مختلفون؟</span> 🎯
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo flex items-center justify-center gap-3">
+                <span className="sketch-highlight">لماذا نحن مختلفون؟</span>
+                <Target className="w-8 h-8 text-accent-500" />
               </h2>
               <p className="text-base sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
                 نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
@@ -552,9 +569,9 @@ const Welcome: React.FC = () => {
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span className="font-bold">خدماتنا التعليمية</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
-                  <span className="sketch-highlight">دورات متخصصة</span> لتعلم
-                  الإنجليزية 📚
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
+                  <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية
+                  <BookOpen className="w-8 h-8 text-primary-500" />
                 </h2>
                 <motion.div
                   initial={{ scaleX: 0 }}
@@ -701,8 +718,9 @@ const Welcome: React.FC = () => {
                   <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span className="font-bold">خدمات إضافية</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
-                  اكتشف <span className="sketch-highlight">المزيد</span> من خدماتنا ✨
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
+                  اكتشف <span className="sketch-highlight">المزيد</span> من خدماتنا
+                  <Sparkles className="w-8 h-8 text-gold-500" />
                 </h2>
                 <motion.div
                   initial={{ scaleX: 0 }}
@@ -830,8 +848,9 @@ const Welcome: React.FC = () => {
               viewport={{ once: true }}
               className="text-center mb-6 sm:mb-12"
             >
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-4 font-cairo">
-                كلمة فريق القيادة 💬
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-4 font-cairo flex items-center justify-center gap-3">
+                كلمة فريق القيادة
+                <Quote className="w-8 h-8 text-primary-300" />
               </h2>
               <p className="text-sm sm:text-xl text-primary-100 max-w-2xl mx-auto">
                 رسائل ملهمة من قادة "عربي مع إنجليزي"
@@ -879,8 +898,9 @@ const Welcome: React.FC = () => {
                 <Gift className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span className="font-bold">عرض حصري للمسجلين المبكرين</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink mb-2 sm:mb-4 font-cairo">
-                احصل على العضوية المميزة! 🎁
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink mb-2 sm:mb-4 font-cairo flex items-center justify-center gap-3">
+                احصل على العضوية المميزة!
+                <Gift className="w-8 h-8 text-accent-500" />
               </h2>
               <p className="text-sm sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
                 سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر
@@ -943,8 +963,9 @@ const Welcome: React.FC = () => {
               <span className="inline-block sketch-badge-gold text-xs sm:text-sm mb-3 px-3 sm:px-4 py-1.5 sm:py-2">
                 كيف تبدأ
               </span>
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
-                رحلتك نحو الإتقان في 3 خطوات بسيطة 🎯
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo flex items-center justify-center gap-3 flex-wrap">
+                رحلتك نحو الإتقان في 3 خطوات بسيطة
+                <Target className="w-7 h-7 text-accent-500" />
               </h3>
               <p className="text-sketch-pencil dark:text-gray-400 mt-2 text-sm sm:text-base">
                 ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!
@@ -1247,8 +1268,9 @@ const Welcome: React.FC = () => {
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 font-cairo">
-                جاهز لتحقيق حلمك؟ 🚀
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 font-cairo flex items-center justify-center gap-3">
+                جاهز لتحقيق حلمك؟
+                <Rocket className="w-8 h-8 text-accent-400" />
               </h2>
               <p className="text-sm sm:text-xl text-gray-400 mb-5 sm:mb-8 max-w-xl mx-auto">
                 سجل الآن واحصل على خصومات حصرية تصل إلى 40% + جلسة استشارية

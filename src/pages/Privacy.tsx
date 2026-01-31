@@ -82,8 +82,9 @@ const Privacy: React.FC = () => {
               <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-success-100 dark:bg-success-900 sketch-border-sm border-success-400 flex items-center justify-center">
                 <Shield className="w-7 h-7 sm:w-8 sm:h-8 text-success-600" />
               </div>
-              <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2">
-                سياسة الخصوصية 🔒
+              <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 flex items-center justify-center gap-3">
+                سياسة الخصوصية
+                <Lock className="w-7 h-7 text-success-500" />
               </h1>
               <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base">
                 خصوصيتك أولويتنا — آخر تحديث: يناير 2026

@@ -60,8 +60,9 @@ const Contact: React.FC = () => {
           className="max-w-6xl mx-auto"
         >
           <div className="text-center mb-6 sm:mb-10">
-            <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3">
-              تواصل معنا 💬
+            <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3 flex items-center justify-center gap-3">
+              تواصل معنا
+              <MessageCircle className="w-8 h-8 text-primary-500" />
             </h1>
             <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto">
               نحن هنا لمساعدتك! تواصل معنا عبر أي من القنوات التالية
@@ -146,7 +147,7 @@ const Contact: React.FC = () => {
                     <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-success-100 dark:bg-success-900 sketch-border border-success-400 flex items-center justify-center">
                       <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-success-600" />
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2">تم إرسال رسالتك! ✨</h3>
+                    <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2 flex items-center justify-center gap-2">تم إرسال رسالتك! <Sparkles className="w-6 h-6 text-gold-500" /></h3>
                     <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base">سنرد عليك في أقرب وقت ممكن</p>
                     <button
                       onClick={() => setIsSubmitted(false)}

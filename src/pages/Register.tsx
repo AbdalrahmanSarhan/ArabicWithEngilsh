@@ -6,7 +6,8 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, HelpCircle, X, Globe, Gift, ShieldCheck
+  Rocket, Pencil, HelpCircle, X, Globe, Gift, ShieldCheck,
+  Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -176,10 +177,10 @@ const Register: React.FC = () => {
   const totalSteps = getTotalSteps();
 
   const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', emoji: '🌱', students: '+2,500 طالب' },
-    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', emoji: '📖', students: '+1,800 طالب' },
-    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', emoji: '💬', students: '+1,200 طالب' },
-    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', emoji: '🚀', students: '+600 طالب' }
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-success-500', bgColor: 'bg-success-100 dark:bg-success-900/30', students: '+2,500 طالب' },
+    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', icon: BookOpen, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+1,800 طالب' },
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-accent-500', bgColor: 'bg-accent-100 dark:bg-accent-900/30', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-gold-500', bgColor: 'bg-gold-100 dark:bg-gold-900/30', students: '+600 طالب' }
   ];
 
   const dreams = [
@@ -190,10 +191,10 @@ const Register: React.FC = () => {
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', emoji: '🌅', slots: '12 موعد متاح' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', emoji: '☀️', slots: '8 مواعيد متاحة' },
-    { id: 'evening', label: 'مساءً', time: '4-8', emoji: '🌆', slots: '5 مواعيد فقط!' },
-    { id: 'night', label: 'ليلاً', time: '8-12', emoji: '🌙', slots: '3 مواعيد فقط!' }
+    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-gold-500', bgColor: 'bg-gold-100 dark:bg-gold-900/30', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-accent-500', bgColor: 'bg-accent-100 dark:bg-accent-900/30', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-secondary-500', bgColor: 'bg-secondary-100 dark:bg-secondary-900/30', slots: '3 مواعيد فقط!' }
   ];
 
   const courseIconMap: Record<string, any> = {
@@ -266,7 +267,7 @@ const Register: React.FC = () => {
     { id: '1', label: 'شهر', months: 1, discount: 0, tag: 'للتجربة' },
     { id: '2', label: 'شهرين', months: 2, discount: 5, tag: 'الأكثر شيوعاً' },
     { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'توفير جيد' },
-    { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة! 🔥' }
+    { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة!', hasFire: true }
   ];
 
   const getOrderPricing = () => {
@@ -492,7 +493,7 @@ const Register: React.FC = () => {
             >
               <CheckCircle className="w-10 h-10 text-success-600" />
             </motion.div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2">تم التسجيل بنجاح! 🎉</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" /></h1>
             <p className="text-sketch-pencil">شكراً لك على التسجيل! لقد استلمنا معلوماتك واختيار الدورة.</p>
           </div>
 
@@ -525,13 +526,17 @@ const Register: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 mb-4">
               {level && (
                 <div className="bg-primary-50 sketch-border-sm border-primary-300 p-3 text-center">
-                  <div className="text-2xl mb-1">{level.emoji}</div>
+                  <div className={`w-10 h-10 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
+                    <level.icon className={`w-5 h-5 ${level.color}`} />
+                  </div>
                   <div className="text-sm font-bold text-primary-700">{level.label}</div>
                 </div>
               )}
               {studyTime && (
                 <div className="bg-gold-50 sketch-border-sm border-gold-300 p-3 text-center">
-                  <div className="text-2xl mb-1">{studyTime.emoji}</div>
+                  <div className={`w-10 h-10 mx-auto mb-1 ${studyTime.bgColor} sketch-border-sm flex items-center justify-center`}>
+                    <studyTime.icon className={`w-5 h-5 ${studyTime.color}`} />
+                  </div>
                   <div className="text-sm font-bold text-gold-700">{studyTime.label}</div>
                 </div>
               )}
@@ -747,7 +752,7 @@ const Register: React.FC = () => {
             <span className="text-sketch-pencil text-xs">الإجمالي</span>
             <div className="text-2xl font-bold text-success-600">{pricing.finalTotal} <span className="text-sm">$</span></div>
             {pricing.totalSavings > 0 && (
-              <p className="text-xs text-success-500 mt-1">وفرت {pricing.totalSavings} $! 🎉</p>
+              <p className="text-xs text-success-500 mt-1 flex items-center justify-center gap-1">وفرت {pricing.totalSavings} $! <PartyPopper className="w-3.5 h-3.5 text-gold-500" /></p>
             )}
           </div>
         )}
@@ -774,7 +779,7 @@ const Register: React.FC = () => {
     >
       <div className="text-center mb-5">
         <span className="inline-block sketch-badge-gold text-xs mb-3">عرض حصري للمسجلين المبكرين</span>
-        <h3 className="font-bold text-xl text-sketch-ink mb-1">احصل على العضوية المميزة! 🎁</h3>
+        <h3 className="font-bold text-xl text-sketch-ink mb-1 flex items-center justify-center gap-2">احصل على العضوية المميزة! <Gift className="w-5 h-5 text-accent-500" /></h3>
         <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
       </div>
 
@@ -791,7 +796,7 @@ const Register: React.FC = () => {
           <div className="relative z-10">
             <div className="flex items-center justify-center gap-2 mb-2">
               <Sparkles className="w-5 h-5 animate-pulse" />
-              <span className="text-sm font-bold">{autoCoupon.nameAr} 🚀</span>
+              <span className="text-sm font-bold flex items-center gap-1">{autoCoupon.nameAr} <Rocket className="w-4 h-4" /></span>
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div className="text-3xl font-bold tracking-wider mb-2 font-mono">{autoCoupon.code}</div>
@@ -882,13 +887,13 @@ const Register: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
                   >
-                    {currentStep === 1 && '🎯 رحلتك تبدأ هنا!'}
-                    {currentStep === 2 && '⏰ نحجز لك أفضل وقت'}
-                    {currentStep === 3 && formData.trainerPreference === 'now' && '👥 كيف تفضل التعلم؟'}
-                    {currentStep === 3 && formData.trainerPreference === 'wait' && '🌟 انضم لقائمة الانتظار VIP'}
-                    {currentStep === 4 && formData.trainerPreference === 'now' && '🔥 خصم إضافي؟ لماذا لا!'}
-                    {currentStep === 4 && formData.trainerPreference === 'wait' && '🎉 تهانينا! أنت على القائمة'}
-                    {currentStep === 5 && '🚀 خطوة واحدة للانطلاق!'}
+                    {currentStep === 1 && <span className="flex items-center justify-center gap-2"><Target className="w-6 h-6 text-accent-500" /> رحلتك تبدأ هنا!</span>}
+                    {currentStep === 2 && <span className="flex items-center justify-center gap-2"><Clock className="w-6 h-6 text-primary-500" /> نحجز لك أفضل وقت</span>}
+                    {currentStep === 3 && formData.trainerPreference === 'now' && <span className="flex items-center justify-center gap-2"><Users className="w-6 h-6 text-primary-500" /> كيف تفضل التعلم؟</span>}
+                    {currentStep === 3 && formData.trainerPreference === 'wait' && <span className="flex items-center justify-center gap-2"><Star className="w-6 h-6 text-gold-500" /> انضم لقائمة الانتظار VIP</span>}
+                    {currentStep === 4 && formData.trainerPreference === 'now' && <span className="flex items-center justify-center gap-2"><Flame className="w-6 h-6 text-accent-500" /> خصم إضافي؟ لماذا لا!</span>}
+                    {currentStep === 4 && formData.trainerPreference === 'wait' && <span className="flex items-center justify-center gap-2"><PartyPopper className="w-6 h-6 text-gold-500" /> تهانينا! أنت على القائمة</span>}
+                    {currentStep === 5 && <span className="flex items-center justify-center gap-2"><Rocket className="w-6 h-6 text-success-500" /> خطوة واحدة للانطلاق!</span>}
                   </motion.h2>
                   <p className="text-sketch-pencil text-xs sm:text-sm">
                     {currentStep === 1 && 'دقيقة واحدة فقط لنفهم احتياجاتك'}
@@ -922,7 +927,9 @@ const Register: React.FC = () => {
                               onClick={() => setFormData(prev => ({ ...prev, level: level.id, wantsAssessment: false }))}
                               className={`option-sketch text-center p-2 sm:p-4 ${formData.level === level.id && !formData.wantsAssessment ? 'selected' : ''}`}
                             >
-                              <div className="text-2xl sm:text-4xl mb-1 sm:mb-2">{level.emoji}</div>
+                              <div className={`w-10 h-10 sm:w-14 sm:h-14 mx-auto mb-1 sm:mb-2 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
+                                <level.icon className={`w-5 h-5 sm:w-8 sm:h-8 ${level.color}`} />
+                              </div>
                               <h4 className="font-bold text-sketch-ink text-xs sm:text-base">{level.label}</h4>
                               <p className="text-[10px] sm:text-xs text-sketch-pencil mt-0.5 sm:mt-1 hidden xs:block">{level.desc}</p>
                               <p className="text-[9px] sm:text-[10px] text-primary-500 font-medium mt-1 hidden sm:block">{level.students}</p>
@@ -1048,7 +1055,9 @@ const Register: React.FC = () => {
                               onClick={() => setFormData(prev => ({ ...prev, studyTime: time.id }))}
                               className={`option-sketch text-center p-2 sm:p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
                             >
-                              <div className="text-xl sm:text-2xl mb-0.5 sm:mb-1">{time.emoji}</div>
+                              <div className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-0.5 sm:mb-1 ${time.bgColor} sketch-border-sm flex items-center justify-center`}>
+                                <time.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${time.color}`} />
+                              </div>
                               <p className="font-bold text-xs sm:text-sm text-sketch-ink">{time.label}</p>
                               <p className="text-[10px] sm:text-xs text-sketch-pencil">{time.time}</p>
                               <p className={`text-[9px] sm:text-[10px] font-medium mt-1 ${time.id === 'evening' || time.id === 'night' ? 'text-accent-500' : 'text-success-500'}`}>{time.slots}</p>
@@ -1525,7 +1534,7 @@ const Register: React.FC = () => {
                               <ShieldCheck className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                              <h4 className="font-bold text-success-700 mb-1">✅ ضمان استرجاع الأموال لمدة 7 أيام</h4>
+                              <h4 className="font-bold text-success-700 mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4 text-success-500" /> ضمان استرجاع الأموال لمدة 7 أيام</h4>
                               <p className="text-sm text-success-600 leading-relaxed">
                                 نحن واثقون من جودة التجربة التعليمية. إذا شعرت أن الدورة غير مناسبة لك، يمكنك استرجاع المبلغ خلال 7 أيام من تاريخ الاشتراك.
                               </p>
@@ -1758,7 +1767,7 @@ const Register: React.FC = () => {
                     <ShieldCheck className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-success-700 text-sm mb-1">✅ ضمان استرجاع الأموال</h4>
+                    <h4 className="font-bold text-success-700 text-sm mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4 text-success-500" /> ضمان استرجاع الأموال</h4>
                     <p className="text-xs text-success-600 leading-relaxed">
                       استرجع أموالك خلال 7 أيام إذا لم تكن راضياً
                     </p>

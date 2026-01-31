@@ -167,8 +167,9 @@ const Services: React.FC = () => {
                 <span className="font-bold">خدماتنا التعليمية</span>
               </motion.div>
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
-                <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية 📚
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo flex items-center justify-center gap-3 flex-wrap">
+                <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية
+                <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-primary-500" />
               </h1>
               
               <motion.div 
@@ -417,8 +418,12 @@ const Services: React.FC = () => {
               className="mt-12 sm:mt-16"
             >
               <div className="sketch-card p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-gold-50 to-primary-50 dark:from-dark-800 dark:to-dark-700 border-gold-400 max-w-4xl mx-auto relative overflow-hidden">
-                <div className="absolute top-2 right-2 sm:top-4 sm:right-4 text-4xl sm:text-5xl opacity-20">🎁</div>
-                <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 text-3xl sm:text-4xl opacity-20">✨</div>
+                <div className="absolute top-2 right-2 sm:top-4 sm:right-4 opacity-20">
+                  <Gift className="w-10 h-10 sm:w-14 sm:h-14 text-gold-500" />
+                </div>
+                <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 opacity-20">
+                  <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-primary-500" />
+                </div>
                 
                 <div className="text-center relative z-10">
                   <div className="inline-flex items-center gap-2 bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-400 sketch-border-sm border-gold-400 px-4 py-1.5 text-sm font-bold mb-4">
@@ -426,8 +431,9 @@ const Services: React.FC = () => {
                     عرض حصري
                   </div>
                   
-                  <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
-                    خصم 40% للمسجلين المبكرين! 🎯
+                  <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3">
+                    خصم 40% للمسجلين المبكرين!
+                    <Target className="w-7 h-7 text-accent-500" />
                   </h2>
                   
                   <p className="text-sketch-pencil dark:text-gray-400 mb-6 text-sm sm:text-base max-w-xl mx-auto">

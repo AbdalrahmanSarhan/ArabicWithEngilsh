@@ -14,6 +14,9 @@ import {
   Heart,
   Rocket,
   ArrowLeft,
+  GraduationCap,
+  Lightbulb,
+  Quote,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -52,13 +55,17 @@ const About: React.FC = () => {
       name: "راما عبدربه",
       role: "المعلمة الأولى ومديرة التسويق والعلاقات العامة",
       text: "كل طالب فريد، ولذلك نصمم رحلة تعليمية مخصصة لكل شخص. نجاحك هو نجاحنا، ونحن ملتزمون بمرافقتك في كل خطوة.",
-      emoji: "👩‍🏫",
+      icon: Users,
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       name: "د.جينا",
       role: "شريك معتمد لدى Cambridge Leaders ومستشارة تعليمية",
       text: "نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.",
-      emoji: "🎓",
+      icon: GraduationCap,
+      color: "text-gold-500",
+      bgColor: "bg-gold-100 dark:bg-gold-900/30",
     },
   ];
 
@@ -159,7 +166,7 @@ const About: React.FC = () => {
               transition={{ delay: 0.7 }}
               className="hidden lg:block absolute bottom-10 right-20 text-4xl lg:text-6xl"
             >
-              ✨
+              <Sparkles className="w-10 h-10 lg:w-14 lg:h-14 text-gold-400" />
             </motion.div>
 
             {/* Main Hero Content */}
@@ -184,15 +191,21 @@ const About: React.FC = () => {
                 transition={{ delay: 0.4 }}
                 className="flex justify-center gap-2 sm:gap-4 mb-6 sm:mb-8 mt-4"
               >
-                {["🎯", "📚", "🌟", "🚀", "💡"].map((emoji, i) => (
+                {[
+                  { icon: Target, color: "text-accent-500" },
+                  { icon: BookOpen, color: "text-primary-500" },
+                  { icon: Star, color: "text-gold-500" },
+                  { icon: Rocket, color: "text-success-500" },
+                  { icon: Lightbulb, color: "text-secondary-500" },
+                ].map((item, i) => (
                   <motion.span
                     key={i}
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
-                    className="text-2xl sm:text-3xl lg:text-4xl"
+                    className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 flex items-center justify-center bg-white dark:bg-gray-800 sketch-border-sm"
                   >
-                    {emoji}
+                    <item.icon className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 ${item.color}`} />
                   </motion.span>
                 ))}
               </motion.div>
@@ -248,9 +261,9 @@ const About: React.FC = () => {
                 className="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto"
               >
                 {[
-                  { num: "+6,100", label: "طالب ناجح", emoji: "🎓" },
-                  { num: "+50", label: "مدرب محترف", emoji: "👨‍🏫" },
-                  { num: "98%", label: "رضا الطلاب", emoji: "⭐" },
+                  { num: "+6,100", label: "طالب ناجح", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+                  { num: "+50", label: "مدرب محترف", icon: Users, color: "text-gold-500", bgColor: "bg-gold-100 dark:bg-gold-900/30" },
+                  { num: "98%", label: "رضا الطلاب", icon: Star, color: "text-accent-500", bgColor: "bg-accent-100 dark:bg-accent-900/30" },
                 ].map((stat, i) => (
                   <motion.div
                     key={i}
@@ -259,9 +272,9 @@ const About: React.FC = () => {
                     transition={{ delay: 0.9 + i * 0.1, type: "spring" }}
                     className="sketch-card-responsive p-2 sm:p-4 text-center"
                   >
-                    <span className="text-xl sm:text-2xl mb-1 block">
-                      {stat.emoji}
-                    </span>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-1 ${stat.bgColor} sketch-border-sm flex items-center justify-center`}>
+                      <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${stat.color}`} />
+                    </div>
                     <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-primary-600 block">
                       {stat.num}
                     </span>
