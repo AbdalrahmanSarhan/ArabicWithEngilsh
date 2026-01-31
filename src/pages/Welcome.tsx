@@ -353,7 +353,7 @@ const Welcome: React.FC = () => {
                   transition={{ delay: 0.3 }}
                   className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
                 >
-                  <span className="sketch-highlight">حوّل حلمك إلى واقع</span>
+                  <span className="sketch-highlight">تعلم الانجليزية  </span>
                   <span className="text-primary-500 block mt-2">مع منصتنا التعليمية المتكاملة</span>
                 </motion.h1>
 
