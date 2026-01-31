@@ -189,30 +189,30 @@ const Welcome: React.FC = () => {
       icon: MessageCircle,
       title: "محادثات مع متحدثين أصليين",
       desc: "تدرب على مواقف حقيقية من الحياة اليومية",
-      color: "text-accent-500",
-      bgColor: "bg-accent-100 dark:bg-accent-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       icon: Trophy,
       title: "شهادات معترف بها",
       desc: "أضفها لسيرتك الذاتية وتميز عن الآخرين",
-      color: "text-gold-500",
-      bgColor: "bg-gold-100 dark:bg-gold-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       icon: Zap,
       title: "نتائج خلال 30 يوم",
       desc: "أو نعيد لك أموالك — ضمان كامل",
-      color: "text-success-500",
-      bgColor: "bg-success-100 dark:bg-success-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
   ];
 
   const learningGoals = [
     { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-gold-500", bgColor: "bg-gold-100 dark:bg-gold-900/30" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-accent-500", bgColor: "bg-accent-100 dark:bg-accent-900/30" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-success-500", bgColor: "bg-success-100 dark:bg-success-900/30" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
   ];
 
   const earlyBirdBenefits = [

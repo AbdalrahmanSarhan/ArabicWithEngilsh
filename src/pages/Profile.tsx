@@ -38,8 +38,8 @@ const Profile: React.FC = () => {
   ];
 
   const achievements = [
-    { title: 'أول كورس', description: 'أكمل أول كورس بنجاح', date: '2024-01-15', iconComponent: Target, color: 'text-accent-500', bgColor: 'bg-accent-100' },
-    { title: 'متعلم نشط', description: '7 أيام متتالية من التعلم', date: '2024-02-01', iconComponent: Flame, color: 'text-orange-500', bgColor: 'bg-orange-100' },
+    { title: 'أول كورس', description: 'أكمل أول كورس بنجاح', date: '2024-01-15', iconComponent: Target, color: 'text-primary-500', bgColor: 'bg-primary-100' },
+    { title: 'متعلم نشط', description: '7 أيام متتالية من التعلم', date: '2024-02-01', iconComponent: Flame, color: 'text-primary-500', bgColor: 'bg-primary-100' },
     { title: 'جامع النقاط', description: 'حصل على 1000 نقطة', date: '2024-02-15', iconComponent: Star, color: 'text-gold-500', bgColor: 'bg-gold-100' },
     { title: 'خبير القواعد', description: 'أكمل جميع تمارين القواعد', date: '2024-03-01', iconComponent: BookOpen, color: 'text-primary-500', bgColor: 'bg-primary-100' }
   ];
