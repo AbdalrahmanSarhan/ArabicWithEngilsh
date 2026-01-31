@@ -344,102 +344,83 @@ const Welcome: React.FC = () => {
                 transition={{ duration: 0.6 }}
                 className="text-right order-2 lg:order-1"
               >
-                {/* Premium Badge */}
+                {/* Promo Badge - Sketch Style */}
                 <motion.div
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="inline-flex items-center gap-3 bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 text-white text-sm sm:text-base px-6 py-3 rounded-lg shadow-lg mb-8 border border-gold-300"
+                  initial={{ opacity: 0, y: -20, scale: 0.8 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.2, type: "spring" }}
+                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-2 mb-6"
                 >
-                  <Award className="w-5 h-5" />
-                  <span className="font-bold tracking-wide">عضوية مميزة + خصومات حصرية تصل إلى 40%</span>
+                  <Gift className="w-4 h-4" />
+                  <span className="font-bold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
                 </motion.div>
 
-                {/* Main Title - Premium Style */}
+                {/* Main Title - Sketch Style */}
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-sketch-ink dark:text-white leading-tight mb-6 font-cairo"
+                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
                 >
-                  <span className="relative inline-block">
-                    حوّل حلمك إلى واقع
-                    <span className="absolute -bottom-2 right-0 w-full h-1.5 bg-gradient-to-l from-gold-400 via-gold-500 to-gold-400 rounded-full"></span>
-                  </span>
-                  <span className="text-primary-600 dark:text-primary-400 block mt-4 text-3xl sm:text-4xl md:text-5xl">
-                    مع منصتنا التعليمية المتكاملة
-                  </span>
+                  <span className="sketch-highlight">حوّل حلمك إلى واقع</span>
+                  <span className="text-primary-500 block mt-2">مع منصتنا التعليمية المتكاملة</span>
                 </motion.h1>
 
-                {/* Elegant Description */}
+                {/* Animated Underline */}
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.5, duration: 0.5 }}
+                  className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mb-4 sm:mb-6 rounded-full mr-0"
+                />
+
+                {/* Simple Description */}
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="text-lg sm:text-xl md:text-2xl text-sketch-pencil dark:text-gray-300 mb-10 leading-relaxed max-w-2xl"
+                  className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-6 sm:mb-8 leading-relaxed max-w-xl"
                 >
-                  نُقدّم لك تجربة تعليمية راقية تُمكّنك من إتقان اللغة الإنجليزية 
-                  <span className="font-semibold text-primary-600 dark:text-primary-400"> للعمل، السفر، والحياة اليومية</span>
-                  — بأسلوب عملي ومنهجية احترافية.
+                  نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
+                  <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
                 </motion.p>
 
-                {/* Trust Indicators */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.55 }}
-                  className="flex flex-wrap items-center gap-6 mb-10 text-sm sm:text-base text-sketch-pencil dark:text-gray-400"
-                >
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-gold-500" />
-                    <span>مدربون معتمدون دولياً</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-gold-500" />
-                    <span>منهج علمي مُثبت</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-gold-500" />
-                    <span>نتائج ملموسة</span>
-                  </div>
-                </motion.div>
-
-                {/* Premium CTA Button */}
+                {/* CTA Button - Sketch Style */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="flex flex-col sm:flex-row items-start gap-4 mb-8"
+                  className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8"
                 >
-                  <Link to="/register">
+                  <Link to="/register" className="w-full sm:w-auto">
                     <motion.button
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white text-lg sm:text-xl font-bold py-5 px-12 rounded-xl shadow-xl flex items-center gap-4 transition-all duration-300"
+                      whileHover={{ x: -3, y: -3 }}
+                      whileTap={{ x: 2, y: 2 }}
+                      className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
                     >
-                      <GraduationCap className="w-6 h-6" />
-                      <span>ابدأ رحلتك التعليمية</span>
-                      <ChevronLeft className="w-6 h-6" />
+                      <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>ابدأ من مستواك</span>
+                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                     </motion.button>
                   </Link>
                 </motion.div>
 
-                {/* Elegant Status Card */}
+                {/* Urgency Signal - Sketch Style */}
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.7 }}
-                  className="bg-white dark:bg-gray-800 border-2 border-gold-200 dark:border-gold-700 rounded-xl p-5 inline-flex items-center gap-4 shadow-lg"
+                  className="sketch-card p-3 sm:p-4 inline-flex items-center gap-3"
                 >
-                  <div className="w-14 h-14 bg-gradient-to-br from-gold-400 to-gold-500 rounded-full flex items-center justify-center shadow-md">
-                    <Users className="w-7 h-7 text-white" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 dark:bg-success-900/30 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-sketch-ink dark:text-white text-lg">
-                      التسجيل المبكر متاح الآن
+                    <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base">
+                      قائمة الانتظار مفتوحة 📋
                     </p>
-                    <p className="text-sketch-pencil dark:text-gray-400 text-base">
-                      انضم إلى قائمة المميزين واحصل على عروض حصرية
+                    <p className="text-sketch-pencil dark:text-gray-400 text-xs sm:text-sm">
+                      المقاعد محدودة — سجل الآن!
                     </p>
                   </div>
                 </motion.div>
