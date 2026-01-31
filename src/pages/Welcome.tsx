@@ -365,10 +365,10 @@ const Welcome: React.FC = () => {
                   className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
                 >
                   <span className="sketch-highlight">
-                    حوّل حلمك إلى واقع
+                    إنجليزيتك…
                   </span>
                   <span className="text-primary-500 block mt-1 sm:mt-2">
-                    مع منصتنا التعليمية المتكاملة
+                    كما تُستخدم في الحياة الواقعية
                   </span>
                 </motion.h1>
 
@@ -393,9 +393,29 @@ const Welcome: React.FC = () => {
                   </span>
                 </motion.p>
 
-          
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.7 }}
+                  className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 mb-4 hidden sm:block"
+                >
+                  منصة شاملة تناسب جميع المراحل والمستويات، من المبتدئ حتى المتقدم.
+                </motion.p>
+
                 {/* Level indicators micro-copy */}
-   
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.75 }}
+                  className="flex flex-wrap items-center gap-2 sm:gap-4 mb-6 sm:mb-8 text-sm sm:text-base"
+                >
+                  {['مبتدئ', 'أساسي', 'متوسط', 'متقدم'].map((level, i) => (
+                    <span key={i} className="flex items-center gap-1 text-success-600 dark:text-success-400 font-medium">
+                      <CheckCircle className="w-4 h-4" />
+                      {level}
+                    </span>
+                  ))}
+                </motion.div>
 
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
