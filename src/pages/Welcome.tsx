@@ -178,34 +178,10 @@ const Welcome: React.FC = () => {
   }, []);
 
   const features = [
-    {
-      icon: BookOpen,
-      title: "دروس قصيرة ومركزة",
-      desc: "15 دقيقة يومياً تكفي للتقدم بسرعة",
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
-    },
-    {
-      icon: MessageCircle,
-      title: "محادثات مع متحدثين أصليين",
-      desc: "تدرب على مواقف حقيقية من الحياة اليومية",
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
-    },
-    {
-      icon: Trophy,
-      title: "شهادات معترف بها",
-      desc: "أضفها لسيرتك الذاتية وتميز عن الآخرين",
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
-    },
-    {
-      icon: Zap,
-      title: "نتائج خلال 30 يوم",
-      desc: "أو نعيد لك أموالك — ضمان كامل",
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
-    },
+    { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
   ];
 
   const learningGoals = [
@@ -518,17 +494,14 @@ const Welcome: React.FC = () => {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ y: -5 }}
-                  className="sketch-card p-3 sm:p-6"
+                  className="sketch-card p-4 sm:p-6 text-center"
                 >
-                  <div className="text-2xl sm:text-4xl mb-2 sm:mb-4">
-                    {feature.emoji}
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 ${feature.bgColor} rounded-xl sketch-border-sm flex items-center justify-center mx-auto mb-3`}>
+                    <feature.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${feature.color}`} />
                   </div>
-                  <h3 className="text-sm sm:text-lg font-bold text-sketch-ink mb-1 sm:mb-2">
+                  <h3 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white">
                     {feature.title}
                   </h3>
-                  <p className="text-sketch-pencil text-xs sm:text-sm hidden sm:block">
-                    {feature.desc}
-                  </p>
                 </motion.div>
               ))}
             </div>

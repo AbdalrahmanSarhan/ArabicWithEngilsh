@@ -49,7 +49,9 @@ const About: React.FC = () => {
       name: "عبدالرحمن سرحان",
       role: "الرئيس التنفيذي والمطور",
       text: "هدفنا ليس فقط تعلم اللغة الإنجليزية، بل تطوير طريقة التفكير والتعبير بها، من خلال تجربة تعليمية مبنية على الفهم والتطبيق.",
-      emoji: "👔",
+      icon: Rocket,
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       name: "راما عبدربه",
@@ -64,8 +66,8 @@ const About: React.FC = () => {
       role: "شريك معتمد لدى Cambridge Leaders ومستشارة تعليمية",
       text: "نؤمن بأن التعليم الجيد يستحق أن يصل للجميع. رسالتنا هي جعل تعلم الإنجليزية متاحاً وممتعاً للناطقين بالعربية.",
       icon: GraduationCap,
-      color: "text-gold-500",
-      bgColor: "bg-gold-100 dark:bg-gold-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
   ];
 
@@ -192,11 +194,11 @@ const About: React.FC = () => {
                 className="flex justify-center gap-2 sm:gap-4 mb-6 sm:mb-8 mt-4"
               >
                 {[
-                  { icon: Target, color: "text-accent-500" },
+                  { icon: Target, color: "text-primary-500" },
                   { icon: BookOpen, color: "text-primary-500" },
-                  { icon: Star, color: "text-gold-500" },
-                  { icon: Rocket, color: "text-success-500" },
-                  { icon: Lightbulb, color: "text-secondary-500" },
+                  { icon: Star, color: "text-primary-500" },
+                  { icon: Rocket, color: "text-primary-500" },
+                  { icon: Lightbulb, color: "text-primary-500" },
                 ].map((item, i) => (
                   <motion.span
                     key={i}
@@ -217,9 +219,9 @@ const About: React.FC = () => {
                 transition={{ delay: 0.3 }}
                 className="text-responsive-3xl sm:text-responsive-4xl lg:text-responsive-5xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 font-cairo leading-tight"
               >
-                <span className="block">نكسر حواجز اللغة 🔓</span>
+                <span className="block">نكسر حواجز اللغة</span>
                 <span className="block text-primary-500 mt-1 sm:mt-2">
-                  ونبني جسور المستقبل 🌉
+                  ونبني جسور المستقبل
                 </span>
               </motion.h2>
 
@@ -262,8 +264,8 @@ const About: React.FC = () => {
               >
                 {[
                   { num: "+6,100", label: "طالب ناجح", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-                  { num: "+50", label: "مدرب محترف", icon: Users, color: "text-gold-500", bgColor: "bg-gold-100 dark:bg-gold-900/30" },
-                  { num: "98%", label: "رضا الطلاب", icon: Star, color: "text-accent-500", bgColor: "bg-accent-100 dark:bg-accent-900/30" },
+                  { num: "+50", label: "مدرب محترف", icon: Users, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+                  { num: "98%", label: "رضا الطلاب", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
                 ].map((stat, i) => (
                   <motion.div
                     key={i}
@@ -428,8 +430,8 @@ const About: React.FC = () => {
                   transition={{ delay: 0.35 + i * 0.1 }}
                   className="card-clipped p-responsive text-center"
                 >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-3 sm:mb-4 bg-primary-50 dark:bg-primary-900/50 sketch-border-sm border-primary-400 flex items-center justify-center text-xl sm:text-2xl lg:text-3xl">
-                    {leader.emoji}
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-3 sm:mb-4 ${leader.bgColor} sketch-border-sm border-primary-400 flex items-center justify-center`}>
+                    <leader.icon className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 ${leader.color}`} />
                   </div>
                   <p className="text-responsive-sm text-sketch-ink dark:text-gray-200 mb-4 sm:mb-5 leading-relaxed italic">
                     "{leader.text}"
