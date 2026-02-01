@@ -25,28 +25,6 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
-// Track initialization state
-let isReady = false;
-
-// Health check endpoints - respond immediately before any async operations
-app.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok", ready: isReady, timestamp: Date.now() });
-});
-
-app.get("/__replit_health", (_req, res) => {
-  res.status(200).send("OK");
-});
-
-// Middleware to handle requests before routes are ready
-app.use((_req, res, next) => {
-  // If routes are ready, continue to normal handlers
-  if (isReady) {
-    return next();
-  }
-  // Before routes are ready, respond with 200 for any request (health checks)
-  res.status(200).send("OK");
-});
-
 app.use(cors());
 app.use(express.json());
 
@@ -73,44 +51,41 @@ async function setupRoutes() {
     app.use(express.static(path.join(__dirname, "../dist")));
     
     // SPA fallback - serve index.html for all non-API routes
+    // Use middleware instead of '*' for compatibility
     app.use((req, res, _next) => {
-      // Skip API routes and health checks
-      if (req.path.startsWith("/api/") || req.path === "/health" || req.path === "/__replit_health") {
+      // Skip API routes
+      if (req.path.startsWith("/api/")) {
         return res.status(404).json({ message: "API endpoint not found" });
       }
       // Serve index.html for all other routes (SPA)
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }
-  
-  isReady = true;
-  console.log("Routes setup complete");
 }
 
-function runStartupTasks() {
-  setImmediate(async () => {
-    try {
-      await seedDefaultAdmin();
-      await seedAllData();
-      await updateEmailTemplatesDesign();
-      console.log("Startup tasks completed");
-    } catch (error) {
-      console.error("Error in startup tasks:", error);
-    }
+async function runStartupTasks() {
+  try {
+    // Run startup tasks in background after server is listening
+    await seedDefaultAdmin();
+    await seedAllData();
+    await updateEmailTemplatesDesign();
+    console.log("Startup tasks completed");
+  } catch (error) {
+    console.error("Error in startup tasks:", error);
+  }
+}
+
+async function startServer() {
+  // Setup routes first
+  await setupRoutes();
+
+  // Start the server FIRST to pass health checks
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+    
+    // Run startup tasks AFTER server is listening (non-blocking)
+    runStartupTasks();
   });
 }
 
-// Start server IMMEDIATELY, then setup routes in background
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-  
-  // Setup routes and startup tasks in background (non-blocking)
-  setImmediate(async () => {
-    try {
-      await setupRoutes();
-      runStartupTasks();
-    } catch (error) {
-      console.error("Error during initialization:", error);
-    }
-  });
-});
+startServer().catch(console.error);
