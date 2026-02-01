@@ -28,24 +28,22 @@ const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 // Track initialization state
 let isReady = false;
 
-// Root health check - responds immediately for Cloud Run/Autoscale health checks
-// This MUST be first, before any async operations
-app.get("/", (_req, res, next) => {
-  // If routes are ready, pass to SPA handler
-  if (isReady) {
-    return next();
-  }
-  // Before routes are ready, respond with 200 for health checks
-  res.status(200).send("OK");
-});
-
-// Health check endpoint - responds immediately
+// Health check endpoints - respond immediately before any async operations
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", ready: isReady, timestamp: Date.now() });
 });
 
-// Fallback health check endpoint
 app.get("/__replit_health", (_req, res) => {
+  res.status(200).send("OK");
+});
+
+// Middleware to handle requests before routes are ready
+app.use((_req, res, next) => {
+  // If routes are ready, continue to normal handlers
+  if (isReady) {
+    return next();
+  }
+  // Before routes are ready, respond with 200 for any request (health checks)
   res.status(200).send("OK");
 });
 
