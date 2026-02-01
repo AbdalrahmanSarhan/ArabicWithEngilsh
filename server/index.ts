@@ -25,6 +25,12 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
+// Health check endpoint - MUST be first, before any other middleware
+// Responds immediately for deployment health checks
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", timestamp: Date.now() });
+});
+
 app.use(cors());
 app.use(express.json());
 
@@ -63,16 +69,19 @@ async function setupRoutes() {
   }
 }
 
-async function runStartupTasks() {
-  try {
-    // Run startup tasks in background after server is listening
-    await seedDefaultAdmin();
-    await seedAllData();
-    await updateEmailTemplatesDesign();
-    console.log("Startup tasks completed");
-  } catch (error) {
-    console.error("Error in startup tasks:", error);
-  }
+function runStartupTasks() {
+  // Use setImmediate to ensure startup tasks don't block the event loop
+  // This allows health checks to respond immediately
+  setImmediate(async () => {
+    try {
+      await seedDefaultAdmin();
+      await seedAllData();
+      await updateEmailTemplatesDesign();
+      console.log("Startup tasks completed");
+    } catch (error) {
+      console.error("Error in startup tasks:", error);
+    }
+  });
 }
 
 async function startServer() {
