@@ -25,10 +25,17 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
-// Health check endpoint - MUST be first, before any other middleware
-// Responds immediately for deployment health checks
+// Track initialization state
+let isReady = false;
+
+// Health check endpoint - MUST be first, responds immediately
 app.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok", timestamp: Date.now() });
+  res.status(200).json({ status: "ok", ready: isReady, timestamp: Date.now() });
+});
+
+// Also handle root for initial health checks before routes are ready
+app.get("/__replit_health", (_req, res) => {
+  res.status(200).send("OK");
 });
 
 app.use(cors());
@@ -57,21 +64,21 @@ async function setupRoutes() {
     app.use(express.static(path.join(__dirname, "../dist")));
     
     // SPA fallback - serve index.html for all non-API routes
-    // Use middleware instead of '*' for compatibility
     app.use((req, res, _next) => {
-      // Skip API routes
-      if (req.path.startsWith("/api/")) {
+      // Skip API routes and health checks
+      if (req.path.startsWith("/api/") || req.path === "/health" || req.path === "/__replit_health") {
         return res.status(404).json({ message: "API endpoint not found" });
       }
       // Serve index.html for all other routes (SPA)
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }
+  
+  isReady = true;
+  console.log("Routes setup complete");
 }
 
 function runStartupTasks() {
-  // Use setImmediate to ensure startup tasks don't block the event loop
-  // This allows health checks to respond immediately
   setImmediate(async () => {
     try {
       await seedDefaultAdmin();
@@ -84,17 +91,17 @@ function runStartupTasks() {
   });
 }
 
-async function startServer() {
-  // Setup routes first
-  await setupRoutes();
-
-  // Start the server FIRST to pass health checks
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
-    
-    // Run startup tasks AFTER server is listening (non-blocking)
-    runStartupTasks();
+// Start server IMMEDIATELY, then setup routes in background
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+  
+  // Setup routes and startup tasks in background (non-blocking)
+  setImmediate(async () => {
+    try {
+      await setupRoutes();
+      runStartupTasks();
+    } catch (error) {
+      console.error("Error during initialization:", error);
+    }
   });
-}
-
-startServer().catch(console.error);
+});
