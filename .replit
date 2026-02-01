@@ -5,7 +5,7 @@ channel = "stable-25_05"
 
 [deployment]
 run = ["npm", "run", "start"]
-deploymentTarget = "autoscale"
+deploymentTarget = "vm"
 build = ["npm", "run", "build"]
 publicDir = "dist"
 
