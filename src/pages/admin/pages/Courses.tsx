@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2 } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
@@ -47,6 +47,8 @@ const Courses: React.FC = () => {
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
 
   const validation = useMemo(() => {
@@ -245,58 +247,164 @@ const Courses: React.FC = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center flex-wrap gap-3">
         <h2 className="text-lg font-bold text-sketch-ink dark:text-white flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary-500" />
           إدارة الدورات
+          <span className="text-sm font-normal text-sketch-pencil">({courses.length})</span>
         </h2>
-        <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
-          <Plus className="w-4 h-4" />
-          إضافة دورة
-        </button>
+        <div className="flex items-center gap-2">
+          {/* View Toggle */}
+          <div className="flex sketch-border-sm overflow-hidden">
+            <button 
+              onClick={() => setViewMode('table')} 
+              className={`px-3 py-2 flex items-center gap-1 text-sm transition-colors ${viewMode === 'table' ? 'bg-primary-500 text-white' : 'bg-white dark:bg-dark-700 text-sketch-pencil hover:bg-gray-50 dark:hover:bg-dark-600'}`}
+            >
+              <Table className="w-4 h-4" />
+              جدول
+            </button>
+            <button 
+              onClick={() => setViewMode('cards')} 
+              className={`px-3 py-2 flex items-center gap-1 text-sm transition-colors ${viewMode === 'cards' ? 'bg-primary-500 text-white' : 'bg-white dark:bg-dark-700 text-sketch-pencil hover:bg-gray-50 dark:hover:bg-dark-600'}`}
+            >
+              <LayoutGrid className="w-4 h-4" />
+              بطاقات
+            </button>
+          </div>
+          <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+            <Plus className="w-4 h-4" />
+            إضافة دورة
+          </button>
+        </div>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {courses.map(course => (
-          <motion.div key={course.id} className="sketch-card p-4" whileHover={{ y: -2 }}>
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <h3 className="font-bold text-sketch-ink dark:text-white">{course.name}</h3>
-                <span className="text-xs text-sketch-pencil dark:text-gray-400">{getCategoryLabel(course.category)}</span>
-              </div>
-              {getStatusBadge(course.status)}
+      {/* Table View */}
+      {viewMode === 'table' && (
+        <div className="sketch-card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-dark-700 border-b-2 border-dashed border-sketch-border dark:border-dark-600">
+                <tr>
+                  <th className="text-right px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الدورة</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الفئة</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الجلسات</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">المدة</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">السعر</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الحالة</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-dashed divide-sketch-border dark:divide-dark-600">
+                {courses.map(course => (
+                  <tr key={course.id} className="hover:bg-gray-50 dark:hover:bg-dark-700/50 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 sketch-border-sm flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-primary-500" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-sketch-ink dark:text-white text-sm">{course.name}</h4>
+                          <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-1 max-w-xs">{course.description}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="sketch-badge text-xs">{getCategoryLabel(course.category)}</span>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="text-sm text-sketch-ink dark:text-gray-300">{course.sessions} جلسة</span>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="text-sm text-sketch-ink dark:text-gray-300">{course.duration} دقيقة</span>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="font-bold text-success-600 dark:text-success-400">${course.basePrice}</span>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      {getStatusBadge(course.status)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-center gap-1">
+                        <button onClick={() => setPreviewCourse(course)} className="sketch-button-secondary p-2 text-primary-600" title="معاينة">
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => handleEditCourse(course)} className="sketch-button-secondary p-2" title="تعديل">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleCourseStatusChange(course.id, course.status === 'active' ? 'inactive' : 'active')} 
+                          className={`p-2 sketch-button ${course.status === 'active' ? 'bg-gray-500 border-gray-600' : 'bg-success-500 border-success-600'}`}
+                          title={course.status === 'active' ? 'تعطيل' : 'تفعيل'}
+                        >
+                          {course.status === 'active' ? <XCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+                        </button>
+                        <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, courseId: course.id })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2" title="حذف">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {courses.length === 0 && (
+            <div className="p-8 text-center text-sketch-pencil dark:text-gray-400">
+              <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>لا توجد دورات حتى الآن</p>
+              <p className="text-sm">انقر على "إضافة دورة" لإنشاء أول دورة</p>
             </div>
-            <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-3 line-clamp-2">{course.description}</p>
-            <div className="grid grid-cols-3 gap-2 mb-3 text-center">
-              <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <Clock className="w-4 h-4 mx-auto text-primary-500 mb-1" />
-                <div className="text-xs text-sketch-pencil dark:text-gray-400">{course.sessions} جلسة</div>
+          )}
+        </div>
+      )}
+
+      {/* Cards View */}
+      {viewMode === 'cards' && (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {courses.map(course => (
+            <motion.div key={course.id} className="sketch-card p-4" whileHover={{ y: -2 }}>
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h3 className="font-bold text-sketch-ink dark:text-white">{course.name}</h3>
+                  <span className="text-xs text-sketch-pencil dark:text-gray-400">{getCategoryLabel(course.category)}</span>
+                </div>
+                {getStatusBadge(course.status)}
               </div>
-              <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <Users className="w-4 h-4 mx-auto text-gold-500 mb-1" />
-                <div className="text-xs text-sketch-pencil dark:text-gray-400">{course.duration} دقيقة</div>
+              <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-3 line-clamp-2">{course.description}</p>
+              <div className="grid grid-cols-3 gap-2 mb-3 text-center">
+                <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                  <Clock className="w-4 h-4 mx-auto text-primary-500 mb-1" />
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400">{course.sessions} جلسة</div>
+                </div>
+                <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                  <Users className="w-4 h-4 mx-auto text-gold-500 mb-1" />
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400">{course.duration} دقيقة</div>
+                </div>
+                <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                  <DollarSign className="w-4 h-4 mx-auto text-success-500 mb-1" />
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400">${course.basePrice}</div>
+                </div>
               </div>
-              <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <DollarSign className="w-4 h-4 mx-auto text-success-500 mb-1" />
-                <div className="text-xs text-sketch-pencil dark:text-gray-400">${course.basePrice}</div>
+              <div className="flex gap-2">
+                <button onClick={() => setPreviewCourse(course)} className="sketch-button-secondary py-2 px-3 flex items-center justify-center gap-1 text-sm text-primary-600">
+                  <Eye className="w-3 h-3" />
+                  معاينة
+                </button>
+                <button onClick={() => handleEditCourse(course)} className="flex-1 sketch-button-secondary py-2 flex items-center justify-center gap-1 text-sm">
+                  <Edit2 className="w-3 h-3" />
+                  تعديل
+                </button>
+                <button onClick={() => handleCourseStatusChange(course.id, course.status === 'active' ? 'inactive' : 'active')} className={`sketch-button py-2 px-3 flex items-center justify-center gap-1 text-sm ${course.status === 'active' ? 'bg-gray-500 border-gray-600' : 'bg-success-500 border-success-600'}`}>
+                  {course.status === 'active' ? <XCircle className="w-3 h-3" /> : <CheckCircle className="w-3 h-3" />}
+                </button>
+                <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, courseId: course.id })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2">
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => handleEditCourse(course)} className="flex-1 sketch-button-secondary py-2 flex items-center justify-center gap-1 text-sm">
-                <Edit2 className="w-3 h-3" />
-                تعديل
-              </button>
-              <button onClick={() => handleCourseStatusChange(course.id, course.status === 'active' ? 'inactive' : 'active')} className={`flex-1 sketch-button py-2 flex items-center justify-center gap-1 text-sm ${course.status === 'active' ? 'bg-gray-500 border-gray-600' : 'bg-success-500 border-success-600'}`}>
-                {course.status === 'active' ? <XCircle className="w-3 h-3" /> : <CheckCircle className="w-3 h-3" />}
-                {course.status === 'active' ? 'تعطيل' : 'تفعيل'}
-              </button>
-              <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: course.name, courseId: course.id })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2">
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       <AnimatePresence>
         {showCourseModal && (
@@ -705,6 +813,131 @@ const Courses: React.FC = () => {
                   <button onClick={() => setShowConfirmDialog(null)} className="flex-1 sketch-button-secondary py-2">إلغاء</button>
                   <button onClick={() => handleDeleteCourse(showConfirmDialog.courseId)} className="flex-1 sketch-button bg-accent-500 border-accent-600 py-2">تأكيد</button>
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {/* Preview Modal */}
+        {previewCourse && (
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }} 
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" 
+            onClick={() => setPreviewCourse(null)}
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              exit={{ opacity: 0, scale: 0.95 }} 
+              onClick={(e) => e.stopPropagation()} 
+              className="w-full max-w-md bg-gray-100 dark:bg-dark-900 p-6 sketch-border shadow-sketch"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+                  <Eye className="w-5 h-5 text-primary-500" />
+                  معاينة الدورة في الموقع
+                </h3>
+                <button 
+                  onClick={() => setPreviewCourse(null)} 
+                  className="w-8 h-8 sketch-border-sm flex items-center justify-center hover:bg-gray-200 dark:hover:bg-dark-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              
+              {/* Website Course Card Preview */}
+              <div className="sketch-card p-4 bg-white dark:bg-dark-800">
+                <div className="relative mb-4">
+                  <div className="w-full h-32 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/20 dark:to-primary-800/20 sketch-border-sm flex items-center justify-center">
+                    <BookOpen className="w-12 h-12 text-primary-400" />
+                  </div>
+                  <div className={`absolute top-2 right-2 px-2 py-1 sketch-border-sm text-xs font-medium ${
+                    previewCourse.status === 'active' 
+                      ? 'bg-success-100 text-success-700 dark:bg-success-900/20 dark:text-success-400' 
+                      : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                  }`}>
+                    {getCategoryLabel(previewCourse.category)}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <h3 className="text-lg font-bold text-sketch-ink dark:text-white line-clamp-2">
+                    {previewCourse.name}
+                  </h3>
+                  
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 line-clamp-2">
+                    {previewCourse.description}
+                  </p>
+
+                  <div className="flex items-center gap-4 text-sm text-sketch-pencil">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-4 h-4 text-primary-500" />
+                      <span>{previewCourse.duration} دقيقة</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <BookOpen className="w-4 h-4 text-primary-500" />
+                      <span>{previewCourse.sessions} جلسة</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Star className="w-4 h-4 text-gold-500" />
+                      <span>4.8</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-4 text-xs text-sketch-pencil dark:text-gray-500">
+                    <div className="flex items-center gap-1">
+                      <Users className="w-3 h-3" />
+                      <span>0 طالب</span>
+                    </div>
+                    <span>•</span>
+                    <span>بواسطة: مدرب معتمد</span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-dashed border-sketch-border dark:border-dark-600">
+                    <div className="text-lg font-bold text-primary-500">
+                      ${previewCourse.basePrice}
+                    </div>
+                    <button className="sketch-button-primary text-sm px-4 py-2">
+                      التسجيل
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Features Preview */}
+              {previewCourse.features && previewCourse.features.length > 0 && (
+                <div className="mt-4 p-3 bg-white dark:bg-dark-800 sketch-border-sm">
+                  <h4 className="text-sm font-bold text-sketch-ink dark:text-white mb-2">ماذا ستتعلم:</h4>
+                  <ul className="space-y-1">
+                    {previewCourse.features.slice(0, 4).map((f, i) => (
+                      <li key={i} className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-2">
+                        <CheckCircle className="w-3 h-3 text-success-500 flex-shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                    {previewCourse.features.length > 4 && (
+                      <li className="text-xs text-primary-500">+ {previewCourse.features.length - 4} المزيد...</li>
+                    )}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mt-4 flex gap-2">
+                <button 
+                  onClick={() => { setPreviewCourse(null); handleEditCourse(previewCourse); }} 
+                  className="flex-1 sketch-button-secondary py-2 flex items-center justify-center gap-2"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  تعديل الدورة
+                </button>
+                <button 
+                  onClick={() => setPreviewCourse(null)} 
+                  className="flex-1 sketch-button-primary py-2"
+                >
+                  إغلاق
+                </button>
               </div>
             </motion.div>
           </motion.div>
