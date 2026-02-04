@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
@@ -45,7 +45,27 @@ const Courses: React.FC = () => {
   const [newValueItem, setNewValueItem] = useState('');
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
+
+  const validation = useMemo(() => {
+    const errors: Record<string, string> = {};
+    if (!newCourse.name?.trim()) errors.name = 'اسم الدورة مطلوب';
+    else if (newCourse.name.length < 3) errors.name = 'يجب أن يكون الاسم 3 أحرف على الأقل';
+    if (!newCourse.description?.trim()) errors.description = 'الوصف مطلوب';
+    else if (newCourse.description.length < 10) errors.description = 'يجب أن يكون الوصف 10 أحرف على الأقل';
+    if (!newCourse.basePrice || newCourse.basePrice <= 0) errors.basePrice = 'السعر مطلوب';
+    if (!newCourse.sessions || newCourse.sessions <= 0) errors.sessions = 'عدد الجلسات مطلوب';
+    if (!newCourse.duration || newCourse.duration < 15) errors.duration = 'مدة الجلسة 15 دقيقة على الأقل';
+    return errors;
+  }, [newCourse.name, newCourse.description, newCourse.basePrice, newCourse.sessions, newCourse.duration]);
+
+  const isFormValid = Object.keys(validation).length === 0;
+
+  const handleBlur = (field: string) => {
+    setTouchedFields(prev => ({ ...prev, [field]: true }));
+  };
 
   const uploadPdfFile = async (file: File): Promise<string | null> => {
     const formData = new FormData();
@@ -63,10 +83,12 @@ const Courses: React.FC = () => {
   };
 
   const handleSaveCourse = async () => {
-    if (!newCourse.name || !newCourse.description || !newCourse.basePrice || isSaving) return;
+    setTouchedFields({ name: true, description: true, basePrice: true, sessions: true, duration: true });
+    if (!isFormValid || isSaving) return;
     
     setIsSaving(true);
     setSaving(true);
+    setSaveError(null);
     setUploadingPdf(!!newCourse.pdfFile);
     try {
       let pdfUrl = newCourse.pdfUrl || '';
@@ -116,9 +138,11 @@ const Courses: React.FC = () => {
       await refreshData();
       setShowCourseModal(false);
       setEditingCourse(null);
+      setTouchedFields({});
       setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'] });
     } catch (error) {
       console.error('Error saving course:', error);
+      setSaveError('حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى.');
     } finally {
       setIsSaving(false);
       setSaving(false);
@@ -295,16 +319,54 @@ const Courses: React.FC = () => {
                     <h4 className="font-bold text-sm text-sketch-ink dark:text-white">المعلومات الأساسية</h4>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                      اسم الدورة <span className="text-accent-500">*</span>
-                    </label>
-                    <input type="text" value={newCourse.name} onChange={e => setNewCourse({...newCourse, name: e.target.value})} placeholder="مثال: المحادثة المتقدمة" className="sketch-input w-full py-2" />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white">
+                        اسم الدورة <span className="text-accent-500">*</span>
+                      </label>
+                      <span className={`text-xs ${(newCourse.name?.length || 0) > 50 ? 'text-accent-500' : 'text-sketch-pencil'}`}>
+                        {newCourse.name?.length || 0}/50
+                      </span>
+                    </div>
+                    <input 
+                      type="text" 
+                      value={newCourse.name} 
+                      onChange={e => setNewCourse({...newCourse, name: e.target.value})} 
+                      onBlur={() => handleBlur('name')}
+                      placeholder="مثال: المحادثة المتقدمة" 
+                      maxLength={50}
+                      className={`sketch-input w-full py-2 ${touchedFields.name && validation.name ? 'border-accent-500 bg-accent-50 dark:bg-accent-900/20' : ''}`} 
+                    />
+                    {touchedFields.name && validation.name && (
+                      <p className="text-xs text-accent-500 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        {validation.name}
+                      </p>
+                    )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                      الوصف <span className="text-accent-500">*</span>
-                    </label>
-                    <textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} placeholder="وصف مختصر للدورة يظهر في صفحة الدورات..." rows={2} className="sketch-input w-full py-2" />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white">
+                        الوصف <span className="text-accent-500">*</span>
+                      </label>
+                      <span className={`text-xs ${(newCourse.description?.length || 0) > 200 ? 'text-accent-500' : 'text-sketch-pencil'}`}>
+                        {newCourse.description?.length || 0}/200
+                      </span>
+                    </div>
+                    <textarea 
+                      value={newCourse.description} 
+                      onChange={e => setNewCourse({...newCourse, description: e.target.value})} 
+                      onBlur={() => handleBlur('description')}
+                      placeholder="وصف مختصر للدورة يظهر في صفحة الدورات..." 
+                      rows={2} 
+                      maxLength={200}
+                      className={`sketch-input w-full py-2 ${touchedFields.description && validation.description ? 'border-accent-500 bg-accent-50 dark:bg-accent-900/20' : ''}`} 
+                    />
+                    {touchedFields.description && validation.description && (
+                      <p className="text-xs text-accent-500 mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        {validation.description}
+                      </p>
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -337,27 +399,89 @@ const Courses: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">عدد الجلسات</label>
-                      <input type="number" value={newCourse.sessions} onChange={e => setNewCourse({...newCourse, sessions: Number(e.target.value)})} min={1} className="sketch-input w-full py-2" />
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                        عدد الجلسات <span className="text-accent-500">*</span>
+                      </label>
+                      <input 
+                        type="number" 
+                        value={newCourse.sessions} 
+                        onChange={e => setNewCourse({...newCourse, sessions: Number(e.target.value)})} 
+                        onBlur={() => handleBlur('sessions')}
+                        min={1} 
+                        className={`sketch-input w-full py-2 ${touchedFields.sessions && validation.sessions ? 'border-accent-500 bg-accent-50 dark:bg-accent-900/20' : ''}`} 
+                      />
+                      {touchedFields.sessions && validation.sessions && (
+                        <p className="text-xs text-accent-500 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          {validation.sessions}
+                        </p>
+                      )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مدة الجلسة</label>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                        مدة الجلسة <span className="text-accent-500">*</span>
+                      </label>
                       <div className="relative">
-                        <input type="number" value={newCourse.duration} onChange={e => setNewCourse({...newCourse, duration: Number(e.target.value)})} min={15} className="sketch-input w-full py-2 pl-12" />
+                        <input 
+                          type="number" 
+                          value={newCourse.duration} 
+                          onChange={e => setNewCourse({...newCourse, duration: Number(e.target.value)})} 
+                          onBlur={() => handleBlur('duration')}
+                          min={15} 
+                          className={`sketch-input w-full py-2 pl-12 ${touchedFields.duration && validation.duration ? 'border-accent-500 bg-accent-50 dark:bg-accent-900/20' : ''}`} 
+                        />
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">دقيقة</span>
                       </div>
+                      {touchedFields.duration && validation.duration && (
+                        <p className="text-xs text-accent-500 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          {validation.duration}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
                         السعر <span className="text-accent-500">*</span>
                       </label>
                       <div className="relative">
-                        <input type="number" value={newCourse.basePrice} onChange={e => setNewCourse({...newCourse, basePrice: Number(e.target.value)})} min={0} className="sketch-input w-full py-2 pl-6" />
+                        <input 
+                          type="number" 
+                          value={newCourse.basePrice} 
+                          onChange={e => setNewCourse({...newCourse, basePrice: Number(e.target.value)})} 
+                          onBlur={() => handleBlur('basePrice')}
+                          min={0} 
+                          className={`sketch-input w-full py-2 pl-6 ${touchedFields.basePrice && validation.basePrice ? 'border-accent-500 bg-accent-50 dark:bg-accent-900/20' : ''}`} 
+                        />
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">$</span>
                       </div>
+                      {touchedFields.basePrice && validation.basePrice && (
+                        <p className="text-xs text-accent-500 mt-1 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          {validation.basePrice}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  <p className="text-xs text-sketch-pencil dark:text-gray-400">سعر الخطة الثنائية = السعر × 0.85 | سعر الخطة الجماعية = السعر × 0.70</p>
+                  {/* Price Preview */}
+                  {newCourse.basePrice && newCourse.basePrice > 0 && (
+                    <div className="p-3 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
+                      <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">معاينة الأسعار:</p>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div>
+                          <p className="text-xs text-sketch-pencil">فردي</p>
+                          <p className="font-bold text-success-600">${newCourse.basePrice}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-sketch-pencil">ثنائي</p>
+                          <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.85)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-sketch-pencil">جماعي</p>
+                          <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.7)}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {/* Section: Level & Participation */}
                 <div className="space-y-3">
@@ -530,9 +654,40 @@ const Courses: React.FC = () => {
                     <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">هذه تظهر كقيمة مقابل السعر في بطاقة الدورة</p>
                   </div>
                 </div>
-                <button onClick={handleSaveCourse} disabled={!newCourse.name || !newCourse.description || !newCourse.basePrice} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                  <Save className="w-4 h-4" />
-                  {editingCourse ? 'حفظ التعديلات' : 'إضافة الدورة'}
+                {/* Error Message */}
+                {saveError && (
+                  <div className="p-3 bg-accent-50 dark:bg-accent-900/20 sketch-border-sm border-accent-300 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-accent-500" />
+                    <p className="text-sm text-accent-600 dark:text-accent-400">{saveError}</p>
+                  </div>
+                )}
+
+                {/* Validation Summary */}
+                {Object.keys(validation).length > 0 && Object.keys(touchedFields).length > 0 && (
+                  <div className="p-3 bg-gold-50 dark:bg-gold-900/20 sketch-border-sm border-gold-300">
+                    <p className="text-xs text-gold-700 dark:text-gold-300 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      يرجى تصحيح الحقول المطلوبة قبل الحفظ
+                    </p>
+                  </div>
+                )}
+
+                <button 
+                  onClick={handleSaveCourse} 
+                  disabled={isSaving} 
+                  className="sketch-button-primary w-full py-3 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      {uploadingPdf ? 'جاري رفع الملف...' : 'جاري الحفظ...'}
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      {editingCourse ? 'حفظ التعديلات' : 'إضافة الدورة'}
+                    </>
+                  )}
                 </button>
               </div>
             </motion.div>
