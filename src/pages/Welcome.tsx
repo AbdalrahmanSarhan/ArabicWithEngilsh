@@ -185,10 +185,10 @@ const Welcome: React.FC = () => {
   ];
 
   const learningGoals = [
-    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/career-development" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/personal-development" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/travel-immigration" },
   ];
 
   const earlyBirdBenefits = [
@@ -442,23 +442,24 @@ const Welcome: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-3 sm:gap-4">
                       {learningGoals.map((goal, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.5 + i * 0.1 }}
-                          className="sketch-card p-3 sm:p-6 text-center hover:shadow-lg transition-all cursor-pointer group"
-                        >
-                          <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2 ${goal.bgColor} sketch-border-sm flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                            <goal.icon className={`w-6 h-6 sm:w-8 sm:h-8 ${goal.color}`} />
-                          </div>
-                          <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
-                            {goal.title}
-                          </p>
-                          <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">
-                            {goal.desc}
-                          </p>
-                        </motion.div>
+                        <Link key={i} to={goal.link}>
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.5 + i * 0.1 }}
+                            className="sketch-card p-3 sm:p-6 text-center hover:shadow-lg transition-all cursor-pointer group h-full"
+                          >
+                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2 ${goal.bgColor} sketch-border-sm flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                              <goal.icon className={`w-6 h-6 sm:w-8 sm:h-8 ${goal.color}`} />
+                            </div>
+                            <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
+                              {goal.title}
+                            </p>
+                            <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">
+                              {goal.desc}
+                            </p>
+                          </motion.div>
+                        </Link>
                       ))}
                     </div>
                   </div>
