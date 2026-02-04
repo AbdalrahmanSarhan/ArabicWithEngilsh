@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
@@ -25,9 +25,9 @@ const LEVEL_OPTIONS = [
 ];
 
 const PLAN_OPTIONS = [
-  { id: 'individual', label: 'فردي', icon: '👤', desc: 'جلسات فردية فقط' },
-  { id: 'duo', label: 'ثنائي', icon: '👥', desc: 'مع صديق واحد' },
-  { id: 'group', label: 'جماعي', icon: '👨‍👩‍👧‍👦', desc: 'مجموعات 3-5 أشخاص' },
+  { id: 'individual', label: 'فردي', Icon: User, desc: 'جلسات فردية فقط' },
+  { id: 'duo', label: 'ثنائي', Icon: UsersRound, desc: 'مع صديق واحد' },
+  { id: 'group', label: 'جماعي', Icon: Users, desc: 'مجموعات 3-5 أشخاص' },
 ];
 
 const Courses: React.FC = () => {
@@ -287,88 +287,120 @@ const Courses: React.FC = () => {
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="p-4 space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الدورة *</label>
-                  <input type="text" value={newCourse.name} onChange={e => setNewCourse({...newCourse, name: e.target.value})} placeholder="مثال: المحادثة" className="sketch-input w-full py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الوصف *</label>
-                  <textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} placeholder="وصف مختصر للدورة..." rows={2} className="sketch-input w-full py-2" />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">عدد الجلسات</label>
-                    <input type="number" value={newCourse.sessions} onChange={e => setNewCourse({...newCourse, sessions: Number(e.target.value)})} className="sketch-input w-full py-2" />
+              <div className="p-4 space-y-5">
+                {/* Section: Basic Info */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                    <BookOpen className="w-4 h-4 text-primary-500" />
+                    <h4 className="font-bold text-sm text-sketch-ink dark:text-white">المعلومات الأساسية</h4>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مدة الجلسة (دقيقة)</label>
-                    <input type="number" value={newCourse.duration} onChange={e => setNewCourse({...newCourse, duration: Number(e.target.value)})} className="sketch-input w-full py-2" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">السعر الأساسي ($)</label>
-                    <input type="number" value={newCourse.basePrice} onChange={e => setNewCourse({...newCourse, basePrice: Number(e.target.value)})} className="sketch-input w-full py-2" />
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                      اسم الدورة <span className="text-accent-500">*</span>
+                    </label>
+                    <input type="text" value={newCourse.name} onChange={e => setNewCourse({...newCourse, name: e.target.value})} placeholder="مثال: المحادثة المتقدمة" className="sketch-input w-full py-2" />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
-                    <select value={newCourse.status} onChange={e => setNewCourse({...newCourse, status: e.target.value as Course['status']})} className="sketch-input w-full py-2">
-                      <option value="active">نشط</option>
-                      <option value="inactive">غير نشط</option>
-                      <option value="draft">مسودة</option>
-                    </select>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                      الوصف <span className="text-accent-500">*</span>
+                    </label>
+                    <textarea value={newCourse.description} onChange={e => setNewCourse({...newCourse, description: e.target.value})} placeholder="وصف مختصر للدورة يظهر في صفحة الدورات..." rows={2} className="sketch-input w-full py-2" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
+                      <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
+                        <option value="conversation">محادثة</option>
+                        <option value="foundation">تأسيس</option>
+                        <option value="exam">اختبارات</option>
+                        <option value="kids">أطفال</option>
+                        <option value="embassy">سفارة</option>
+                        <option value="business">أعمال</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
+                      <select value={newCourse.status} onChange={e => setNewCourse({...newCourse, status: e.target.value as Course['status']})} className="sketch-input w-full py-2">
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                        <option value="draft">مسودة</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+
+                {/* Section: Sessions & Pricing */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                    <DollarSign className="w-4 h-4 text-success-500" />
+                    <h4 className="font-bold text-sm text-sketch-ink dark:text-white">الجلسات والتسعير</h4>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">عدد الجلسات</label>
+                      <input type="number" value={newCourse.sessions} onChange={e => setNewCourse({...newCourse, sessions: Number(e.target.value)})} min={1} className="sketch-input w-full py-2" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مدة الجلسة</label>
+                      <div className="relative">
+                        <input type="number" value={newCourse.duration} onChange={e => setNewCourse({...newCourse, duration: Number(e.target.value)})} min={15} className="sketch-input w-full py-2 pl-12" />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">دقيقة</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                        السعر <span className="text-accent-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <input type="number" value={newCourse.basePrice} onChange={e => setNewCourse({...newCourse, basePrice: Number(e.target.value)})} min={0} className="sketch-input w-full py-2 pl-6" />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">$</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400">سعر الخطة الثنائية = السعر × 0.85 | سعر الخطة الجماعية = السعر × 0.70</p>
+                </div>
+                {/* Section: Level & Participation */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                    <Layers className="w-4 h-4 text-gold-500" />
+                    <h4 className="font-bold text-sm text-sketch-ink dark:text-white">المستوى ونوع المشاركة</h4>
+                  </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
-                    <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
-                      <option value="conversation">محادثة</option>
-                      <option value="foundation">تأسيس</option>
-                      <option value="exam">اختبارات</option>
-                      <option value="kids">أطفال</option>
-                      <option value="embassy">سفارة</option>
-                      <option value="business">أعمال</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">المستوى (اختر واحد أو أكثر)</label>
-                  <div className="flex flex-wrap gap-2">
-                    {LEVEL_OPTIONS.map(level => {
-                      const isChecked = newCourse.levels?.includes(level.id) || false;
-                      return (
-                        <label key={level.id} className={`flex items-center gap-2 px-3 py-2 sketch-border-sm cursor-pointer transition-all ${isChecked ? 'bg-primary-100 border-primary-400 dark:bg-primary-900/30' : 'bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600'}`}>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={(e) => {
-                              let newLevels = [...(newCourse.levels || [])];
-                              if (e.target.checked) {
-                                if (level.id === 'all') {
-                                  newLevels = ['all'];
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">المستوى المناسب</label>
+                    <div className="flex flex-wrap gap-2">
+                      {LEVEL_OPTIONS.map(level => {
+                        const isChecked = newCourse.levels?.includes(level.id) || false;
+                        return (
+                          <label key={level.id} className={`flex items-center gap-2 px-3 py-2 sketch-border-sm cursor-pointer transition-all ${isChecked ? 'bg-primary-100 border-primary-400 dark:bg-primary-900/30' : 'bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600'}`}>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={(e) => {
+                                let newLevels = [...(newCourse.levels || [])];
+                                if (e.target.checked) {
+                                  if (level.id === 'all') {
+                                    newLevels = ['all'];
+                                  } else {
+                                    newLevels = newLevels.filter(l => l !== 'all');
+                                    if (!newLevels.includes(level.id)) newLevels.push(level.id);
+                                  }
                                 } else {
-                                  newLevels = newLevels.filter(l => l !== 'all');
-                                  if (!newLevels.includes(level.id)) newLevels.push(level.id);
+                                  newLevels = newLevels.filter(l => l !== level.id);
+                                  if (newLevels.length === 0) newLevels = ['all'];
                                 }
-                              } else {
-                                newLevels = newLevels.filter(l => l !== level.id);
-                                if (newLevels.length === 0) newLevels = ['all'];
-                              }
-                              setNewCourse({...newCourse, levels: newLevels});
-                            }}
-                            className="w-4 h-4 text-primary-500"
-                          />
-                          <span className="text-sm text-sketch-ink dark:text-white">{level.label}</span>
-                        </label>
-                      );
-                    })}
+                                setNewCourse({...newCourse, levels: newLevels});
+                              }}
+                              className="w-4 h-4 text-primary-500"
+                            />
+                            <span className="text-sm text-sketch-ink dark:text-white">{level.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نوع المشاركة المسموح</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">أنواع المشاركة المتاحة</label>
+                    <div className="grid grid-cols-3 gap-2">
                     {PLAN_OPTIONS.map(plan => {
                       const isChecked = newCourse.allowedPlans?.includes(plan.id) || false;
                       return (
@@ -388,28 +420,37 @@ const Courses: React.FC = () => {
                             }}
                             className="w-4 h-4 text-primary-500 mb-1"
                           />
-                          <span className="text-xl">{plan.icon}</span>
+                          <plan.Icon className="w-6 h-6 text-primary-500" />
                           <span className="text-sm font-bold text-sketch-ink dark:text-white">{plan.label}</span>
                           <span className="text-xs text-sketch-pencil dark:text-gray-400 text-center">{plan.desc}</span>
                         </label>
                       );
                     })}
                   </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة (اختياري)</label>
-                  <input type="text" value={newCourse.courseCategory || ''} onChange={e => setNewCourse({...newCourse, courseCategory: e.target.value})} placeholder="مثال: مكثفة، عادية، VIP..." className="sketch-input w-full py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نبذة عن الدورة (اختياري)</label>
-                  <textarea value={newCourse.overview || ''} onChange={e => setNewCourse({...newCourse, overview: e.target.value})} placeholder="نبذة مختصرة عن محتوى الدورة وأهدافها..." rows={3} className="sketch-input w-full py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملاحظات الدورة (اختياري)</label>
-                  <textarea value={newCourse.notes || ''} onChange={e => setNewCourse({...newCourse, notes: e.target.value})} placeholder="ملاحظات إضافية للمدرب أو المشرف..." rows={2} className="sketch-input w-full py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملف PDF (اختياري)</label>
+
+                {/* Section: Additional Details */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                    <Settings className="w-4 h-4 text-sketch-pencil" />
+                    <h4 className="font-bold text-sm text-sketch-ink dark:text-white">تفاصيل إضافية</h4>
+                    <span className="text-xs text-sketch-pencil">(اختياري)</span>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة</label>
+                    <input type="text" value={newCourse.courseCategory || ''} onChange={e => setNewCourse({...newCourse, courseCategory: e.target.value})} placeholder="مثال: مكثفة، عادية، VIP..." className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نبذة عن الدورة</label>
+                    <textarea value={newCourse.overview || ''} onChange={e => setNewCourse({...newCourse, overview: e.target.value})} placeholder="نبذة مختصرة عن محتوى الدورة وأهدافها..." rows={3} className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملاحظات للمدرب</label>
+                    <textarea value={newCourse.notes || ''} onChange={e => setNewCourse({...newCourse, notes: e.target.value})} placeholder="ملاحظات إضافية للمدرب أو المشرف..." rows={2} className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملف PDF</label>
                   <input type="file" ref={pdfInputRef} accept=".pdf" onChange={e => { if (e.target.files?.[0]) setNewCourse({...newCourse, pdfFile: e.target.files[0]}); }} className="hidden" />
                   <div className="flex gap-2">
                     <button type="button" onClick={() => pdfInputRef.current?.click()} className="sketch-button-secondary flex items-center gap-2 px-4 py-2 flex-1">
@@ -429,55 +470,65 @@ const Courses: React.FC = () => {
                     </a>
                   )}
                   {uploadingPdf && <p className="text-xs text-sketch-pencil mt-1">جاري رفع الملف...</p>}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">ماذا ستتعلم؟ (تظهر في الموقع)</label>
-                  <div className="flex gap-2 mb-2">
-                    <input type="text" value={newFeature} onChange={e => setNewFeature(e.target.value)} onKeyPress={e => e.key === 'Enter' && addFeature()} placeholder="مثال: كسر حاجز الخوف عند التحدث..." className="sketch-input flex-1 py-2" />
-                    <button onClick={addFeature} className="sketch-button-primary px-3 py-2">
-                      <Plus className="w-4 h-4" />
-                    </button>
                   </div>
-                  {(newCourse.features || []).length > 0 && (
-                    <div className="space-y-1 p-2 bg-gray-50 dark:bg-gray-800 sketch-border-sm">
-                      {(newCourse.features || []).map((f, i) => (
-                        <div key={i} className="flex items-center justify-between text-sm">
-                          <span className="flex items-center gap-1 text-sketch-ink dark:text-gray-300">
-                            <CheckCircle className="w-3 h-3 text-success-500" />
-                            {f}
-                          </span>
-                          <button onClick={() => removeFeature(i)} className="text-accent-500 hover:text-accent-600">
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">ما يحصل عليه الطالب مقابل السعر (تفصيل القيمة)</label>
-                  <div className="flex gap-2 mb-2">
-                    <input type="text" value={newValueItem} onChange={e => setNewValueItem(e.target.value)} onKeyPress={e => e.key === 'Enter' && addValueItem()} placeholder="مثال: خطة دراسية مخصصة لمستواك..." className="sketch-input flex-1 py-2" />
-                    <button onClick={addValueItem} className="sketch-button-primary px-3 py-2">
-                      <Plus className="w-4 h-4" />
-                    </button>
+
+                {/* Section: Course Content */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                    <GraduationCap className="w-4 h-4 text-primary-500" />
+                    <h4 className="font-bold text-sm text-sketch-ink dark:text-white">محتوى الدورة</h4>
                   </div>
-                  {(newCourse.valueBreakdown || []).length > 0 && (
-                    <div className="space-y-1 p-2 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
-                      {(newCourse.valueBreakdown || []).map((item, i) => (
-                        <div key={i} className="flex items-center justify-between text-sm">
-                          <span className="flex items-center gap-1 text-sketch-ink dark:text-gray-300">
-                            <DollarSign className="w-3 h-3 text-success-500" />
-                            {item}
-                          </span>
-                          <button onClick={() => removeValueItem(i)} className="text-accent-500 hover:text-accent-600">
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">ماذا سيتعلم الطالب؟</label>
+                    <div className="flex gap-2 mb-2">
+                      <input type="text" value={newFeature} onChange={e => setNewFeature(e.target.value)} onKeyPress={e => e.key === 'Enter' && addFeature()} placeholder="اكتب نقطة واضغط Enter أو +" className="sketch-input flex-1 py-2" />
+                      <button onClick={addFeature} className="sketch-button-primary px-3 py-2" title="إضافة">
+                        <Plus className="w-4 h-4" />
+                      </button>
                     </div>
-                  )}
-                  <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">هذه القائمة تظهر في بطاقة الدورة تحت عنوان "ما تحصل عليه"</p>
+                    {(newCourse.features || []).length > 0 && (
+                      <div className="space-y-1 p-2 bg-primary-50 dark:bg-primary-900/20 sketch-border-sm border-primary-300">
+                        {(newCourse.features || []).map((f, i) => (
+                          <div key={i} className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-sketch-ink dark:text-gray-300">
+                              <CheckCircle className="w-3 h-3 text-primary-500" />
+                              {f}
+                            </span>
+                            <button onClick={() => removeFeature(i)} className="text-accent-500 hover:text-accent-600 p-1" title="حذف">
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">هذه النقاط تظهر في صفحة الدورة</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">ما يحصل عليه الطالب</label>
+                    <div className="flex gap-2 mb-2">
+                      <input type="text" value={newValueItem} onChange={e => setNewValueItem(e.target.value)} onKeyPress={e => e.key === 'Enter' && addValueItem()} placeholder="مثال: خطة دراسية مخصصة لمستواك" className="sketch-input flex-1 py-2" />
+                      <button onClick={addValueItem} className="sketch-button-primary px-3 py-2" title="إضافة">
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    {(newCourse.valueBreakdown || []).length > 0 && (
+                      <div className="space-y-1 p-2 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
+                        {(newCourse.valueBreakdown || []).map((item, i) => (
+                          <div key={i} className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-sketch-ink dark:text-gray-300">
+                              <DollarSign className="w-3 h-3 text-success-500" />
+                              {item}
+                            </span>
+                            <button onClick={() => removeValueItem(i)} className="text-accent-500 hover:text-accent-600 p-1" title="حذف">
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">هذه تظهر كقيمة مقابل السعر في بطاقة الدورة</p>
+                  </div>
                 </div>
                 <button onClick={handleSaveCourse} disabled={!newCourse.name || !newCourse.description || !newCourse.basePrice} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                   <Save className="w-4 h-4" />
