@@ -48,6 +48,9 @@ export const services = pgTable("services", {
   // Related content
   relatedCourseIds: jsonb("related_course_ids").$type<string[]>(),
   
+  // Learning goal link (career, study_abroad, personal, travel)
+  learningGoal: varchar("learning_goal", { length: 50 }),
+  
   // Call to action
   ctaText: varchar("cta_text", { length: 100 }),
   ctaLink: varchar("cta_link", { length: 255 }),
