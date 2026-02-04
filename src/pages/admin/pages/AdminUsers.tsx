@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Plus, Edit, Trash2, X, Eye, EyeOff, Shield, Save, UserCheck, UserX } from 'lucide-react';
+import { Users, Plus, Edit, Trash2, X, Eye, EyeOff, Shield, Save, UserCheck, UserX, LayoutDashboard, BookOpen, CreditCard, Settings, UserCog } from 'lucide-react';
 
 interface AdminPermissions {
   dashboard: boolean;
@@ -47,6 +47,39 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   adminUsers: 'المستخدمين الإداريين',
   emails: 'البريد الإلكتروني',
 };
+
+const permissionGroups = [
+  {
+    title: 'النظرة العامة والتقارير',
+    icon: LayoutDashboard,
+    color: 'text-primary-500',
+    permissions: ['dashboard', 'reports'] as (keyof AdminPermissions)[],
+  },
+  {
+    title: 'إدارة المحتوى',
+    icon: BookOpen,
+    color: 'text-success-500',
+    permissions: ['courses', 'coupons'] as (keyof AdminPermissions)[],
+  },
+  {
+    title: 'إدارة المستخدمين',
+    icon: UserCog,
+    color: 'text-gold-500',
+    permissions: ['registrations', 'users', 'adminUsers'] as (keyof AdminPermissions)[],
+  },
+  {
+    title: 'المالية والمدفوعات',
+    icon: CreditCard,
+    color: 'text-secondary-500',
+    permissions: ['payments', 'paymentSettings'] as (keyof AdminPermissions)[],
+  },
+  {
+    title: 'التواصل والإعدادات',
+    icon: Settings,
+    color: 'text-accent-500',
+    permissions: ['emails', 'settings'] as (keyof AdminPermissions)[],
+  },
+];
 
 const defaultPermissions: Record<string, AdminPermissions> = {
   super_admin: { dashboard: true, registrations: true, users: true, courses: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true },
@@ -372,26 +405,62 @@ export default function AdminUsers() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">الصلاحيات</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {Object.entries(permissionLabels).map(([key, label]) => (
-                      <label
-                        key={key}
-                        className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${
-                          formData.permissions[key as keyof AdminPermissions]
-                            ? 'bg-secondary-100 dark:bg-secondary-900/30'
-                            : 'bg-gray-50 dark:bg-dark-700'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={formData.permissions[key as keyof AdminPermissions]}
-                          onChange={() => handlePermissionChange(key as keyof AdminPermissions)}
-                          className="w-4 h-4"
-                        />
-                        <span className="text-sm text-sketch-ink dark:text-white">{label}</span>
-                      </label>
-                    ))}
+                  <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-3">الصلاحيات</label>
+                  <div className="space-y-4">
+                    {permissionGroups.map((group) => {
+                      const GroupIcon = group.icon;
+                      const allSelected = group.permissions.every(p => formData.permissions[p]);
+                      const someSelected = group.permissions.some(p => formData.permissions[p]) && !allSelected;
+                      
+                      return (
+                        <div key={group.title} className="sketch-border-sm p-3 bg-gray-50 dark:bg-dark-700">
+                          <div className="flex items-center gap-2 mb-2 pb-2 border-b border-dashed border-sketch-border dark:border-dark-600">
+                            <GroupIcon className={`w-4 h-4 ${group.color}`} />
+                            <span className="text-sm font-bold text-sketch-ink dark:text-white">{group.title}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const newValue = !allSelected;
+                                const newPermissions = { ...formData.permissions };
+                                group.permissions.forEach(p => {
+                                  newPermissions[p] = newValue;
+                                });
+                                setFormData({ ...formData, permissions: newPermissions });
+                              }}
+                              className={`mr-auto text-xs px-2 py-0.5 sketch-border-sm transition-colors ${
+                                allSelected 
+                                  ? 'bg-secondary-100 text-secondary-700 dark:bg-secondary-900/30 dark:text-secondary-400' 
+                                  : someSelected
+                                    ? 'bg-gold-100 text-gold-700 dark:bg-gold-900/30 dark:text-gold-400'
+                                    : 'bg-white dark:bg-dark-600 text-sketch-pencil'
+                              }`}
+                            >
+                              {allSelected ? 'إلغاء الكل' : 'تحديد الكل'}
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {group.permissions.map((key) => (
+                              <label
+                                key={key}
+                                className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${
+                                  formData.permissions[key]
+                                    ? 'bg-secondary-100 dark:bg-secondary-900/30'
+                                    : 'bg-white dark:bg-dark-800'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={formData.permissions[key]}
+                                  onChange={() => handlePermissionChange(key)}
+                                  className="w-4 h-4 accent-secondary-500"
+                                />
+                                <span className="text-sm text-sketch-ink dark:text-white">{permissionLabels[key]}</span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
