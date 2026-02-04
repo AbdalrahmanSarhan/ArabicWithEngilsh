@@ -28,10 +28,6 @@ const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
-});
-
 async function setupRoutes() {
   // Setup authentication (must be before other routes)
   await setupAuth(app);
@@ -57,8 +53,8 @@ async function setupRoutes() {
     // SPA fallback - serve index.html for all non-API routes
     // Use middleware instead of '*' for compatibility
     app.use((req, res, _next) => {
-      // Skip API routes and health check
-      if (req.path.startsWith("/api/") || req.path === "/health") {
+      // Skip API routes
+      if (req.path.startsWith("/api/")) {
         return res.status(404).json({ message: "API endpoint not found" });
       }
       // Serve index.html for all other routes (SPA)
@@ -80,19 +76,16 @@ async function runStartupTasks() {
 }
 
 async function startServer() {
-  // Start the server FIRST to pass health checks immediately
-  const server = app.listen(PORT, "0.0.0.0", async () => {
+  // Setup routes first
+  await setupRoutes();
+
+  // Start the server FIRST to pass health checks
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
     
-    // Setup routes AFTER server is listening
-    await setupRoutes();
-    console.log("Routes configured");
-    
-    // Run startup tasks (non-blocking)
+    // Run startup tasks AFTER server is listening (non-blocking)
     runStartupTasks();
   });
-  
-  return server;
 }
 
 startServer().catch(console.error);
