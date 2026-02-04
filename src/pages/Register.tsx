@@ -1601,7 +1601,7 @@ const Register: React.FC = () => {
                                   <span className="text-sm font-bold text-primary-700">إرفاق صورة الإيصال</span>
                                   <input type="file" accept="image/*" className="hidden" onChange={(e) => setFormData(prev => ({ ...prev, receiptImage: e.target.files?.[0] || null }))} />
                                 </label>
-                                <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
+                                <a href="https://wa.me/962776812429" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
                                   <MessageCircle className="w-8 h-8 text-success-500" />
                                   <span className="text-sm font-bold text-success-700">تواصل معنا</span>
                                 </a>
@@ -1631,8 +1631,8 @@ const Register: React.FC = () => {
                               <div className="border-t border-gray-200 pt-3">
                                 <p className="text-xs text-sketch-pencil">رقم المحفظة:</p>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-lg text-gold-700 font-mono">0791234567</span>
-                                  <button type="button" onClick={() => navigator.clipboard.writeText('0791234567')} className="text-gold-500 hover:text-gold-700 p-1">
+                                  <span className="font-bold text-lg text-gold-700 font-mono">0776812429</span>
+                                  <button type="button" onClick={() => navigator.clipboard.writeText('0776812429')} className="text-gold-500 hover:text-gold-700 p-1">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
                                   </button>
                                 </div>
@@ -1650,7 +1650,7 @@ const Register: React.FC = () => {
                                   <span className="text-sm font-bold text-gold-700">إرفاق صورة الإيصال</span>
                                   <input type="file" accept="image/*" className="hidden" onChange={(e) => setFormData(prev => ({ ...prev, receiptImage: e.target.files?.[0] || null }))} />
                                 </label>
-                                <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
+                                <a href="https://wa.me/962776812429" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-2 p-4 sketch-border-sm border-success-300 bg-success-50 hover:bg-success-100 transition-colors">
                                   <MessageCircle className="w-8 h-8 text-success-500" />
                                   <span className="text-sm font-bold text-success-700">تواصل معنا</span>
                                 </a>
@@ -1688,7 +1688,7 @@ const Register: React.FC = () => {
                             </div>
                             <div className="bg-white sketch-border-sm p-4">
                               <p className="text-sm text-sketch-pencil mb-2">تواصل معنا للحصول على تفاصيل الحوالة:</p>
-                              <a href="https://wa.me/962791234567" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-success-500 text-white px-4 py-2 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors">
+                              <a href="https://wa.me/962776812429" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-success-500 text-white px-4 py-2 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors">
                                 <MessageCircle className="w-4 h-4" />
                                 <span>تواصل عبر WhatsApp</span>
                               </a>

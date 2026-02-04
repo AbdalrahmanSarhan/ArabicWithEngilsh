@@ -94,7 +94,7 @@ const Settings: React.FC = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">رقم الهاتف</label>
-              <input type="tel" defaultValue="+962791234567" className="sketch-input w-full py-2" dir="ltr" />
+              <input type="tel" defaultValue="+962776812429" className="sketch-input w-full py-2" dir="ltr" />
             </div>
             <div>
               <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">العنوان</label>

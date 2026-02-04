@@ -22,8 +22,8 @@ const Contact: React.FC = () => {
   };
 
   const contactInfo = [
-    { icon: Phone, label: 'الهاتف', value: '+962 79 123 4567', href: 'tel:+962791234567' },
-    { icon: MessageCircle, label: 'واتساب', value: '+962 79 123 4567', href: 'https://wa.me/962791234567' },
+    { icon: Phone, label: 'الهاتف', value: '+962 77 681 2429', href: 'tel:+962776812429' },
+    { icon: MessageCircle, label: 'واتساب', value: '+962 77 681 2429', href: 'https://wa.me/962776812429' },
     { icon: Mail, label: 'البريد الإلكتروني', value: 'support@arabicwithenglish.com', href: 'mailto:support@arabicwithenglish.com' },
     { icon: MapPin, label: 'العنوان', value: 'عمان، الأردن', href: '#' },
   ];
@@ -124,7 +124,7 @@ const Contact: React.FC = () => {
                   <a href="#" className="w-12 h-12 bg-blue-600 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
                     <Facebook className="w-6 h-6" />
                   </a>
-                  <a href="https://wa.me/962791234567" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
+                  <a href="https://wa.me/962776812429" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
                     <MessageCircle className="w-6 h-6" />
                   </a>
                 </div>

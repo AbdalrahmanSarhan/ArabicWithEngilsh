@@ -51,7 +51,7 @@ const Terms: React.FC = () => {
       icon: MessageCircle,
       title: '8. التواصل',
       content: 'للاستفسارات حول هذه الشروط، يمكنك التواصل معنا عبر:',
-      list: ['البريد الإلكتروني: support@arabicwithenglish.com', 'واتساب: +962 79 123 4567', 'صفحة تواصل معنا على الموقع'],
+      list: ['البريد الإلكتروني: support@arabicwithenglish.com', 'واتساب: +962 77 681 2429', 'صفحة تواصل معنا على الموقع'],
     },
   ];
 
