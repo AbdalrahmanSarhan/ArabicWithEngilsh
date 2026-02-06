@@ -78,7 +78,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [designStyle, setDesignStyleState] = useState<DesignStyle>(() => {
     const saved = localStorage.getItem('designStyle');
-    return (saved as DesignStyle) || 'premium';
+    return (saved as DesignStyle) || 'sketch';
   });
 
   // Apply all settings on initial load
