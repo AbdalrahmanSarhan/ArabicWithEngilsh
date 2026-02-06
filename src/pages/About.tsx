@@ -555,7 +555,7 @@ const About: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="sketch-card p-responsive bg-gradient-to-r from-primary-500 to-primary-600 text-white text-center"
+            className="sketch-card sketch-card-colored p-responsive bg-gradient-to-r from-primary-500 to-primary-600 text-white text-center"
           >
             <h3 className="text-responsive-2xl sm:text-responsive-3xl font-bold mb-3 sm:mb-4">
               جاهز لبدء الخطوة الأولى؟

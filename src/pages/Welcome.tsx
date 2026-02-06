@@ -1158,7 +1158,7 @@ const Welcome: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="sketch-card bg-sketch-ink p-5 sm:p-8 lg:p-10 text-center text-white"
+              className="sketch-card sketch-card-colored bg-sketch-ink p-5 sm:p-8 lg:p-10 text-center text-white"
             >
               <div className="sketch-badge-danger inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 mb-4 sm:mb-6">
                 <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -1171,7 +1171,7 @@ const Welcome: React.FC = () => {
                 جاهز لتحقيق حلمك؟
                 <Rocket className="w-8 h-8 text-primary-400" />
               </h2>
-              <p className="text-sm sm:text-xl text-gray-400 mb-5 sm:mb-8 max-w-xl mx-auto">
+              <p className="text-sm sm:text-xl text-gray-300 mb-5 sm:mb-8 max-w-xl mx-auto">
                 سجل الآن واحصل على خصومات حصرية تصل إلى 40% + جلسة استشارية
               </p>
               <Link to="/register" className="inline-block w-full sm:w-auto">
@@ -1186,7 +1186,7 @@ const Welcome: React.FC = () => {
                 </motion.button>
               </Link>
 
-              <p className="text-gray-500 text-xs sm:text-sm mt-4 sm:mt-6">
+              <p className="text-gray-400 text-xs sm:text-sm mt-4 sm:mt-6">
                 لا يتطلب بطاقة ائتمان — سجل الآن!
               </p>
             </motion.div>
