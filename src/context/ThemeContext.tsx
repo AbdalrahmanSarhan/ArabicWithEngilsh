@@ -4,6 +4,7 @@ type Theme = 'light' | 'dark';
 type FontSize = 'small' | 'normal' | 'large' | 'xlarge';
 type FontFamily = 'default' | 'aref' | 'cairo' | 'tajawal' | 'noto';
 type ShadowLevel = 'none' | 'minimal' | 'normal' | 'strong';
+type DesignStyle = 'premium' | 'sketch';
 
 interface ThemeContextType {
   theme: Theme;
@@ -18,6 +19,9 @@ interface ThemeContextType {
   setShadowLevel: (level: ShadowLevel) => void;
   primaryColor: string;
   setPrimaryColor: (color: string) => void;
+  designStyle: DesignStyle;
+  toggleDesignStyle: () => void;
+  setDesignStyle: (style: DesignStyle) => void;
 }
 
 const fontSizeValues: Record<FontSize, string> = {
@@ -72,6 +76,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved || '#3498db';
   });
 
+  const [designStyle, setDesignStyleState] = useState<DesignStyle>(() => {
+    const saved = localStorage.getItem('designStyle');
+    return (saved as DesignStyle) || 'premium';
+  });
+
   // Apply all settings on initial load
   useEffect(() => {
     // Apply font family
@@ -91,6 +100,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (rgb) {
       document.documentElement.style.setProperty('--color-primary-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
     }
+
+    // Apply design style
+    document.documentElement.setAttribute('data-design', designStyle);
     
     // Apply theme
     if (theme === 'dark') {
@@ -135,6 +147,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [primaryColor]);
 
+  useEffect(() => {
+    localStorage.setItem('designStyle', designStyle);
+    document.documentElement.setAttribute('data-design', designStyle);
+  }, [designStyle]);
+
+  const toggleDesignStyle = () => {
+    setDesignStyleState(prev => prev === 'premium' ? 'sketch' : 'premium');
+  };
+
+  const setDesignStyle = (style: DesignStyle) => {
+    setDesignStyleState(style);
+  };
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
@@ -175,7 +200,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       fontSize, setFontSize, increaseFontSize, decreaseFontSize,
       fontFamily, setFontFamily,
       shadowLevel, setShadowLevel,
-      primaryColor, setPrimaryColor
+      primaryColor, setPrimaryColor,
+      designStyle, toggleDesignStyle, setDesignStyle
     }}>
       {children}
     </ThemeContext.Provider>

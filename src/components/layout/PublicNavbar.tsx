@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../ui/Logo';
 
@@ -15,7 +15,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   showAboutButton = true,
   showHomeButton = false 
 }) => {
-  const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize } = useTheme();
+  const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize, designStyle, toggleDesignStyle } = useTheme();
   const location = useLocation();
   const [showFontMenu, setShowFontMenu] = useState(false);
   
@@ -30,20 +30,55 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
     xlarge: 'كبير جداً'
   };
 
+  const isSketch = designStyle === 'sketch';
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50">
+    <header className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${
+      isSketch 
+        ? 'bg-white dark:bg-dark-900 border-gray-300 dark:border-dark-600' 
+        : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-gray-200/50 dark:border-dark-700/50'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 rounded-xl flex items-center justify-center shadow-sm border border-gray-100 dark:border-dark-600 p-1.5">
+          <div className={`w-10 h-10 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1.5 transition-all duration-300 ${
+            isSketch 
+              ? 'rounded-sm border-gray-300 dark:border-dark-600' 
+              : 'rounded-xl border-gray-100 dark:border-dark-600'
+          }`}>
             <Logo size="md" className="w-full h-full" />
           </div>
           <span className="font-bold text-lg sm:text-xl text-sketch-ink dark:text-white font-cairo hidden sm:inline">عربي مع إنجليزي</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-2.5">
+          <button
+            onClick={toggleDesignStyle}
+            className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 relative group ${
+              isSketch
+                ? 'rounded-sm border-gray-300 dark:border-dark-600'
+                : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+            }`}
+            title={isSketch ? 'التصميم الحالي: سكتش — اضغط للتبديل' : 'التصميم الحالي: عصري — اضغط للتبديل'}
+          >
+            <Palette className={`w-4 h-4 sm:w-5 sm:h-5 transition-all duration-300 ${
+              isSketch ? 'text-amber-600 dark:text-amber-400' : 'text-primary-500 dark:text-primary-400'
+            }`} />
+            <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 text-[7px] font-bold flex items-center justify-center transition-all duration-300 ${
+              isSketch 
+                ? 'bg-amber-500 text-white rounded-sm' 
+                : 'bg-primary-500 text-white rounded-full'
+            }`}>
+              {isSketch ? 'S' : 'P'}
+            </span>
+          </button>
+
           <div className="relative">
             <button
               onClick={() => setShowFontMenu(!showFontMenu)}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all"
+              className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 ${
+                isSketch
+                  ? 'rounded-sm border-gray-300 dark:border-dark-600'
+                  : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+              }`}
               title="حجم الخط"
             >
               <Type className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink dark:text-white" />
@@ -51,13 +86,19 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             {showFontMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowFontMenu(false)} />
-                <div className="absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 rounded-2xl shadow-lg border border-gray-200/60 dark:border-dark-600 p-3.5 min-w-[180px] z-50">
+                <div className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 shadow-lg border p-3.5 min-w-[180px] z-50 transition-all duration-300 ${
+                  isSketch
+                    ? 'rounded-md border-gray-300 dark:border-dark-600'
+                    : 'rounded-2xl border-gray-200/60 dark:border-dark-600'
+                }`}>
                   <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-2 text-center">حجم الخط</div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <button
                       onClick={decreaseFontSize}
                       disabled={fontSize === 'small'}
-                      className="w-8 h-8 rounded-lg bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                      className={`w-8 h-8 bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all ${
+                        isSketch ? 'rounded-sm' : 'rounded-lg'
+                      }`}
                     >
                       <Minus className="w-4 h-4 text-sketch-ink dark:text-white" />
                     </button>
@@ -67,14 +108,18 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                     <button
                       onClick={increaseFontSize}
                       disabled={fontSize === 'xlarge'}
-                      className="w-8 h-8 rounded-lg bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                      className={`w-8 h-8 bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all ${
+                        isSketch ? 'rounded-sm' : 'rounded-lg'
+                      }`}
                     >
                       <Plus className="w-4 h-4 text-sketch-ink dark:text-white" />
                     </button>
                   </div>
                   <button
                     onClick={() => setFontSize('normal')}
-                    className="w-full py-1.5 text-xs rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/50 flex items-center justify-center gap-1 transition-all"
+                    className={`w-full py-1.5 text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/50 flex items-center justify-center gap-1 transition-all ${
+                      isSketch ? 'rounded-sm' : 'rounded-lg'
+                    }`}
                   >
                     <RotateCcw className="w-3 h-3" />
                     إعادة تعيين
@@ -85,7 +130,11 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
           <button
             onClick={toggleTheme}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all"
+            className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 ${
+              isSketch
+                ? 'rounded-sm border-gray-300 dark:border-dark-600'
+                : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+            }`}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-gold-500" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink" />}
           </button>
@@ -93,7 +142,11 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {showHomeButton && !isHomePage && (
             <Link 
               to="/" 
-              className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200/60 dark:border-dark-600 text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all flex items-center justify-center gap-2 text-sm"
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                isSketch
+                  ? 'rounded-sm border-gray-300 dark:border-dark-600'
+                  : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+              }`}
             >
               <Home className="w-4 h-4" />
               <span className="hidden sm:inline">الرئيسية</span>
@@ -103,7 +156,11 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {showAboutButton && !isAboutPage && !showHomeButton && (
             <Link 
               to="/about" 
-              className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200/60 dark:border-dark-600 text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all flex items-center justify-center gap-2 text-sm"
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                isSketch
+                  ? 'rounded-sm border-gray-300 dark:border-dark-600'
+                  : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+              }`}
             >
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">من نحن</span>

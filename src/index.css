@@ -1354,6 +1354,278 @@
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
 }
 
+/* ===== SKETCH DESIGN STYLE OVERRIDES ===== */
+[data-design="sketch"] .sketch-border {
+  border: 2px solid rgba(30, 41, 59, 0.35);
+  border-radius: 3px;
+}
+
+[data-design="sketch"] .sketch-border-sm {
+  border: 1.5px solid rgba(30, 41, 59, 0.3);
+  border-radius: 2px;
+}
+
+[data-design="sketch"] .sketch-border-primary {
+  border: 2px solid rgba(52, 152, 219, 0.5);
+  border-radius: 3px;
+}
+
+[data-design="sketch"] .sketch-card {
+  background: #ffffff;
+  border: 2px solid rgba(30, 41, 59, 0.2);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.15);
+}
+
+[data-design="sketch"] .sketch-card:hover {
+  box-shadow: 5px 5px 0 rgba(44, 62, 80, 0.2);
+  transform: translate(-2px, -2px);
+}
+
+[data-design="sketch"] .sketch-card-primary {
+  border: 2px solid rgba(52, 152, 219, 0.4);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(52, 152, 219, 0.15);
+}
+
+[data-design="sketch"] .sketch-card-primary:hover {
+  box-shadow: 5px 5px 0 rgba(52, 152, 219, 0.2);
+  transform: translate(-2px, -2px);
+}
+
+[data-design="sketch"] .sketch-button {
+  border: 2px solid #2874a6;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.25);
+  background: #3498db;
+}
+
+[data-design="sketch"] .sketch-button:hover {
+  background: #2e86c1;
+  box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.3);
+  transform: translate(-1px, -1px);
+}
+
+[data-design="sketch"] .sketch-button:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(44, 62, 80, 0.2);
+}
+
+[data-design="sketch"] .sketch-button-secondary {
+  border: 2px solid rgba(30, 41, 59, 0.25);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.1);
+}
+
+[data-design="sketch"] .sketch-button-secondary:hover {
+  box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.15);
+  transform: translate(-1px, -1px);
+}
+
+[data-design="sketch"] .sketch-button-success {
+  border: 2px solid #1e8449;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(39, 174, 96, 0.2);
+  background: #27ae60;
+}
+
+[data-design="sketch"] .sketch-button-success:hover {
+  box-shadow: 4px 4px 0 rgba(39, 174, 96, 0.25);
+  transform: translate(-1px, -1px);
+}
+
+[data-design="sketch"] .sketch-input {
+  border: 2px solid rgba(30, 41, 59, 0.2);
+  border-radius: 4px;
+}
+
+[data-design="sketch"] .sketch-input:focus {
+  border-color: #3498db;
+  box-shadow: 3px 3px 0 rgba(52, 152, 219, 0.15);
+}
+
+[data-design="sketch"] .option-sketch {
+  border: 2px solid rgba(30, 41, 59, 0.15);
+  border-radius: 4px;
+}
+
+[data-design="sketch"] .option-sketch:hover {
+  box-shadow: 3px 3px 0 rgba(52, 152, 219, 0.1);
+  transform: translate(-1px, -1px);
+}
+
+[data-design="sketch"] .option-sketch.selected {
+  border: 2.5px solid #3498db;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(52, 152, 219, 0.15);
+}
+
+[data-design="sketch"] .sketch-badge {
+  border: 1.5px solid rgba(52, 152, 219, 0.4);
+  border-radius: 3px;
+}
+
+[data-design="sketch"] .sketch-badge-gold {
+  border: 1.5px solid rgba(243, 156, 18, 0.5);
+  border-radius: 3px;
+}
+
+[data-design="sketch"] .step-sketch {
+  border: 2px solid rgba(30, 41, 59, 0.2);
+  border-radius: 4px;
+}
+
+[data-design="sketch"] .step-sketch.active {
+  border: 2px solid #3498db;
+  box-shadow: 2px 2px 0 rgba(52, 152, 219, 0.2);
+}
+
+[data-design="sketch"] .step-sketch.completed {
+  border: 2px solid #27ae60;
+  box-shadow: 2px 2px 0 rgba(39, 174, 96, 0.15);
+}
+
+[data-design="sketch"] .sketch-line {
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.2),
+    rgba(30, 41, 59, 0.2) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+[data-design="sketch"] .sketch-underline::after {
+  height: 3px;
+  background: #3498db;
+  border-radius: 0;
+}
+
+[data-design="sketch"] .sketch-highlight {
+  background: linear-gradient(180deg, transparent 55%, rgba(52, 152, 219, 0.2) 55%);
+}
+
+[data-design="sketch"] .card-floating,
+[data-design="sketch"] .card-tilted,
+[data-design="sketch"] .card-ribbon,
+[data-design="sketch"] .card-sticker,
+[data-design="sketch"] .card-folded,
+[data-design="sketch"] .card-taped,
+[data-design="sketch"] .card-clipped,
+[data-design="sketch"] .card-stamp,
+[data-design="sketch"] .card-polaroid,
+[data-design="sketch"] .card-notebook {
+  border: 2px solid rgba(30, 41, 59, 0.15);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.12);
+}
+
+[data-design="sketch"] .card-floating:hover,
+[data-design="sketch"] .card-tilted:hover,
+[data-design="sketch"] .card-ribbon:hover,
+[data-design="sketch"] .card-sticker:hover,
+[data-design="sketch"] .card-folded:hover,
+[data-design="sketch"] .card-taped:hover,
+[data-design="sketch"] .card-clipped:hover,
+[data-design="sketch"] .card-stamp:hover,
+[data-design="sketch"] .card-polaroid:hover,
+[data-design="sketch"] .card-notebook:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 rgba(44, 62, 80, 0.15);
+}
+
+[data-design="sketch"] .doodle-bg {
+  background-color: #fffef9;
+  background-image: 
+    radial-gradient(circle, rgba(30, 41, 59, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-design="sketch"] .glass-card {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 2px solid rgba(30, 41, 59, 0.15);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.12);
+}
+
+[data-design="sketch"] .sketch-card-responsive {
+  border: 2px solid rgba(30, 41, 59, 0.15);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.12);
+}
+
+[data-design="sketch"] .sketch-card-responsive:hover {
+  box-shadow: 5px 5px 0 rgba(44, 62, 80, 0.15);
+  transform: translate(-2px, -2px);
+}
+
+[data-design="sketch"] .sidebar-item {
+  border-radius: 4px;
+}
+
+[data-design="sketch"] .sidebar-item.active {
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(52, 152, 219, 0.2);
+}
+
+[data-design="sketch"] .toggle-switch {
+  border: 2px solid rgba(30, 41, 59, 0.2);
+  border-radius: 4px;
+}
+
+[data-design="sketch"] .toggle-thumb {
+  border-radius: 3px;
+}
+
+[data-design="sketch"] .btn-responsive {
+  border-radius: 4px;
+}
+
+/* Sketch dark mode overrides */
+.dark[data-design="sketch"] .sketch-card,
+[data-design="sketch"] .dark .sketch-card {
+  background: #1e293b;
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.dark[data-design="sketch"] .sketch-card:hover,
+[data-design="sketch"] .dark .sketch-card:hover {
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+
+.dark[data-design="sketch"] .doodle-bg,
+[data-design="sketch"] .dark .doodle-bg {
+  background-color: #0f172a;
+  background-image: 
+    radial-gradient(circle, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark[data-design="sketch"] .sketch-button,
+[data-design="sketch"] .dark .sketch-button {
+  border: 2px solid #1d4ed8;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.dark[data-design="sketch"] .sketch-input,
+[data-design="sketch"] .dark .sketch-input {
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  border-radius: 4px;
+}
+
+.dark[data-design="sketch"] .glass-card,
+[data-design="sketch"] .dark .glass-card {
+  background: #1e293b;
+  backdrop-filter: none;
+  border: 2px solid rgba(148, 163, 184, 0.15);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
 @media print {
   .no-print {
     display: none !important;
