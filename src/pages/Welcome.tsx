@@ -276,35 +276,14 @@ const Welcome: React.FC = () => {
         className="min-h-screen bg-sketch-paper doodle-bg font-tajawal"
         dir="rtl"
       >
-        <svg
-          className="fixed inset-0 w-full h-full pointer-events-none opacity-20 z-0"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern
-              id="sketch-grid"
-              x="0"
-              y="0"
-              width="40"
-              height="40"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.4" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#sketch-grid)" />
-        </svg>
-
         <PublicNavbar />
 
-        <section className="pt-20 sm:pt-24 pb-12 sm:pb-16 px-4 relative z-10">
+        <section className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 relative z-10 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
+            <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
+          </div>
           <div className="max-w-7xl mx-auto relative">
-            {/* Decorative Elements - Fixed Position */}
-            <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
-            <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-primary-200 dark:bg-primary-900/30 sketch-border-sm border-primary-400 transform rotate-12 opacity-50 hidden md:block" />
-            <div className="absolute bottom-10 right-8 sm:right-16 opacity-30 hidden lg:block">
-              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-primary-400" />
-            </div>
 
             <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
               <motion.div
@@ -313,59 +292,55 @@ const Welcome: React.FC = () => {
                 transition={{ duration: 0.6 }}
                 className="text-right order-2 lg:order-1"
               >
-                {/* Promo Badge - Sketch Style */}
                 <motion.div
-                  initial={{ opacity: 0, y: -20, scale: 0.8 }}
+                  initial={{ opacity: 0, y: -20, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.2, type: "spring" }}
-                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-2 mb-6"
+                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-5 py-2.5 mb-8"
                 >
                   <Gift className="w-4 h-4" />
-                  <span className="font-bold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
+                  <span className="font-semibold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
                 </motion.div>
 
-                {/* Main Title - Sketch Style */}
                 <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-sketch-ink dark:text-white leading-tight mb-4 sm:mb-6 font-cairo"
+                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.15] mb-5 sm:mb-7 font-cairo"
                 >
-                  <span className="sketch-highlight">تعلم الانجليزية  </span>
-                  <span className="text-primary-500 block mt-2">مع منصتنا التعليمية المتكاملة</span>
+                  <span className="sketch-highlight">تعلم الانجليزية</span>
+                  <br />
+                  <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">مع منصتنا التعليمية المتكاملة</span>
                 </motion.h1>
 
-                {/* Animated Underline */}
                 <motion.div
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.5, duration: 0.5 }}
-                  className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-4 sm:mb-6 rounded-full mr-0"
+                  transition={{ delay: 0.5, duration: 0.6 }}
+                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-5 sm:mb-7 rounded-full mr-0"
                 />
 
-                {/* Simple Description */}
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-6 sm:mb-8 leading-relaxed max-w-xl"
+                  className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-8 sm:mb-10 leading-relaxed max-w-xl"
                 >
                   نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
                   <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
                 </motion.p>
 
-                {/* CTA Button - Sketch Style */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="flex flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8"
+                  className="flex flex-wrap gap-3 sm:gap-4 mb-8 sm:mb-10"
                 >
                   <Link to="/register" className="w-full sm:w-auto">
                     <motion.button
-                      whileHover={{ x: -3, y: -3 }}
-                      whileTap={{ x: 2, y: 2 }}
-                      className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
+                      whileHover={{ y: -2, scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-6 sm:px-10 w-full sm:w-auto justify-center"
                     >
                       <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
                       <span>ابدأ من مستواك</span>
@@ -374,15 +349,14 @@ const Welcome: React.FC = () => {
                   </Link>
                 </motion.div>
 
-                {/* Urgency Signal - Sketch Style */}
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.7 }}
-                  className="sketch-card p-3 sm:p-4 inline-flex items-center gap-3"
+                  className="sketch-card p-4 sm:p-5 inline-flex items-center gap-4"
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-500 flex items-center justify-center flex-shrink-0">
-                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600" />
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base flex items-center gap-2">
@@ -403,17 +377,17 @@ const Welcome: React.FC = () => {
                 className="relative order-1 lg:order-2"
               >
                 <div className="relative z-10">
-                  <div className="card-taped p-6 sm:p-8 lg:p-10">
-                    <div className="text-center mb-6">
+                  <div className="sketch-card p-6 sm:p-8 lg:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+                    <div className="text-center mb-6 sm:mb-8">
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.4, type: "spring" }}
-                        className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-500 flex items-center justify-center"
+                        className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center"
                       >
-                        <GraduationCap className="w-10 h-10 sm:w-14 sm:h-14 text-primary-500" />
+                        <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10 text-primary-500" />
                       </motion.div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-2">
+                      <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white">
                         هدفك من التعلم؟
                       </h3>
                     </div>
@@ -425,10 +399,11 @@ const Welcome: React.FC = () => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5 + i * 0.1 }}
-                            className="sketch-card p-3 sm:p-6 text-center hover:shadow-lg transition-all cursor-pointer group h-full"
+                            whileHover={{ y: -3, scale: 1.02 }}
+                            className="sketch-card p-4 sm:p-6 text-center cursor-pointer group h-full border-transparent hover:border-primary-200 dark:hover:border-primary-800"
                           >
-                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2 ${goal.bgColor} sketch-border-sm flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                              <goal.icon className={`w-6 h-6 sm:w-8 sm:h-8 ${goal.color}`} />
+                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/30 dark:to-primary-800/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                              <goal.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${goal.color}`} />
                             </div>
                             <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
                               {goal.title}
@@ -475,7 +450,7 @@ const Welcome: React.FC = () => {
                   whileHover={{ y: -5 }}
                   className="sketch-card p-4 sm:p-6 text-center"
                 >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 ${feature.bgColor} rounded-xl sketch-border-sm flex items-center justify-center mx-auto mb-3`}>
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 ${feature.bgColor} rounded-xl flex items-center justify-center mx-auto mb-3`}>
                     <feature.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${feature.color}`} />
                   </div>
                   <h3 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white">
@@ -495,8 +470,8 @@ const Welcome: React.FC = () => {
               {/* <p className="text-sketch-pencil text-sm sm:text-base mb-3">من نحن؟</p> */}
               <Link to="/about">
                 <motion.button
-                  whileHover={{ x: -3, y: -3 }}
-                  whileTap={{ x: 2, y: 2 }}
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   className="sketch-button-secondary text-sm sm:text-base py-3 px-6 inline-flex items-center gap-2"
                 >
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -555,14 +530,14 @@ const Welcome: React.FC = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.08 }}
-                      whileHover={{ y: -6, rotate: -0.5 }}
-                      className="card-taped group"
+                      whileHover={{ y: -4 }}
+                      className="sketch-card group"
                       style={{ display: 'flex', flexDirection: 'column' }}
                     >
-                      <div className="p-4 sm:p-5 sketch-border-sm bg-white dark:bg-dark-800 border-sketch-border dark:border-dark-600 flex-1 flex flex-col">
+                      <div className="p-4 sm:p-6 flex-1 flex flex-col">
                         <div className="flex items-start gap-3 mb-3">
                           <div
-                            className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}
+                            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}
                           >
                             <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                           </div>
@@ -578,13 +553,13 @@ const Welcome: React.FC = () => {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-2 mb-3">
-                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 sketch-border-sm border-primary-300 px-2 py-1 text-xs">
+                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
                             <Clock className="w-3 h-3 text-primary-500" />
                             <span className="text-sketch-ink dark:text-white font-medium">
                               {service.sessionsPerPackage} جلسة
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 sketch-border-sm border-primary-300 px-2 py-1 text-xs">
+                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
                             <Users className="w-3 h-3 text-primary-500" />
                             <span className="text-sketch-ink dark:text-white font-medium">
                               {service.sessionDurationMinutes} دقيقة
@@ -593,7 +568,7 @@ const Welcome: React.FC = () => {
                         </div>
 
                         {valueItems.length > 0 && (
-                          <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 sketch-border-sm border-primary-200 p-2.5 flex-grow">
+                          <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 rounded-xl p-3 flex-grow">
                             <div className="grid grid-cols-1 gap-1.5">
                               {valueItems.slice(0, 3).map((item, idx) => (
                                 <div
@@ -610,7 +585,7 @@ const Welcome: React.FC = () => {
 
                         <div className="flex-grow"></div>
 
-                        <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
+                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto">
                           <div className="flex items-center gap-0.5">
                             <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
                               {service.individualPrice}
@@ -620,9 +595,9 @@ const Welcome: React.FC = () => {
 
                           <Link to="/register">
                             <motion.button
-                              whileHover={{ x: -2, y: -2 }}
-                              whileTap={{ x: 1, y: 1 }}
-                              className="sketch-button text-xs py-2 px-3 sm:px-4"
+                              whileHover={{ y: -1, scale: 1.03 }}
+                              whileTap={{ scale: 0.97 }}
+                              className="sketch-button text-xs py-2.5 px-4 sm:px-5"
                             >
                               <span>سجل الآن</span>
                               <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -643,8 +618,8 @@ const Welcome: React.FC = () => {
               >
                 <Link to="/services">
                   <motion.button
-                    whileHover={{ x: -3, y: -3 }}
-                    whileTap={{ x: 2, y: 2 }}
+                    whileHover={{ y: -2, scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     className="sketch-button-secondary text-sm sm:text-base py-2.5 sm:py-3 px-6 sm:px-8"
                   >
                     <span>عرض جميع الخدمات</span>
@@ -754,7 +729,7 @@ const Welcome: React.FC = () => {
                             )}
 
                             <motion.span
-                              whileHover={{ x: -2, y: -2 }}
+                              whileHover={{ y: -1, scale: 1.03 }}
                               className="sketch-button text-xs py-2 px-3 sm:px-4 inline-flex items-center gap-1"
                             >
                               <span>التفاصيل</span>
@@ -776,8 +751,8 @@ const Welcome: React.FC = () => {
               >
                 <Link to="/services">
                   <motion.button
-                    whileHover={{ x: -3, y: -3 }}
-                    whileTap={{ x: 2, y: 2 }}
+                    whileHover={{ y: -2, scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     className="sketch-button text-sm sm:text-base py-2.5 sm:py-3 px-6 sm:px-8"
                   >
                     <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -883,8 +858,8 @@ const Welcome: React.FC = () => {
               <div className="mt-6 sm:mt-8 text-center">
                 <Link to="/register" className="inline-block w-full sm:w-auto">
                   <motion.button
-                    whileHover={{ x: -3, y: -3 }}
-                    whileTap={{ x: 2, y: 2 }}
+                    whileHover={{ y: -2, scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
                   >
                     <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1202,8 +1177,8 @@ const Welcome: React.FC = () => {
               </p>
               <Link to="/register" className="inline-block w-full sm:w-auto">
                 <motion.button
-                  whileHover={{ x: -3, y: -3 }}
-                  whileTap={{ x: 2, y: 2 }}
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   className="sketch-button-success text-sm sm:text-lg py-3 sm:py-4 px-6 sm:px-10 w-full sm:w-auto justify-center"
                 >
                   <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />

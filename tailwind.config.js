@@ -132,10 +132,10 @@ module.exports = {
           950: '#020617',
         },
         sketch: {
-          paper: '#fdfbf7',
-          ink: '#2c3e50',
-          pencil: '#7f8c8d',
-          eraser: '#ecf0f1',
+          paper: '#fafbff',
+          ink: '#1e293b',
+          pencil: '#64748b',
+          eraser: '#f1f5f9',
         }
       },
       fontFamily: {
@@ -151,6 +151,8 @@ module.exports = {
         'wiggle': 'wiggle 0.5s ease-in-out',
         'draw': 'draw 1s ease-out forwards',
         'pop': 'pop 0.3s ease-out',
+        'float': 'float 6s ease-in-out infinite',
+        'shimmer': 'shimmer 2s linear infinite',
       },
       keyframes: {
         wiggle: {
@@ -166,13 +168,24 @@ module.exports = {
           '50%': { transform: 'scale(1.02)' },
           '100%': { transform: 'scale(1)' },
         },
+        float: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
+        },
       },
       boxShadow: {
-        'sketch': '4px 4px 0 #2c3e50',
-        'sketch-sm': '2px 2px 0 #2c3e50',
-        'sketch-lg': '6px 6px 0 #2c3e50',
-        'sketch-primary': '4px 4px 0 #3498db',
-        'sketch-success': '4px 4px 0 #27ae60',
+        'sketch': '0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06)',
+        'sketch-sm': '0 1px 2px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04)',
+        'sketch-lg': '0 4px 12px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.06)',
+        'sketch-xl': '0 8px 24px rgba(0,0,0,0.1), 0 20px 48px rgba(0,0,0,0.08)',
+        'sketch-primary': '0 4px 14px rgba(52,152,219,0.25)',
+        'sketch-success': '0 4px 14px rgba(39,174,96,0.25)',
+        'glass': '0 8px 32px rgba(0,0,0,0.08)',
+        'premium': '0 2px 8px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08), 0 24px 48px rgba(0,0,0,0.04)',
       },
     },
   },
