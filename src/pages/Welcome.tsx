@@ -26,11 +26,7 @@ import {
   Briefcase,
   Trophy,
   ClipboardList,
-  Lightbulb,
-  Flame,
-  Quote,
   TrendingUp,
-  Play,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
@@ -101,11 +97,11 @@ const Welcome: React.FC = () => {
   const courseColorMap: Record<string, string> = {
     conversation: "from-primary-500 to-primary-600",
     foundation: "from-primary-600 to-primary-700",
-    ielts: "from-gold-500 to-gold-600",
+    ielts: "from-primary-500 to-primary-700",
     kids: "from-primary-400 to-primary-500",
-    embassy: "from-gold-600 to-gold-700",
+    embassy: "from-primary-600 to-primary-700",
     exam: "from-primary-500 to-primary-600",
-    business: "from-gold-500 to-gold-600",
+    business: "from-primary-500 to-primary-700",
   };
 
   const courseValueBreakdown: Record<string, string[]> = {
@@ -205,7 +201,7 @@ const Welcome: React.FC = () => {
       icon: Gift, 
       title: "ضمان استرداد الأموال",
       desc: "خلال 7 أيام من الاشتراك",
-      color: "success"
+      color: "primary"
     },
     { 
       icon: Headphones, 
@@ -217,25 +213,7 @@ const Welcome: React.FC = () => {
       icon: CheckCircle, 
       title: "خصوصيتك محمية 100%",
       desc: "بياناتك آمنة ومشفرة",
-      color: "gold"
-    },
-  ];
-
-  const teamMembers = [
-    {
-      role: "مدربون معتمدون",
-      desc: "شهادات عالمية CELTA, DELTA, TEFL وخبرة 5+ سنوات",
-      icon: Award,
-    },
-    {
-      role: "تخصصات متنوعة",
-      desc: "العمل، الدراسة، IELTS, TOEFL",
-      icon: Target,
-    },
-    {
-      role: "نتائج مثبتة",
-      desc: "+2,100 طالب حققوا أهدافهم اللغوية مع مدربينا",
-      icon: Star,
+      color: "primary"
     },
   ];
 
@@ -278,8 +256,8 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      color: "text-gold-500",
-      bgColor: "bg-gold-100 dark:bg-gold-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
     {
       num: 3,
@@ -287,8 +265,8 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      color: "text-success-500",
-      bgColor: "bg-success-100 dark:bg-success-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
     },
   ];
 
@@ -323,9 +301,9 @@ const Welcome: React.FC = () => {
           <div className="max-w-7xl mx-auto relative">
             {/* Decorative Elements - Fixed Position */}
             <div className="absolute -top-4 right-4 sm:right-8 w-16 sm:w-20 h-16 sm:h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full opacity-40 hidden md:block" />
-            <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-gold-200 dark:bg-gold-900/30 sketch-border-sm border-gold-400 transform rotate-12 opacity-50 hidden md:block" />
+            <div className="absolute top-32 left-4 sm:left-8 w-10 sm:w-14 h-10 sm:h-14 bg-primary-200 dark:bg-primary-900/30 sketch-border-sm border-primary-400 transform rotate-12 opacity-50 hidden md:block" />
             <div className="absolute bottom-10 right-8 sm:right-16 opacity-30 hidden lg:block">
-              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-gold-400" />
+              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-primary-400" />
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
@@ -362,7 +340,7 @@ const Welcome: React.FC = () => {
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ delay: 0.5, duration: 0.5 }}
-                  className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mb-4 sm:mb-6 rounded-full mr-0"
+                  className="w-24 sm:w-32 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-4 sm:mb-6 rounded-full mr-0"
                 />
 
                 {/* Simple Description */}
@@ -403,13 +381,13 @@ const Welcome: React.FC = () => {
                   transition={{ delay: 0.7 }}
                   className="sketch-card p-3 sm:p-4 inline-flex items-center gap-3"
                 >
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-success-100 dark:bg-success-900/30 sketch-border-sm border-success-500 flex items-center justify-center flex-shrink-0">
-                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-success-600" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-500 flex items-center justify-center flex-shrink-0">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600" />
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base flex items-center gap-2">
                       قائمة الانتظار مفتوحة
-                      <ClipboardList className="w-4 h-4 text-success-500" />
+                      <ClipboardList className="w-4 h-4 text-primary-500" />
                     </p>
                     <p className="text-sketch-pencil dark:text-gray-400 text-xs sm:text-sm">
                       المقاعد محدودة — سجل الآن!
@@ -479,7 +457,7 @@ const Welcome: React.FC = () => {
             >
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo flex items-center justify-center gap-3">
                 <span className="sketch-highlight">لماذا نحن مختلفون؟</span>
-                <Target className="w-8 h-8 text-accent-500" />
+                <Target className="w-8 h-8 text-primary-500" />
               </h2>
               <p className="text-base sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
                 نقدم لك تجربة تعليمية فريدة مع نتائج حقيقية ومضمونة
@@ -552,7 +530,7 @@ const Welcome: React.FC = () => {
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2, duration: 0.5 }}
-                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400 mx-auto mb-3 rounded-full"
+                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mx-auto mb-3 rounded-full"
                 />
                 <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
                   اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية
@@ -606,8 +584,8 @@ const Welcome: React.FC = () => {
                               {service.sessionsPerPackage} جلسة
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 bg-gold-50 dark:bg-gold-900/30 sketch-border-sm border-gold-300 px-2 py-1 text-xs">
-                            <Users className="w-3 h-3 text-gold-500" />
+                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 sketch-border-sm border-primary-300 px-2 py-1 text-xs">
+                            <Users className="w-3 h-3 text-primary-500" />
                             <span className="text-sketch-ink dark:text-white font-medium">
                               {service.sessionDurationMinutes} دقيقة
                             </span>
@@ -615,12 +593,12 @@ const Welcome: React.FC = () => {
                         </div>
 
                         {valueItems.length > 0 && (
-                          <div className="mb-3 bg-gradient-to-br from-white/60 to-success-50/60 dark:from-dark-800/60 dark:to-success-900/20 sketch-border-sm border-success-200 p-2.5 flex-grow">
+                          <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 sketch-border-sm border-primary-200 p-2.5 flex-grow">
                             <div className="grid grid-cols-1 gap-1.5">
                               {valueItems.slice(0, 3).map((item, idx) => (
                                 <div
                                   key={idx}
-                                  className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400"
+                                  className="flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400"
                                 >
                                   <Gift className="w-3 h-3 flex-shrink-0" />
                                   <span className="truncate">{item}</span>
@@ -637,7 +615,7 @@ const Welcome: React.FC = () => {
                             <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
                               {service.individualPrice}
                             </span>
-                            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
+                            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />
                           </div>
 
                           <Link to="/register">
@@ -694,14 +672,14 @@ const Welcome: React.FC = () => {
                 </div>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
                   اكتشف <span className="sketch-highlight">المزيد</span> من خدماتنا
-                  <Sparkles className="w-8 h-8 text-gold-500" />
+                  <Sparkles className="w-8 h-8 text-primary-500" />
                 </h2>
                 <motion.div
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2, duration: 0.5 }}
-                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-gold-400 via-primary-400 to-accent-400 mx-auto mb-3 rounded-full"
+                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mx-auto mb-3 rounded-full"
                 />
                 <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
                   نقدم لك مجموعة متنوعة من الخدمات لدعم رحلتك التعليمية
@@ -749,10 +727,10 @@ const Welcome: React.FC = () => {
                           </p>
 
                           {service.features && service.features.length > 0 && (
-                            <div className="mb-3 bg-gradient-to-br from-white/60 to-success-50/60 dark:from-dark-800/60 dark:to-success-900/20 sketch-border-sm border-success-200 p-2.5 flex-grow">
+                            <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 sketch-border-sm border-primary-200 p-2.5 flex-grow">
                               <div className="grid grid-cols-1 gap-1.5">
                                 {service.features.slice(0, 3).map((feature, idx) => (
-                                  <div key={idx} className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400">
+                                  <div key={idx} className="flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400">
                                     <CheckCircle className="w-3 h-3 flex-shrink-0" />
                                     <span className="truncate">{feature}</span>
                                   </div>
@@ -874,14 +852,14 @@ const Welcome: React.FC = () => {
               </div>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink mb-2 sm:mb-4 font-cairo flex items-center justify-center gap-3">
                 احصل على العضوية المميزة!
-                <Gift className="w-8 h-8 text-accent-500" />
+                <Gift className="w-8 h-8 text-primary-500" />
               </h2>
               <p className="text-sm sm:text-xl text-sketch-pencil max-w-2xl mx-auto">
                 سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر
               </p>
             </motion.div>
 
-            <div className="sketch-card p-4 sm:p-6 lg:p-8 bg-gold-50 border-gold-400 shadow-sketch-lg">
+            <div className="sketch-card p-4 sm:p-6 lg:p-8 bg-primary-50 border-primary-400 shadow-sketch-lg">
               <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                 {earlyBirdBenefits.map((benefit, index) => (
                   <motion.div
@@ -892,8 +870,8 @@ const Welcome: React.FC = () => {
                     transition={{ delay: index * 0.1 }}
                     className="flex items-center gap-3 sm:gap-4 bg-white sketch-border-sm p-3 sm:p-4"
                   >
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-success-100 sketch-border-sm border-success-400 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-success-600" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
                     </div>
                     <span className="font-medium text-sketch-ink text-xs sm:text-base">
                       {benefit}
@@ -907,7 +885,7 @@ const Welcome: React.FC = () => {
                   <motion.button
                     whileHover={{ x: -3, y: -3 }}
                     whileTap={{ x: 2, y: 2 }}
-                    className="sketch-button bg-gold-500 border-gold-700 text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
+                    className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-5 sm:px-8 w-full sm:w-auto justify-center"
                   >
                     <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
                     <span className="hidden sm:inline">
@@ -939,7 +917,7 @@ const Welcome: React.FC = () => {
               </span>
               <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white font-cairo flex items-center justify-center gap-3 flex-wrap">
                 رحلتك نحو الإتقان في 3 خطوات بسيطة
-                <Target className="w-7 h-7 text-accent-500" />
+                <Target className="w-7 h-7 text-primary-500" />
               </h3>
               <p className="text-sketch-pencil dark:text-gray-400 mt-2 text-sm sm:text-base">
                 ابدأ رحلتك التعليمية اليوم. لا داعي لانتظار إطلاق المنصة!
@@ -958,8 +936,8 @@ const Welcome: React.FC = () => {
                   <div className="absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
                     {step.num}
                   </div>
-                  <div className="text-4xl sm:text-5xl mb-4 mt-2">
-                    {step.emoji}
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 ${step.bgColor} sketch-border-sm flex items-center justify-center mb-4 mt-2`}>
+                    <step.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${step.color}`} />
                   </div>
                   <h4 className="font-bold text-base sm:text-lg text-sketch-ink dark:text-white mb-2">
                     {step.title}
@@ -990,33 +968,7 @@ const Welcome: React.FC = () => {
               </h3>
             </motion.div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-              {trustSignals.map((signal, index) => {
-                const colorClasses = {
-                  success: {
-                    bg: 'bg-success-50 dark:bg-success-900/20',
-                    border: 'border-success-400',
-                    icon: 'bg-success-500',
-                    title: 'text-success-700 dark:text-success-400',
-                    desc: 'text-success-600 dark:text-success-300'
-                  },
-                  primary: {
-                    bg: 'bg-primary-50 dark:bg-primary-900/20',
-                    border: 'border-primary-400',
-                    icon: 'bg-primary-500',
-                    title: 'text-primary-700 dark:text-primary-400',
-                    desc: 'text-primary-600 dark:text-primary-300'
-                  },
-                  gold: {
-                    bg: 'bg-gold-50 dark:bg-gold-900/20',
-                    border: 'border-gold-400',
-                    icon: 'bg-gold-500',
-                    title: 'text-gold-700 dark:text-gold-400',
-                    desc: 'text-gold-600 dark:text-gold-300'
-                  }
-                };
-                const colors = colorClasses[signal.color as keyof typeof colorClasses];
-                
-                return (
+              {trustSignals.map((signal, index) => (
                   <motion.div
                     key={index}
                     initial={{ opacity: 0, y: 20, rotate: -2 }}
@@ -1024,20 +976,19 @@ const Welcome: React.FC = () => {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.15, type: "spring" }}
                     whileHover={{ y: -5, rotate: 1 }}
-                    className={`sketch-card ${colors.bg} ${colors.border} border-2 p-5 sm:p-6 text-center shadow-[4px_4px_0px_rgba(0,0,0,0.15)]`}
+                    className="sketch-card bg-primary-50 dark:bg-primary-900/20 border-primary-400 border-2 p-5 sm:p-6 text-center shadow-[4px_4px_0px_rgba(0,0,0,0.15)]"
                   >
-                    <div className={`w-14 h-14 sm:w-16 sm:h-16 ${colors.icon} rounded-full flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_rgba(0,0,0,0.2)]`}>
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_rgba(0,0,0,0.2)]">
                       <signal.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                     </div>
-                    <h4 className={`font-bold text-base sm:text-lg ${colors.title} mb-2`}>
+                    <h4 className="font-bold text-base sm:text-lg text-primary-700 dark:text-primary-400 mb-2">
                       {signal.title}
                     </h4>
-                    <p className={`text-sm ${colors.desc}`}>
+                    <p className="text-sm text-primary-600 dark:text-primary-300">
                       {signal.desc}
                     </p>
                   </motion.div>
-                );
-              })}
+                ))}
             </div>
           </div>
         </section>
@@ -1244,7 +1195,7 @@ const Welcome: React.FC = () => {
 
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 font-cairo flex items-center justify-center gap-3">
                 جاهز لتحقيق حلمك؟
-                <Rocket className="w-8 h-8 text-accent-400" />
+                <Rocket className="w-8 h-8 text-primary-400" />
               </h2>
               <p className="text-sm sm:text-xl text-gray-400 mb-5 sm:mb-8 max-w-xl mx-auto">
                 سجل الآن واحصل على خصومات حصرية تصل إلى 40% + جلسة استشارية

@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { courses, services, coupons, paymentSettings } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
+import { sql } from "drizzle-orm";
 
 export async function seedAllData() {
   try {
@@ -445,7 +446,7 @@ export async function seedAllData() {
           icon: "Wallet",
           isActive: true,
           sortOrder: 2,
-          walletNumber: "0799999999",
+          walletNumber: "0776812429",
           instructions: "قم بالتحويل إلى رقم المحفظة ثم ارفع صورة الإيصال",
           processingTime: "1-24 ساعة",
           fees: "مجاني",
@@ -585,8 +586,33 @@ export async function seedAllData() {
       console.log("Found " + existingEmailTemplates.length + " email template(s)");
     }
 
+    await migratePhoneNumbers();
+
     console.log("Data seeding complete!");
   } catch (error) {
     console.error("Error seeding data:", error);
+  }
+}
+
+async function migratePhoneNumbers() {
+  try {
+    console.log("Checking phone number migration...");
+    const OLD_WHATSAPP = "96277958770";
+    const NEW_WHATSAPP = "962776812429";
+    const OLD_PHONE_DISPLAY = "+962 779 58 770";
+    const NEW_PHONE_DISPLAY = "+962 77 681 2429";
+    const OLD_WHATSAPP2 = "00962779958770";
+
+    await db.execute(sql`UPDATE email_templates SET body_html = REPLACE(body_html, ${`wa.me/${OLD_WHATSAPP}`}, ${`wa.me/${NEW_WHATSAPP}`})`);
+    await db.execute(sql`UPDATE email_templates SET body_html = REPLACE(body_html, ${OLD_PHONE_DISPLAY}, ${NEW_PHONE_DISPLAY})`);
+
+    await db.execute(sql`UPDATE email_settings SET social_links = REPLACE(social_links::text, ${OLD_WHATSAPP2}, ${NEW_WHATSAPP})::jsonb WHERE social_links::text LIKE ${'%' + OLD_WHATSAPP2 + '%'}`);
+    await db.execute(sql`UPDATE email_settings SET social_links = REPLACE(social_links::text, ${OLD_WHATSAPP}, ${NEW_WHATSAPP})::jsonb WHERE social_links::text LIKE ${'%' + OLD_WHATSAPP + '%'}`);
+
+    await db.execute(sql`UPDATE payment_settings SET wallet_number = ${'0776812429'} WHERE method_id = 'wallet' AND wallet_number != ${'0776812429'}`);
+
+    console.log("Phone number migration complete.");
+  } catch (error) {
+    console.error("Phone migration error:", error);
   }
 }
