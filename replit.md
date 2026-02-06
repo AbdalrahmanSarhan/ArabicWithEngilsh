@@ -39,10 +39,14 @@ Custom `LanguageContext` for Arabic/English support, handling RTL/LTR direction,
 ## Styling & Theming
 
 ### Design System
-- **Color Palette**: Primary blue, with distinct dark and light theme palettes.
+- **Color Palette**: Primary blue (#3498db), with distinct dark and light theme palettes.
 - **Typography**: Arabic fonts (Tajawal, Cairo), English font (Inter).
 - **Theme Switching**: Dark/light mode toggle with `localStorage` persistence.
-- **Hand-Drawn Sketch Design**: Unique visual style with irregular borders, solid shadows, dashed lines, and a paper-like background.
+- **Dual Design Identity**: Users can toggle between two visual styles via a Palette button in the navbar:
+  - **Premium (default)**: Modern glassmorphism, rounded 16-20px borders, soft layered shadows, gradient backgrounds, backdrop blur effects.
+  - **Sketch**: Hand-drawn style with sharp 4px borders, hard offset shadows (3px 3px 0), dot-grid paper background, no glassmorphism.
+- Design identity preference persisted in `localStorage` via `data-design` attribute on HTML element.
+- Both styles preserve the original blue brand identity (#3498db).
 
 ### Responsive Design
 Mobile-first approach using Tailwind breakpoints, responsive layouts, and a collapsible sidebar. Fluid typography, spacing, and grids are implemented using CSS clamp() and custom utilities.
