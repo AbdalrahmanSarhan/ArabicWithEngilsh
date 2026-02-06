@@ -1483,7 +1483,7 @@ const Register: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="sketch-card sketch-card-colored bg-primary-500 text-white p-6 border-sketch-ink">
+                      <div className="sketch-frame bg-primary-500 text-white p-6 border-sketch-ink">
                         <div className="flex items-center justify-between">
                           <span className="text-white/80">المبلغ الإجمالي</span>
                           <div>
@@ -1696,7 +1696,7 @@ const Register: React.FC = () => {
                           </motion.div>
                         )}
 
-                        <div className="sketch-card sketch-card-colored bg-success-500 text-white p-5 border-success-700">
+                        <div className="sketch-frame bg-success-500 text-white p-5 border-success-700">
                           <div className="flex items-center justify-between">
                             <span>المبلغ المطلوب</span>
                             <span className="text-3xl font-bold">{calculatePrice()} $</span>

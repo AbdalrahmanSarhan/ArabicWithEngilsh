@@ -110,34 +110,44 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .sketch-card.sketch-card-colored {
-    background: unset;
+  .sketch-frame {
+    border: 1.5px solid rgba(30, 41, 59, 0.08);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sketch);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .sketch-card:hover {
+  .sketch-card:hover,
+  .sketch-frame:hover {
     box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.06);
     transform: translateY(-2px);
   }
 
   [data-shadow="none"] .sketch-card,
-  [data-shadow="none"] .sketch-card:hover {
+  [data-shadow="none"] .sketch-card:hover,
+  [data-shadow="none"] .sketch-frame,
+  [data-shadow="none"] .sketch-frame:hover {
     box-shadow: none;
     transform: none;
   }
 
-  [data-shadow="minimal"] .sketch-card {
+  [data-shadow="minimal"] .sketch-card,
+  [data-shadow="minimal"] .sketch-frame {
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   }
 
-  [data-shadow="minimal"] .sketch-card:hover {
+  [data-shadow="minimal"] .sketch-card:hover,
+  [data-shadow="minimal"] .sketch-frame:hover {
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 
-  [data-shadow="strong"] .sketch-card {
+  [data-shadow="strong"] .sketch-card,
+  [data-shadow="strong"] .sketch-frame {
     box-shadow: 0 4px 12px rgba(0,0,0,0.1), 0 12px 32px rgba(0,0,0,0.08);
   }
 
-  [data-shadow="strong"] .sketch-card:hover {
+  [data-shadow="strong"] .sketch-card:hover,
+  [data-shadow="strong"] .sketch-frame:hover {
     box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 20px 48px rgba(0,0,0,0.1);
   }
 
@@ -634,11 +644,6 @@
     border-color: rgba(148, 163, 184, 0.1);
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     color: #f1f5f9;
-  }
-
-  .dark .sketch-card.sketch-card-colored {
-    background: unset;
-    color: unset;
   }
 
   .dark .sketch-card:hover {
@@ -1386,11 +1391,14 @@
   box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.15);
 }
 
-[data-design="sketch"] .sketch-card.sketch-card-colored {
-  background: unset;
+[data-design="sketch"] .sketch-frame {
+  border: 2.5px solid rgba(30, 41, 59, 0.18);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 rgba(44, 62, 80, 0.15);
 }
 
-[data-design="sketch"] .sketch-card:hover {
+[data-design="sketch"] .sketch-card:hover,
+[data-design="sketch"] .sketch-frame:hover {
   box-shadow: 5px 5px 0 rgba(44, 62, 80, 0.2);
   transform: translate(-1px, -1px);
 }
@@ -1623,14 +1631,16 @@
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
 }
 
-.dark[data-design="sketch"] .sketch-card.sketch-card-colored,
-[data-design="sketch"] .dark .sketch-card.sketch-card-colored {
-  background: unset;
-  color: unset;
+.dark[data-design="sketch"] .sketch-frame,
+[data-design="sketch"] .dark .sketch-frame {
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 .dark[data-design="sketch"] .sketch-card:hover,
-[data-design="sketch"] .dark .sketch-card:hover {
+[data-design="sketch"] .dark .sketch-card:hover,
+.dark[data-design="sketch"] .sketch-frame:hover,
+[data-design="sketch"] .dark .sketch-frame:hover {
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
 }
 

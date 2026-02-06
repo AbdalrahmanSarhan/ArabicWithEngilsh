@@ -1158,7 +1158,7 @@ const Welcome: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="sketch-card sketch-card-colored bg-sketch-ink p-5 sm:p-8 lg:p-10 text-center text-white"
+              className="sketch-frame bg-sketch-ink p-5 sm:p-8 lg:p-10 text-center text-white"
             >
               <div className="sketch-badge-danger inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 mb-4 sm:mb-6">
                 <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
