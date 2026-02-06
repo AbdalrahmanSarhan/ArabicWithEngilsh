@@ -33,16 +33,16 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   const isSketch = designStyle === 'sketch';
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isSketch 
-        ? 'bg-white/95 dark:bg-dark-900/95 border-gray-200 dark:border-dark-600' 
-        : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-gray-200/50 dark:border-dark-700/50'
+        ? 'bg-white dark:bg-dark-900 border-b-[2.5px] border-gray-300 dark:border-dark-600' 
+        : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50'
     }`}>
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3">
           <div className={`w-10 h-10 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1.5 transition-all duration-300 ${
             isSketch 
-              ? 'rounded-lg border-gray-200 dark:border-dark-600' 
+              ? 'rounded border-gray-300 dark:border-dark-600 border-[2px]' 
               : 'rounded-xl border-gray-100 dark:border-dark-600'
           }`}>
             <Logo size="md" className="w-full h-full" />
@@ -54,7 +54,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             onClick={toggleDesignStyle}
             className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 relative group ${
               isSketch
-                ? 'rounded-lg border-gray-200 dark:border-dark-600'
+                ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
                 : 'rounded-xl border-gray-200/60 dark:border-dark-600'
             }`}
             title={isSketch ? 'التصميم الحالي: سكتش — اضغط للتبديل' : 'التصميم الحالي: عصري — اضغط للتبديل'}
@@ -76,7 +76,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               onClick={() => setShowFontMenu(!showFontMenu)}
               className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 ${
                 isSketch
-                  ? 'rounded-lg border-gray-200 dark:border-dark-600'
+                  ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
                   : 'rounded-xl border-gray-200/60 dark:border-dark-600'
               }`}
               title="حجم الخط"
@@ -86,10 +86,10 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             {showFontMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowFontMenu(false)} />
-                <div className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 shadow-lg border p-3.5 min-w-[180px] z-50 transition-all duration-300 ${
+                <div className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 border p-3.5 min-w-[180px] z-50 transition-all duration-300 ${
                   isSketch
-                    ? 'rounded-lg border-gray-200 dark:border-dark-600'
-                    : 'rounded-2xl border-gray-200/60 dark:border-dark-600'
+                    ? 'rounded border-[2.5px] border-gray-300 dark:border-dark-600 shadow-[4px_4px_0_rgba(44,62,80,0.12)]'
+                    : 'rounded-2xl border-gray-200/60 dark:border-dark-600 shadow-lg'
                 }`}>
                   <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-2 text-center">حجم الخط</div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -132,7 +132,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             onClick={toggleTheme}
             className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 ${
               isSketch
-                ? 'rounded-lg border-gray-200 dark:border-dark-600'
+                ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
                 : 'rounded-xl border-gray-200/60 dark:border-dark-600'
             }`}
           >
@@ -144,7 +144,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               to="/" 
               className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                 isSketch
-                  ? 'rounded-lg border-gray-200 dark:border-dark-600'
+                  ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
                   : 'rounded-xl border-gray-200/60 dark:border-dark-600'
               }`}
             >
@@ -158,7 +158,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               to="/about" 
               className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                 isSketch
-                  ? 'rounded-lg border-gray-200 dark:border-dark-600'
+                  ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
                   : 'rounded-xl border-gray-200/60 dark:border-dark-600'
               }`}
             >
