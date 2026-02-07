@@ -165,14 +165,14 @@ const Courses: React.FC = () => {
       status: course.status,
       category: course.category,
       features: [...course.features],
-      courseCategory: (course as any).courseCategory || '',
+      courseCategory: course.courseCategory || '',
       levels: levelsArr,
-      overview: (course as any).overview || '',
-      notes: (course as any).notes || '',
+      overview: course.overview || '',
+      notes: course.notes || '',
       pdfFile: null,
-      pdfUrl: (course as any).pdfUrl || '',
-      allowedPlans: (course as any).allowedPlans || ['individual', 'duo', 'group'],
-      valueBreakdown: (course as any).valueBreakdown || [],
+      pdfUrl: course.pdfUrl || '',
+      allowedPlans: course.allowedPlans || ['individual', 'duo', 'group'],
+      valueBreakdown: course.valueBreakdown || [],
     });
     setShowCourseModal(true);
   };

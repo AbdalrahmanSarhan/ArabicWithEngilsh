@@ -195,6 +195,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           overview: c.overview || '',
           notes: c.notes || '',
           pdfUrl: c.pdfUrl || '',
+          allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
+          valueBreakdown: c.valueBreakdown || [],
         }));
         setCourses(mappedCourses);
       }

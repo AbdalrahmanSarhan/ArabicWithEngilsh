@@ -90,4 +90,6 @@ export interface Course {
   overview?: string;
   notes?: string;
   pdfUrl?: string;
+  allowedPlans?: string[];
+  valueBreakdown?: string[];
 }
