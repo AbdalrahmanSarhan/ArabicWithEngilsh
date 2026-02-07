@@ -15,6 +15,7 @@ interface AdminPermissions {
   settings: boolean;
   adminUsers: boolean;
   emails: boolean;
+  previews: boolean;
 }
 
 interface AdminUser {
@@ -48,6 +49,7 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   settings: 'الإعدادات',
   adminUsers: 'المستخدمين الإداريين',
   emails: 'البريد الإلكتروني',
+  previews: 'المقتطفات التفاعلية',
 };
 
 const permissionGroups = [
@@ -61,7 +63,7 @@ const permissionGroups = [
     title: 'إدارة المحتوى',
     icon: BookOpen,
     color: 'text-success-500',
-    permissions: ['courses', 'services', 'coupons'] as (keyof AdminPermissions)[],
+    permissions: ['courses', 'services', 'coupons', 'previews'] as (keyof AdminPermissions)[],
   },
   {
     title: 'إدارة المستخدمين',
@@ -84,10 +86,10 @@ const permissionGroups = [
 ];
 
 const defaultPermissions: Record<string, AdminPermissions> = {
-  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true },
-  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true },
-  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false },
-  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false },
+  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true, previews: true },
+  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true, previews: true },
+  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false, previews: false },
+  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false, previews: false },
 };
 
 export default function AdminUsers() {

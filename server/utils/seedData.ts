@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql } from "drizzle-orm";
 
@@ -584,6 +584,81 @@ export async function seedAllData() {
       console.log("Email templates seeded successfully");
     } else {
       console.log("Found " + existingEmailTemplates.length + " email template(s)");
+    }
+
+    const existingPreviews = await db.select().from(interactivePreviews);
+    if (existingPreviews.length === 0) {
+      console.log("Seeding interactive previews...");
+      await db.insert(interactivePreviews).values([
+        {
+          demoType: "vocab",
+          labelAr: "تعلّم الكلمات",
+          labelEn: "Learn Words",
+          icon: "BookOpen",
+          content: {
+            cards: [
+              { en: "Adventure", ar: "مغامرة", sentence: "Life is an adventure!", sentenceAr: "الحياة مغامرة!" },
+              { en: "Brilliant", ar: "رائع / لامع", sentence: "What a brilliant idea!", sentenceAr: "يا لها من فكرة رائعة!" },
+              { en: "Discover", ar: "اكتشف", sentence: "Let's discover new things.", sentenceAr: "لنكتشف أشياء جديدة." },
+              { en: "Courage", ar: "شجاعة", sentence: "Have the courage to try.", sentenceAr: "تحلَّ بالشجاعة للمحاولة." },
+            ]
+          },
+          isActive: true,
+          sortOrder: 0,
+        },
+        {
+          demoType: "convo",
+          labelAr: "محادثة تفاعلية",
+          labelEn: "Interactive Conversation",
+          icon: "MessageSquare",
+          content: {
+            messages: [
+              { role: "teacher", text: "Hello! How are you today? 👋", textAr: "مرحباً! كيف حالك اليوم؟" },
+              { role: "student", text: "I'm fine, thank you! And you?", textAr: "أنا بخير، شكراً! وأنت؟" },
+              { role: "teacher", text: "Great! What did you do yesterday? 🤔", textAr: "رائع! ماذا فعلت بالأمس؟" },
+              { role: "student", text: "I went to the park with my friends.", textAr: "ذهبت إلى الحديقة مع أصدقائي." },
+              { role: "teacher", text: "Excellent! Your English is improving! ⭐", textAr: "ممتاز! لغتك الإنجليزية تتحسن!" },
+            ],
+            options: ["I'm fine, thank you!", "I'm doing great!", "Not bad, thanks!"]
+          },
+          isActive: true,
+          sortOrder: 1,
+        },
+        {
+          demoType: "game",
+          labelAr: "ألعاب تعليمية",
+          labelEn: "Learning Games",
+          icon: "Gamepad2",
+          content: {
+            questions: [
+              { word: "🍎 Apple", correct: "تفاحة", options: ["برتقالة", "تفاحة", "موزة", "عنب"] },
+              { word: "🌙 Moon", correct: "قمر", options: ["شمس", "نجمة", "قمر", "سماء"] },
+              { word: "📚 Library", correct: "مكتبة", options: ["مدرسة", "مكتبة", "جامعة", "مستشفى"] },
+              { word: "✈️ Travel", correct: "سفر", options: ["عمل", "دراسة", "سفر", "رياضة"] },
+            ]
+          },
+          isActive: true,
+          sortOrder: 2,
+        },
+        {
+          demoType: "quiz",
+          labelAr: "اختبر نفسك",
+          labelEn: "Test Yourself",
+          icon: "Trophy",
+          content: {
+            questions: [
+              { q: "She ___ to school every day.", options: ["go", "goes", "going"], correct: 1, hint: "فعل مع he/she/it في المضارع البسيط" },
+              { q: "I have ___ been to London.", options: ["ever", "never", "always"], correct: 1, hint: "المضارع التام مع النفي" },
+              { q: "___ you like coffee?", options: ["Do", "Does", "Are"], correct: 0, hint: "سؤال مع you في المضارع البسيط" },
+            ]
+          },
+          isActive: true,
+          sortOrder: 3,
+        },
+      ]);
+      console.log("Interactive previews seeded!");
+    } else {
+      console.log(`Found ${existingPreviews.length} interactive preview(s)`);
     }
 
     await migratePhoneNumbers();

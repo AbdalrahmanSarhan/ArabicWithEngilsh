@@ -24,3 +24,6 @@ export * from "./models/emailTemplate";
 
 // Service models
 export * from "./models/service";
+
+// Interactive Preview models
+export * from "./models/interactivePreview";

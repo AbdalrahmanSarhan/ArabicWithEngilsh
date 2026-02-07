@@ -30,7 +30,7 @@ import ServicePage from './pages/ServicePage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -150,6 +150,7 @@ const AppContent: React.FC = () => {
               <Route path="admin-users" element={<AdminUsers />} />
               <Route path="emails" element={<AdminEmails />} />
               <Route path="services" element={<AdminServices />} />
+              <Route path="previews" element={<AdminPreviews />} />
             </Route>
           </Routes>
         </AdminProvider>

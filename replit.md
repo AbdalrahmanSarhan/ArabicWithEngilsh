@@ -99,6 +99,19 @@ Fully dynamic service pages with:
 
 Database table: `services` with fields for slug, multilingual content, SEO fields, features array, pricing, and status flags.
 
+### Interactive Previews System
+Database-driven interactive demo management with:
+- **4 Demo Types**: Vocabulary flashcards (vocab), Conversation simulation (convo), Word matching game (game), Grammar quiz (quiz)
+- **Admin CRUD**: Full create/read/update/delete from admin panel at `/admin/previews`
+- **JSON Content Editor**: Edit demo content directly as JSON with validation and formatting
+- **Active/Inactive Toggle**: Enable/disable demos without deletion
+- **Sort Order**: Control display order of demos on the welcome page
+- **RBAC Permission**: `previews` permission controls access to the admin page
+- **Auto Seed**: Default 4 demos seeded on first startup
+- **Public API**: `/api/previews` returns active demos ordered by sort order
+
+Database table: `interactive_previews` with fields for demoType, labelAr/labelEn, icon, content (JSONB), isActive, sortOrder.
+
 # External Dependencies
 
 ## Core Libraries
