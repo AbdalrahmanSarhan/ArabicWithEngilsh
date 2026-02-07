@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
+import InteractivePreviews from "../components/InteractivePreviews";
 
 interface CourseService {
   id: string;
@@ -481,6 +482,8 @@ const Welcome: React.FC = () => {
             </motion.div>
           </div>
         </section>
+
+        <InteractivePreviews />
 
         {services.length > 0 && (
           <section className="py-10 sm:py-14 px-4 relative z-10">
