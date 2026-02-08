@@ -7,6 +7,8 @@ export const globalDiscounts = pgTable("global_discounts", {
   nameAr: varchar("name_ar", { length: 255 }).notNull(),
   nameEn: varchar("name_en", { length: 255 }),
 
+  adjustmentType: varchar("adjustment_type", { length: 20 }).notNull().default("discount"),
+  adjustmentPercent: integer("adjustment_percent").notNull().default(0),
   discountPercent: integer("discount_percent").notNull().default(0),
 
   appliedCourseIds: jsonb("applied_course_ids").$type<string[]>().default([]),
