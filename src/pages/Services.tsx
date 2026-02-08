@@ -114,7 +114,7 @@ const Services: React.FC = () => {
     const fetchAll = async () => {
       try {
         const [coursesRes, servicesRes] = await Promise.all([
-          fetch('/api/courses'),
+          fetch('/api/courses/with-discounts'),
           fetch('/api/services')
         ]);
         
@@ -280,11 +280,21 @@ const Services: React.FC = () => {
 
                         {/* Footer: Price + CTA */}
                         <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
-                          <div className="flex items-center gap-0.5">
-                            <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
+                          <div className="flex items-center gap-1">
+                            {(service as any).hasDiscount && (service as any).originalIndividualPrice && (
+                              <span className="text-sm text-gray-400 line-through font-cairo">
+                                {(service as any).originalIndividualPrice}
+                              </span>
+                            )}
+                            <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600') : 'text-sketch-ink dark:text-white'}`}>
                               {service.individualPrice}
                             </span>
                             <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-success-500" />
+                            {(service as any).hasDiscount && (
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${(service as any).adjustmentType === 'markup' ? 'bg-orange-100 text-orange-600' : 'bg-red-100 text-red-600'}`}>
+                                {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
+                              </span>
+                            )}
                           </div>
                           
                           <Link to="/register">

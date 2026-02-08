@@ -86,7 +86,7 @@ const ServicePage: React.FC = () => {
           // Fetch related courses if any
           if (data.relatedCourseIds && data.relatedCourseIds.length > 0) {
             try {
-              const coursesRes = await fetch('/api/courses');
+              const coursesRes = await fetch('/api/courses/with-discounts');
               if (coursesRes.ok) {
                 const allCourses = await coursesRes.json();
                 const related = allCourses.filter((c: Course) => 
@@ -395,10 +395,20 @@ const ServicePage: React.FC = () => {
                               {course.sessionsPerPackage} جلسة • {course.sessionDurationMinutes} دقيقة/جلسة
                             </p>
                             <div className="flex items-center gap-1">
-                              <span className="font-bold text-primary-600 dark:text-primary-400">
+                              {(course as any).hasDiscount && (course as any).originalIndividualPrice && (
+                                <span className="text-xs text-gray-400 line-through">
+                                  {(course as any).originalIndividualPrice}
+                                </span>
+                              )}
+                              <span className={`font-bold ${(course as any).hasDiscount ? ((course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600') : 'text-primary-600 dark:text-primary-400'}`}>
                                 {course.individualPrice}
                               </span>
                               <span className="text-xs text-sketch-pencil">USD</span>
+                              {(course as any).hasDiscount && (
+                                <span className={`text-[8px] font-bold px-1 py-0.5 rounded ${(course as any).adjustmentType === 'markup' ? 'bg-orange-100 text-orange-600' : 'bg-red-100 text-red-600'}`}>
+                                  {(course as any).adjustmentType === 'markup' ? '+' : '-'}{(course as any).adjustmentPercent || (course as any).discountPercent}%
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

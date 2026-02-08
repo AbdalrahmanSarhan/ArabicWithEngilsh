@@ -3,13 +3,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
   Percent, Check, AlertTriangle, Calendar, BookOpen,
-  CheckSquare, Square, ToggleLeft, ToggleRight
+  CheckSquare, Square, ToggleLeft, ToggleRight,
+  TrendingDown, TrendingUp, HelpCircle
 } from 'lucide-react';
 
 interface DiscountItem {
   id: string;
   nameAr: string;
   nameEn?: string;
+  adjustmentType: 'discount' | 'markup';
+  adjustmentPercent: number;
   discountPercent: number;
   appliedCourseIds: string[];
   applyToAll: boolean;
@@ -32,6 +35,8 @@ interface CourseOption {
 const emptyDiscount: Partial<DiscountItem> = {
   nameAr: '',
   nameEn: '',
+  adjustmentType: 'discount',
+  adjustmentPercent: 10,
   discountPercent: 10,
   appliedCourseIds: [],
   applyToAll: true,
@@ -81,6 +86,8 @@ export default function GlobalDiscounts() {
   const handleEdit = (discount: DiscountItem) => {
     setEditingDiscount({
       ...discount,
+      adjustmentType: discount.adjustmentType || 'discount',
+      adjustmentPercent: discount.adjustmentPercent || discount.discountPercent || 0,
       startDate: discount.startDate ? new Date(discount.startDate).toISOString().slice(0, 16) : null,
       endDate: discount.endDate ? new Date(discount.endDate).toISOString().slice(0, 16) : null,
     });
@@ -88,14 +95,19 @@ export default function GlobalDiscounts() {
   };
 
   const handleSave = async () => {
-    if (!editingDiscount?.nameAr || editingDiscount.discountPercent === undefined) return;
+    if (!editingDiscount?.nameAr || (editingDiscount.adjustmentPercent ?? 0) === 0) return;
 
     setSaving(true);
     try {
+      const type = editingDiscount.adjustmentType || 'discount';
+      const percent = editingDiscount.adjustmentPercent || 0;
+
       const payload = {
         nameAr: editingDiscount.nameAr,
         nameEn: editingDiscount.nameEn || '',
-        discountPercent: editingDiscount.discountPercent,
+        adjustmentType: type,
+        adjustmentPercent: percent,
+        discountPercent: type === 'discount' ? percent : 0,
         appliedCourseIds: editingDiscount.applyToAll ? [] : (editingDiscount.appliedCourseIds || []),
         applyToAll: editingDiscount.applyToAll || false,
         applyToNewCourses: editingDiscount.applyToNewCourses || false,
@@ -194,6 +206,19 @@ export default function GlobalDiscounts() {
     return `${count} دورة محددة`;
   };
 
+  const getTypeLabel = (discount: DiscountItem): { label: string; color: string; icon: typeof TrendingDown } => {
+    const type = discount.adjustmentType || 'discount';
+    if (type === 'markup') {
+      return { label: 'زيادة سعر', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', icon: TrendingUp };
+    }
+    return { label: 'خصم', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400', icon: TrendingDown };
+  };
+
+  const calcPrice = (price: number, percent: number, type: string): number => {
+    if (type === 'markup') return Math.round(price * (100 + percent) / 100);
+    return Math.round(price * (100 - percent) / 100);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -222,10 +247,10 @@ export default function GlobalDiscounts() {
         <div>
           <h2 className="text-2xl font-bold text-sketch-ink dark:text-white flex items-center gap-2">
             <Percent className="w-7 h-7 text-primary-500" />
-            الخصومات العامة
+            تعديل الأسعار العامة
           </h2>
           <p className="text-sketch-pencil dark:text-gray-400 text-sm mt-1">
-            إدارة نسب الخصم العامة على الدورات (مختلف عن الكوبونات)
+            إدارة الخصومات وزيادات الأسعار على الدورات
           </p>
         </div>
         <motion.button
@@ -235,17 +260,18 @@ export default function GlobalDiscounts() {
           className="sketch-button-primary flex items-center gap-2 px-4 py-2"
         >
           <Plus className="w-4 h-4" />
-          إضافة خصم جديد
+          إضافة تعديل سعر
         </motion.button>
       </div>
 
       <div className="sketch-card p-4 bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800">
-        <p className="text-sm text-blue-700 dark:text-blue-300 font-medium mb-1">كيف يعمل الخصم العام؟</p>
+        <p className="text-sm text-blue-700 dark:text-blue-300 font-medium mb-1">كيف يعمل تعديل الأسعار؟</p>
         <ul className="text-xs text-blue-600 dark:text-blue-400 space-y-1 list-disc list-inside">
-          <li>الخصم العام يُطبق تلقائياً على الأسعار المعروضة للزوار</li>
-          <li>يبقى السعر الأصلي محفوظاً في النظام ويظهر مشطوباً</li>
+          <li><strong>خصم:</strong> يُنقص السعر الأصلي بالنسبة المحددة ويظهر السعر القديم مشطوباً</li>
+          <li><strong>زيادة سعر:</strong> يُضاف نسبة على السعر الأصلي للدورة أو الخدمة</li>
+          <li>يبقى السعر الأصلي محفوظاً في النظام</li>
           <li>يمكنك تحديد الدورات المشمولة أو تطبيقه على الكل</li>
-          <li>عند وجود أكثر من خصم، يُطبق الخصم الأعلى</li>
+          <li>عند وجود أكثر من تعديل، يُطبق التعديل الأعلى نسبة</li>
         </ul>
       </div>
 
@@ -261,15 +287,15 @@ export default function GlobalDiscounts() {
           />
         </div>
         <div className="text-sm text-sketch-pencil dark:text-gray-400">
-          {filtered.length} خصم
+          {filtered.length} تعديل
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <div className="text-center py-16 sketch-card">
           <Percent className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <p className="text-lg font-bold text-sketch-ink dark:text-white mb-2">لا توجد خصومات عامة</p>
-          <p className="text-sketch-pencil dark:text-gray-400 mb-4">أضف خصم عام لتطبيقه على أسعار الدورات</p>
+          <p className="text-lg font-bold text-sketch-ink dark:text-white mb-2">لا توجد تعديلات أسعار</p>
+          <p className="text-sketch-pencil dark:text-gray-400 mb-4">أضف خصم أو زيادة سعر لتطبيقه على الدورات</p>
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -277,13 +303,16 @@ export default function GlobalDiscounts() {
             className="sketch-button-primary px-4 py-2"
           >
             <Plus className="w-4 h-4 inline ml-1" />
-            إضافة خصم
+            إضافة تعديل
           </motion.button>
         </div>
       ) : (
         <div className="grid gap-4">
           {filtered.map((discount, index) => {
             const status = getDiscountStatus(discount);
+            const typeInfo = getTypeLabel(discount);
+            const percent = discount.adjustmentPercent || discount.discountPercent || 0;
+            const type = discount.adjustmentType || 'discount';
             return (
               <motion.div
                 key={discount.id}
@@ -294,13 +323,19 @@ export default function GlobalDiscounts() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 flex items-center justify-center flex-shrink-0">
-                      <span className="text-lg font-bold text-primary-600 dark:text-primary-400">{discount.discountPercent}%</span>
+                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${type === 'markup' ? 'bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30' : 'bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30'}`}>
+                      <span className={`text-lg font-bold ${type === 'markup' ? 'text-orange-600 dark:text-orange-400' : 'text-primary-600 dark:text-primary-400'}`}>
+                        {type === 'markup' ? '+' : '-'}{percent}%
+                      </span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-bold text-sketch-ink dark:text-white">{discount.nameAr}</h3>
                         {discount.nameEn && <span className="text-xs text-sketch-pencil dark:text-gray-400" dir="ltr">({discount.nameEn})</span>}
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeInfo.color}`}>
+                          <typeInfo.icon className="w-3 h-3 inline ml-0.5" />
+                          {typeInfo.label}
+                        </span>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status.color}`}>
                           {status.label}
                         </span>
@@ -376,7 +411,7 @@ export default function GlobalDiscounts() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sketch-ink dark:text-white">تأكيد الحذف</h3>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400">هل أنت متأكد من حذف هذا الخصم؟</p>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400">هل أنت متأكد من حذف هذا التعديل؟</p>
                 </div>
               </div>
               <div className="flex gap-3 justify-end">
@@ -405,7 +440,7 @@ export default function GlobalDiscounts() {
               <div className="flex items-center justify-between p-4 border-b-2 border-sketch-border dark:border-dark-600">
                 <h3 className="text-lg font-bold text-sketch-ink dark:text-white flex items-center gap-2">
                   <Percent className="w-5 h-5 text-primary-500" />
-                  {editingDiscount.id ? 'تعديل الخصم' : 'إضافة خصم جديد'}
+                  {editingDiscount.id ? 'تعديل' : 'إضافة تعديل سعر جديد'}
                 </h3>
                 <button onClick={() => setShowModal(false)} className="p-1 hover:bg-gray-100 dark:hover:bg-dark-600 rounded-lg">
                   <X className="w-5 h-5 text-sketch-pencil" />
@@ -413,65 +448,97 @@ export default function GlobalDiscounts() {
               </div>
 
               <div className="p-4 max-h-[70vh] overflow-y-auto space-y-5">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نوع التعديل *</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setEditingDiscount({ ...editingDiscount, adjustmentType: 'discount' })}
+                      className={`p-4 sketch-border flex flex-col items-center gap-2 transition-all ${editingDiscount.adjustmentType === 'discount' ? 'bg-green-50 dark:bg-green-900/20 border-green-500 ring-2 ring-green-200 dark:ring-green-800' : 'bg-white dark:bg-dark-700 hover:bg-gray-50 dark:hover:bg-dark-600'}`}
+                    >
+                      <TrendingDown className={`w-6 h-6 ${editingDiscount.adjustmentType === 'discount' ? 'text-green-600' : 'text-gray-400'}`} />
+                      <span className={`font-bold text-sm ${editingDiscount.adjustmentType === 'discount' ? 'text-green-700 dark:text-green-300' : 'text-sketch-pencil'}`}>خصم (تخفيض)</span>
+                      <span className="text-[10px] text-sketch-pencil dark:text-gray-400">ينقص السعر الأصلي</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingDiscount({ ...editingDiscount, adjustmentType: 'markup' })}
+                      className={`p-4 sketch-border flex flex-col items-center gap-2 transition-all ${editingDiscount.adjustmentType === 'markup' ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-500 ring-2 ring-orange-200 dark:ring-orange-800' : 'bg-white dark:bg-dark-700 hover:bg-gray-50 dark:hover:bg-dark-600'}`}
+                    >
+                      <TrendingUp className={`w-6 h-6 ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-600' : 'text-gray-400'}`} />
+                      <span className={`font-bold text-sm ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-sketch-pencil'}`}>زيادة سعر</span>
+                      <span className="text-[10px] text-sketch-pencil dark:text-gray-400">يضيف على السعر الأصلي</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الخصم بالعربي *</label>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الاسم بالعربي *</label>
                     <input
                       type="text"
                       value={editingDiscount.nameAr || ''}
                       onChange={(e) => setEditingDiscount({ ...editingDiscount, nameAr: e.target.value })}
                       className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
-                      placeholder="مثال: خصم الموسم"
+                      placeholder={editingDiscount.adjustmentType === 'markup' ? 'مثال: زيادة رمضان' : 'مثال: خصم الموسم'}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الخصم بالإنجليزي</label>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الاسم بالإنجليزي</label>
                     <input
                       type="text"
                       value={editingDiscount.nameEn || ''}
                       onChange={(e) => setEditingDiscount({ ...editingDiscount, nameEn: e.target.value })}
                       className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
-                      placeholder="e.g. Season Sale"
+                      placeholder={editingDiscount.adjustmentType === 'markup' ? 'e.g. Ramadan Increase' : 'e.g. Season Sale'}
                       dir="ltr"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نسبة الخصم *</label>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">
+                    {editingDiscount.adjustmentType === 'markup' ? 'نسبة الزيادة *' : 'نسبة الخصم *'}
+                  </label>
                   <div className="flex items-center gap-4">
                     <input
                       type="range"
                       min="0"
-                      max="100"
-                      value={editingDiscount.discountPercent || 0}
-                      onChange={(e) => setEditingDiscount({ ...editingDiscount, discountPercent: parseInt(e.target.value) })}
-                      className="flex-1 accent-primary-500"
+                      max={editingDiscount.adjustmentType === 'markup' ? 200 : 100}
+                      value={editingDiscount.adjustmentPercent || 0}
+                      onChange={(e) => setEditingDiscount({ ...editingDiscount, adjustmentPercent: parseInt(e.target.value) })}
+                      className={`flex-1 ${editingDiscount.adjustmentType === 'markup' ? 'accent-orange-500' : 'accent-primary-500'}`}
                     />
                     <div className="flex items-center gap-1">
                       <input
                         type="number"
                         min="0"
-                        max="100"
-                        value={editingDiscount.discountPercent || 0}
-                        onChange={(e) => setEditingDiscount({ ...editingDiscount, discountPercent: Math.min(100, Math.max(0, parseInt(e.target.value) || 0)) })}
+                        max={editingDiscount.adjustmentType === 'markup' ? 500 : 100}
+                        value={editingDiscount.adjustmentPercent || 0}
+                        onChange={(e) => {
+                          const max = editingDiscount.adjustmentType === 'markup' ? 500 : 100;
+                          setEditingDiscount({ ...editingDiscount, adjustmentPercent: Math.min(max, Math.max(0, parseInt(e.target.value) || 0)) });
+                        }}
                         className="w-16 px-2 py-1.5 text-center text-sm sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white font-bold"
                       />
-                      <span className="text-sm font-bold text-primary-500">%</span>
+                      <span className={`text-sm font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-500' : 'text-primary-500'}`}>%</span>
                     </div>
                   </div>
-                  {(editingDiscount.discountPercent || 0) > 0 && courses.length > 0 && (
-                    <div className="mt-2 p-2 bg-green-50 dark:bg-green-900/10 sketch-border-sm text-xs">
-                      <span className="text-green-700 dark:text-green-300">مثال: دورة بسعر {courses[0]?.individualPrice || 380} ← بعد الخصم: </span>
-                      <span className="font-bold text-green-700 dark:text-green-300">
-                        {Math.round(((courses[0]?.individualPrice || 380) * (100 - (editingDiscount.discountPercent || 0))) / 100)}
+                  {(editingDiscount.adjustmentPercent || 0) > 0 && courses.length > 0 && (
+                    <div className={`mt-2 p-2 sketch-border-sm text-xs ${editingDiscount.adjustmentType === 'markup' ? 'bg-orange-50 dark:bg-orange-900/10' : 'bg-green-50 dark:bg-green-900/10'}`}>
+                      <span className={editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}>
+                        مثال: دورة بسعر {courses[0]?.individualPrice || 380} ←{' '}
+                        {editingDiscount.adjustmentType === 'markup' ? 'بعد الزيادة' : 'بعد الخصم'}:{' '}
+                      </span>
+                      <span className={`font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}`}>
+                        {calcPrice(courses[0]?.individualPrice || 380, editingDiscount.adjustmentPercent || 0, editingDiscount.adjustmentType || 'discount')}
                       </span>
                     </div>
                   )}
                 </div>
 
                 <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">الدورات المشمولة بالخصم</label>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">الدورات المشمولة</label>
 
                   <div className="flex items-center gap-4 mb-3">
                     <button
@@ -502,8 +569,8 @@ export default function GlobalDiscounts() {
                       <div className="max-h-48 overflow-y-auto sketch-border p-2 space-y-1 bg-gray-50 dark:bg-dark-700">
                         {courses.map(course => {
                           const isSelected = (editingDiscount.appliedCourseIds || []).includes(course.id);
-                          const discountedPrice = (editingDiscount.discountPercent || 0) > 0
-                            ? Math.round((course.individualPrice * (100 - (editingDiscount.discountPercent || 0))) / 100)
+                          const adjustedPrice = (editingDiscount.adjustmentPercent || 0) > 0
+                            ? calcPrice(course.individualPrice, editingDiscount.adjustmentPercent || 0, editingDiscount.adjustmentType || 'discount')
                             : course.individualPrice;
                           return (
                             <button
@@ -520,10 +587,10 @@ export default function GlobalDiscounts() {
                                 <span className="text-sm text-sketch-ink dark:text-white block truncate">{course.nameAr}</span>
                               </div>
                               <div className="text-xs flex-shrink-0">
-                                {isSelected && (editingDiscount.discountPercent || 0) > 0 ? (
+                                {isSelected && (editingDiscount.adjustmentPercent || 0) > 0 ? (
                                   <span className="flex items-center gap-1">
                                     <span className="line-through text-gray-400">{course.individualPrice}</span>
-                                    <span className="text-green-600 dark:text-green-400 font-bold">{discountedPrice}</span>
+                                    <span className={`font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-600 dark:text-orange-400' : 'text-green-600 dark:text-green-400'}`}>{adjustedPrice}</span>
                                   </span>
                                 ) : (
                                   <span className="text-sketch-pencil">{course.individualPrice}</span>
@@ -552,7 +619,7 @@ export default function GlobalDiscounts() {
                     </button>
                     <div>
                       <span className="text-sm font-medium text-sketch-ink dark:text-white block">تطبيق على الدورات الجديدة تلقائياً</span>
-                      <span className="text-xs text-sketch-pencil dark:text-gray-400">الدورات التي تُضاف مستقبلاً سيشملها هذا الخصم</span>
+                      <span className="text-xs text-sketch-pencil dark:text-gray-400">الدورات التي تُضاف مستقبلاً سيشملها هذا التعديل</span>
                     </div>
                   </label>
                 </div>
@@ -560,7 +627,7 @@ export default function GlobalDiscounts() {
                 <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">
                     <Calendar className="w-4 h-4 inline ml-1" />
-                    فترة الخصم (اختياري)
+                    فترة التعديل (اختياري)
                   </label>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -584,19 +651,17 @@ export default function GlobalDiscounts() {
                       />
                     </div>
                   </div>
-                  <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">اتركها فارغة لخصم بدون تاريخ محدد</p>
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">اتركها فارغة لتعديل بدون تاريخ محدد</p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
-                    <button
-                      onClick={() => setEditingDiscount({ ...editingDiscount, isActive: !editingDiscount.isActive })}
-                      className={`w-full px-3 py-2 sketch-border text-sm font-medium ${editingDiscount.isActive ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
-                    >
-                      {editingDiscount.isActive ? 'مفعّل' : 'معطّل'}
-                    </button>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
+                  <button
+                    onClick={() => setEditingDiscount({ ...editingDiscount, isActive: !editingDiscount.isActive })}
+                    className={`w-full px-3 py-2 sketch-border text-sm font-medium ${editingDiscount.isActive ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
+                  >
+                    {editingDiscount.isActive ? 'مفعّل' : 'معطّل'}
+                  </button>
                 </div>
               </div>
 
@@ -608,7 +673,7 @@ export default function GlobalDiscounts() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handleSave}
-                  disabled={saving || !editingDiscount.nameAr}
+                  disabled={saving || !editingDiscount.nameAr || !(editingDiscount.adjustmentPercent)}
                   className="sketch-button-primary px-6 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />

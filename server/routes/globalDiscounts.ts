@@ -1,8 +1,15 @@
 import type { Express } from "express";
 import { db } from "../db";
 import { globalDiscounts, courses } from "@shared/schema";
-import { eq, desc, and, inArray } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
+
+function applyAdjustment(price: number, percent: number, type: string): number {
+  if (type === 'markup') {
+    return Math.round(price * (100 + percent) / 100);
+  }
+  return Math.round(price * (100 - percent) / 100);
+}
 
 export function registerGlobalDiscountRoutes(app: Express): void {
   app.get("/api/global-discounts/active", async (_req, res) => {
@@ -43,43 +50,56 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       });
 
       const coursesWithDiscounts = allCourses.map(course => {
-        let bestDiscount = 0;
-        let discountName = '';
+        let bestPercent = 0;
+        let bestType = 'discount';
+        let bestName = '';
 
-        for (const discount of activeDiscounts) {
-          const courseCreatedAfterDiscount = course.createdAt && discount.createdAt
-            && new Date(course.createdAt) > new Date(discount.createdAt);
-          const applies = discount.applyToAll ||
-            (discount.appliedCourseIds && discount.appliedCourseIds.includes(course.id)) ||
-            (discount.applyToNewCourses && courseCreatedAfterDiscount);
+        for (const adj of activeDiscounts) {
+          const courseCreatedAfterDiscount = course.createdAt && adj.createdAt
+            && new Date(course.createdAt) > new Date(adj.createdAt);
+          const applies = adj.applyToAll ||
+            (adj.appliedCourseIds && adj.appliedCourseIds.includes(course.id)) ||
+            (adj.applyToNewCourses && courseCreatedAfterDiscount);
 
-          if (applies && discount.discountPercent > bestDiscount) {
-            bestDiscount = discount.discountPercent;
-            discountName = discount.nameAr;
+          if (!applies) continue;
+
+          const percent = adj.adjustmentPercent || adj.discountPercent || 0;
+          const type = adj.adjustmentType || 'discount';
+
+          if (percent > bestPercent) {
+            bestPercent = percent;
+            bestType = type;
+            bestName = adj.nameAr;
           }
         }
 
-        const discountedIndividualPrice = bestDiscount > 0
-          ? Math.round(((course.individualPrice || 0) * (100 - bestDiscount)) / 100)
-          : course.individualPrice;
-        const discountedDuoPrice = bestDiscount > 0
-          ? Math.round(((course.duoPrice || 0) * (100 - bestDiscount)) / 100)
-          : course.duoPrice;
-        const discountedGroupPrice = bestDiscount > 0
-          ? Math.round(((course.groupPrice || 0) * (100 - bestDiscount)) / 100)
-          : course.groupPrice;
+        if (bestPercent === 0) {
+          return {
+            ...course,
+            originalIndividualPrice: course.individualPrice,
+            originalDuoPrice: course.duoPrice,
+            originalGroupPrice: course.groupPrice,
+            discountPercent: 0,
+            adjustmentType: 'discount',
+            adjustmentPercent: 0,
+            discountName: '',
+            hasDiscount: false,
+          };
+        }
 
         return {
           ...course,
           originalIndividualPrice: course.individualPrice,
           originalDuoPrice: course.duoPrice,
           originalGroupPrice: course.groupPrice,
-          individualPrice: discountedIndividualPrice,
-          duoPrice: discountedDuoPrice,
-          groupPrice: discountedGroupPrice,
-          discountPercent: bestDiscount,
-          discountName,
-          hasDiscount: bestDiscount > 0,
+          individualPrice: applyAdjustment(course.individualPrice || 0, bestPercent, bestType),
+          duoPrice: applyAdjustment(course.duoPrice || 0, bestPercent, bestType),
+          groupPrice: applyAdjustment(course.groupPrice || 0, bestPercent, bestType),
+          discountPercent: bestType === 'discount' ? bestPercent : 0,
+          adjustmentType: bestType,
+          adjustmentPercent: bestPercent,
+          discountName: bestName,
+          hasDiscount: true,
         };
       });
 
@@ -103,19 +123,26 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.post("/api/admin/global-discounts", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const type = adjustmentType || 'discount';
+      const percent = adjustmentPercent ?? discountPercent ?? 0;
 
-      if (!nameAr || discountPercent === undefined) {
-        return res.status(400).json({ message: "الاسم ونسبة الخصم مطلوبان" });
+      if (!nameAr || percent === undefined) {
+        return res.status(400).json({ message: "الاسم والنسبة مطلوبان" });
       }
-      if (discountPercent < 0 || discountPercent > 100) {
+      if (type === 'discount' && (percent < 0 || percent > 100)) {
         return res.status(400).json({ message: "نسبة الخصم يجب أن تكون بين 0 و 100" });
+      }
+      if (type === 'markup' && percent < 0) {
+        return res.status(400).json({ message: "نسبة الزيادة يجب أن تكون أكبر من 0" });
       }
 
       const [newDiscount] = await db.insert(globalDiscounts).values({
         nameAr,
         nameEn: nameEn || '',
-        discountPercent,
+        adjustmentType: type,
+        adjustmentPercent: percent,
+        discountPercent: type === 'discount' ? percent : 0,
         appliedCourseIds: applyToAll ? [] : (appliedCourseIds || []),
         applyToAll: applyToAll || false,
         applyToNewCourses: applyToNewCourses || false,
@@ -133,9 +160,11 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.put("/api/admin/global-discounts/:id", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const type = adjustmentType || 'discount';
+      const percent = adjustmentPercent ?? discountPercent ?? 0;
 
-      if (discountPercent !== undefined && (discountPercent < 0 || discountPercent > 100)) {
+      if (type === 'discount' && percent !== undefined && (percent < 0 || percent > 100)) {
         return res.status(400).json({ message: "نسبة الخصم يجب أن تكون بين 0 و 100" });
       }
 
@@ -143,7 +172,9 @@ export function registerGlobalDiscountRoutes(app: Express): void {
         .set({
           nameAr,
           nameEn,
-          discountPercent,
+          adjustmentType: type,
+          adjustmentPercent: percent,
+          discountPercent: type === 'discount' ? percent : 0,
           appliedCourseIds: applyToAll ? [] : (appliedCourseIds || []),
           applyToAll,
           applyToNewCourses,

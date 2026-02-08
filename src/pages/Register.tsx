@@ -230,6 +230,8 @@ const Register: React.FC = () => {
         allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
         hasDiscount: c.hasDiscount || false,
         discountPercent: c.discountPercent || 0,
+        adjustmentType: c.adjustmentType || 'discount',
+        adjustmentPercent: c.adjustmentPercent || c.discountPercent || 0,
         discountName: c.discountName || '',
         originalDuoPrice: c.originalDuoPrice || c.duoPrice,
         originalGroupPrice: c.originalGroupPrice || c.groupPrice,
@@ -1125,8 +1127,8 @@ const Register: React.FC = () => {
                                   {(course as any).hasDiscount ? (
                                     <>
                                       <span className="text-[10px] text-gray-400 line-through block">{(course as any).originalBasePrice} $</span>
-                                      <span className="text-sm font-bold text-green-600">{course.basePrice}</span>
-                                      <span className="text-[10px] text-green-500"> $</span>
+                                      <span className={`text-sm font-bold ${(course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600'}`}>{course.basePrice}</span>
+                                      <span className={`text-[10px] ${(course as any).adjustmentType === 'markup' ? 'text-orange-500' : 'text-green-500'}`}> $</span>
                                     </>
                                   ) : (
                                     <>
@@ -1136,8 +1138,8 @@ const Register: React.FC = () => {
                                   )}
                                 </div>
                                 {(course as any).hasDiscount && (
-                                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[8px] font-bold px-1.5 py-0.5 sketch-border-sm border-red-600 z-10">
-                                    -{(course as any).discountPercent}%
+                                  <span className={`absolute -top-2 -right-2 text-white text-[8px] font-bold px-1.5 py-0.5 sketch-border-sm z-10 ${(course as any).adjustmentType === 'markup' ? 'bg-orange-500 border-orange-600' : 'bg-red-500 border-red-600'}`}>
+                                    {(course as any).adjustmentType === 'markup' ? '+' : '-'}{(course as any).adjustmentPercent || (course as any).discountPercent}%
                                   </span>
                                 )}
                                 <span className="text-[9px] text-sketch-pencil mt-1">{course.sessions} حصة × {course.duration} دقيقة</span>
