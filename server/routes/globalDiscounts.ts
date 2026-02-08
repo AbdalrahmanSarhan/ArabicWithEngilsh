@@ -53,6 +53,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
         let bestPercent = 0;
         let bestType = 'discount';
         let bestName = '';
+        let bestShowOnWebsite = true;
 
         for (const adj of activeDiscounts) {
           const courseCreatedAfterDiscount = course.createdAt && adj.createdAt
@@ -70,6 +71,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
             bestPercent = percent;
             bestType = type;
             bestName = adj.nameAr;
+            bestShowOnWebsite = adj.showOnWebsite !== false;
           }
         }
 
@@ -84,6 +86,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
             adjustmentPercent: 0,
             discountName: '',
             hasDiscount: false,
+            showOnWebsite: false,
           };
         }
 
@@ -100,6 +103,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
           adjustmentPercent: bestPercent,
           discountName: bestName,
           hasDiscount: true,
+          showOnWebsite: bestShowOnWebsite,
         };
       });
 
@@ -123,7 +127,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.post("/api/admin/global-discounts", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, showOnWebsite, startDate, endDate } = req.body;
       const type = adjustmentType || 'discount';
       const percent = adjustmentPercent ?? discountPercent ?? 0;
 
@@ -147,6 +151,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
         applyToAll: applyToAll || false,
         applyToNewCourses: applyToNewCourses || false,
         isActive: isActive !== false,
+        showOnWebsite: showOnWebsite !== false,
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
       }).returning();
@@ -160,7 +165,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.put("/api/admin/global-discounts/:id", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, applyToAll, applyToNewCourses, isActive, showOnWebsite, startDate, endDate } = req.body;
       const type = adjustmentType || 'discount';
       const percent = adjustmentPercent ?? discountPercent ?? 0;
 
@@ -179,6 +184,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
           applyToAll,
           applyToNewCourses,
           isActive,
+          showOnWebsite: showOnWebsite !== false,
           startDate: startDate ? new Date(startDate) : null,
           endDate: endDate ? new Date(endDate) : null,
           updatedAt: new Date(),

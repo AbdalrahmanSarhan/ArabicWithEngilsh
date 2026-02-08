@@ -395,17 +395,17 @@ const ServicePage: React.FC = () => {
                               {course.sessionsPerPackage} جلسة • {course.sessionDurationMinutes} دقيقة/جلسة
                             </p>
                             <div className="flex items-center gap-1">
-                              {(course as any).hasDiscount && (course as any).originalIndividualPrice && (
+                              {(course as any).hasDiscount && (course as any).showOnWebsite && (course as any).originalIndividualPrice && (
                                 <span className="text-xs text-gray-400 line-through">
-                                  {(course as any).originalIndividualPrice}
+                                  {(course as any).originalIndividualPrice}$
                                 </span>
                               )}
-                              <span className={`font-bold ${(course as any).hasDiscount ? ((course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600') : 'text-primary-600 dark:text-primary-400'}`}>
+                              <span className={`font-bold ${(course as any).hasDiscount && (course as any).showOnWebsite ? ((course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-primary-600 dark:text-primary-400'}`}>
                                 {course.individualPrice}
                               </span>
-                              <span className="text-xs text-sketch-pencil">USD</span>
-                              {(course as any).hasDiscount && (
-                                <span className={`text-[8px] font-bold px-1 py-0.5 rounded ${(course as any).adjustmentType === 'markup' ? 'bg-orange-100 text-orange-600' : 'bg-red-100 text-red-600'}`}>
+                              <span className="text-xs text-sketch-pencil">$</span>
+                              {(course as any).hasDiscount && (course as any).showOnWebsite && (
+                                <span className={`text-[8px] font-bold px-1 py-0.5 rounded-md ${(course as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
                                   {(course as any).adjustmentType === 'markup' ? '+' : '-'}{(course as any).adjustmentPercent || (course as any).discountPercent}%
                                 </span>
                               )}

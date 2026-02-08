@@ -229,6 +229,7 @@ const Register: React.FC = () => {
         details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),
         allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
         hasDiscount: c.hasDiscount || false,
+        showOnWebsite: c.showOnWebsite !== false,
         discountPercent: c.discountPercent || 0,
         adjustmentType: c.adjustmentType || 'discount',
         adjustmentPercent: c.adjustmentPercent || c.discountPercent || 0,
@@ -1124,11 +1125,11 @@ const Register: React.FC = () => {
                                 <span className="font-bold text-sketch-ink">{course.label}</span>
                                 <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
                                 <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1 relative">
-                                  {(course as any).hasDiscount ? (
+                                  {(course as any).hasDiscount && (course as any).showOnWebsite ? (
                                     <>
-                                      <span className="text-[10px] text-gray-400 line-through block">{(course as any).originalBasePrice} $</span>
-                                      <span className={`text-sm font-bold ${(course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600'}`}>{course.basePrice}</span>
-                                      <span className={`text-[10px] ${(course as any).adjustmentType === 'markup' ? 'text-orange-500' : 'text-green-500'}`}> $</span>
+                                      <span className="text-[10px] text-gray-400 line-through block">{(course as any).originalBasePrice}$</span>
+                                      <span className={`text-sm font-bold ${(course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600'}`}>{course.basePrice}</span>
+                                      <span className={`text-[10px] ${(course as any).adjustmentType === 'markup' ? 'text-orange-500' : 'text-primary-500'}`}> $</span>
                                     </>
                                   ) : (
                                     <>
@@ -1137,8 +1138,8 @@ const Register: React.FC = () => {
                                     </>
                                   )}
                                 </div>
-                                {(course as any).hasDiscount && (
-                                  <span className={`absolute -top-2 -right-2 text-white text-[8px] font-bold px-1.5 py-0.5 sketch-border-sm z-10 ${(course as any).adjustmentType === 'markup' ? 'bg-orange-500 border-orange-600' : 'bg-red-500 border-red-600'}`}>
+                                {(course as any).hasDiscount && (course as any).showOnWebsite && (
+                                  <span className={`absolute -top-2 -right-2 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-md z-10 ${(course as any).adjustmentType === 'markup' ? 'bg-orange-500' : 'bg-red-500'}`}>
                                     {(course as any).adjustmentType === 'markup' ? '+' : '-'}{(course as any).adjustmentPercent || (course as any).discountPercent}%
                                   </span>
                                 )}

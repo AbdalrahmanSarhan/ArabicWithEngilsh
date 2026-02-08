@@ -18,6 +18,7 @@ interface DiscountItem {
   applyToAll: boolean;
   applyToNewCourses: boolean;
   isActive: boolean;
+  showOnWebsite: boolean;
   startDate?: string | null;
   endDate?: string | null;
   createdAt?: string;
@@ -42,6 +43,7 @@ const emptyDiscount: Partial<DiscountItem> = {
   applyToAll: true,
   applyToNewCourses: true,
   isActive: true,
+  showOnWebsite: true,
   startDate: null,
   endDate: null,
 };
@@ -88,6 +90,7 @@ export default function GlobalDiscounts() {
       ...discount,
       adjustmentType: discount.adjustmentType || 'discount',
       adjustmentPercent: discount.adjustmentPercent || discount.discountPercent || 0,
+      showOnWebsite: discount.showOnWebsite !== false,
       startDate: discount.startDate ? new Date(discount.startDate).toISOString().slice(0, 16) : null,
       endDate: discount.endDate ? new Date(discount.endDate).toISOString().slice(0, 16) : null,
     });
@@ -112,6 +115,7 @@ export default function GlobalDiscounts() {
         applyToAll: editingDiscount.applyToAll || false,
         applyToNewCourses: editingDiscount.applyToNewCourses || false,
         isActive: editingDiscount.isActive !== false,
+        showOnWebsite: editingDiscount.showOnWebsite !== false,
         startDate: editingDiscount.startDate || null,
         endDate: editingDiscount.endDate || null,
       };
@@ -339,6 +343,12 @@ export default function GlobalDiscounts() {
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status.color}`}>
                           {status.label}
                         </span>
+                        {discount.showOnWebsite === false && (
+                          <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 flex items-center gap-0.5">
+                            <EyeOff className="w-3 h-3" />
+                            مخفي
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-3 text-xs text-sketch-pencil dark:text-gray-400 mt-1 flex-wrap">
                         <span className="flex items-center gap-1">
@@ -654,14 +664,31 @@ export default function GlobalDiscounts() {
                   <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">اتركها فارغة لتعديل بدون تاريخ محدد</p>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
-                  <button
-                    onClick={() => setEditingDiscount({ ...editingDiscount, isActive: !editingDiscount.isActive })}
-                    className={`w-full px-3 py-2 sketch-border text-sm font-medium ${editingDiscount.isActive ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
-                  >
-                    {editingDiscount.isActive ? 'مفعّل' : 'معطّل'}
-                  </button>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, isActive: !editingDiscount.isActive })}
+                      className={`w-full px-3 py-2 sketch-border text-sm font-medium ${editingDiscount.isActive ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
+                    >
+                      {editingDiscount.isActive ? 'مفعّل' : 'معطّل'}
+                    </button>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">عرض على الموقع</label>
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, showOnWebsite: !editingDiscount.showOnWebsite })}
+                      className={`w-full px-3 py-2 sketch-border text-sm font-medium flex items-center justify-center gap-2 ${editingDiscount.showOnWebsite ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 border-primary-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
+                    >
+                      {editingDiscount.showOnWebsite ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      {editingDiscount.showOnWebsite ? 'يظهر للزوار' : 'مخفي عن الزوار'}
+                    </button>
+                    <p className="text-[10px] text-sketch-pencil dark:text-gray-400 mt-1">
+                      {editingDiscount.showOnWebsite
+                        ? 'سيظهر السعر القديم مشطوباً والبادج على الموقع'
+                        : 'سيتم تطبيق التعديل على السعر بدون إظهار البادج أو السعر القديم'}
+                    </p>
+                  </div>
                 </div>
               </div>
 

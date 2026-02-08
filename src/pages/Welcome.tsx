@@ -20,7 +20,6 @@ import {
   ChevronUp,
   Rocket,
   Building,
-  DollarSign,
   ArrowLeft,
   Briefcase,
   Trophy,
@@ -588,18 +587,20 @@ const Welcome: React.FC = () => {
                         <div className="flex-grow"></div>
 
                         <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto">
-                          <div className="flex items-center gap-1">
-                            {(service as any).hasDiscount && (service as any).originalIndividualPrice && (
-                              <span className="text-sm text-gray-400 line-through font-cairo">
-                                {(service as any).originalIndividualPrice}
+                          <div className="flex items-center gap-1.5">
+                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (
+                              <span className="text-xs text-gray-400 line-through font-cairo">
+                                {(service as any).originalIndividualPrice}$
                               </span>
                             )}
-                            <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-green-600') : 'text-sketch-ink dark:text-white'}`}>
-                              {service.individualPrice}
-                            </span>
-                            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />
-                            {(service as any).hasDiscount && (
-                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${(service as any).adjustmentType === 'markup' ? 'bg-orange-100 text-orange-600' : 'bg-red-100 text-red-600'}`}>
+                            <div className="flex items-baseline gap-0.5">
+                              <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-sketch-ink dark:text-white'}`}>
+                                {service.individualPrice}
+                              </span>
+                              <span className="text-xs text-sketch-pencil font-medium">$</span>
+                            </div>
+                            {(service as any).hasDiscount && (service as any).showOnWebsite && (
+                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
                                 {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
                               </span>
                             )}
