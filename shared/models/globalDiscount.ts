@@ -12,8 +12,10 @@ export const globalDiscounts = pgTable("global_discounts", {
   discountPercent: integer("discount_percent").notNull().default(0),
 
   appliedCourseIds: jsonb("applied_course_ids").$type<string[]>().default([]),
+  appliedServiceIds: jsonb("applied_service_ids").$type<string[]>().default([]),
   applyToAll: boolean("apply_to_all").default(false),
   applyToNewCourses: boolean("apply_to_new_courses").default(false),
+  applyToServices: boolean("apply_to_services").default(false),
 
   isActive: boolean("is_active").default(true),
   showOnWebsite: boolean("show_on_website").default(true),
