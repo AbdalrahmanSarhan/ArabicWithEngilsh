@@ -37,6 +37,7 @@ async function setupRoutes() {
 
   // API routes
   registerRegistrationRoutes(app);
+  registerGlobalDiscountRoutes(app);
   registerCourseRoutes(app);
   registerCouponRoutes(app);
   registerPaymentRoutes(app);
@@ -48,7 +49,6 @@ async function setupRoutes() {
   app.use('/api/emails', emailRoutes);
   registerServiceRoutes(app);
   registerPreviewRoutes(app);
-  registerGlobalDiscountRoutes(app);
 
   // Serve static files in production
   if (isProduction) {
