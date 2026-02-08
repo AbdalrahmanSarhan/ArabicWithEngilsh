@@ -4,7 +4,7 @@ import {
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
   Percent, Check, AlertTriangle, Calendar, BookOpen,
   CheckSquare, Square, ToggleLeft, ToggleRight,
-  TrendingDown, TrendingUp, HelpCircle
+  TrendingDown, TrendingUp
 } from 'lucide-react';
 
 interface DiscountItem {
@@ -15,8 +15,10 @@ interface DiscountItem {
   adjustmentPercent: number;
   discountPercent: number;
   appliedCourseIds: string[];
+  appliedServiceIds: string[];
   applyToAll: boolean;
   applyToNewCourses: boolean;
+  applyToServices: boolean;
   isActive: boolean;
   showOnWebsite: boolean;
   startDate?: string | null;
@@ -33,6 +35,15 @@ interface CourseOption {
   isActive: boolean;
 }
 
+interface ServiceOption {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
+  priceFrom?: number;
+  priceTo?: number;
+  isActive: boolean;
+}
+
 const emptyDiscount: Partial<DiscountItem> = {
   nameAr: '',
   nameEn: '',
@@ -40,8 +51,10 @@ const emptyDiscount: Partial<DiscountItem> = {
   adjustmentPercent: 10,
   discountPercent: 10,
   appliedCourseIds: [],
+  appliedServiceIds: [],
   applyToAll: true,
   applyToNewCourses: true,
+  applyToServices: false,
   isActive: true,
   showOnWebsite: true,
   startDate: null,
@@ -51,6 +64,7 @@ const emptyDiscount: Partial<DiscountItem> = {
 export default function GlobalDiscounts() {
   const [discounts, setDiscounts] = useState<DiscountItem[]>([]);
   const [courses, setCourses] = useState<CourseOption[]>([]);
+  const [servicesList, setServicesList] = useState<ServiceOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -62,14 +76,19 @@ export default function GlobalDiscounts() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [discountsRes, coursesRes] = await Promise.all([
+      const [discountsRes, coursesRes, servicesRes] = await Promise.all([
         fetch('/api/admin/global-discounts', { credentials: 'include' }),
         fetch('/api/courses', { credentials: 'include' }),
+        fetch('/api/services', { credentials: 'include' }),
       ]);
       if (discountsRes.ok) setDiscounts(await discountsRes.json());
       if (coursesRes.ok) {
         const allCourses = await coursesRes.json();
         setCourses(allCourses.filter((c: CourseOption) => c.isActive));
+      }
+      if (servicesRes.ok) {
+        const allServices = await servicesRes.json();
+        setServicesList(allServices.filter((s: ServiceOption) => s.isActive));
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -90,6 +109,8 @@ export default function GlobalDiscounts() {
       ...discount,
       adjustmentType: discount.adjustmentType || 'discount',
       adjustmentPercent: discount.adjustmentPercent || discount.discountPercent || 0,
+      appliedServiceIds: discount.appliedServiceIds || [],
+      applyToServices: discount.applyToServices || false,
       showOnWebsite: discount.showOnWebsite !== false,
       startDate: discount.startDate ? new Date(discount.startDate).toISOString().slice(0, 16) : null,
       endDate: discount.endDate ? new Date(discount.endDate).toISOString().slice(0, 16) : null,
@@ -112,8 +133,10 @@ export default function GlobalDiscounts() {
         adjustmentPercent: percent,
         discountPercent: type === 'discount' ? percent : 0,
         appliedCourseIds: editingDiscount.applyToAll ? [] : (editingDiscount.appliedCourseIds || []),
+        appliedServiceIds: editingDiscount.applyToServices ? (editingDiscount.applyToAll ? [] : (editingDiscount.appliedServiceIds || [])) : [],
         applyToAll: editingDiscount.applyToAll || false,
         applyToNewCourses: editingDiscount.applyToNewCourses || false,
+        applyToServices: editingDiscount.applyToServices || false,
         isActive: editingDiscount.isActive !== false,
         showOnWebsite: editingDiscount.showOnWebsite !== false,
         startDate: editingDiscount.startDate || null,
@@ -191,6 +214,23 @@ export default function GlobalDiscounts() {
     setEditingDiscount({ ...editingDiscount, appliedCourseIds: [] });
   };
 
+  const toggleService = (serviceId: string) => {
+    if (!editingDiscount) return;
+    const ids = editingDiscount.appliedServiceIds || [];
+    const updated = ids.includes(serviceId)
+      ? ids.filter(id => id !== serviceId)
+      : [...ids, serviceId];
+    setEditingDiscount({ ...editingDiscount, appliedServiceIds: updated });
+  };
+
+  const selectAllServices = () => {
+    setEditingDiscount({ ...editingDiscount, appliedServiceIds: servicesList.map(s => s.id) });
+  };
+
+  const deselectAllServices = () => {
+    setEditingDiscount({ ...editingDiscount, appliedServiceIds: [] });
+  };
+
   const filtered = discounts.filter(d =>
     d.nameAr.includes(searchQuery) ||
     (d.nameEn && d.nameEn.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -205,9 +245,22 @@ export default function GlobalDiscounts() {
   };
 
   const getAppliedLabel = (discount: DiscountItem): string => {
-    if (discount.applyToAll) return 'جميع الدورات';
-    const count = (discount.appliedCourseIds || []).length;
-    return `${count} دورة محددة`;
+    const parts: string[] = [];
+    if (discount.applyToAll) {
+      parts.push('جميع الدورات');
+    } else {
+      const courseCount = (discount.appliedCourseIds || []).length;
+      if (courseCount > 0) parts.push(`${courseCount} دورة`);
+    }
+    if (discount.applyToServices) {
+      if (discount.applyToAll) {
+        parts.push('جميع الخدمات');
+      } else {
+        const serviceCount = (discount.appliedServiceIds || []).length;
+        if (serviceCount > 0) parts.push(`${serviceCount} خدمة`);
+      }
+    }
+    return parts.length > 0 ? parts.join(' + ') : 'لم يُحدد';
   };
 
   const getTypeLabel = (discount: DiscountItem): { label: string; color: string; icon: typeof TrendingDown } => {
@@ -632,6 +685,84 @@ export default function GlobalDiscounts() {
                       <span className="text-xs text-sketch-pencil dark:text-gray-400">الدورات التي تُضاف مستقبلاً سيشملها هذا التعديل</span>
                     </div>
                   </label>
+                </div>
+
+                <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
+                  <label className="flex items-center gap-3 mb-3 p-3 sketch-border bg-white dark:bg-dark-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-600 transition-colors">
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, applyToServices: !editingDiscount.applyToServices })}
+                      className="flex-shrink-0"
+                    >
+                      {editingDiscount.applyToServices ? (
+                        <ToggleRight className="w-8 h-5 text-primary-500" />
+                      ) : (
+                        <ToggleLeft className="w-8 h-5 text-gray-400" />
+                      )}
+                    </button>
+                    <div>
+                      <span className="text-sm font-medium text-sketch-ink dark:text-white block">تطبيق على الخدمات أيضاً</span>
+                      <span className="text-xs text-sketch-pencil dark:text-gray-400">تطبيق نفس التعديل على الخدمات الديناميكية</span>
+                    </div>
+                  </label>
+
+                  {editingDiscount.applyToServices && !editingDiscount.applyToAll && (
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الخدمات المشمولة</label>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-sketch-pencil dark:text-gray-400">
+                          {(editingDiscount.appliedServiceIds || []).length} من {servicesList.length} خدمة محددة
+                        </span>
+                        <div className="flex gap-2">
+                          <button onClick={selectAllServices} className="text-xs text-primary-500 hover:underline">تحديد الكل</button>
+                          <button onClick={deselectAllServices} className="text-xs text-red-500 hover:underline">إلغاء الكل</button>
+                        </div>
+                      </div>
+                      <div className="max-h-48 overflow-y-auto sketch-border p-2 space-y-1 bg-gray-50 dark:bg-dark-700">
+                        {servicesList.map(svc => {
+                          const isSelected = (editingDiscount.appliedServiceIds || []).includes(svc.id);
+                          const adjustedPrice = (editingDiscount.adjustmentPercent || 0) > 0 && svc.priceFrom
+                            ? calcPrice(svc.priceFrom, editingDiscount.adjustmentPercent || 0, editingDiscount.adjustmentType || 'discount')
+                            : svc.priceFrom;
+                          return (
+                            <button
+                              key={svc.id}
+                              onClick={() => toggleService(svc.id)}
+                              className={`w-full flex items-center gap-2 p-2 text-right transition-colors rounded ${isSelected ? 'bg-primary-50 dark:bg-primary-900/20' : 'hover:bg-gray-100 dark:hover:bg-dark-600'}`}
+                            >
+                              {isSelected ? (
+                                <CheckSquare className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                              ) : (
+                                <Square className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm text-sketch-ink dark:text-white block truncate">{svc.nameAr}</span>
+                              </div>
+                              {svc.priceFrom && (
+                                <div className="text-xs flex-shrink-0">
+                                  {isSelected && (editingDiscount.adjustmentPercent || 0) > 0 ? (
+                                    <span className="flex items-center gap-1">
+                                      <span className="line-through text-gray-400">{svc.priceFrom}$</span>
+                                      <span className={`font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-600 dark:text-orange-400' : 'text-green-600 dark:text-green-400'}`}>{adjustedPrice}$</span>
+                                    </span>
+                                  ) : (
+                                    <span className="text-sketch-pencil">{svc.priceFrom}$</span>
+                                  )}
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
+                        {servicesList.length === 0 && (
+                          <div className="text-center py-4 text-sketch-pencil text-sm">لا توجد خدمات</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {editingDiscount.applyToServices && editingDiscount.applyToAll && (
+                    <p className="text-xs text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 p-2 sketch-border-sm">
+                      سيتم تطبيق التعديل على جميع الخدمات تلقائياً (لأنك اخترت "جميع الدورات")
+                    </p>
+                  )}
                 </div>
 
                 <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">

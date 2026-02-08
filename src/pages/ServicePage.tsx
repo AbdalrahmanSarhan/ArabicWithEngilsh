@@ -78,7 +78,7 @@ const ServicePage: React.FC = () => {
       }
 
       try {
-        const res = await fetch(`/api/services/slug/${slug}`);
+        const res = await fetch(`/api/services/slug/${slug}/with-discounts`);
         if (res.ok) {
           const data = await res.json();
           setService(data);
@@ -431,16 +431,30 @@ const ServicePage: React.FC = () => {
                   <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo flex items-center gap-2">
                     <DollarSign className="w-5 h-5 text-success-500" />
                     الأسعار
+                    {(service as any).hasDiscount && (service as any).showOnWebsite && (
+                      <span className={`text-xs font-bold px-2 py-1 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
+                        {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent}%
+                      </span>
+                    )}
                   </h2>
-                  <div className="flex items-center gap-2">
-                    <span className="text-3xl sm:text-4xl font-bold text-sketch-ink dark:text-white font-cairo">
+                  <div className="flex items-center gap-3">
+                    {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (
+                      <span className="text-xl text-gray-400 line-through font-cairo">
+                        {(service as any).originalPriceFrom}
+                        {(service as any).originalPriceTo && (service as any).originalPriceTo !== (service as any).originalPriceFrom && (
+                          <span> - {(service as any).originalPriceTo}</span>
+                        )}
+                        $
+                      </span>
+                    )}
+                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-sketch-ink dark:text-white'}`}>
                       {service.priceFrom}
                       {service.priceTo && service.priceTo !== service.priceFrom && (
                         <span> - {service.priceTo}</span>
                       )}
                     </span>
                     <span className="text-lg text-sketch-pencil dark:text-gray-400">
-                      {service.currency || 'USD'}
+                      $
                     </span>
                   </div>
                 </div>

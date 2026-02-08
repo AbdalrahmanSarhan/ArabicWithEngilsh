@@ -115,7 +115,7 @@ const Services: React.FC = () => {
       try {
         const [coursesRes, servicesRes] = await Promise.all([
           fetch('/api/courses/with-discounts'),
-          fetch('/api/services')
+          fetch('/api/services/with-discounts')
         ]);
         
         if (coursesRes.ok) {
@@ -396,11 +396,23 @@ const Services: React.FC = () => {
                             
                             <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
                               {service.showPricing && service.priceFrom ? (
-                                <div className="flex items-center gap-0.5">
-                                  <span className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white font-cairo">
-                                    {service.priceFrom}
-                                  </span>
-                                  <span className="text-xs text-sketch-pencil">{service.currency || 'USD'}</span>
+                                <div className="flex items-center gap-1.5">
+                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (
+                                    <span className="text-xs text-gray-400 line-through font-cairo">
+                                      {(service as any).originalPriceFrom}$
+                                    </span>
+                                  )}
+                                  <div className="flex items-baseline gap-0.5">
+                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-sketch-ink dark:text-white'}`}>
+                                      {service.priceFrom}
+                                    </span>
+                                    <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                  </div>
+                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (
+                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
+                                      {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent}%
+                                    </span>
+                                  )}
                                 </div>
                               ) : (
                                 <span className="text-sm text-primary-500 dark:text-primary-400">اعرف المزيد</span>
