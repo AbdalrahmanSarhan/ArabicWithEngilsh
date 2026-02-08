@@ -25,22 +25,23 @@ export async function seedDefaultAdmin() {
     } else {
       console.log(`Found ${existingAdmins.length} admin user(s)`);
       
-      // Update existing admin users to add 'services' permission if missing
       for (const admin of existingAdmins) {
         const currentPermissions = admin.permissions as any || {};
+        const newPerms: Record<string, boolean> = {};
         
-        // Check if services permission is missing
-        if (currentPermissions.services === undefined) {
-          const updatedPermissions = {
-            ...currentPermissions,
-            services: admin.role === 'super_admin' || admin.role === 'admin',
-          } as any;
-          
+        const autoAddPerms = ['services', 'previews', 'discounts'];
+        for (const perm of autoAddPerms) {
+          if (currentPermissions[perm] === undefined) {
+            newPerms[perm] = admin.role === 'super_admin' || admin.role === 'admin';
+          }
+        }
+        
+        if (Object.keys(newPerms).length > 0) {
+          const updatedPermissions = { ...currentPermissions, ...newPerms } as any;
           await db.update(adminUsers)
             .set({ permissions: updatedPermissions })
             .where(eq(adminUsers.id, admin.id));
-          
-          console.log(`Updated permissions for admin: ${admin.email} (added services)`);
+          console.log(`Updated permissions for admin: ${admin.email} (added ${Object.keys(newPerms).join(', ')})`);
         }
       }
     }
