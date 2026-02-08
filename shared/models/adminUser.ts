@@ -17,6 +17,7 @@ export interface AdminPermissions {
   emails: boolean;
   services: boolean;
   previews: boolean;
+  discounts: boolean;
 }
 
 export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
@@ -34,6 +35,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     emails: true,
     services: true,
     previews: true,
+    discounts: true,
   },
   admin: {
     dashboard: true,
@@ -49,6 +51,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     emails: true,
     services: true,
     previews: true,
+    discounts: true,
   },
   moderator: {
     dashboard: true,
@@ -64,6 +67,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     emails: false,
     services: false,
     previews: false,
+    discounts: false,
   },
   viewer: {
     dashboard: true,
@@ -79,6 +83,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     emails: false,
     services: false,
     previews: false,
+    discounts: false,
   },
 };
 

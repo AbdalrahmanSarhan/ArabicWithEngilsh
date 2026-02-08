@@ -13,6 +13,7 @@ import { registerAdminAuthRoutes } from "./routes/adminAuth";
 import emailRoutes from "./routes/emails";
 import { registerServiceRoutes } from "./routes/services";
 import { registerPreviewRoutes } from "./routes/previews";
+import { registerGlobalDiscountRoutes } from "./routes/globalDiscounts";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -47,6 +48,7 @@ async function setupRoutes() {
   app.use('/api/emails', emailRoutes);
   registerServiceRoutes(app);
   registerPreviewRoutes(app);
+  registerGlobalDiscountRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

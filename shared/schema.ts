@@ -27,3 +27,6 @@ export * from "./models/service";
 
 // Interactive Preview models
 export * from "./models/interactivePreview";
+
+// Global Discount models
+export * from "./models/globalDiscount";

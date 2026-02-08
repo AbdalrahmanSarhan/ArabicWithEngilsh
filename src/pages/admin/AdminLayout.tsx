@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -91,6 +91,7 @@ const AdminLayout: React.FC = () => {
     { id: 'emails', path: '/admin/emails', label: 'البريد الإلكتروني', icon: Mail, permission: 'emails' as keyof AdminPermissions },
     { id: 'services', path: '/admin/services', label: 'الخدمات', icon: Layers, permission: 'services' as keyof AdminPermissions },
     { id: 'previews', path: '/admin/previews', label: 'المقتطفات التفاعلية', icon: Sparkles, permission: 'previews' as keyof AdminPermissions },
+    { id: 'discounts', path: '/admin/discounts', label: 'الخصومات العامة', icon: Percent, permission: 'discounts' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

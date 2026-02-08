@@ -50,6 +50,7 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   adminUsers: 'المستخدمين الإداريين',
   emails: 'البريد الإلكتروني',
   previews: 'المقتطفات التفاعلية',
+  discounts: 'الخصومات العامة',
 };
 
 const permissionGroups = [
@@ -63,7 +64,7 @@ const permissionGroups = [
     title: 'إدارة المحتوى',
     icon: BookOpen,
     color: 'text-success-500',
-    permissions: ['courses', 'services', 'coupons', 'previews'] as (keyof AdminPermissions)[],
+    permissions: ['courses', 'services', 'coupons', 'previews', 'discounts'] as (keyof AdminPermissions)[],
   },
   {
     title: 'إدارة المستخدمين',

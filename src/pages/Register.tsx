@@ -119,7 +119,7 @@ const Register: React.FC = () => {
     const fetchData = async () => {
       try {
         const [coursesRes, paymentRes, couponRes] = await Promise.all([
-          fetch('/api/courses'),
+          fetch('/api/courses/with-discounts'),
           fetch('/api/payment-settings'),
           fetch('/api/coupons/auto-apply')
         ]);
@@ -215,7 +215,7 @@ const Register: React.FC = () => {
 
   const courseTypes = useMemo(() => {
     if (dbCourses.length > 0) {
-      return dbCourses.map((c, index) => ({
+      return dbCourses.map((c: any, index: number) => ({
         id: c.id,
         courseType: c.courseType,
         label: c.nameAr,
@@ -223,10 +223,18 @@ const Register: React.FC = () => {
         popular: index === 0,
         desc: c.descriptionAr,
         basePrice: c.individualPrice,
+        originalBasePrice: c.originalIndividualPrice || c.individualPrice,
         sessions: c.sessionsPerPackage,
         duration: c.sessionDurationMinutes,
         details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),
         allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
+        hasDiscount: c.hasDiscount || false,
+        discountPercent: c.discountPercent || 0,
+        discountName: c.discountName || '',
+        originalDuoPrice: c.originalDuoPrice || c.duoPrice,
+        originalGroupPrice: c.originalGroupPrice || c.groupPrice,
+        duoPrice: c.duoPrice,
+        groupPrice: c.groupPrice,
       }));
     }
     return [
@@ -257,11 +265,21 @@ const Register: React.FC = () => {
     { id: 'wait', label: 'سجل اهتمامك', desc: autoCoupon ? `احصل على خصم ${autoCoupon.discount}% عند الإطلاق` : 'احصل على خصم حصري عند الإطلاق', icon: Clock, urgency: false }
   ], [autoCoupon]);
 
-  const plans = [
-    { id: 'individual', name: 'فردي', basePrice: 409, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
-    { id: 'duo', name: 'ثنائي', basePrice: 338, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق', savings: 71 },
-    { id: 'group', name: 'جماعي', basePrice: 271, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي', savings: 138 }
-  ];
+  const plans = useMemo(() => {
+    const sc = selectedCourse as any;
+    if (sc && sc.duoPrice !== undefined && sc.groupPrice !== undefined) {
+      return [
+        { id: 'individual', name: 'فردي', basePrice: sc.basePrice, sessions: sc.sessions, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+        { id: 'duo', name: 'ثنائي', basePrice: sc.duoPrice || Math.round(sc.basePrice * 0.83), sessions: sc.sessions, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق' },
+        { id: 'group', name: 'جماعي', basePrice: sc.groupPrice || Math.round(sc.basePrice * 0.67), sessions: sc.sessions, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي' }
+      ];
+    }
+    return [
+      { id: 'individual', name: 'فردي', basePrice: 409, sessions: 12, friendsRequired: 0, icon: User, benefit: 'اهتمام شخصي كامل' },
+      { id: 'duo', name: 'ثنائي', basePrice: 338, sessions: 12, friendsRequired: 1, popular: true, icon: Users, benefit: 'وفر 17% + تعلم مع صديق' },
+      { id: 'group', name: 'جماعي', basePrice: 271, sessions: 12, friendsRequired: 4, icon: Users, benefit: 'وفر 33% + جو تفاعلي' }
+    ];
+  }, [selectedCourse]);
 
   const durations = [
     { id: '1', label: 'شهر', months: 1, discount: 0, tag: 'للتجربة' },
@@ -1103,10 +1121,25 @@ const Register: React.FC = () => {
                                 </div>
                                 <span className="font-bold text-sketch-ink">{course.label}</span>
                                 <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
-                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1">
-                                  <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
-                                  <span className="text-[10px] text-primary-500"> $</span>
+                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1 relative">
+                                  {(course as any).hasDiscount ? (
+                                    <>
+                                      <span className="text-[10px] text-gray-400 line-through block">{(course as any).originalBasePrice} $</span>
+                                      <span className="text-sm font-bold text-green-600">{course.basePrice}</span>
+                                      <span className="text-[10px] text-green-500"> $</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
+                                      <span className="text-[10px] text-primary-500"> $</span>
+                                    </>
+                                  )}
                                 </div>
+                                {(course as any).hasDiscount && (
+                                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[8px] font-bold px-1.5 py-0.5 sketch-border-sm border-red-600 z-10">
+                                    -{(course as any).discountPercent}%
+                                  </span>
+                                )}
                                 <span className="text-[9px] text-sketch-pencil mt-1">{course.sessions} حصة × {course.duration} دقيقة</span>
                               </button>
 

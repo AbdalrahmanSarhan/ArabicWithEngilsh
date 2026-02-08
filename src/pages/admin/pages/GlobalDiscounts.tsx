@@ -1,0 +1,624 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
+  Percent, Check, AlertTriangle, Calendar, BookOpen,
+  CheckSquare, Square, ToggleLeft, ToggleRight
+} from 'lucide-react';
+
+interface DiscountItem {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
+  discountPercent: number;
+  appliedCourseIds: string[];
+  applyToAll: boolean;
+  applyToNewCourses: boolean;
+  isActive: boolean;
+  startDate?: string | null;
+  endDate?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface CourseOption {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  individualPrice: number;
+  isActive: boolean;
+}
+
+const emptyDiscount: Partial<DiscountItem> = {
+  nameAr: '',
+  nameEn: '',
+  discountPercent: 10,
+  appliedCourseIds: [],
+  applyToAll: true,
+  applyToNewCourses: true,
+  isActive: true,
+  startDate: null,
+  endDate: null,
+};
+
+export default function GlobalDiscounts() {
+  const [discounts, setDiscounts] = useState<DiscountItem[]>([]);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [editingDiscount, setEditingDiscount] = useState<Partial<DiscountItem> | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState('');
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [discountsRes, coursesRes] = await Promise.all([
+        fetch('/api/admin/global-discounts', { credentials: 'include' }),
+        fetch('/api/courses', { credentials: 'include' }),
+      ]);
+      if (discountsRes.ok) setDiscounts(await discountsRes.json());
+      if (coursesRes.ok) {
+        const allCourses = await coursesRes.json();
+        setCourses(allCourses.filter((c: CourseOption) => c.isActive));
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, []);
+
+  const handleCreate = () => {
+    setEditingDiscount({ ...emptyDiscount });
+    setShowModal(true);
+  };
+
+  const handleEdit = (discount: DiscountItem) => {
+    setEditingDiscount({
+      ...discount,
+      startDate: discount.startDate ? new Date(discount.startDate).toISOString().slice(0, 16) : null,
+      endDate: discount.endDate ? new Date(discount.endDate).toISOString().slice(0, 16) : null,
+    });
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
+    if (!editingDiscount?.nameAr || editingDiscount.discountPercent === undefined) return;
+
+    setSaving(true);
+    try {
+      const payload = {
+        nameAr: editingDiscount.nameAr,
+        nameEn: editingDiscount.nameEn || '',
+        discountPercent: editingDiscount.discountPercent,
+        appliedCourseIds: editingDiscount.applyToAll ? [] : (editingDiscount.appliedCourseIds || []),
+        applyToAll: editingDiscount.applyToAll || false,
+        applyToNewCourses: editingDiscount.applyToNewCourses || false,
+        isActive: editingDiscount.isActive !== false,
+        startDate: editingDiscount.startDate || null,
+        endDate: editingDiscount.endDate || null,
+      };
+
+      const isEditing = !!editingDiscount.id;
+      const url = isEditing ? `/api/admin/global-discounts/${editingDiscount.id}` : '/api/admin/global-discounts';
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        setShowModal(false);
+        setEditingDiscount(null);
+        setSuccessMsg(isEditing ? 'تم التحديث بنجاح' : 'تمت الإضافة بنجاح');
+        setTimeout(() => setSuccessMsg(''), 3000);
+        await fetchData();
+      }
+    } catch (error) {
+      console.error('Error saving discount:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggle = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/global-discounts/${id}/toggle`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+      if (res.ok) await fetchData();
+    } catch (error) {
+      console.error('Error toggling discount:', error);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/global-discounts/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setDeleteConfirm(null);
+        setSuccessMsg('تم الحذف بنجاح');
+        setTimeout(() => setSuccessMsg(''), 3000);
+        await fetchData();
+      }
+    } catch (error) {
+      console.error('Error deleting discount:', error);
+    }
+  };
+
+  const toggleCourse = (courseId: string) => {
+    if (!editingDiscount) return;
+    const ids = editingDiscount.appliedCourseIds || [];
+    const updated = ids.includes(courseId)
+      ? ids.filter(id => id !== courseId)
+      : [...ids, courseId];
+    setEditingDiscount({ ...editingDiscount, appliedCourseIds: updated });
+  };
+
+  const selectAllCourses = () => {
+    setEditingDiscount({ ...editingDiscount, appliedCourseIds: courses.map(c => c.id) });
+  };
+
+  const deselectAllCourses = () => {
+    setEditingDiscount({ ...editingDiscount, appliedCourseIds: [] });
+  };
+
+  const filtered = discounts.filter(d =>
+    d.nameAr.includes(searchQuery) ||
+    (d.nameEn && d.nameEn.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  const getDiscountStatus = (discount: DiscountItem): { label: string; color: string } => {
+    if (!discount.isActive) return { label: 'معطّل', color: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500' };
+    const now = new Date();
+    if (discount.startDate && new Date(discount.startDate) > now) return { label: 'لم يبدأ', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' };
+    if (discount.endDate && new Date(discount.endDate) < now) return { label: 'منتهي', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' };
+    return { label: 'نشط', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' };
+  };
+
+  const getAppliedLabel = (discount: DiscountItem): string => {
+    if (discount.applyToAll) return 'جميع الدورات';
+    const count = (discount.appliedCourseIds || []).length;
+    return `${count} دورة محددة`;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <AnimatePresence>
+        {successMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-700 p-3 flex items-center gap-2"
+          >
+            <Check className="w-5 h-5 text-green-500" />
+            <span className="text-green-700 dark:text-green-300 font-medium">{successMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+            <Percent className="w-7 h-7 text-primary-500" />
+            الخصومات العامة
+          </h2>
+          <p className="text-sketch-pencil dark:text-gray-400 text-sm mt-1">
+            إدارة نسب الخصم العامة على الدورات (مختلف عن الكوبونات)
+          </p>
+        </div>
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={handleCreate}
+          className="sketch-button-primary flex items-center gap-2 px-4 py-2"
+        >
+          <Plus className="w-4 h-4" />
+          إضافة خصم جديد
+        </motion.button>
+      </div>
+
+      <div className="sketch-card p-4 bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800">
+        <p className="text-sm text-blue-700 dark:text-blue-300 font-medium mb-1">كيف يعمل الخصم العام؟</p>
+        <ul className="text-xs text-blue-600 dark:text-blue-400 space-y-1 list-disc list-inside">
+          <li>الخصم العام يُطبق تلقائياً على الأسعار المعروضة للزوار</li>
+          <li>يبقى السعر الأصلي محفوظاً في النظام ويظهر مشطوباً</li>
+          <li>يمكنك تحديد الدورات المشمولة أو تطبيقه على الكل</li>
+          <li>عند وجود أكثر من خصم، يُطبق الخصم الأعلى</li>
+        </ul>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-sketch-pencil" />
+          <input
+            type="text"
+            placeholder="بحث..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pr-10 pl-4 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
+          />
+        </div>
+        <div className="text-sm text-sketch-pencil dark:text-gray-400">
+          {filtered.length} خصم
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="text-center py-16 sketch-card">
+          <Percent className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+          <p className="text-lg font-bold text-sketch-ink dark:text-white mb-2">لا توجد خصومات عامة</p>
+          <p className="text-sketch-pencil dark:text-gray-400 mb-4">أضف خصم عام لتطبيقه على أسعار الدورات</p>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCreate}
+            className="sketch-button-primary px-4 py-2"
+          >
+            <Plus className="w-4 h-4 inline ml-1" />
+            إضافة خصم
+          </motion.button>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {filtered.map((discount, index) => {
+            const status = getDiscountStatus(discount);
+            return (
+              <motion.div
+                key={discount.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className={`sketch-card p-4 ${!discount.isActive ? 'opacity-60' : ''}`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 flex items-center justify-center flex-shrink-0">
+                      <span className="text-lg font-bold text-primary-600 dark:text-primary-400">{discount.discountPercent}%</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-sketch-ink dark:text-white">{discount.nameAr}</h3>
+                        {discount.nameEn && <span className="text-xs text-sketch-pencil dark:text-gray-400" dir="ltr">({discount.nameEn})</span>}
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status.color}`}>
+                          {status.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-sketch-pencil dark:text-gray-400 mt-1 flex-wrap">
+                        <span className="flex items-center gap-1">
+                          <BookOpen className="w-3 h-3" />
+                          {getAppliedLabel(discount)}
+                        </span>
+                        {discount.applyToNewCourses && (
+                          <span className="sketch-border-sm px-2 py-0.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400">
+                            يشمل الدورات الجديدة
+                          </span>
+                        )}
+                        {discount.startDate && (
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            من: {new Date(discount.startDate).toLocaleDateString('ar-EG')}
+                          </span>
+                        )}
+                        {discount.endDate && (
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            إلى: {new Date(discount.endDate).toLocaleDateString('ar-EG')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+                      onClick={() => handleToggle(discount.id)}
+                      className={`p-1.5 rounded-lg transition-colors ${discount.isActive ? 'text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'}`}
+                      title={discount.isActive ? 'تعطيل' : 'تفعيل'}>
+                      {discount.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    </motion.button>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+                      onClick={() => handleEdit(discount)}
+                      className="p-1.5 rounded-lg text-primary-500 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                      title="تعديل">
+                      <Edit2 className="w-4 h-4" />
+                    </motion.button>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+                      onClick={() => setDeleteConfirm(discount.id)}
+                      className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      title="حذف">
+                      <Trash2 className="w-4 h-4" />
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {deleteConfirm && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            onClick={() => setDeleteConfirm(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-dark-800 sketch-border p-6 max-w-sm w-full"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sketch-ink dark:text-white">تأكيد الحذف</h3>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400">هل أنت متأكد من حذف هذا الخصم؟</p>
+                </div>
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button onClick={() => setDeleteConfirm(null)} className="sketch-button-secondary px-4 py-2 text-sm">إلغاء</button>
+                <button onClick={() => handleDelete(deleteConfirm)} className="bg-red-500 text-white px-4 py-2 text-sm sketch-border hover:bg-red-600 transition-colors">حذف</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showModal && editingDiscount && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-start justify-center z-50 p-4 overflow-y-auto"
+            onClick={() => setShowModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-dark-800 sketch-border w-full max-w-2xl my-8"
+            >
+              <div className="flex items-center justify-between p-4 border-b-2 border-sketch-border dark:border-dark-600">
+                <h3 className="text-lg font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+                  <Percent className="w-5 h-5 text-primary-500" />
+                  {editingDiscount.id ? 'تعديل الخصم' : 'إضافة خصم جديد'}
+                </h3>
+                <button onClick={() => setShowModal(false)} className="p-1 hover:bg-gray-100 dark:hover:bg-dark-600 rounded-lg">
+                  <X className="w-5 h-5 text-sketch-pencil" />
+                </button>
+              </div>
+
+              <div className="p-4 max-h-[70vh] overflow-y-auto space-y-5">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الخصم بالعربي *</label>
+                    <input
+                      type="text"
+                      value={editingDiscount.nameAr || ''}
+                      onChange={(e) => setEditingDiscount({ ...editingDiscount, nameAr: e.target.value })}
+                      className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
+                      placeholder="مثال: خصم الموسم"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">اسم الخصم بالإنجليزي</label>
+                    <input
+                      type="text"
+                      value={editingDiscount.nameEn || ''}
+                      onChange={(e) => setEditingDiscount({ ...editingDiscount, nameEn: e.target.value })}
+                      className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
+                      placeholder="e.g. Season Sale"
+                      dir="ltr"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نسبة الخصم *</label>
+                  <div className="flex items-center gap-4">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={editingDiscount.discountPercent || 0}
+                      onChange={(e) => setEditingDiscount({ ...editingDiscount, discountPercent: parseInt(e.target.value) })}
+                      className="flex-1 accent-primary-500"
+                    />
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={editingDiscount.discountPercent || 0}
+                        onChange={(e) => setEditingDiscount({ ...editingDiscount, discountPercent: Math.min(100, Math.max(0, parseInt(e.target.value) || 0)) })}
+                        className="w-16 px-2 py-1.5 text-center text-sm sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white font-bold"
+                      />
+                      <span className="text-sm font-bold text-primary-500">%</span>
+                    </div>
+                  </div>
+                  {(editingDiscount.discountPercent || 0) > 0 && courses.length > 0 && (
+                    <div className="mt-2 p-2 bg-green-50 dark:bg-green-900/10 sketch-border-sm text-xs">
+                      <span className="text-green-700 dark:text-green-300">مثال: دورة بسعر {courses[0]?.individualPrice || 380} ← بعد الخصم: </span>
+                      <span className="font-bold text-green-700 dark:text-green-300">
+                        {Math.round(((courses[0]?.individualPrice || 380) * (100 - (editingDiscount.discountPercent || 0))) / 100)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">الدورات المشمولة بالخصم</label>
+
+                  <div className="flex items-center gap-4 mb-3">
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, applyToAll: true, appliedCourseIds: [] })}
+                      className={`flex-1 p-3 sketch-border text-sm font-medium text-center transition-all ${editingDiscount.applyToAll ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 text-primary-700 dark:text-primary-300' : 'bg-white dark:bg-dark-700 text-sketch-pencil'}`}
+                    >
+                      جميع الدورات
+                    </button>
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, applyToAll: false })}
+                      className={`flex-1 p-3 sketch-border text-sm font-medium text-center transition-all ${!editingDiscount.applyToAll ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 text-primary-700 dark:text-primary-300' : 'bg-white dark:bg-dark-700 text-sketch-pencil'}`}
+                    >
+                      دورات محددة
+                    </button>
+                  </div>
+
+                  {!editingDiscount.applyToAll && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-sketch-pencil dark:text-gray-400">
+                          {(editingDiscount.appliedCourseIds || []).length} من {courses.length} دورة محددة
+                        </span>
+                        <div className="flex gap-2">
+                          <button onClick={selectAllCourses} className="text-xs text-primary-500 hover:underline">تحديد الكل</button>
+                          <button onClick={deselectAllCourses} className="text-xs text-red-500 hover:underline">إلغاء الكل</button>
+                        </div>
+                      </div>
+                      <div className="max-h-48 overflow-y-auto sketch-border p-2 space-y-1 bg-gray-50 dark:bg-dark-700">
+                        {courses.map(course => {
+                          const isSelected = (editingDiscount.appliedCourseIds || []).includes(course.id);
+                          const discountedPrice = (editingDiscount.discountPercent || 0) > 0
+                            ? Math.round((course.individualPrice * (100 - (editingDiscount.discountPercent || 0))) / 100)
+                            : course.individualPrice;
+                          return (
+                            <button
+                              key={course.id}
+                              onClick={() => toggleCourse(course.id)}
+                              className={`w-full flex items-center gap-2 p-2 text-right transition-colors rounded ${isSelected ? 'bg-primary-50 dark:bg-primary-900/20' : 'hover:bg-gray-100 dark:hover:bg-dark-600'}`}
+                            >
+                              {isSelected ? (
+                                <CheckSquare className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                              ) : (
+                                <Square className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm text-sketch-ink dark:text-white block truncate">{course.nameAr}</span>
+                              </div>
+                              <div className="text-xs flex-shrink-0">
+                                {isSelected && (editingDiscount.discountPercent || 0) > 0 ? (
+                                  <span className="flex items-center gap-1">
+                                    <span className="line-through text-gray-400">{course.individualPrice}</span>
+                                    <span className="text-green-600 dark:text-green-400 font-bold">{discountedPrice}</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-sketch-pencil">{course.individualPrice}</span>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                        {courses.length === 0 && (
+                          <div className="text-center py-4 text-sketch-pencil text-sm">لا توجد دورات</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <label className="flex items-center gap-3 mt-3 p-3 sketch-border bg-white dark:bg-dark-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-600 transition-colors">
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, applyToNewCourses: !editingDiscount.applyToNewCourses })}
+                      className="flex-shrink-0"
+                    >
+                      {editingDiscount.applyToNewCourses ? (
+                        <ToggleRight className="w-8 h-5 text-primary-500" />
+                      ) : (
+                        <ToggleLeft className="w-8 h-5 text-gray-400" />
+                      )}
+                    </button>
+                    <div>
+                      <span className="text-sm font-medium text-sketch-ink dark:text-white block">تطبيق على الدورات الجديدة تلقائياً</span>
+                      <span className="text-xs text-sketch-pencil dark:text-gray-400">الدورات التي تُضاف مستقبلاً سيشملها هذا الخصم</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">
+                    <Calendar className="w-4 h-4 inline ml-1" />
+                    فترة الخصم (اختياري)
+                  </label>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">تاريخ البداية</label>
+                      <input
+                        type="datetime-local"
+                        value={editingDiscount.startDate || ''}
+                        onChange={(e) => setEditingDiscount({ ...editingDiscount, startDate: e.target.value || null })}
+                        className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">تاريخ الانتهاء</label>
+                      <input
+                        type="datetime-local"
+                        value={editingDiscount.endDate || ''}
+                        onChange={(e) => setEditingDiscount({ ...editingDiscount, endDate: e.target.value || null })}
+                        className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm"
+                        dir="ltr"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">اتركها فارغة لخصم بدون تاريخ محدد</p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحالة</label>
+                    <button
+                      onClick={() => setEditingDiscount({ ...editingDiscount, isActive: !editingDiscount.isActive })}
+                      className={`w-full px-3 py-2 sketch-border text-sm font-medium ${editingDiscount.isActive ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-300' : 'bg-gray-50 dark:bg-dark-600 text-gray-500'}`}
+                    >
+                      {editingDiscount.isActive ? 'مفعّل' : 'معطّل'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-4 border-t-2 border-sketch-border dark:border-dark-600">
+                <button onClick={() => setShowModal(false)} className="sketch-button-secondary px-4 py-2 text-sm">
+                  إلغاء
+                </button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleSave}
+                  disabled={saving || !editingDiscount.nameAr}
+                  className="sketch-button-primary px-6 py-2 text-sm flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Save className="w-4 h-4" />
+                  {saving ? 'جاري الحفظ...' : editingDiscount.id ? 'تحديث' : 'إضافة'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
