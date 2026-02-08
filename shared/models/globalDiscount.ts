@@ -16,6 +16,7 @@ export const globalDiscounts = pgTable("global_discounts", {
   applyToNewCourses: boolean("apply_to_new_courses").default(false),
 
   isActive: boolean("is_active").default(true),
+  showOnWebsite: boolean("show_on_website").default(true),
 
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
