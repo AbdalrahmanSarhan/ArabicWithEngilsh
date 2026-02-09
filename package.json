@@ -39,7 +39,7 @@
     "multer": "^2.0.2",
     "openid-client": "^6.8.1",
     "passport": "^0.7.0",
-    "pdfjs-dist": "^5.4.624",
+    "pdfjs-dist": "^3.11.174",
     "pg": "^8.17.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

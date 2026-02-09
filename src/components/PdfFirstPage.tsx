@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.js",
+  import.meta.url
+).toString();
 
 interface PdfFirstPageProps {
   pdfUrl: string;
@@ -16,13 +19,14 @@ const PdfFirstPage: React.FC<PdfFirstPageProps> = ({ pdfUrl, className = "" }) =
 
   useEffect(() => {
     let cancelled = false;
+    let loadingTask: any = null;
 
     const renderPage = async () => {
       setLoading(true);
       setError(false);
 
       try {
-        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        loadingTask = pdfjsLib.getDocument(pdfUrl);
         const pdf = await loadingTask.promise;
         if (cancelled) return;
 
@@ -33,9 +37,10 @@ const PdfFirstPage: React.FC<PdfFirstPageProps> = ({ pdfUrl, className = "" }) =
         const container = containerRef.current;
         if (!canvas || !container) return;
 
-        const containerWidth = container.clientWidth;
+        const containerWidth = container.clientWidth || 400;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         const originalViewport = page.getViewport({ scale: 1 });
-        const scale = (containerWidth * 2) / originalViewport.width;
+        const scale = (containerWidth * pixelRatio) / originalViewport.width;
         const viewport = page.getViewport({ scale });
 
         canvas.width = viewport.width;
@@ -46,10 +51,15 @@ const PdfFirstPage: React.FC<PdfFirstPageProps> = ({ pdfUrl, className = "" }) =
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        await page.render({ canvasContext: ctx, viewport, canvas } as any).promise;
+        await page.render({
+          canvasContext: ctx,
+          viewport: viewport,
+        }).promise;
+
         if (!cancelled) setLoading(false);
-      } catch {
+      } catch (err) {
         if (!cancelled) {
+          console.error("PDF render error:", err);
           setError(true);
           setLoading(false);
         }
@@ -57,27 +67,32 @@ const PdfFirstPage: React.FC<PdfFirstPageProps> = ({ pdfUrl, className = "" }) =
     };
 
     renderPage();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      if (loadingTask) {
+        try { loadingTask.destroy(); } catch (e) {}
+      }
+    };
   }, [pdfUrl]);
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-dark-700 rounded-xl">
+      {loading && !error && (
+        <div className="flex items-center justify-center bg-gray-100 dark:bg-dark-700 rounded-xl py-20 sm:py-28">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 border-3 border-primary-200 border-t-primary-500 rounded-full animate-spin" />
+            <div className="w-10 h-10 border-[3px] border-primary-200 border-t-primary-500 rounded-full animate-spin" />
             <span className="text-xs text-sketch-pencil dark:text-gray-400 font-cairo">جاري تحميل الصفحة...</span>
           </div>
         </div>
       )}
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-dark-700 rounded-xl">
+        <div className="flex items-center justify-center bg-gray-100 dark:bg-dark-700 rounded-xl py-20 sm:py-28">
           <span className="text-xs text-red-500 font-cairo">تعذّر تحميل المعاينة</span>
         </div>
       )}
       <canvas
         ref={canvasRef}
-        className={`w-full rounded-lg transition-opacity duration-500 ${loading ? "opacity-0" : "opacity-100"}`}
+        className={`w-full rounded-lg transition-opacity duration-500 ${loading || error ? "hidden" : "opacity-100"}`}
       />
     </div>
   );
