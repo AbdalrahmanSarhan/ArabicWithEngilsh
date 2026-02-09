@@ -29,6 +29,7 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
+import FreeEbooks from "../components/FreeEbooks";
 
 interface CourseService {
   id: string;
@@ -825,6 +826,8 @@ const Welcome: React.FC = () => {
           </div>
         </div>
       </section> */}
+
+        <FreeEbooks />
 
         <section className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
