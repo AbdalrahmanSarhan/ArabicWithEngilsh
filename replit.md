@@ -99,12 +99,21 @@ Fully dynamic service pages with:
 
 Database table: `services` with fields for slug, multilingual content, SEO fields, features array, pricing, and status flags.
 
+### Text-to-Speech Audio System
+Professional English pronunciation audio using Web Speech API:
+- **useTextToSpeech Hook**: Reusable hook with automatic best English voice selection (prefers Google/Microsoft voices)
+- **SpeakButton Component**: Animated clickable audio button with active state feedback
+- **Voice Priority**: Searches for highest quality voices (Google US English > UK Female > Microsoft > system defaults)
+- **Coverage**: Audio buttons on FreeEbooks phrases, VocabDemo flashcards, ConvoDemo messages, GameDemo words, Dictionary words, Conversation scenario titles
+- **Cleanup**: Cancels speech on component unmount, clears timeouts
+- **Accessibility**: ARIA labels in Arabic, keyboard accessible, visual feedback during playback
+
 ### Free Ebooks System
 Marketing feature on the homepage showcasing free educational PDF ebooks:
 - **4 Ebooks**: Learn English in 4 Steps, At the Airport, At the Mall, At the Restaurant
 - **Book Cards**: Attractive cards with gradient covers, icons, and descriptions
 - **PDF Preview**: Modal shows actual first page of the PDF via embedded viewer
-- **Content Samples**: Displays sample phrases from each book alongside PDF preview
+- **Content Samples**: Displays sample phrases from each book alongside PDF preview with audio pronunciation
 - **Registration CTA**: Blurred remaining content with lock icon and "Register to get it free" call-to-action
 - **Accessibility**: ESC to close, focus management, ARIA dialog attributes, keyboard navigation
 - **Static Assets**: PDFs served from `public/ebooks/` directory
@@ -112,6 +121,7 @@ Marketing feature on the homepage showcasing free educational PDF ebooks:
 ### Interactive Previews System
 Database-driven interactive demo management with:
 - **4 Demo Types**: Vocabulary flashcards (vocab), Conversation simulation (convo), Word matching game (game), Grammar quiz (quiz)
+- **Audio Pronunciation**: All English words and phrases have clickable speak buttons
 - **Admin CRUD**: Full create/read/update/delete from admin panel at `/admin/previews`
 - **JSON Content Editor**: Edit demo content directly as JSON with validation and formatting
 - **Active/Inactive Toggle**: Enable/disable demos without deletion

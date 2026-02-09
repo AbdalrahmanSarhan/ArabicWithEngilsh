@@ -14,11 +14,12 @@ import {
   Eye,
   FileText,
   Sparkles,
-  Volume2,
   BookOpen,
   CheckCircle,
 } from "lucide-react";
 import PdfFirstPage from "./PdfFirstPage";
+import SpeakButton from "./SpeakButton";
+import { useTextToSpeech } from "../hooks/useTextToSpeech";
 
 interface EbookData {
   id: string;
@@ -115,8 +116,9 @@ const ebooks: EbookData[] = [
 const FreeEbooks: React.FC = () => {
   const [selectedBook, setSelectedBook] = useState<EbookData | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const { speak, stop, speaking } = useTextToSpeech();
 
-  const closeModal = useCallback(() => setSelectedBook(null), []);
+  const closeModal = useCallback(() => { stop(); setSelectedBook(null); }, [stop]);
 
   useEffect(() => {
     if (!selectedBook) return;
@@ -334,7 +336,14 @@ const FreeEbooks: React.FC = () => {
                               </div>
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-1.5 sm:px-2.5 py-1 sm:py-1.5">
-                              <Volume2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-primary-400 hidden sm:block" />
+                              <SpeakButton
+                                text={item.en}
+                                speaking={speaking}
+                                onSpeak={speak}
+                                id={`ebook-${selectedBook.id}-${idx}`}
+                                size="xs"
+                                className="!w-5 !h-5 sm:!w-6 sm:!h-6"
+                              />
                               <span className="text-primary-700 dark:text-primary-300 font-semibold text-[10px] sm:text-xs whitespace-nowrap" dir="ltr">
                                 {item.en}
                               </span>

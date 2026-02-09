@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MessageCircle, Mic, Volume2, Users, Clock, Play } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import SpeakButton from '../components/SpeakButton';
+import { useTextToSpeech } from '../hooks/useTextToSpeech';
 
 const Conversation: React.FC = () => {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('scenarios');
+  const { speak, speaking } = useTextToSpeech();
 
   const conversationScenarios = [
     {
@@ -169,7 +172,16 @@ const Conversation: React.FC = () => {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   {scenario.title}
                 </h3>
-                <p className="text-sm text-gray-500 mb-2">{scenario.titleEn}</p>
+                <div className="flex items-center justify-center gap-2">
+                  <p className="text-sm text-gray-500">{scenario.titleEn}</p>
+                  <SpeakButton
+                    text={scenario.titleEn}
+                    speaking={speaking}
+                    onSpeak={speak}
+                    id={`convo-scenario-${scenario.id}`}
+                    size="xs"
+                  />
+                </div>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">
                   {scenario.description}
                 </p>

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Volume2, BookOpen, Star, History } from 'lucide-react';
+import { Search, Star, History } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import SpeakButton from '../components/SpeakButton';
+import { useTextToSpeech } from '../hooks/useTextToSpeech';
 
 const Dictionary: React.FC = () => {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResult, setSearchResult] = useState<any>(null);
+  const { speak, speaking } = useTextToSpeech();
 
   const recentSearches = [
     'hello', 'beautiful', 'important', 'education', 'technology'
@@ -78,9 +81,13 @@ const Dictionary: React.FC = () => {
               <p className="text-lg text-primary-500 mb-2">{searchResult.arabic}</p>
               <p className="text-gray-600 dark:text-gray-400">{searchResult.pronunciation}</p>
             </div>
-            <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-700">
-              <Volume2 className="w-5 h-5 text-primary-500" />
-            </button>
+            <SpeakButton
+              text={searchResult.word}
+              speaking={speaking}
+              onSpeak={speak}
+              id="dict-search-result"
+              size="md"
+            />
           </div>
           
           <div className="space-y-4">
@@ -148,7 +155,13 @@ const Dictionary: React.FC = () => {
                   <p className="font-medium">{item.word}</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{item.arabic}</p>
                 </div>
-                <Volume2 className="w-4 h-4 text-gray-400" />
+                <SpeakButton
+                  text={item.word}
+                  speaking={speaking}
+                  onSpeak={speak}
+                  id={`dict-popular-${index}`}
+                  size="xs"
+                />
               </div>
             ))}
           </div>

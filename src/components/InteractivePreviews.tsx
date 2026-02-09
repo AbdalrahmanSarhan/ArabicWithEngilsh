@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Gamepad2, MessageSquare, BookOpen, Trophy, Sparkles,
-  CheckCircle, X, Volume2, ArrowLeft, Star, Zap,
+  CheckCircle, X, ArrowLeft, Star, Zap,
   Lightbulb, Smile, ThumbsUp
 } from 'lucide-react';
+import SpeakButton from './SpeakButton';
+import { useTextToSpeech } from '../hooks/useTextToSpeech';
 
 const SNIPPETS = [
   { id: 'vocab', label: 'تعلّم الكلمات', icon: BookOpen },
@@ -29,6 +31,7 @@ const VocabDemo: React.FC = () => {
   const [cardIndex, setCardIndex] = useState(0);
   const [learned, setLearned] = useState<number[]>([]);
   const safeTimeout = useSafeTimeouts();
+  const { speak, speaking } = useTextToSpeech();
 
   const cards = [
     { en: 'Adventure', ar: 'مغامرة', sentence: 'Life is an adventure!', sentenceAr: 'الحياة مغامرة!' },
@@ -71,7 +74,14 @@ const VocabDemo: React.FC = () => {
           >
             {!flipped ? (
               <>
-                <Volume2 className="w-5 h-5 text-primary-400 mb-2" />
+                <SpeakButton
+                  text={card.en}
+                  speaking={speaking}
+                  onSpeak={speak}
+                  id={`vocab-${cardIndex}`}
+                  size="sm"
+                  className="mb-2"
+                />
                 <p className="text-2xl font-bold text-sketch-ink dark:text-white font-cairo mb-2">{card.en}</p>
                 <p className="text-sm text-primary-600 dark:text-primary-400 italic">"{card.sentence}"</p>
                 <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-3">👆 اضغط لمعرفة المعنى</p>
@@ -107,6 +117,7 @@ const ConvoDemo: React.FC = () => {
   const [step, setStep] = useState(0);
   const [showOptions, setShowOptions] = useState(false);
   const safeTimeout = useSafeTimeouts();
+  const { speak, speaking } = useTextToSpeech();
 
   const messages = [
     { role: 'teacher', text: 'Hello! How are you today? 👋', textAr: 'مرحباً! كيف حالك اليوم؟' },
@@ -163,7 +174,17 @@ const ConvoDemo: React.FC = () => {
               className={`flex ${msg.role === 'teacher' ? 'justify-start' : 'justify-end'}`}
             >
               <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${msg.role === 'teacher' ? 'bg-primary-100 dark:bg-primary-900/30 text-sketch-ink dark:text-white rounded-tl-sm' : 'bg-green-100 dark:bg-green-900/30 text-sketch-ink dark:text-white rounded-tr-sm'}`}>
-                <p className="font-medium">{msg.text}</p>
+                <div className="flex items-start gap-1.5">
+                  <p className="font-medium flex-1">{msg.text}</p>
+                  <SpeakButton
+                    text={msg.text.replace(/[👋🤔⭐]/g, '')}
+                    speaking={speaking}
+                    onSpeak={speak}
+                    id={`convo-${i}`}
+                    size="xs"
+                    className="mt-0.5 flex-shrink-0"
+                  />
+                </div>
                 <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-0.5 font-tajawal">{msg.textAr}</p>
               </div>
             </motion.div>
@@ -222,6 +243,7 @@ const GameDemo: React.FC = () => {
   const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const safeTimeout = useSafeTimeouts();
+  const { speak, speaking } = useTextToSpeech();
 
   const questions = [
     { word: '🍎 Apple', correct: 'تفاحة', options: ['برتقالة', 'تفاحة', 'موزة', 'عنب'] },
@@ -287,7 +309,16 @@ const GameDemo: React.FC = () => {
 
       <motion.div key={current} initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="sketch-card p-5 mb-4">
         <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-2">ما معنى هذه الكلمة؟</p>
-        <p className="text-3xl font-bold text-sketch-ink dark:text-white mb-1">{q.word}</p>
+        <div className="flex items-center justify-center gap-2">
+          <p className="text-3xl font-bold text-sketch-ink dark:text-white mb-1">{q.word}</p>
+          <SpeakButton
+            text={q.word.replace(/[🍎🌙📚✈️]/g, '').trim()}
+            speaking={speaking}
+            onSpeak={speak}
+            id={`game-${current}`}
+            size="sm"
+          />
+        </div>
       </motion.div>
 
       <div className="grid grid-cols-2 gap-2">
