@@ -99,6 +99,16 @@ Fully dynamic service pages with:
 
 Database table: `services` with fields for slug, multilingual content, SEO fields, features array, pricing, and status flags.
 
+### Free Ebooks System
+Marketing feature on the homepage showcasing free educational PDF ebooks:
+- **4 Ebooks**: Learn English in 4 Steps, At the Airport, At the Mall, At the Restaurant
+- **Book Cards**: Attractive cards with gradient covers, icons, and descriptions
+- **PDF Preview**: Modal shows actual first page of the PDF via embedded viewer
+- **Content Samples**: Displays sample phrases from each book alongside PDF preview
+- **Registration CTA**: Blurred remaining content with lock icon and "Register to get it free" call-to-action
+- **Accessibility**: ESC to close, focus management, ARIA dialog attributes, keyboard navigation
+- **Static Assets**: PDFs served from `public/ebooks/` directory
+
 ### Interactive Previews System
 Database-driven interactive demo management with:
 - **4 Demo Types**: Vocabulary flashcards (vocab), Conversation simulation (convo), Word matching game (game), Grammar quiz (quiz)
