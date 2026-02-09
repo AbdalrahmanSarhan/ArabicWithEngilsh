@@ -28,5 +28,8 @@ export * from "./models/service";
 // Interactive Preview models
 export * from "./models/interactivePreview";
 
+// Ebook models
+export * from "./models/ebook";
+
 // Global Discount models
 export * from "./models/globalDiscount";

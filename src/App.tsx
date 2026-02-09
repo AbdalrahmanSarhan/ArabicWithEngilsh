@@ -27,10 +27,11 @@ import Welcome from './pages/Welcome';
 import About from './pages/About';
 import Services from './pages/Services';
 import ServicePage from './pages/ServicePage';
+import EbookPage from './pages/EbookPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -128,7 +129,7 @@ const AppContent: React.FC = () => {
   const { dir } = useLanguage();
   const location = useLocation();
   
-  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname) || location.pathname.startsWith('/services/');
+  const isPublicPage = ['/', '/login', '/register', '/terms', '/privacy', '/contact', '/about', '/services'].includes(location.pathname) || location.pathname.startsWith('/services/') || location.pathname.startsWith('/ebooks/');
   const isAdminPage = location.pathname.startsWith('/admin');
 
   if (isAdminPage) {
@@ -152,6 +153,7 @@ const AppContent: React.FC = () => {
               <Route path="services" element={<AdminServices />} />
               <Route path="previews" element={<AdminPreviews />} />
               <Route path="discounts" element={<AdminDiscounts />} />
+              <Route path="ebooks" element={<AdminEbooks />} />
             </Route>
           </Routes>
         </AdminProvider>
@@ -172,6 +174,7 @@ const AppContent: React.FC = () => {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:slug" element={<ServicePage />} />
+          <Route path="/ebooks/:slug" element={<EbookPage />} />
         </Routes>
       </div>
     );

@@ -9,3 +9,4 @@ export { default as Settings } from './Settings';
 export { default as Services } from './Services';
 export { default as Previews } from './Previews';
 export { default as GlobalDiscounts } from './GlobalDiscounts';
+export { default as Ebooks } from './Ebooks';

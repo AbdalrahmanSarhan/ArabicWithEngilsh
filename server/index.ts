@@ -14,6 +14,7 @@ import emailRoutes from "./routes/emails";
 import { registerServiceRoutes } from "./routes/services";
 import { registerPreviewRoutes } from "./routes/previews";
 import { registerGlobalDiscountRoutes } from "./routes/globalDiscounts";
+import { registerEbookRoutes } from "./routes/ebooks";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -49,6 +50,7 @@ async function setupRoutes() {
   app.use('/api/emails', emailRoutes);
   registerServiceRoutes(app);
   registerPreviewRoutes(app);
+  registerEbookRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

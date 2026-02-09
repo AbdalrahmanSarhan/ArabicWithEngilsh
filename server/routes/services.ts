@@ -234,12 +234,21 @@ export function registerServiceRoutes(app: Express): void {
       })
         .from(services)
         .where(eq(services.isActive, true));
+
+      const { ebooks } = await import("@shared/schema");
+      const activeEbooks = await db.select({
+        slug: ebooks.slug,
+        updatedAt: ebooks.updatedAt,
+      })
+        .from(ebooks)
+        .where(eq(ebooks.isActive, true));
       
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       
       const staticPages = [
         { loc: '/', priority: '1.0', changefreq: 'weekly' },
         { loc: '/services', priority: '0.9', changefreq: 'weekly' },
+        { loc: '/ebooks', priority: '0.9', changefreq: 'weekly' },
         { loc: '/about', priority: '0.7', changefreq: 'monthly' },
         { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
         { loc: '/register', priority: '0.8', changefreq: 'weekly' },
@@ -260,6 +269,15 @@ export function registerServiceRoutes(app: Express): void {
         xml += `  <url>\n`;
         xml += `    <loc>${baseUrl}/services/${service.slug}</loc>\n`;
         xml += `    <lastmod>${service.updatedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]}</lastmod>\n`;
+        xml += `    <changefreq>weekly</changefreq>\n`;
+        xml += `    <priority>0.8</priority>\n`;
+        xml += `  </url>\n`;
+      }
+
+      for (const ebook of activeEbooks) {
+        xml += `  <url>\n`;
+        xml += `    <loc>${baseUrl}/ebooks/${ebook.slug}</loc>\n`;
+        xml += `    <lastmod>${ebook.updatedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]}</lastmod>\n`;
         xml += `    <changefreq>weekly</changefreq>\n`;
         xml += `    <priority>0.8</priority>\n`;
         xml += `  </url>\n`;

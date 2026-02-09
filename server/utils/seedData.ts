@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql } from "drizzle-orm";
 
@@ -659,6 +659,120 @@ export async function seedAllData() {
       console.log("Interactive previews seeded!");
     } else {
       console.log(`Found ${existingPreviews.length} interactive preview(s)`);
+    }
+
+    const existingEbooks = await db.select().from(ebooks);
+    if (existingEbooks.length === 0) {
+      await db.insert(ebooks).values([
+        {
+          slug: "learn-english-4-steps",
+          titleAr: "تعلم الإنجليزية في 4 خطوات",
+          titleEn: "Learn English in 4 Steps",
+          descriptionAr: "كتاب شامل يعلمك أساسيات اللغة الإنجليزية من الصفر في 4 خطوات بسيطة وفعّالة. يغطي الكتاب القواعد الأساسية، المفردات اليومية، الجمل الشائعة، ونصائح للممارسة الفعالة.",
+          shortDescriptionAr: "كتاب شامل يعلمك أساسيات اللغة الإنجليزية من الصفر في 4 خطوات بسيطة وفعّالة",
+          seoTitleAr: "تعلم الإنجليزية في 4 خطوات - كتاب مجاني | عربي مع إنجليزي",
+          seoDescriptionAr: "حمّل كتاب تعلم الإنجليزية في 4 خطوات مجاناً. كتاب شامل يعلمك أساسيات اللغة الإنجليزية من الصفر بطريقة سهلة وفعّالة.",
+          seoKeywords: ["تعلم الإنجليزية", "كتاب مجاني", "أساسيات الإنجليزية", "تعلم من الصفر"],
+          icon: "GraduationCap",
+          bgGradient: "from-blue-500 to-indigo-600",
+          accentColor: "blue",
+          pdfPath: "/ebooks/learn-english-4-steps.pdf",
+          pageCount: "6 صفحات",
+          previewContent: [
+            { en: "Hello", ar: "مرحبا", tip: "تُستخدم للتحية في أي وقت" },
+            { en: "Good morning", ar: "صباح الخير", tip: "تحية صباحية رسمية" },
+            { en: "Thank you", ar: "شكرًا", tip: "للتعبير عن الامتنان" },
+            { en: "Please", ar: "من فضلك", tip: "لطلب شيء بأدب" },
+            { en: "I need help", ar: "بدي مساعدة", tip: "عند الحاجة للمساعدة" },
+            { en: "How are you?", ar: "كيفك؟", tip: "سؤال عن الحال" },
+          ],
+          features: ["تعلم من الصفر", "4 خطوات بسيطة", "أمثلة عملية", "تمارين تطبيقية"],
+          isActive: true,
+          isFeatured: true,
+          sortOrder: 0,
+        },
+        {
+          slug: "at-the-airport",
+          titleAr: "في المطار",
+          titleEn: "At the Airport",
+          descriptionAr: "أهم الجمل والعبارات الإنجليزية التي تحتاجها في المطار للسفر بثقة. يشمل الكتاب جمل تسجيل الدخول، البوابات، الأمتعة، والتعامل مع موظفي المطار.",
+          shortDescriptionAr: "أهم الجمل والعبارات الإنجليزية التي تحتاجها في المطار للسفر بثقة",
+          seoTitleAr: "إنجليزي المطار - كتاب مجاني | عربي مع إنجليزي",
+          seoDescriptionAr: "حمّل كتاب إنجليزي المطار مجاناً. تعلم أهم الجمل والعبارات الإنجليزية للسفر بثقة.",
+          seoKeywords: ["إنجليزي المطار", "جمل السفر", "تعلم الإنجليزية للسفر", "كتاب مجاني"],
+          icon: "Plane",
+          bgGradient: "from-sky-500 to-cyan-600",
+          accentColor: "sky",
+          pdfPath: "/ebooks/at-the-airport.pdf",
+          pageCount: "5 صفحات",
+          previewContent: [
+            { en: "Where can I check in?", ar: "أين يمكنني تسجيل الدخول؟", tip: "عند الوصول للمطار" },
+            { en: "Where is the boarding gate?", ar: "أين بوابة الصعود؟", tip: "للسؤال عن البوابة" },
+            { en: "What time is boarding?", ar: "متى موعد الصعود؟", tip: "لمعرفة وقت الصعود" },
+            { en: "Can I have a window seat?", ar: "مقعد بجانب النافذة؟", tip: "عند اختيار المقعد" },
+            { en: "Is my flight on time?", ar: "هل رحلتي في موعدها؟", tip: "للاستفسار عن التأخير" },
+            { en: "Where is baggage claim?", ar: "أين استلام الأمتعة؟", tip: "بعد الهبوط" },
+          ],
+          features: ["جمل تسجيل الدخول", "التعامل مع الجمارك", "حجز المقاعد", "استلام الأمتعة"],
+          isActive: true,
+          sortOrder: 1,
+        },
+        {
+          slug: "at-the-mall",
+          titleAr: "في المول",
+          titleEn: "At the Mall",
+          descriptionAr: "تعلم أهم الجمل الإنجليزية للتسوق والتعامل في المول بطلاقة. يشمل جمل السؤال عن الأسعار، المقاسات، الخصومات، وطرق الدفع.",
+          shortDescriptionAr: "تعلم أهم الجمل الإنجليزية للتسوق والتعامل في المول بطلاقة",
+          seoTitleAr: "إنجليزي التسوق - كتاب مجاني | عربي مع إنجليزي",
+          seoDescriptionAr: "حمّل كتاب إنجليزي التسوق مجاناً. تعلم جمل التسوق الأساسية بالإنجليزية.",
+          seoKeywords: ["إنجليزي التسوق", "جمل المول", "تعلم الإنجليزية", "كتاب مجاني"],
+          icon: "ShoppingBag",
+          bgGradient: "from-purple-500 to-fuchsia-600",
+          accentColor: "purple",
+          pdfPath: "/ebooks/at-the-mall.pdf",
+          pageCount: "5 صفحات",
+          previewContent: [
+            { en: "Do you have a smaller size?", ar: "هل يوجد مقاس أصغر؟", tip: "عند التسوق للملابس" },
+            { en: "Can I try it on?", ar: "هل يمكنني تجربته؟", tip: "قبل شراء الملابس" },
+            { en: "Where is the fitting room?", ar: "أين غرفة القياس؟", tip: "للسؤال عن غرفة التبديل" },
+            { en: "How much is this?", ar: "كم سعر هذا؟", tip: "للاستفسار عن السعر" },
+            { en: "Do you have any discounts?", ar: "هل لديكم خصومات؟", tip: "للسؤال عن العروض" },
+            { en: "Can I pay by card?", ar: "هل يمكنني الدفع بالبطاقة؟", tip: "عند الدفع" },
+          ],
+          features: ["جمل الأسعار والمقاسات", "التفاوض على الخصومات", "طرق الدفع", "الاستبدال والاسترجاع"],
+          isActive: true,
+          sortOrder: 2,
+        },
+        {
+          slug: "at-the-restaurant",
+          titleAr: "في المطعم",
+          titleEn: "At the Restaurant",
+          descriptionAr: "أهم الجمل والعبارات الإنجليزية التي تحتاجها في المطعم. يشمل جمل الطلب، السؤال عن المكونات، طلب الفاتورة والمزيد.",
+          shortDescriptionAr: "أهم الجمل والعبارات الإنجليزية التي تحتاجها في المطعم",
+          seoTitleAr: "إنجليزي المطعم - كتاب مجاني | عربي مع إنجليزي",
+          seoDescriptionAr: "حمّل كتاب إنجليزي المطعم مجاناً. تعلم جمل الطلب والتعامل في المطعم بالإنجليزية.",
+          seoKeywords: ["إنجليزي المطعم", "جمل الطلب", "تعلم الإنجليزية", "كتاب مجاني"],
+          icon: "UtensilsCrossed",
+          bgGradient: "from-orange-500 to-red-500",
+          accentColor: "orange",
+          pdfPath: "/ebooks/at-the-restaurant.pdf",
+          pageCount: "5 صفحات",
+          previewContent: [
+            { en: "Is this dish spicy?", ar: "هل هذا الطبق حار؟", tip: "قبل الطلب" },
+            { en: "What do you recommend?", ar: "بماذا تنصحني؟", tip: "لطلب توصية من النادل" },
+            { en: "I'd like to order, please.", ar: "أود أن أطلب، من فضلك.", tip: "عند بدء الطلب" },
+            { en: "Can I see the menu?", ar: "أريد قائمة الطعام", tip: "عند الجلوس" },
+            { en: "Can I have the bill?", ar: "الفاتورة من فضلك", tip: "بعد الانتهاء" },
+            { en: "The food is delicious!", ar: "الطعام لذيذ جداً!", tip: "لمدح الطعام" },
+          ],
+          features: ["طلب الطعام", "السؤال عن المكونات", "طلب الفاتورة", "مدح الطعام"],
+          isActive: true,
+          sortOrder: 3,
+        },
+      ]);
+      console.log("Ebooks seeded successfully");
+    } else {
+      console.log(`Found ${existingEbooks.length} ebook(s)`);
     }
 
     await migratePhoneNumbers();
