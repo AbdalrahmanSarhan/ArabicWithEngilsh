@@ -24,6 +24,7 @@ interface AdminPermissions {
   emails: boolean;
   services: boolean;
   previews: boolean;
+  discounts: boolean;
   ebooks: boolean;
 }
 
