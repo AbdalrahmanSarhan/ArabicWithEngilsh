@@ -159,6 +159,27 @@ export async function seedAllData() {
             {planType:"individual",sessions:3,duration:50,priceUSD:78,priceJOD:55},
           ],
         },
+        {
+          slug: "level-assessment",
+          nameAr: "حصة تحديد المستوى",
+          nameEn: "Level Assessment Session",
+          descriptionAr: "حصة مدتها ٣٠ دقيقة أونلاين عبر Zoom لتحديد مستواك في اللغة الإنجليزية",
+          descriptionEn: "A 30-minute online Zoom session to determine your English level",
+          courseType: "assessment",
+          level: "all",
+          icon: "Compass",
+          iconColor: "#e67e22",
+          sortOrder: 7,
+          individualPrice: 21,
+          sessionsPerPackage: 1,
+          sessionDurationMinutes: 30,
+          isActive: true,
+          allowedPlans: ["individual"],
+          tags: ["مناقشة نقاط الضعف والمشاكل باللغة الإنجليزية","إرشاد ونصائح وخطوات لتطوير اللغة"],
+          pricingPackages: [
+            {planType:"individual",sessions:1,duration:30,priceUSD:21,priceJOD:15},
+          ],
+        },
       ]);
       console.log("Courses seeded successfully");
     } else {
