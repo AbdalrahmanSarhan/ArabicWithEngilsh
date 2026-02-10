@@ -53,15 +53,17 @@ const iconMap: Record<string, any> = {
   GraduationCap, Zap, Sparkles, Compass, Baby, Briefcase, Gift,
 };
 
+const blueAccent = { from: '#3498db', to: '#2e86c1', text: 'text-primary-500', bg: 'bg-primary-50 dark:bg-primary-900/20', border: 'border-primary-200 dark:border-primary-800', soft: 'from-primary-50 to-blue-50 dark:from-primary-900/15 dark:to-blue-900/10', badge: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300' };
+
 const courseAccents: Record<string, { from: string; to: string; text: string; bg: string; border: string; soft: string; badge: string }> = {
-  conversation: { from: '#3498db', to: '#2e86c1', text: 'text-primary-500', bg: 'bg-primary-50 dark:bg-primary-900/20', border: 'border-primary-200 dark:border-primary-800', soft: 'from-primary-50 to-blue-50 dark:from-primary-900/15 dark:to-blue-900/10', badge: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300' },
-  foundation: { from: '#27ae60', to: '#1e8449', text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/20', border: 'border-emerald-200 dark:border-emerald-800', soft: 'from-emerald-50 to-green-50 dark:from-emerald-900/15 dark:to-green-900/10', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  ielts: { from: '#e74c3c', to: '#c0392b', text: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-200 dark:border-red-800', soft: 'from-red-50 to-rose-50 dark:from-red-900/15 dark:to-rose-900/10', badge: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
-  kids: { from: '#f39c12', to: '#d68910', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20', border: 'border-amber-200 dark:border-amber-800', soft: 'from-amber-50 to-yellow-50 dark:from-amber-900/15 dark:to-yellow-900/10', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-  embassy: { from: '#8e44ad', to: '#6c3483', text: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-900/20', border: 'border-purple-200 dark:border-purple-800', soft: 'from-purple-50 to-violet-50 dark:from-purple-900/15 dark:to-violet-900/10', badge: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' },
-  exam: { from: '#2980b9', to: '#1a5276', text: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-50 dark:bg-cyan-900/20', border: 'border-cyan-200 dark:border-cyan-800', soft: 'from-cyan-50 to-sky-50 dark:from-cyan-900/15 dark:to-sky-900/10', badge: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300' },
-  business: { from: '#16a085', to: '#0e6655', text: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-900/20', border: 'border-teal-200 dark:border-teal-800', soft: 'from-teal-50 to-emerald-50 dark:from-teal-900/15 dark:to-emerald-900/10', badge: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300' },
-  assessment: { from: '#e67e22', to: '#ca6f1e', text: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/20', border: 'border-orange-200 dark:border-orange-800', soft: 'from-orange-50 to-amber-50 dark:from-orange-900/15 dark:to-amber-900/10', badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300' },
+  conversation: blueAccent,
+  foundation: blueAccent,
+  ielts: blueAccent,
+  kids: blueAccent,
+  embassy: blueAccent,
+  exam: blueAccent,
+  business: blueAccent,
+  assessment: blueAccent,
 };
 
 const planTypeLabels: Record<string, { label: string; icon: any; desc: string }> = {

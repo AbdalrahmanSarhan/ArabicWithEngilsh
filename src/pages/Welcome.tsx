@@ -120,7 +120,61 @@ const Welcome: React.FC = () => {
     assessment: Compass,
   };
 
+  const courseColorMap: Record<string, string> = {
+    conversation: "from-primary-500 to-primary-600",
+    foundation: "from-primary-600 to-primary-700",
+    ielts: "from-primary-500 to-primary-700",
+    kids: "from-primary-400 to-primary-500",
+    embassy: "from-primary-600 to-primary-700",
+    exam: "from-primary-500 to-primary-600",
+    business: "from-primary-500 to-primary-700",
+    assessment: "from-primary-500 to-primary-600",
+  };
 
+  const courseValueBreakdown: Record<string, string[]> = {
+    foundation: [
+      "جلسات مباشرة مع مدرب متخصص",
+      "خطة دراسية مخصصة لمستواك",
+      "متابعة أسبوعية عبر واتساب",
+      "مواد تعليمية حصرية",
+    ],
+    conversation: [
+      "جلسات محادثة تفاعلية",
+      "تصحيح فوري للنطق والقواعد",
+      "مواقف حياتية واقعية",
+      "تقييم دوري لمستوى التقدم",
+    ],
+    ielts: [
+      "استراتيجيات اختبار مجربة",
+      "اختبارات تجريبية كاملة",
+      "تصحيح مفصل للكتابة والمحادثة",
+      "ضمان تحسين الدرجة",
+    ],
+    kids: [
+      "أنشطة تفاعلية ممتعة",
+      "محتوى مناسب للأعمار",
+      "تقارير أسبوعية للأهل",
+      "شهادات تشجيعية",
+    ],
+    embassy: [
+      "تدريب على مقابلات السفارة",
+      "نماذج أسئلة حقيقية",
+      "جلسات محاكاة للمقابلة",
+      "نصائح لزيادة فرص القبول",
+    ],
+    business: [
+      "مصطلحات الأعمال المتخصصة",
+      "كتابة الإيميلات الرسمية",
+      "مهارات العروض التقديمية",
+      "التفاوض والاجتماعات",
+    ],
+    exam: [
+      "تقنيات الامتحان الفعالة",
+      "بنوك أسئلة متنوعة",
+      "مراجعة شاملة للمنهج",
+      "جلسات مراجعة قبل الاختبار",
+    ],
+  };
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -147,17 +201,17 @@ const Welcome: React.FC = () => {
   }, []);
 
   const features = [
-    { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
   ];
 
   const learningGoals = [
-    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/career-development" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/personal-development" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/travel-immigration" },
+    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/career-development" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/personal-development" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/travel-immigration" },
   ];
 
   const earlyBirdBenefits = [
@@ -174,31 +228,19 @@ const Welcome: React.FC = () => {
       icon: Gift, 
       title: "ضمان استرداد الأموال",
       desc: "خلال 7 أيام من الاشتراك",
-      iconBg: "bg-primary-500",
-      cardBg: "bg-primary-50 dark:bg-primary-900/20",
-      borderColor: "border-primary-200 dark:border-primary-700",
-      titleColor: "text-primary-700 dark:text-primary-400",
-      descColor: "text-primary-600 dark:text-primary-300",
+      color: "primary"
     },
     { 
       icon: Headphones, 
       title: "دعم فني على مدار الساعة",
       desc: "متاح 7 أيام في الأسبوع",
-      iconBg: "bg-primary-500",
-      cardBg: "bg-primary-50 dark:bg-primary-900/20",
-      borderColor: "border-primary-200 dark:border-primary-700",
-      titleColor: "text-primary-700 dark:text-primary-400",
-      descColor: "text-primary-600 dark:text-primary-300",
+      color: "primary"
     },
     { 
       icon: CheckCircle, 
       title: "خصوصيتك محمية 100%",
       desc: "بياناتك آمنة ومشفرة",
-      iconBg: "bg-primary-500",
-      cardBg: "bg-primary-50 dark:bg-primary-900/20",
-      borderColor: "border-primary-200 dark:border-primary-700",
-      titleColor: "text-primary-700 dark:text-primary-400",
-      descColor: "text-primary-600 dark:text-primary-300",
+      color: "primary"
     },
   ];
 
@@ -232,8 +274,8 @@ const Welcome: React.FC = () => {
       desc: "املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.",
       time: "5 دقائق",
       icon: MessageCircle,
-      color: "text-primary-600 dark:text-primary-400",
-      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
       numBg: "bg-primary-500",
     },
     {
@@ -242,8 +284,8 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      color: "text-primary-600 dark:text-primary-400",
-      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
       numBg: "bg-primary-500",
     },
     {
@@ -252,8 +294,8 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      color: "text-primary-600 dark:text-primary-400",
-      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
       numBg: "bg-primary-500",
     },
   ];
@@ -475,126 +517,155 @@ const Welcome: React.FC = () => {
 
         {services.length > 0 && (
           <section
-            className="py-14 sm:py-18 lg:py-24 px-4 relative z-10"
+            className="py-14 sm:py-20 px-4 relative z-10"
             aria-labelledby="services-heading"
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-gray-50/60 via-white to-gray-50/60 dark:from-[#0b1120] dark:via-[#0d1525] dark:to-[#0b1120]" />
-            <div className="max-w-7xl mx-auto relative z-10">
+            <div className="max-w-7xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="text-center mb-10 sm:mb-14"
               >
-                <div className="inline-flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 sketch-border-sm text-xs sm:text-sm font-bold px-5 py-2 mb-5">
+                <div className="inline-flex items-center gap-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border-sm text-xs sm:text-sm font-bold px-5 py-2 mb-5">
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
                   <span>خدماتنا التعليمية</span>
                 </div>
-                <h2 id="services-heading" className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white mb-4 font-cairo leading-tight">
-                  دورات متخصصة لتعلم الإنجليزية
+                <h2 id="services-heading" className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
+                  <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية
+                  <BookOpen className="w-8 h-8 text-primary-500" aria-hidden="true" />
                 </h2>
                 <motion.div
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2, duration: 0.5 }}
-                  className="w-16 sm:w-24 h-1 bg-gradient-to-r from-primary-400 to-primary-600 mx-auto mb-4 rounded-full"
+                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mx-auto mb-3 rounded-full"
                   aria-hidden="true"
                 />
-                <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
                   اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-7" role="list" aria-label="قائمة الدورات التعليمية">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8" role="list" aria-label="قائمة الدورات التعليمية">
                 {services.map((service, index) => {
                   const IconComponent =
                     (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
+                  const colorClass =
+                    courseColorMap[service.courseType] ||
+                    "from-primary-500 to-primary-600";
+                  const valueItems = service.valueBreakdown && service.valueBreakdown.length > 0 
+                    ? service.valueBreakdown 
+                    : courseValueBreakdown[service.courseType] || [];
 
                   return (
-                    <Link
-                      to={`/courses/${service.slug}`}
+                    <motion.article
                       key={service.id}
-                      className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 rounded-2xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.08 }}
+                      whileHover={{ y: -4 }}
+                      className="sketch-card group"
+                      style={{ display: 'flex', flexDirection: 'column' }}
                       role="listitem"
                       aria-label={`${service.nameAr} - ${service.individualPrice} دولار`}
                     >
-                      <motion.article
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: index * 0.06, duration: 0.4 }}
-                        whileHover={{ y: -3 }}
-                        className="sketch-card dark:bg-[#131c2b] dark:border-gray-700/40 flex flex-col h-full cursor-pointer overflow-hidden"
-                      >
-                        <div className="p-5 sm:p-6 flex flex-col flex-grow">
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-primary-500 sketch-border-sm border-primary-400 flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-                              <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-white font-cairo leading-snug">
-                                {service.nameAr}
-                              </h3>
-                              {service.nameEn && (
-                                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5" lang="en" dir="ltr">
-                                  {service.nameEn}
-                                </p>
-                              )}
-                            </div>
+                      <div className="p-4 sm:p-6 flex-1 flex flex-col">
+                        <div className="flex items-start gap-3 mb-3">
+                          <div
+                            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}
+                            aria-hidden="true"
+                          >
+                            <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                           </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                              {service.nameAr}
+                            </h3>
+                            {service.nameEn && (
+                              <p className="text-xs text-sketch-pencil dark:text-gray-400 font-medium truncate" lang="en" dir="ltr">
+                                {service.nameEn}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
-                            {service.descriptionAr}
-                          </p>
+                        <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2">
+                          {service.descriptionAr}
+                        </p>
 
-                          <div className="flex flex-wrap items-center gap-2 mb-4" aria-label="تفاصيل الدورة">
-                            <span className="inline-flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 sketch-border-sm border-primary-200 dark:border-primary-800 px-3 py-1.5 text-xs font-semibold">
-                              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{service.sessionsPerPackage} جلسة</span>
+                        <div className="flex flex-wrap items-center gap-2 mb-3" aria-label="تفاصيل الدورة">
+                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
+                            <Clock className="w-3 h-3 text-primary-500" aria-hidden="true" />
+                            <span className="text-sketch-ink dark:text-white font-medium">
+                              {service.sessionsPerPackage} جلسة
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 sketch-border-sm border-primary-200 dark:border-primary-800 px-3 py-1.5 text-xs font-semibold">
-                              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{service.sessionDurationMinutes} دقيقة</span>
+                          </div>
+                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
+                            <Users className="w-3 h-3 text-primary-500" aria-hidden="true" />
+                            <span className="text-sketch-ink dark:text-white font-medium">
+                              {service.sessionDurationMinutes} دقيقة
                             </span>
-                            {service.hasDiscount && service.showOnWebsite && (
-                              <span className="inline-flex items-center gap-1 bg-primary-500 text-white sketch-border-sm border-primary-400 px-3 py-1.5 text-xs font-bold mr-auto" aria-label={`خصم ${service.discountPercent || service.adjustmentPercent} بالمئة`}>
-                                خصم {service.discountPercent || service.adjustmentPercent}%
+                          </div>
+                        </div>
+
+                        {valueItems.length > 0 && (
+                          <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 rounded-xl p-3 flex-grow">
+                            <ul className="grid grid-cols-1 gap-1.5" aria-label="مميزات الدورة">
+                              {valueItems.slice(0, 3).map((item: string, idx: number) => (
+                                <li
+                                  key={idx}
+                                  className="flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400"
+                                >
+                                  <Gift className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        <div className="flex-grow" />
+
+                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto">
+                          <div className="flex items-center gap-1.5">
+                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (
+                              <span className="text-xs text-gray-400 line-through font-cairo" aria-label={`السعر قبل الخصم ${(service as any).originalIndividualPrice} دولار`}>
+                                {(service as any).originalIndividualPrice}$
+                              </span>
+                            )}
+                            <div className="flex items-baseline gap-0.5">
+                              <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`} aria-label={`السعر ${service.individualPrice} دولار`}>
+                                {service.individualPrice}
+                              </span>
+                              <span className="text-xs text-sketch-pencil font-medium" aria-hidden="true">$</span>
+                            </div>
+                            {(service as any).hasDiscount && (service as any).showOnWebsite && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200" aria-label={`خصم ${(service as any).adjustmentPercent || (service as any).discountPercent} بالمئة`}>
+                                -{(service as any).adjustmentPercent || (service as any).discountPercent}%
                               </span>
                             )}
                           </div>
 
-                          {service.tags && service.tags.length > 0 && (
-                            <ul className="space-y-2 mb-5 flex-grow" aria-label="مميزات الدورة">
-                              {service.tags.slice(0, 3).map((tag: string, i: number) => (
-                                <li key={i} className="flex items-start gap-2">
-                                  <CheckCircle className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                                  <span className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{tag}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-
-                          <div className="flex items-center justify-between mt-auto pt-4 border-t-2 border-dashed border-gray-100 dark:border-gray-700/40">
-                            <div className="flex items-baseline gap-1.5">
-                              {service.hasDiscount && service.showOnWebsite && service.originalIndividualPrice && (
-                                <span className="text-gray-400 dark:text-gray-500 line-through text-xs font-cairo" aria-label={`السعر قبل الخصم ${service.originalIndividualPrice} دولار`}>
-                                  {service.originalIndividualPrice}$
-                                </span>
-                              )}
-                              <span className="text-2xl font-extrabold text-primary-600 dark:text-primary-400 font-cairo" aria-label={`السعر ${service.individualPrice} دولار`}>
-                                {service.individualPrice}
-                              </span>
-                              <span className="text-sm text-gray-400 dark:text-gray-500 font-semibold" aria-hidden="true">$</span>
-                            </div>
-                            <span className="inline-flex items-center gap-1.5 text-primary-600 dark:text-primary-400 text-sm font-bold transition-colors group-hover:text-primary-700 dark:group-hover:text-primary-300">
-                              عرض التفاصيل
-                              <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
-                            </span>
-                          </div>
+                          <Link
+                            to={`/courses/${service.slug}`}
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-lg"
+                            aria-label={`عرض تفاصيل ${service.nameAr}`}
+                          >
+                            <motion.span
+                              whileHover={{ y: -1, scale: 1.03 }}
+                              whileTap={{ scale: 0.97 }}
+                              className="sketch-button text-xs py-2.5 px-4 sm:px-5 inline-flex items-center gap-1"
+                            >
+                              <span>عرض التفاصيل</span>
+                              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                            </motion.span>
+                          </Link>
                         </div>
-                      </motion.article>
-                    </Link>
+                      </div>
+                    </motion.article>
                   );
                 })}
               </div>
@@ -919,20 +990,20 @@ const Welcome: React.FC = () => {
               {trustSignals.map((signal, index) => (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, y: 20, rotate: -2 }}
+                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.15, type: "spring" }}
-                    whileHover={{ y: -5 }}
-                    className={`sketch-card ${signal.cardBg} ${signal.borderColor} border-2 p-5 sm:p-6 text-center`}
+                    whileHover={{ y: -5, rotate: 1 }}
+                    className="sketch-card bg-primary-50 dark:bg-primary-900/20 border-primary-400 border-2 p-5 sm:p-6 text-center shadow-[4px_4px_0px_rgba(0,0,0,0.15)]"
                   >
-                    <div className={`w-14 h-14 sm:w-16 sm:h-16 ${signal.iconBg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_rgba(0,0,0,0.2)]">
                       <signal.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                     </div>
-                    <h4 className={`font-bold text-base sm:text-lg ${signal.titleColor} mb-2`}>
+                    <h4 className="font-bold text-base sm:text-lg text-primary-700 dark:text-primary-400 mb-2">
                       {signal.title}
                     </h4>
-                    <p className={`text-sm ${signal.descColor}`}>
+                    <p className="text-sm text-primary-600 dark:text-primary-300">
                       {signal.desc}
                     </p>
                   </motion.div>
