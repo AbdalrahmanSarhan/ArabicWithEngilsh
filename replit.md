@@ -1,6 +1,6 @@
 # Overview
 
-عربي مع إنجليزي (Arabic with English) is an advanced educational platform designed to teach English to Arabic speakers. It offers a comprehensive learning system, including courses, lessons, interactive exercises, tests, conversation practice, a dictionary, progress tracking, community features, certificates, and payment management. The platform aims to provide a responsive, bilingual (Arabic/English) learning experience with modern web technologies.
+عربي مع إنجليزي (Arabic with English) is a pre-launch SaaS educational platform designed to teach English to Arabic speakers. It provides a public-facing website with course browsing, registration, and an admin dashboard for management. The old authenticated user dashboard (Dashboard, Courses, Lessons, Exercises, Tests, Conversation, Dictionary, Progress, Community, Certificates, Payments, Points) has been removed. The platform focuses on the public website and admin panel only.
 
 The application is a full-stack project utilizing:
 - **Frontend**: React + TypeScript SPA with Vite, Framer Motion, Tailwind CSS, and RTL/LTR support.
