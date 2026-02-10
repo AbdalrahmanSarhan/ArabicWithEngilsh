@@ -6,7 +6,7 @@ import {
   Sparkles, BookOpen, Star, Clock, Users,
   MessageCircle, Target, Building, Briefcase,
   Compass, Baby, GraduationCap, Zap, Gift,
-  DollarSign, Rocket, CheckCircle, Crown,
+  DollarSign, Rocket, Crown,
   Award, TrendingUp,
   Shield, Headphones, Video
 } from 'lucide-react';
@@ -376,27 +376,30 @@ const CoursePage: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 }}
-                    className="sketch-card p-5 sm:p-6"
+                    className="sketch-card p-6 sm:p-8"
                   >
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
-                        <CheckCircle className="w-4.5 h-4.5 text-primary-500" />
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-md">
+                        <BookOpen className="w-5 h-5 text-white" />
                       </div>
-                      <h2 className="text-base font-bold text-sketch-ink dark:text-white font-cairo">ماذا ستتعلم؟</h2>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo">ماذا ستتعلم؟</h2>
+                        <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 mt-0.5">محتوى الدورة التعليمي</p>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {course.tags.map((tag, index) => (
                         <motion.div
                           key={index}
-                          initial={{ opacity: 0, x: 10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.15 + index * 0.035 }}
-                          className="flex items-start gap-3 group hover:bg-primary-50/40 dark:hover:bg-primary-900/10 rounded-xl p-2 -mx-2 transition-colors"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.15 + index * 0.04 }}
+                          className="flex items-start gap-3 group bg-primary-50/50 dark:bg-primary-900/10 hover:bg-primary-100/70 dark:hover:bg-primary-900/20 rounded-xl p-3.5 sketch-border-sm border-primary-100 dark:border-primary-800/30 transition-colors"
                         >
-                          <div className="w-5.5 h-5.5 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                            <Check className="w-3 h-3 text-white" />
+                          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                            <Check className="w-4 h-4 text-white" />
                           </div>
-                          <span className="text-sketch-pencil dark:text-gray-300 text-[13.5px] leading-relaxed">{tag}</span>
+                          <span className="text-sketch-ink dark:text-gray-200 text-sm sm:text-base leading-relaxed font-medium">{tag}</span>
                         </motion.div>
                       ))}
                     </div>
