@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, BookOpen } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../ui/Logo';
 
@@ -22,6 +22,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   const isHomePage = location.pathname === '/' || location.pathname === '/welcome';
   const isAboutPage = location.pathname === '/about';
   const isRegisterPage = location.pathname === '/register';
+  const isCoursesPage = location.pathname === '/courses' || location.pathname.startsWith('/courses/');
 
   const fontSizeLabels: Record<string, string> = {
     small: 'صغير',
@@ -153,6 +154,20 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             </Link>
           )}
           
+          {!isCoursesPage && !showHomeButton && (
+            <Link 
+              to="/courses" 
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
+                isSketch
+                  ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
+                  : 'rounded-xl border-gray-200/60 dark:border-dark-600'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">الدورات</span>
+            </Link>
+          )}
+
           {showAboutButton && !isAboutPage && !showHomeButton && (
             <Link 
               to="/about" 
