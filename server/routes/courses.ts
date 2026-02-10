@@ -90,6 +90,27 @@ export function registerCourseRoutes(app: Express): void {
     }
   });
 
+  app.put("/api/courses/:id/sort-order", async (req, res) => {
+    try {
+      const { sortOrder } = req.body;
+      if (typeof sortOrder !== 'number') {
+        return res.status(400).json({ message: "Sort order must be a number" });
+      }
+      const [updated] = await db
+        .update(courses)
+        .set({ sortOrder, updatedAt: new Date() })
+        .where(eq(courses.id, req.params.id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating sort order:", error);
+      res.status(500).json({ message: "Failed to update sort order" });
+    }
+  });
+
   app.delete("/api/courses/:id", async (req, res) => {
     try {
       const [deleted] = await db.delete(courses).where(eq(courses.id, req.params.id)).returning();

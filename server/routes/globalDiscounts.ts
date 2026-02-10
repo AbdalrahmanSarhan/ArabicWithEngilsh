@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
 import { globalDiscounts, courses, services } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, asc } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
 
 function applyAdjustment(price: number, percent: number, type: string): number {
@@ -38,7 +38,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
       const allCourses = await db.select().from(courses)
         .where(eq(courses.isActive, true))
-        .orderBy(desc(courses.createdAt));
+        .orderBy(asc(courses.sortOrder), desc(courses.createdAt));
 
       const allDiscounts = await db.select().from(globalDiscounts)
         .where(eq(globalDiscounts.isActive, true));

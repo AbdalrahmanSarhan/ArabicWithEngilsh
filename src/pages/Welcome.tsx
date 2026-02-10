@@ -94,6 +94,7 @@ const Welcome: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
+  const [showAllCourses, setShowAllCourses] = useState(false);
 
   const serviceIconMap: Record<string, any> = {
     MessageCircle,
@@ -548,8 +549,8 @@ const Welcome: React.FC = () => {
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8" role="list" aria-label="قائمة الدورات التعليمية">
-                {services.map((service, index) => {
+              <div id="courses-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8" role="list" aria-label="قائمة الدورات التعليمية">
+                {(showAllCourses ? services : services.slice(0, 3)).map((service, index) => {
                   const IconComponent =
                     (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
                   const colorClass =
@@ -629,8 +630,8 @@ const Welcome: React.FC = () => {
 
                         <div className="flex-grow" />
 
-                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto">
-                          <div className="flex items-center gap-1.5">
+                        <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
                             {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (
                               <span className="text-xs text-gray-400 line-through font-cairo" aria-label={`السعر قبل الخصم ${(service as any).originalIndividualPrice} دولار`}>
                                 {(service as any).originalIndividualPrice}$
@@ -651,13 +652,13 @@ const Welcome: React.FC = () => {
 
                           <Link
                             to={`/courses/${service.slug}`}
-                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-lg"
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-lg flex-shrink-0"
                             aria-label={`عرض تفاصيل ${service.nameAr}`}
                           >
                             <motion.span
                               whileHover={{ y: -1, scale: 1.03 }}
                               whileTap={{ scale: 0.97 }}
-                              className="sketch-button text-xs py-2.5 px-4 sm:px-5 inline-flex items-center gap-1"
+                              className="sketch-button text-xs py-2.5 px-4 sm:px-5 inline-flex items-center gap-1 whitespace-nowrap"
                             >
                               <span>عرض التفاصيل</span>
                               <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
@@ -669,6 +670,28 @@ const Welcome: React.FC = () => {
                   );
                 })}
               </div>
+
+              {services.length > 3 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center"
+                >
+                  <button
+                    onClick={() => setShowAllCourses(prev => !prev)}
+                    className="sketch-button inline-flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all duration-300 hover:scale-105"
+                    aria-expanded={showAllCourses}
+                    aria-controls="courses-grid"
+                  >
+                    <span>{showAllCourses ? 'عرض أقل' : `عرض المزيد (${services.length - 3})`}</span>
+                    {showAllCourses ? (
+                      <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </motion.div>
+              )}
             </div>
           </section>
         )}

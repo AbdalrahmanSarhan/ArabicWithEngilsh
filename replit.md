@@ -70,6 +70,12 @@ Gamification through a points system, progress tracking with analytics, communit
 ### Administration
 Covers CRUD operations for courses and lessons, user management, and platform analytics.
 
+### Course Display System
+- **Show First 3**: Welcome page shows first 3 courses (by sortOrder), with "عرض المزيد" button to reveal remaining courses
+- **Admin Sort Control**: Admin table has up/down arrows to reorder courses; first 3 are highlighted with "يظهر أولاً" labels
+- **Sort Order API**: `PUT /api/courses/:id/sort-order` endpoint for efficient course reordering
+- **Data Sync**: Courses sync from admin database to public website via `/api/courses/with-discounts` (ordered by sortOrder)
+
 ### Email Management System
 Comprehensive email system with:
 - **Email Templates**: Create and manage customizable email templates with dynamic variables ({{name}}, {{email}}, {{meetingLink}}, {{assessmentLink}})

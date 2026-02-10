@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star, ArrowUp, ArrowDown } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
@@ -247,6 +247,40 @@ const Courses: React.FC = () => {
     setNewCourse(prev => ({ ...prev, valueBreakdown: (prev.valueBreakdown || []).filter((_, i) => i !== index) }));
   };
 
+  const sortedCourses = [...courses].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+
+  const handleMoveCourse = async (courseId: number, direction: 'up' | 'down') => {
+    const idx = sortedCourses.findIndex(c => c.id === courseId);
+    if (idx < 0) return;
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sortedCourses.length) return;
+
+    const current = sortedCourses[idx];
+    const swap = sortedCourses[swapIdx];
+    if (!current.dbId || !swap.dbId) return;
+
+    const currentOrder = current.sortOrder || idx + 1;
+    const swapOrder = swap.sortOrder || swapIdx + 1;
+
+    try {
+      await Promise.all([
+        fetch(`/api/courses/${current.dbId}/sort-order`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sortOrder: swapOrder }),
+        }),
+        fetch(`/api/courses/${swap.dbId}/sort-order`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sortOrder: currentOrder }),
+        }),
+      ]);
+      await refreshData();
+    } catch (error) {
+      console.error('Error moving course:', error);
+    }
+  };
+
   const getCategoryLabel = (category: string) => {
     const labels: Record<string, string> = {
       conversation: 'محادثة',
@@ -294,6 +328,11 @@ const Courses: React.FC = () => {
         </div>
       </div>
 
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-primary-50 dark:bg-primary-900/20 sketch-border-sm text-sm text-primary-700 dark:text-primary-300">
+        <Star className="w-4 h-4 text-primary-500 flex-shrink-0" />
+        <span>أول <strong>3 دورات</strong> حسب الترتيب تظهر مباشرة في الصفحة الرئيسية. استخدم أسهم الترتيب لتحديد أي دورات تظهر أولاً.</span>
+      </div>
+
       {/* Table View */}
       {viewMode === 'table' && (
         <div className="sketch-card overflow-hidden">
@@ -301,26 +340,53 @@ const Courses: React.FC = () => {
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-dark-700 border-b-2 border-dashed border-sketch-border dark:border-dark-600">
                 <tr>
+                  <th className="text-center px-2 py-3 text-sm font-bold text-sketch-ink dark:text-white w-16">الترتيب</th>
                   <th className="text-right px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الدورة</th>
                   <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الفئة</th>
-                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الجلسات</th>
-                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">المدة</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white hidden sm:table-cell">الجلسات</th>
+                  <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white hidden sm:table-cell">المدة</th>
                   <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">السعر</th>
                   <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الحالة</th>
                   <th className="text-center px-4 py-3 text-sm font-bold text-sketch-ink dark:text-white">الإجراءات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-dashed divide-sketch-border dark:divide-dark-600">
-                {courses.map(course => (
-                  <tr key={course.id} className="hover:bg-gray-50 dark:hover:bg-dark-700/50 transition-colors">
+                {sortedCourses.map((course, idx) => (
+                  <tr key={course.id} className={`hover:bg-gray-50 dark:hover:bg-dark-700/50 transition-colors ${idx < 3 ? 'bg-primary-50/30 dark:bg-primary-900/10' : ''}`}>
+                    <td className="px-2 py-3">
+                      <div className="flex flex-col items-center gap-0.5">
+                        <button
+                          onClick={() => handleMoveCourse(course.id, 'up')}
+                          disabled={idx === 0}
+                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-dark-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          title="رفع للأعلى"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5 text-sketch-ink dark:text-gray-300" />
+                        </button>
+                        <span className={`text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${idx < 3 ? 'bg-primary-500 text-white' : 'bg-gray-200 dark:bg-dark-600 text-sketch-pencil dark:text-gray-400'}`}>
+                          {course.sortOrder || idx + 1}
+                        </span>
+                        <button
+                          onClick={() => handleMoveCourse(course.id, 'down')}
+                          disabled={idx === sortedCourses.length - 1}
+                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-dark-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          title="إنزال للأسفل"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5 text-sketch-ink dark:text-gray-300" />
+                        </button>
+                      </div>
+                      {idx < 3 && (
+                        <p className="text-[8px] text-primary-500 text-center mt-0.5 font-bold">يظهر أولاً</p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 sketch-border-sm flex items-center justify-center">
+                        <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
                           <BookOpen className="w-5 h-5 text-primary-500" />
                         </div>
-                        <div>
-                          <h4 className="font-bold text-sketch-ink dark:text-white text-sm">{course.name}</h4>
-                          {course.nameEn && <p className="text-[10px] text-primary-500 font-medium">{course.nameEn}</p>}
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-sketch-ink dark:text-white text-sm truncate">{course.name}</h4>
+                          {course.nameEn && <p className="text-[10px] text-primary-500 font-medium truncate">{course.nameEn}</p>}
                           <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-1 max-w-xs">{course.description}</p>
                           {course.slug && (
                             <a href={`/courses/${course.slug}`} target="_blank" rel="noopener noreferrer" className="text-[10px] text-primary-400 hover:text-primary-600 flex items-center gap-1 mt-0.5">
@@ -334,10 +400,10 @@ const Courses: React.FC = () => {
                     <td className="px-4 py-3 text-center">
                       <span className="sketch-badge text-xs">{getCategoryLabel(course.category)}</span>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-4 py-3 text-center hidden sm:table-cell">
                       <span className="text-sm text-sketch-ink dark:text-gray-300">{course.sessions} جلسة</span>
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-4 py-3 text-center hidden sm:table-cell">
                       <span className="text-sm text-sketch-ink dark:text-gray-300">{course.duration} دقيقة</span>
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -384,8 +450,8 @@ const Courses: React.FC = () => {
       {/* Cards View */}
       {viewMode === 'cards' && (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {courses.map(course => (
-            <motion.div key={course.id} className="sketch-card p-4" whileHover={{ y: -2 }}>
+          {sortedCourses.map((course, idx) => (
+            <motion.div key={course.id} className={`sketch-card p-4 ${idx < 3 ? 'ring-1 ring-primary-300 dark:ring-primary-700' : ''}`} whileHover={{ y: -2 }}>
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h3 className="font-bold text-sketch-ink dark:text-white">{course.name}</h3>
