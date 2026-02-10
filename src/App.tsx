@@ -9,6 +9,7 @@ import About from './pages/About';
 import Services from './pages/Services';
 import ServicePage from './pages/ServicePage';
 import EbookPage from './pages/EbookPage';
+import CoursePage from './pages/CoursePage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
@@ -66,6 +67,7 @@ const AppContent: React.FC = () => {
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/ebooks/:slug" element={<EbookPage />} />
+        <Route path="/courses/:slug" element={<CoursePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

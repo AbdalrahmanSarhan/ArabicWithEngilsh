@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -25,10 +25,8 @@ import {
   Trophy,
   ClipboardList,
   TrendingUp,
-  X,
   Compass,
   Baby,
-  DollarSign,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
@@ -96,8 +94,6 @@ const Welcome: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
-  const [selectedCourse, setSelectedCourse] = useState<CourseService | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const serviceIconMap: Record<string, any> = {
     MessageCircle,
@@ -124,38 +120,7 @@ const Welcome: React.FC = () => {
     assessment: Compass,
   };
 
-  const courseColorMap: Record<string, string> = {
-    conversation: "from-blue-500 to-blue-600",
-    foundation: "from-emerald-500 to-emerald-600",
-    ielts: "from-red-500 to-red-600",
-    kids: "from-amber-400 to-amber-500",
-    embassy: "from-purple-500 to-purple-600",
-    exam: "from-primary-500 to-primary-600",
-    business: "from-teal-500 to-teal-600",
-    assessment: "from-orange-500 to-orange-600",
-  };
 
-  const planTypeLabels: Record<string, string> = {
-    individual: "فردي",
-    duo: "ثنائي",
-    group: "مجموعة",
-  };
-
-  const closeModal = useCallback(() => setSelectedCourse(null), []);
-
-  useEffect(() => {
-    if (!selectedCourse) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [selectedCourse, closeModal]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -182,17 +147,17 @@ const Welcome: React.FC = () => {
   }, []);
 
   const features = [
-    { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+    { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
   ];
 
   const learningGoals = [
-    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/career-development" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/personal-development" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/travel-immigration" },
+    { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/career-development" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/personal-development" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/travel-immigration" },
   ];
 
   const earlyBirdBenefits = [
@@ -209,19 +174,31 @@ const Welcome: React.FC = () => {
       icon: Gift, 
       title: "ضمان استرداد الأموال",
       desc: "خلال 7 أيام من الاشتراك",
-      color: "primary"
+      iconBg: "bg-primary-500",
+      cardBg: "bg-primary-50 dark:bg-primary-900/20",
+      borderColor: "border-primary-200 dark:border-primary-700",
+      titleColor: "text-primary-700 dark:text-primary-400",
+      descColor: "text-primary-600 dark:text-primary-300",
     },
     { 
       icon: Headphones, 
       title: "دعم فني على مدار الساعة",
       desc: "متاح 7 أيام في الأسبوع",
-      color: "primary"
+      iconBg: "bg-primary-500",
+      cardBg: "bg-primary-50 dark:bg-primary-900/20",
+      borderColor: "border-primary-200 dark:border-primary-700",
+      titleColor: "text-primary-700 dark:text-primary-400",
+      descColor: "text-primary-600 dark:text-primary-300",
     },
     { 
       icon: CheckCircle, 
       title: "خصوصيتك محمية 100%",
       desc: "بياناتك آمنة ومشفرة",
-      color: "primary"
+      iconBg: "bg-primary-500",
+      cardBg: "bg-primary-50 dark:bg-primary-900/20",
+      borderColor: "border-primary-200 dark:border-primary-700",
+      titleColor: "text-primary-700 dark:text-primary-400",
+      descColor: "text-primary-600 dark:text-primary-300",
     },
   ];
 
@@ -255,8 +232,9 @@ const Welcome: React.FC = () => {
       desc: "املأ نموذج الاهتمام على موقعنا أو تواصل معنا مباشرة. أخبرنا عن مستواك الحالي، وما الذي تطمح لتحقيقه.",
       time: "5 دقائق",
       icon: MessageCircle,
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
+      color: "text-primary-600 dark:text-primary-400",
+      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      numBg: "bg-primary-500",
     },
     {
       num: 2,
@@ -264,8 +242,9 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
+      color: "text-primary-600 dark:text-primary-400",
+      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      numBg: "bg-primary-500",
     },
     {
       num: 3,
@@ -273,8 +252,9 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      color: "text-primary-500",
-      bgColor: "bg-primary-100 dark:bg-primary-900/30",
+      color: "text-primary-600 dark:text-primary-400",
+      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      numBg: "bg-primary-500",
     },
   ];
 
@@ -410,7 +390,7 @@ const Welcome: React.FC = () => {
                             whileHover={{ y: -3, scale: 1.02 }}
                             className="sketch-card p-4 sm:p-6 text-center cursor-pointer group h-full border-transparent hover:border-primary-200 dark:hover:border-primary-800"
                           >
-                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/30 dark:to-primary-800/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 ${goal.bgColor} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
                               <goal.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${goal.color}`} />
                             </div>
                             <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
@@ -494,113 +474,127 @@ const Welcome: React.FC = () => {
         <InteractivePreviews />
 
         {services.length > 0 && (
-          <section className="py-10 sm:py-14 px-4 relative z-10">
-            <div className="max-w-7xl mx-auto">
+          <section
+            className="py-14 sm:py-18 lg:py-24 px-4 relative z-10"
+            aria-labelledby="services-heading"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-gray-50/60 via-white to-gray-50/60 dark:from-[#0b1120] dark:via-[#0d1525] dark:to-[#0b1120]" />
+            <div className="max-w-7xl mx-auto relative z-10">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-center mb-8 sm:mb-10"
+                className="text-center mb-10 sm:mb-14"
               >
-                <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-base px-4 sm:px-6 py-2 mb-4">
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="font-bold">خدماتنا التعليمية</span>
+                <div className="inline-flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 sketch-border-sm text-xs sm:text-sm font-bold px-5 py-2 mb-5">
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>خدماتنا التعليمية</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
-                  <span className="sketch-highlight">دورات متخصصة</span> لتعلم الإنجليزية
-                  <BookOpen className="w-8 h-8 text-primary-500" />
+                <h2 id="services-heading" className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 dark:text-white mb-4 font-cairo leading-tight">
+                  دورات متخصصة لتعلم الإنجليزية
                 </h2>
                 <motion.div
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2, duration: 0.5 }}
-                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mx-auto mb-3 rounded-full"
+                  className="w-16 sm:w-24 h-1 bg-gradient-to-r from-primary-400 to-primary-600 mx-auto mb-4 rounded-full"
+                  aria-hidden="true"
                 />
-                <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+                <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
                   اختر الدورة المناسبة لك وابدأ رحلتك في تعلم اللغة الإنجليزية
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-7" role="list" aria-label="قائمة الدورات التعليمية">
                 {services.map((service, index) => {
                   const IconComponent =
                     (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
-                  const colorClass =
-                    courseColorMap[service.courseType] ||
-                    "from-primary-500 to-primary-600";
 
                   return (
-                    <motion.div
+                    <Link
+                      to={`/courses/${service.slug}`}
                       key={service.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.08 }}
-                      whileHover={{ y: -8, scale: 1.02 }}
-                      className="sketch-card group cursor-pointer overflow-hidden flex flex-col"
-                      onClick={() => setSelectedCourse(service)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`عرض تفاصيل ${service.nameAr}`}
-                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedCourse(service); } }}
+                      className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 rounded-2xl"
+                      role="listitem"
+                      aria-label={`${service.nameAr} - ${service.individualPrice} دولار`}
                     >
-                      <div className={`bg-gradient-to-br ${colorClass} p-4 sm:p-6 lg:p-8 text-center relative overflow-hidden`}>
-                        <div className="absolute inset-0">
-                          <div className="absolute top-1 right-1 sm:top-2 sm:right-2 text-white/10 text-3xl sm:text-5xl lg:text-6xl font-bold rotate-12 select-none">EN</div>
-                          <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 text-white/10 text-2xl sm:text-3xl lg:text-4xl font-bold -rotate-6 select-none font-cairo">ع</div>
-                        </div>
-                        <motion.div
-                          whileHover={{ scale: 1.1, rotate: 5 }}
-                          className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 mx-auto bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-3 relative z-10 shadow-lg"
-                        >
-                          <IconComponent className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-white" />
-                        </motion.div>
-                        <div className="inline-block bg-white/25 backdrop-blur-sm rounded-full px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs text-white font-bold relative z-10 tracking-wide">
-                          {service.sessionDurationMinutes} دقيقة / جلسة
-                        </div>
-                      </div>
+                      <motion.article
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: index * 0.06, duration: 0.4 }}
+                        whileHover={{ y: -3 }}
+                        className="sketch-card dark:bg-[#131c2b] dark:border-gray-700/40 flex flex-col h-full cursor-pointer overflow-hidden"
+                      >
+                        <div className="p-5 sm:p-6 flex flex-col flex-grow">
+                          <div className="flex items-center gap-3 mb-4">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-primary-500 sketch-border-sm border-primary-400 flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+                              <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-white font-cairo leading-snug">
+                                {service.nameAr}
+                              </h3>
+                              {service.nameEn && (
+                                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5" lang="en" dir="ltr">
+                                  {service.nameEn}
+                                </p>
+                              )}
+                            </div>
+                          </div>
 
-                      <div className="p-3 sm:p-4 lg:p-5 flex flex-col flex-grow">
-                        <h3 className="font-bold text-sm sm:text-base lg:text-lg text-sketch-ink dark:text-white font-cairo mb-0.5 sm:mb-1 group-hover:text-primary-500 transition-colors leading-tight">
-                          {service.nameAr}
-                        </h3>
-                        {service.nameEn && (
-                          <p className="text-[10px] sm:text-xs text-primary-500 dark:text-primary-400 font-medium mb-1 sm:mb-2">
-                            {service.nameEn}
+                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
+                            {service.descriptionAr}
                           </p>
-                        )}
-                        <p className="text-sketch-pencil dark:text-gray-400 text-[10px] sm:text-xs lg:text-sm mb-3 sm:mb-4 line-clamp-2 flex-grow hidden sm:block">
-                          {service.descriptionAr}
-                        </p>
 
-                        <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-500 mb-2 sm:mb-3">
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {service.sessionsPerPackage} جلسة
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {service.hasDiscount && service.showOnWebsite && service.originalIndividualPrice && (
-                              <span className="text-gray-400 line-through font-cairo text-[9px]">
-                                {service.originalIndividualPrice}$
+                          <div className="flex flex-wrap items-center gap-2 mb-4" aria-label="تفاصيل الدورة">
+                            <span className="inline-flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 sketch-border-sm border-primary-200 dark:border-primary-800 px-3 py-1.5 text-xs font-semibold">
+                              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{service.sessionsPerPackage} جلسة</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 sketch-border-sm border-primary-200 dark:border-primary-800 px-3 py-1.5 text-xs font-semibold">
+                              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{service.sessionDurationMinutes} دقيقة</span>
+                            </span>
+                            {service.hasDiscount && service.showOnWebsite && (
+                              <span className="inline-flex items-center gap-1 bg-primary-500 text-white sketch-border-sm border-primary-400 px-3 py-1.5 text-xs font-bold mr-auto" aria-label={`خصم ${service.discountPercent || service.adjustmentPercent} بالمئة`}>
+                                خصم {service.discountPercent || service.adjustmentPercent}%
                               </span>
                             )}
-                            <span className="flex items-center gap-0.5 text-primary-600 dark:text-primary-400 font-bold">
-                              <DollarSign className="w-3 h-3" />
-                              {service.individualPrice}
+                          </div>
+
+                          {service.tags && service.tags.length > 0 && (
+                            <ul className="space-y-2 mb-5 flex-grow" aria-label="مميزات الدورة">
+                              {service.tags.slice(0, 3).map((tag: string, i: number) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <CheckCircle className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                                  <span className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{tag}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          <div className="flex items-center justify-between mt-auto pt-4 border-t-2 border-dashed border-gray-100 dark:border-gray-700/40">
+                            <div className="flex items-baseline gap-1.5">
+                              {service.hasDiscount && service.showOnWebsite && service.originalIndividualPrice && (
+                                <span className="text-gray-400 dark:text-gray-500 line-through text-xs font-cairo" aria-label={`السعر قبل الخصم ${service.originalIndividualPrice} دولار`}>
+                                  {service.originalIndividualPrice}$
+                                </span>
+                              )}
+                              <span className="text-2xl font-extrabold text-primary-600 dark:text-primary-400 font-cairo" aria-label={`السعر ${service.individualPrice} دولار`}>
+                                {service.individualPrice}
+                              </span>
+                              <span className="text-sm text-gray-400 dark:text-gray-500 font-semibold" aria-hidden="true">$</span>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 text-primary-600 dark:text-primary-400 text-sm font-bold transition-colors group-hover:text-primary-700 dark:group-hover:text-primary-300">
+                              عرض التفاصيل
+                              <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
                             </span>
                           </div>
                         </div>
-
-                        <motion.div
-                          whileHover={{ scale: 1.03 }}
-                          className="sketch-button text-[10px] sm:text-xs lg:text-sm py-2 sm:py-2.5 px-3 sm:px-4 w-full justify-center inline-flex items-center gap-1.5 sm:gap-2 mt-auto"
-                        >
-                          <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
-                          <span>عرض التفاصيل</span>
-                        </motion.div>
-                      </div>
-                    </motion.div>
+                      </motion.article>
+                    </Link>
                   );
                 })}
               </div>
@@ -813,7 +807,7 @@ const Welcome: React.FC = () => {
               </p>
             </motion.div>
 
-            <div className="sketch-card p-4 sm:p-6 lg:p-8 bg-primary-50 border-primary-400 shadow-sketch-lg">
+            <div className="sketch-card p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800 border-primary-200 dark:border-primary-700">
               <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                 {earlyBirdBenefits.map((benefit, index) => (
                   <motion.div
@@ -822,10 +816,10 @@ const Welcome: React.FC = () => {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3 sm:gap-4 bg-white sketch-border-sm p-3 sm:p-4"
+                    className="flex items-center gap-3 sm:gap-4 bg-white dark:bg-dark-800 sketch-border-sm p-3 sm:p-4"
                   >
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 sketch-border-sm border-primary-400 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm border-primary-300 dark:border-primary-700 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
                     </div>
                     <span className="font-medium text-sketch-ink text-xs sm:text-base">
                       {benefit}
@@ -887,7 +881,7 @@ const Welcome: React.FC = () => {
                   transition={{ delay: i * 0.1 }}
                   className="card-notebook p-5 sm:p-7 pr-14 relative"
                 >
-                  <div className="absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg">
+                  <div className={`absolute top-3 left-3 w-8 h-8 sm:w-10 sm:h-10 ${step.numBg} sketch-border-sm flex items-center justify-center text-white font-bold text-sm sm:text-lg`}>
                     {step.num}
                   </div>
                   <div className={`w-12 h-12 sm:w-14 sm:h-14 ${step.bgColor} sketch-border-sm flex items-center justify-center mb-4 mt-2`}>
@@ -921,24 +915,24 @@ const Welcome: React.FC = () => {
                 لماذا تثق بنا؟ 🛡️
               </h3>
             </motion.div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
               {trustSignals.map((signal, index) => (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, y: 20, rotate: -2 }}
-                    whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.15, type: "spring" }}
-                    whileHover={{ y: -5, rotate: 1 }}
-                    className="sketch-card bg-primary-50 dark:bg-primary-900/20 border-primary-400 border-2 p-5 sm:p-6 text-center shadow-[4px_4px_0px_rgba(0,0,0,0.15)]"
+                    whileHover={{ y: -5 }}
+                    className={`sketch-card ${signal.cardBg} ${signal.borderColor} border-2 p-5 sm:p-6 text-center`}
                   >
-                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_rgba(0,0,0,0.2)]">
+                    <div className={`w-14 h-14 sm:w-16 sm:h-16 ${signal.iconBg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
                       <signal.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                     </div>
-                    <h4 className="font-bold text-base sm:text-lg text-primary-700 dark:text-primary-400 mb-2">
+                    <h4 className={`font-bold text-base sm:text-lg ${signal.titleColor} mb-2`}>
                       {signal.title}
                     </h4>
-                    <p className="text-sm text-primary-600 dark:text-primary-300">
+                    <p className={`text-sm ${signal.descColor}`}>
                       {signal.desc}
                     </p>
                   </motion.div>
@@ -1173,221 +1167,43 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <footer className="relative z-10 bg-sketch-ink text-white py-6 sm:py-8 px-4">
-          <div className="sketch-line w-full mb-4 sm:mb-8 opacity-20" />
+        <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-8 sm:py-12 px-4">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col items-center gap-4 sm:gap-6 text-center md:flex-row md:justify-between md:text-right">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-500 sketch-border-sm flex items-center justify-center">
-                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            <div className="flex flex-col items-center gap-6 sm:gap-8 text-center">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
-                <span className="font-bold text-base sm:text-xl font-cairo">
+                <span className="font-bold text-lg sm:text-2xl font-cairo">
                   عربي مع إنجليزي
                 </span>
               </div>
-              <div className="flex items-center gap-4 sm:gap-6 text-gray-400 text-sm sm:text-base">
-                <Link
-                  to="/terms"
-                  className="hover:text-white transition-colors"
-                >
+              <p className="text-gray-400 text-sm max-w-md">
+                منصة تعليمية متكاملة لتعلم اللغة الإنجليزية للناطقين بالعربية
+              </p>
+              <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-primary-500 to-transparent rounded-full" />
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-gray-400 text-sm">
+                <Link to="/terms" className="hover:text-primary-400 transition-colors">
                   الشروط والأحكام
                 </Link>
-                <Link
-                  to="/privacy"
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/privacy" className="hover:text-primary-400 transition-colors">
                   سياسة الخصوصية
                 </Link>
-                <Link
-                  to="/contact"
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/contact" className="hover:text-primary-400 transition-colors">
                   تواصل معنا
                 </Link>
+                <Link to="/about" className="hover:text-primary-400 transition-colors">
+                  من نحن
+                </Link>
               </div>
-              <p className="text-gray-500 text-xs sm:text-sm">
-                {" "}
-                © 2026 جميع الحقوق محفوظة
+              <p className="text-gray-500 text-xs">
+                © 2026 عربي مع إنجليزي — جميع الحقوق محفوظة
               </p>
             </div>
           </div>
         </footer>
       </div>
 
-      <AnimatePresence>
-        {selectedCourse && (() => {
-          const IconComponent =
-            (selectedCourse.icon && serviceIconMap[selectedCourse.icon]) || courseIconMap[selectedCourse.courseType] || MessageCircle;
-          const colorClass =
-            courseColorMap[selectedCourse.courseType] || "from-primary-500 to-primary-600";
-          const packages = selectedCourse.pricingPackages || [];
-          const planTypes = [...new Set(packages.map(p => p.planType))];
-
-          return (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4"
-              onClick={closeModal}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`تفاصيل ${selectedCourse.nameAr}`}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className={`bg-gradient-to-br ${colorClass} px-4 sm:px-6 py-4 sm:py-5 text-white relative flex-shrink-0`}>
-                  <button
-                    ref={closeButtonRef}
-                    onClick={closeModal}
-                    className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 w-8 h-8 sm:w-9 sm:h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/40 transition-all hover:scale-110 z-10"
-                    aria-label="إغلاق"
-                  >
-                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                  </button>
-                  <div className="flex items-center gap-3 pr-0 pl-10 sm:pl-12">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                      <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-bold font-cairo leading-tight">
-                        {selectedCourse.nameAr}
-                      </h3>
-                      {selectedCourse.nameEn && (
-                        <p className="text-white/80 text-xs sm:text-sm mt-0.5">{selectedCourse.nameEn}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="overflow-y-auto flex-1 p-4 sm:p-6">
-                  <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-5 leading-relaxed">
-                    {selectedCourse.descriptionAr}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-2 text-xs sm:text-sm">
-                      <Clock className="w-3.5 h-3.5 text-primary-500" />
-                      <span className="text-sketch-ink dark:text-white font-medium">
-                        {selectedCourse.sessionDurationMinutes} دقيقة / جلسة
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-2 text-xs sm:text-sm">
-                      <Users className="w-3.5 h-3.5 text-primary-500" />
-                      <span className="text-sketch-ink dark:text-white font-medium">
-                        أونلاين عبر Zoom
-                      </span>
-                    </div>
-                  </div>
-
-                  {selectedCourse.tags && selectedCourse.tags.length > 0 && (
-                    <div className="mb-6">
-                      <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo mb-3 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-primary-500" />
-                        ماذا ستتعلم؟
-                      </h4>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {selectedCourse.tags.map((tag, idx) => (
-                          <div
-                            key={idx}
-                            className="flex items-start gap-2 text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 bg-gradient-to-br from-white/60 to-primary-50/40 dark:from-dark-700/60 dark:to-primary-900/20 rounded-lg p-2.5"
-                          >
-                            <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">{tag}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {packages.length > 0 && (
-                    <div className="mb-5">
-                      <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo mb-3 flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-primary-500" />
-                        الأسعار والباقات
-                      </h4>
-                      {planTypes.map(planType => {
-                        const planPackages = packages.filter(p => p.planType === planType);
-                        return (
-                          <div key={planType} className="mb-4 last:mb-0">
-                            {planTypes.length > 1 && (
-                              <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xs sm:text-sm font-bold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-3 py-1 rounded-full">
-                                  {planTypeLabels[planType] || planType}
-                                </span>
-                              </div>
-                            )}
-                            <div className={`grid gap-3 ${planPackages.length === 1 ? 'grid-cols-1 max-w-sm' : planPackages.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
-                              {planPackages.map((pkg, idx) => (
-                                <div
-                                  key={idx}
-                                  className={`sketch-card p-4 text-center relative overflow-hidden ${idx === 1 && planPackages.length >= 3 ? 'ring-2 ring-primary-500' : ''}`}
-                                >
-                                  {idx === 1 && planPackages.length >= 3 && (
-                                    <div className="absolute top-0 right-0 bg-primary-500 text-white text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                                      الأكثر طلباً
-                                    </div>
-                                  )}
-                                  <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
-                                    {pkg.sessions} جلسة × {pkg.duration} دقيقة
-                                  </div>
-                                  <div className="flex items-baseline justify-center gap-1 mb-2">
-                                    <span className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
-                                      {pkg.priceUSD}
-                                    </span>
-                                    <span className="text-xs text-sketch-pencil">$</span>
-                                  </div>
-                                  <div className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-500">
-                                    {pkg.priceJOD} دينار أردني
-                                  </div>
-                                  <div className="text-[10px] text-primary-500 dark:text-primary-400 mt-1 font-medium">
-                                    {(pkg.priceUSD / pkg.sessions).toFixed(0)}$ / جلسة
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 dark:border-dark-600">
-                    <Link to="/register" className="flex-1">
-                      <motion.button
-                        whileHover={{ y: -1, scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="sketch-button w-full py-3 text-sm sm:text-base justify-center"
-                        onClick={closeModal}
-                      >
-                        <Rocket className="w-4 h-4" />
-                        <span>سجّل الآن</span>
-                      </motion.button>
-                    </Link>
-                    <Link to="/contact" className="flex-1">
-                      <motion.button
-                        whileHover={{ y: -1, scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="sketch-button-secondary w-full py-3 text-sm sm:text-base justify-center"
-                        onClick={closeModal}
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                        <span>تواصل معنا</span>
-                      </motion.button>
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          );
-        })()}
-      </AnimatePresence>
     </div>
   );
 };

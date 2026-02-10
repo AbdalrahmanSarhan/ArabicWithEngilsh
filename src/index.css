@@ -45,13 +45,13 @@
   }
   
   .text-xs {
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
+    font-size: 0.8125rem !important;
+    line-height: 1.45 !important;
   }
   
   .text-sm {
-    font-size: 1rem !important;
-    line-height: 1.6 !important;
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
   }
   
   body * {
@@ -759,15 +759,15 @@
   }
 
   .dark .bg-white {
-    background-color: #1e293b !important;
+    background-color: #111827 !important;
   }
 
   .dark .bg-gray-50 {
-    background-color: #334155 !important;
+    background-color: #1a2332 !important;
   }
 
   .dark .bg-gray-100 {
-    background-color: #475569 !important;
+    background-color: #1e293b !important;
   }
 
   .dark .border-gray-200 {
@@ -800,6 +800,14 @@
 
   .dark .bg-gold-50 {
     background-color: rgba(243, 156, 18, 0.08) !important;
+  }
+
+  .dark .bg-secondary-50 {
+    background-color: rgba(142, 68, 173, 0.08) !important;
+  }
+
+  .dark .bg-accent-50 {
+    background-color: rgba(231, 76, 60, 0.08) !important;
   }
 
   .dark .shadow-sketch {
