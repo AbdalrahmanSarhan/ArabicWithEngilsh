@@ -132,6 +132,28 @@ const Welcome: React.FC = () => {
     assessment: "from-orange-500 to-orange-600",
   };
 
+  const courseGradientCSS: Record<string, string> = {
+    conversation: 'linear-gradient(135deg, #3498db 0%, #2e86c1 100%)',
+    foundation: 'linear-gradient(135deg, #27ae60 0%, #1e8449 100%)',
+    ielts: 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)',
+    kids: 'linear-gradient(135deg, #f39c12 0%, #d68910 100%)',
+    embassy: 'linear-gradient(135deg, #8e44ad 0%, #6c3483 100%)',
+    exam: 'linear-gradient(135deg, #2980b9 0%, #1a5276 100%)',
+    business: 'linear-gradient(135deg, #16a085 0%, #0e6655 100%)',
+    assessment: 'linear-gradient(135deg, #e67e22 0%, #ca6f1e 100%)',
+  };
+
+  const courseAccentText: Record<string, string> = {
+    conversation: 'text-blue-600 dark:text-blue-400',
+    foundation: 'text-emerald-600 dark:text-emerald-400',
+    ielts: 'text-red-600 dark:text-red-400',
+    kids: 'text-amber-600 dark:text-amber-400',
+    embassy: 'text-purple-600 dark:text-purple-400',
+    exam: 'text-cyan-600 dark:text-cyan-400',
+    business: 'text-teal-600 dark:text-teal-400',
+    assessment: 'text-orange-600 dark:text-orange-400',
+  };
+
 
   useEffect(() => {
     const fetchAll = async () => {
