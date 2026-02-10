@@ -54,16 +54,25 @@ async function setupRoutes() {
 
   // Serve static files in production
   if (isProduction) {
-    app.use(express.static(path.join(__dirname, "../dist")));
+    app.use('/assets', express.static(path.join(__dirname, "../dist/assets"), {
+      maxAge: '1y',
+      immutable: true
+    }));
+    app.use(express.static(path.join(__dirname, "../dist"), {
+      maxAge: 0,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        }
+      }
+    }));
     
     // SPA fallback - serve index.html for all non-API routes
-    // Use middleware instead of '*' for compatibility
     app.use((req, res, _next) => {
-      // Skip API routes
       if (req.path.startsWith("/api/")) {
         return res.status(404).json({ message: "API endpoint not found" });
       }
-      // Serve index.html for all other routes (SPA)
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(__dirname, "../dist/index.html"));
     });
   }
