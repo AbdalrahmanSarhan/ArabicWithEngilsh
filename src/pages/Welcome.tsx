@@ -170,16 +170,16 @@ const Welcome: React.FC = () => {
 
   const features = [
     { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-success-600 dark:text-success-400", bgColor: "bg-success-50 dark:bg-success-900/30" },
-    { icon: Trophy, title: "شهادات معترف بها", color: "text-gold-600 dark:text-gold-400", bgColor: "bg-gold-50 dark:bg-gold-900/30" },
-    { icon: Zap, title: "نتائج مضمونة", color: "text-secondary-600 dark:text-secondary-400", bgColor: "bg-secondary-50 dark:bg-secondary-900/30" },
+    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
   ];
 
   const learningGoals = [
     { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/career-development" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-success-600 dark:text-success-400", bgColor: "bg-success-50 dark:bg-success-900/30", link: "/services/study-abroad-goal" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-gold-600 dark:text-gold-400", bgColor: "bg-gold-50 dark:bg-gold-900/30", link: "/services/personal-development" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-secondary-600 dark:text-secondary-400", bgColor: "bg-secondary-50 dark:bg-secondary-900/30", link: "/services/travel-immigration" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/personal-development" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/travel-immigration" },
   ];
 
   const earlyBirdBenefits = [
@@ -206,21 +206,21 @@ const Welcome: React.FC = () => {
       icon: Headphones, 
       title: "دعم فني على مدار الساعة",
       desc: "متاح 7 أيام في الأسبوع",
-      iconBg: "bg-success-500",
-      cardBg: "bg-success-50 dark:bg-success-900/20",
-      borderColor: "border-success-200 dark:border-success-700",
-      titleColor: "text-success-700 dark:text-success-400",
-      descColor: "text-success-600 dark:text-success-300",
+      iconBg: "bg-primary-500",
+      cardBg: "bg-primary-50 dark:bg-primary-900/20",
+      borderColor: "border-primary-200 dark:border-primary-700",
+      titleColor: "text-primary-700 dark:text-primary-400",
+      descColor: "text-primary-600 dark:text-primary-300",
     },
     { 
       icon: CheckCircle, 
       title: "خصوصيتك محمية 100%",
       desc: "بياناتك آمنة ومشفرة",
-      iconBg: "bg-gold-500",
-      cardBg: "bg-gold-50 dark:bg-gold-900/20",
-      borderColor: "border-gold-200 dark:border-gold-700",
-      titleColor: "text-gold-700 dark:text-gold-400",
-      descColor: "text-gold-600 dark:text-gold-300",
+      iconBg: "bg-primary-500",
+      cardBg: "bg-primary-50 dark:bg-primary-900/20",
+      borderColor: "border-primary-200 dark:border-primary-700",
+      titleColor: "text-primary-700 dark:text-primary-400",
+      descColor: "text-primary-600 dark:text-primary-300",
     },
   ];
 
@@ -264,9 +264,9 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      color: "text-gold-600 dark:text-gold-400",
-      bgColor: "bg-gold-50 dark:bg-gold-900/30",
-      numBg: "bg-gold-500",
+      color: "text-primary-600 dark:text-primary-400",
+      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      numBg: "bg-primary-500",
     },
     {
       num: 3,
@@ -274,9 +274,9 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      color: "text-success-600 dark:text-success-400",
-      bgColor: "bg-success-50 dark:bg-success-900/30",
-      numBg: "bg-success-500",
+      color: "text-primary-600 dark:text-primary-400",
+      bgColor: "bg-primary-50 dark:bg-primary-900/30",
+      numBg: "bg-primary-500",
     },
   ];
 

@@ -177,24 +177,24 @@ const Register: React.FC = () => {
   const totalSteps = getTotalSteps();
 
   const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-success-600 dark:text-success-400', bgColor: 'bg-success-50 dark:bg-success-900/30', students: '+2,500 طالب' },
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', students: '+2,500 طالب' },
     { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', icon: BookOpen, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', students: '+1,800 طالب' },
-    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-gold-600 dark:text-gold-400', bgColor: 'bg-gold-50 dark:bg-gold-900/30', students: '+1,200 طالب' },
-    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-secondary-600 dark:text-secondary-400', bgColor: 'bg-secondary-50 dark:bg-secondary-900/30', students: '+600 طالب' }
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', students: '+600 طالب' }
   ];
 
   const dreams = [
     { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', icon: Briefcase, color: 'text-primary-600 dark:text-primary-400', stat: '73% حصلوا على ترقية' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-success-600 dark:text-success-400', stat: '156 قبول جامعي' },
-    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-gold-600 dark:text-gold-400', stat: '94% راضون تماماً' },
-    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-secondary-600 dark:text-secondary-400', stat: '89 تأشيرة ناجحة' }
+    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-primary-600 dark:text-primary-400', stat: '156 قبول جامعي' },
+    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-primary-600 dark:text-primary-400', stat: '94% راضون تماماً' },
+    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-primary-600 dark:text-primary-400', stat: '89 تأشيرة ناجحة' }
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-gold-600 dark:text-gold-400', bgColor: 'bg-gold-50 dark:bg-gold-900/30', slots: '12 موعد متاح' },
+    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', slots: '12 موعد متاح' },
     { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', slots: '8 مواعيد متاحة' },
-    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-accent-600 dark:text-accent-400', bgColor: 'bg-accent-50 dark:bg-accent-900/30', slots: '5 مواعيد فقط!' },
-    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-secondary-600 dark:text-secondary-400', bgColor: 'bg-secondary-50 dark:bg-secondary-900/30', slots: '3 مواعيد فقط!' }
+    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', slots: '3 مواعيد فقط!' }
   ];
 
   const courseIconMap: Record<string, any> = {
