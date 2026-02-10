@@ -6,7 +6,7 @@ import {
   Sparkles, Clock, Star, Briefcase, Plane,
   Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
-  Rocket, Pencil, HelpCircle, X, Globe, Gift, ShieldCheck,
+  Rocket, HelpCircle, X, Globe, ShieldCheck,
   Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -272,7 +272,6 @@ const Register: React.FC = () => {
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
-  const isPreLaunchCouponValid = autoCoupon !== null || formData.couponApplied;
 
   const trainerOptions = useMemo(() => [
     { id: 'now', label: 'ابدأ فوراً!', desc: 'احجز مقعدك الآن - 7 مقاعد متبقية', icon: Rocket, urgency: true },
@@ -668,222 +667,6 @@ const Register: React.FC = () => {
     </div>
   ), [currentStep, totalSteps]);
 
-  const SummaryCard = () => {
-    const pricing = getOrderPricing();
-    
-    return (
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="sketch-card-primary p-6"
-      >
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 bg-primary-100 sketch-border-sm border-primary-500 flex items-center justify-center">
-            <Pencil className="w-5 h-5 text-primary-600" />
-          </div>
-          <div>
-            <h3 className="font-bold text-lg text-sketch-ink">ملخص طلبك</h3>
-          </div>
-        </div>
-
-        <div className="space-y-2 mb-4 text-sm">
-          {formData.level && (
-            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
-              <span className="text-sketch-pencil">المستوى</span>
-              <span className="font-bold text-sketch-ink">{levels.find(l => l.id === formData.level)?.label}</span>
-            </div>
-          )}
-          {formData.courseType && (
-            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
-              <span className="text-sketch-pencil">الكورس</span>
-              <div className="text-left">
-                <span className="font-bold text-sketch-ink">{pricing.courseLabel}</span>
-                <span className="text-xs text-primary-500 mr-1">({pricing.courseBasePrice} $/شهر)</span>
-              </div>
-            </div>
-          )}
-          {formData.selectedPlan && (
-            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
-              <span className="text-sketch-pencil">نوع التعلم</span>
-              <span className="font-bold text-sketch-ink">{pricing.planLabel}</span>
-            </div>
-          )}
-          {!pricing.isIndividual && pricing.participantCount > 1 && (
-            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
-              <span className="text-sketch-pencil">عدد المشتركين</span>
-              <span className="font-bold text-sketch-ink">{pricing.participantCount} أشخاص</span>
-            </div>
-          )}
-          {formData.packageDuration && (
-            <div className="flex items-center justify-between py-1.5 border-b border-dashed border-gray-200">
-              <span className="text-sketch-pencil">المدة</span>
-              <span className="font-bold text-sketch-ink">{durations.find(d => d.id === formData.packageDuration)?.label}</span>
-            </div>
-          )}
-        </div>
-
-        {formData.courseType && (() => {
-          const selectedCourse = dbCourses.find(c => c.courseType === formData.courseType);
-          return selectedCourse?.valueBreakdown && selectedCourse.valueBreakdown.length > 0 ? (
-            <div className="bg-success-50 sketch-border-sm border-success-300 p-3 mb-4">
-              <p className="text-xs font-bold text-success-700 mb-2 flex items-center gap-1">
-                <Gift className="w-3 h-3" />
-                ما تحصل عليه:
-              </p>
-              <div className="space-y-1">
-                {selectedCourse.valueBreakdown.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs text-sketch-ink">
-                    <CheckCircle className="w-3 h-3 text-success-500 mt-0.5 flex-shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null;
-        })()}
-
-        {formData.courseType && (
-          <div className="bg-gray-50 sketch-border-sm p-3 mb-4 space-y-2 text-xs">
-            <div className="flex justify-between">
-              <span className="text-sketch-pencil">السعر الأساسي ({pricing.participantCount} أشخاص × {pricing.months} شهر)</span>
-              <span className="text-sketch-ink">{pricing.subtotalAll} $</span>
-            </div>
-            
-            {pricing.friendsDiscountAmount > 0 && (
-              <div className="flex justify-between text-success-600">
-                <span>خصم الأصدقاء ({pricing.friendsDiscountPercent}%)</span>
-                <span>- {pricing.friendsDiscountAmount} $</span>
-              </div>
-            )}
-            
-            {pricing.durationDiscountAmount > 0 && (
-              <div className="flex justify-between text-success-600">
-                <span>خصم المدة ({pricing.durationDiscountPercent}%)</span>
-                <span>- {pricing.durationDiscountAmount} $</span>
-              </div>
-            )}
-            
-            {pricing.couponDiscountAmount > 0 && (
-              <div className="flex justify-between text-gold-600">
-                <span>كوبون الخصم ({pricing.couponDiscountPercent}%)</span>
-                <span>- {pricing.couponDiscountAmount} $</span>
-              </div>
-            )}
-            
-            {pricing.assessmentFee > 0 && (
-              <div className="flex justify-between text-secondary-600">
-                <span>جلسة التقييم</span>
-                <span>+ {pricing.assessmentFee} $</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {formData.courseType && (
-          <div className="bg-success-50 sketch-border-sm border-success-500 p-4 text-center">
-            <span className="text-sketch-pencil text-xs">الإجمالي</span>
-            <div className="text-2xl font-bold text-success-600">{pricing.finalTotal} <span className="text-sm">$</span></div>
-            {pricing.totalSavings > 0 && (
-              <p className="text-xs text-success-500 mt-1 flex items-center justify-center gap-1">وفرت {pricing.totalSavings} $! <PartyPopper className="w-3.5 h-3.5 text-gold-500" /></p>
-            )}
-          </div>
-        )}
-
-        <div className="mt-4 space-y-1.5">
-          {['ضمان استرداد 100%', 'دعم على مدار الساعة'].map((item, i) => (
-            <div key={i} className="flex items-center gap-2 text-xs text-sketch-pencil">
-              <CheckCircle className="w-3.5 h-3.5 text-success-500" />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-    );
-  };
-
-  const [couponCopied, setCouponCopied] = useState(false);
-
-  const EarlyBirdCard = () => (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="sketch-card p-6 bg-gradient-to-br from-gold-50 to-secondary-50 border-gold-400"
-    >
-      <div className="text-center mb-5">
-        <span className="inline-block sketch-badge-gold text-xs mb-3">عرض حصري للمسجلين المبكرين</span>
-        <h3 className="font-bold text-xl text-sketch-ink mb-1 flex items-center justify-center gap-2">احصل على العضوية المميزة! <Gift className="w-5 h-5 text-accent-500" /></h3>
-        <p className="text-sm text-sketch-pencil">سجل الآن قبل إطلاق المنصة واحصل على مزايا حصرية لن تتكرر</p>
-      </div>
-
-      {isPreLaunchCouponValid && autoCoupon && (
-        <motion.div 
-          initial={{ scale: 0.95 }}
-          animate={{ scale: 1 }}
-          className="mb-5 p-4 bg-gradient-to-r from-primary-500 to-primary-600 sketch-border border-primary-700 text-white text-center relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 w-full h-full opacity-10">
-            <div className="absolute -top-4 -left-4 w-16 h-16 border-4 border-white rounded-full"></div>
-            <div className="absolute -bottom-4 -right-4 w-20 h-20 border-4 border-white rounded-full"></div>
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <Sparkles className="w-5 h-5 animate-pulse" />
-              <span className="text-sm font-bold flex items-center gap-1">{autoCoupon.nameAr} <Rocket className="w-4 h-4" /></span>
-              <Sparkles className="w-5 h-5 animate-pulse" />
-            </div>
-            <div className="text-3xl font-bold tracking-wider mb-2 font-mono">{autoCoupon.code}</div>
-            <div className="inline-block bg-white text-primary-600 px-3 py-1 rounded-full text-sm font-bold mb-2">
-              خصم {autoCoupon.discount}% على جميع الدورات!
-            </div>
-            <button
-              onClick={() => {
-                if (autoCoupon) {
-                  setFormData(prev => ({ ...prev, couponCode: autoCoupon.code, couponApplied: true, couponDiscount: autoCoupon.discount }));
-                  setCouponCopied(true);
-                  setTimeout(() => setCouponCopied(false), 2000);
-                }
-              }}
-              className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all border border-white/30"
-            >
-              {couponCopied || formData.couponApplied ? (
-                <>
-                  <CheckCircle className="w-4 h-4" />
-                  <span className="text-sm font-medium">تم تفعيل الخصم!</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-sm font-medium">فعّل الخصم الآن</span>
-                </>
-              )}
-            </button>
-          </div>
-        </motion.div>
-      )}
-
-      {/* <div className="mb-5">
-        <h3 className="text-sm font-bold text-sketch-ink mb-3 text-center">هدفك من التعلم؟</h3>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { emoji: '💼', title: 'التطور الوظيفي', desc: 'اجتاز المقابلات بثقة' },
-            { emoji: '🎓', title: 'الدراسة في الخارج', desc: 'حقق حلم القبول الجامعي' },
-            { emoji: '⭐', title: 'التطوير الشخصي', desc: 'طور مهاراتك وثقتك' },
-            { emoji: '✈️', title: 'السفر والهجرة', desc: 'تواصل بثقة حول العالم' }
-          ].map((item, i) => (
-            <div key={i} className="bg-white sketch-border-sm p-3 text-center hover:shadow-md transition-shadow cursor-pointer">
-              <div className="text-2xl mb-1">{item.emoji}</div>
-              <h4 className="font-bold text-sketch-ink text-sm">{item.title}</h4>
-              <p className="text-xs text-sketch-pencil mt-1">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
- */}
-      <div className="bg-success-50 sketch-border-sm border-success-400 p-4 text-center">
-        <p className="text-success-700 font-bold text-sm">احصل على العضوية المميزة الآن</p>
-        <p className="text-xs text-success-600 mt-1">سجل الآن واحجز مقعدك!</p>
-      </div>
-    </motion.div>
-  );
 
   if (isSubmitted) {
     return <SuccessPage />;
@@ -905,8 +688,8 @@ const Register: React.FC = () => {
 
         <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
-          <div className="w-full max-w-6xl grid lg:grid-cols-3 gap-4 sm:gap-8">
-            <div className="lg:col-span-2 order-1">
+          <div className="w-full max-w-4xl">
+            <div>
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1797,51 +1580,6 @@ const Register: React.FC = () => {
               </motion.div>
             </div>
 
-            <div className="hidden lg:block">
-              {(formData.selectedPlan || formData.wantsAssessment) && formData.trainerPreference === 'now' ? <SummaryCard /> : <EarlyBirdCard />}
-
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="mt-6 sketch-card p-5"
-              >
-                <div className="flex items-center gap-2 mb-4">
-                  <Star className="w-5 h-5 text-gold-500" />
-                  <h4 className="font-bold text-sketch-ink">ماذا يقول طلابنا</h4>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    { text: 'بعد 3 أشهر، حصلت على وظيفة أحلامي!', name: 'سارة، الأردن' },
-                    { text: 'اجتزت IELTS بدرجة 7.5', name: 'أحمد، مصر' }
-                  ].map((review, i) => (
-                    <div key={i} className="bg-gray-50 sketch-border-sm p-4">
-                      <p className="text-sm text-sketch-ink mb-2">"{review.text}"</p>
-                      <p className="text-xs text-sketch-pencil">- {review.name}</p>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="mt-6 sketch-card p-5 bg-success-50 border-success-400 border-2"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-success-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_rgba(0,0,0,0.3)]">
-                    <ShieldCheck className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-success-700 text-sm mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4 text-success-500" /> ضمان استرجاع الأموال</h4>
-                    <p className="text-xs text-success-600 leading-relaxed">
-                      استرجع أموالك خلال 7 أيام إذا لم تكن راضياً
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
           </div>
         </div>
       </main>
