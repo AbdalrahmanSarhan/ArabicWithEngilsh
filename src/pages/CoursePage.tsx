@@ -379,8 +379,8 @@ const CoursePage: React.FC = () => {
                     className="sketch-card p-5 sm:p-6"
                   >
                     <div className="flex items-center gap-3 mb-5">
-                      <div className="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center">
-                        <CheckCircle className="w-4.5 h-4.5 text-green-500" />
+                      <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
+                        <CheckCircle className="w-4.5 h-4.5 text-primary-500" />
                       </div>
                       <h2 className="text-base font-bold text-sketch-ink dark:text-white font-cairo">ماذا ستتعلم؟</h2>
                     </div>
@@ -391,9 +391,9 @@ const CoursePage: React.FC = () => {
                           initial={{ opacity: 0, x: 10 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.15 + index * 0.035 }}
-                          className="flex items-start gap-3 group hover:bg-green-50/40 dark:hover:bg-green-900/10 rounded-xl p-2 -mx-2 transition-colors"
+                          className="flex items-start gap-3 group hover:bg-primary-50/40 dark:hover:bg-primary-900/10 rounded-xl p-2 -mx-2 transition-colors"
                         >
-                          <div className="w-5.5 h-5.5 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                          <div className="w-5.5 h-5.5 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                             <Check className="w-3 h-3 text-white" />
                           </div>
                           <span className="text-sketch-pencil dark:text-gray-300 text-[13.5px] leading-relaxed">{tag}</span>
@@ -411,8 +411,8 @@ const CoursePage: React.FC = () => {
                     className="sketch-card p-5 sm:p-6"
                   >
                     <div className="flex items-center gap-3 mb-5">
-                      <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center">
-                        <Gift className="w-4.5 h-4.5 text-amber-500" />
+                      <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
+                        <Gift className="w-4.5 h-4.5 text-primary-500" />
                       </div>
                       <h2 className="text-base font-bold text-sketch-ink dark:text-white font-cairo">ماذا ستحصل عليه؟</h2>
                     </div>
@@ -450,9 +450,9 @@ const CoursePage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       { icon: GraduationCap, label: 'مدربين معتمدين', sub: 'خبرة +5 سنوات', color: 'text-primary-500' },
-                      { icon: Users, label: 'جلسات تفاعلية', sub: 'ممارسة حقيقية', color: 'text-emerald-500' },
-                      { icon: TrendingUp, label: 'نتائج ملموسة', sub: 'تقدم مضمون', color: 'text-amber-500' },
-                      { icon: MessageCircle, label: 'متابعة شخصية', sub: 'دعم مستمر', color: 'text-violet-500' },
+                      { icon: Users, label: 'جلسات تفاعلية', sub: 'ممارسة حقيقية', color: 'text-primary-500' },
+                      { icon: TrendingUp, label: 'نتائج ملموسة', sub: 'تقدم مضمون', color: 'text-primary-500' },
+                      { icon: MessageCircle, label: 'متابعة شخصية', sub: 'دعم مستمر', color: 'text-primary-500' },
                     ].map((item, i) => (
                       <motion.div
                         key={i}

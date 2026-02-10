@@ -1,11 +1,53 @@
 import { db } from "../db";
 import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
-import { sql } from "drizzle-orm";
+import { sql, eq } from "drizzle-orm";
+
+const courseTypeToSlug: Record<string, string> = {
+  ielts: 'ielts',
+  foundation: 'foundation',
+  conversation: 'conversation',
+  kids: 'kids',
+  embassy: 'embassy-interview',
+  business: 'job-interview',
+  assessment: 'level-assessment',
+  exam: 'exam-prep',
+};
+
+const BRAND_BLUE = '#3498db';
+
+async function fixMissingSlugsAndColors() {
+  try {
+    const allCourses = await db.select().from(courses);
+    for (const course of allCourses) {
+      const updates: Record<string, any> = {};
+
+      if (!course.slug || course.slug.trim() === '') {
+        const slug = courseTypeToSlug[course.courseType] || course.courseType;
+        const existing = allCourses.find(c => c.slug === slug && c.id !== course.id);
+        updates.slug = existing ? `${slug}-${course.id.slice(0, 8)}` : slug;
+        console.log(`Fixed missing slug for course "${course.nameAr}": ${updates.slug}`);
+      }
+
+      if (course.iconColor && course.iconColor !== BRAND_BLUE) {
+        updates.iconColor = BRAND_BLUE;
+        console.log(`Fixed icon color for course "${course.nameAr}": ${course.iconColor} → ${BRAND_BLUE}`);
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await db.update(courses).set(updates).where(eq(courses.id, course.id));
+      }
+    }
+  } catch (error) {
+    console.error("Error fixing course data:", error);
+  }
+}
 
 export async function seedAllData() {
   try {
     console.log("Checking and seeding data...");
+
+    await fixMissingSlugsAndColors();
 
     const existingCourses = await db.select().from(courses);
     if (existingCourses.length === 0) {
@@ -20,7 +62,7 @@ export async function seedAllData() {
           courseType: "ielts",
           level: "intermediate,advanced",
           icon: "GraduationCap",
-          iconColor: "#e74c3c",
+          iconColor: "#3498db",
           sortOrder: 1,
           individualPrice: 260,
           sessionsPerPackage: 15,
@@ -43,7 +85,7 @@ export async function seedAllData() {
           courseType: "foundation",
           level: "all",
           icon: "BookOpen",
-          iconColor: "#2ecc71",
+          iconColor: "#3498db",
           sortOrder: 2,
           individualPrice: 260,
           sessionsPerPackage: 15,
@@ -95,7 +137,7 @@ export async function seedAllData() {
           courseType: "kids",
           level: "all",
           icon: "Baby",
-          iconColor: "#f39c12",
+          iconColor: "#3498db",
           sortOrder: 4,
           individualPrice: 211,
           duoPrice: 184,
@@ -122,7 +164,7 @@ export async function seedAllData() {
           courseType: "business",
           level: "all",
           icon: "Briefcase",
-          iconColor: "#1abc9c",
+          iconColor: "#3498db",
           sortOrder: 5,
           individualPrice: 28,
           sessionsPerPackage: 1,
@@ -145,7 +187,7 @@ export async function seedAllData() {
           courseType: "embassy",
           level: "all",
           icon: "Building",
-          iconColor: "#9b59b6",
+          iconColor: "#3498db",
           sortOrder: 6,
           individualPrice: 28,
           sessionsPerPackage: 1,
@@ -168,7 +210,7 @@ export async function seedAllData() {
           courseType: "assessment",
           level: "all",
           icon: "Compass",
-          iconColor: "#e67e22",
+          iconColor: "#3498db",
           sortOrder: 7,
           individualPrice: 21,
           sessionsPerPackage: 1,
