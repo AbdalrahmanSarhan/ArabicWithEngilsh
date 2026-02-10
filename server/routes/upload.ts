@@ -6,15 +6,20 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import express from "express";
+import { requireAdminAuth, requirePermission } from "./adminAuth";
 
 const PAYMENT_PROOFS_DIR = path.join(process.cwd(), "uploads", "payment-proofs");
 const COURSE_PDF_DIR = path.join(process.cwd(), "uploads", "course-pdfs");
+const EBOOK_PDF_DIR = path.join(process.cwd(), "uploads", "ebook-pdfs");
 
 if (!fs.existsSync(PAYMENT_PROOFS_DIR)) {
   fs.mkdirSync(PAYMENT_PROOFS_DIR, { recursive: true });
 }
 if (!fs.existsSync(COURSE_PDF_DIR)) {
   fs.mkdirSync(COURSE_PDF_DIR, { recursive: true });
+}
+if (!fs.existsSync(EBOOK_PDF_DIR)) {
+  fs.mkdirSync(EBOOK_PDF_DIR, { recursive: true });
 }
 
 const paymentStorage = multer.diskStorage({
@@ -54,6 +59,28 @@ const uploadPaymentProof = multer({
 const uploadCoursePdf = multer({
   storage: pdfStorage,
   limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext === ".pdf") {
+      return cb(null, true);
+    }
+    cb(new Error("Only PDF files are allowed"));
+  },
+});
+
+const ebookPdfStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, EBOOK_PDF_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, `ebook_${uniqueSuffix}${path.extname(file.originalname)}`);
+  },
+});
+
+const uploadEbookPdf = multer({
+  storage: ebookPdfStorage,
+  limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (ext === ".pdf") {
@@ -127,6 +154,27 @@ export function registerUploadRoutes(app: Express): void {
     } catch (error) {
       console.error("Error uploading PDF:", error);
       res.status(500).json({ message: "Failed to upload PDF" });
+    }
+  });
+
+  app.post("/api/upload/ebook-pdf", requireAdminAuth as any, requirePermission('ebooks') as any, uploadEbookPdf.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const fileUrl = `/uploads/ebook-pdfs/${req.file.filename}`;
+
+      res.json({
+        success: true,
+        url: fileUrl,
+        fileName: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size,
+      });
+    } catch (error) {
+      console.error("Error uploading ebook PDF:", error);
+      res.status(500).json({ message: "Failed to upload ebook PDF" });
     }
   });
 }

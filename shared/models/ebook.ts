@@ -33,6 +33,10 @@ export const ebooks = pgTable("ebooks", {
   pdfPath: varchar("pdf_path", { length: 500 }),
   pageCount: varchar("page_count", { length: 50 }),
   
+  isFree: boolean("is_free").default(true),
+  price: varchar("price", { length: 50 }),
+  currency: varchar("currency", { length: 20 }).default("USD"),
+  
   previewContent: jsonb("preview_content").$type<EbookPreviewPhrase[]>(),
   
   features: jsonb("features").$type<string[]>(),

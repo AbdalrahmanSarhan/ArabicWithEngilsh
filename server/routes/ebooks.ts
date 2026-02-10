@@ -116,6 +116,9 @@ export function registerEbookRoutes(app: Express): void {
         accentColor: body.accentColor?.trim() || null,
         pdfPath: body.pdfPath?.trim() || null,
         pageCount: body.pageCount?.trim() || null,
+        isFree: typeof body.isFree === 'boolean' ? body.isFree : true,
+        price: body.price?.trim() || null,
+        currency: body.currency?.trim() || 'USD',
         previewContent: Array.isArray(body.previewContent) ? body.previewContent : null,
         features: Array.isArray(body.features) ? body.features.map((f: string) => String(f).trim()).filter(Boolean) : null,
         ctaText: body.ctaText?.trim() || null,
@@ -171,6 +174,9 @@ export function registerEbookRoutes(app: Express): void {
       if (body.accentColor !== undefined) data.accentColor = body.accentColor?.trim() || null;
       if (body.pdfPath !== undefined) data.pdfPath = body.pdfPath?.trim() || null;
       if (body.pageCount !== undefined) data.pageCount = body.pageCount?.trim() || null;
+      if (typeof body.isFree === 'boolean') data.isFree = body.isFree;
+      if (body.price !== undefined) data.price = body.price?.trim() || null;
+      if (body.currency !== undefined) data.currency = body.currency?.trim() || 'USD';
       if (body.previewContent !== undefined) data.previewContent = Array.isArray(body.previewContent) ? body.previewContent : null;
       if (body.features !== undefined) data.features = Array.isArray(body.features) ? body.features.map((f: string) => String(f).trim()).filter(Boolean) : null;
       if (body.ctaText !== undefined) data.ctaText = body.ctaText?.trim() || null;
