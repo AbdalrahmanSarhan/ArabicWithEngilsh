@@ -607,16 +607,29 @@ const Welcome: React.FC = () => {
                             )}
                           </div>
 
-                          <Link to="/register">
-                            <motion.button
-                              whileHover={{ y: -1, scale: 1.03 }}
-                              whileTap={{ scale: 0.97 }}
-                              className="sketch-button text-xs py-2.5 px-4 sm:px-5"
-                            >
-                              <span>سجل الآن</span>
-                              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                            </motion.button>
-                          </Link>
+                          {(service as any).slug ? (
+                            <Link to={`/courses/${(service as any).slug}`}>
+                              <motion.button
+                                whileHover={{ y: -1, scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                className="sketch-button text-xs py-2.5 px-4 sm:px-5"
+                              >
+                                <span>عرض التفاصيل</span>
+                                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              </motion.button>
+                            </Link>
+                          ) : (
+                            <Link to="/register">
+                              <motion.button
+                                whileHover={{ y: -1, scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                className="sketch-button text-xs py-2.5 px-4 sm:px-5"
+                              >
+                                <span>سجل الآن</span>
+                                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              </motion.button>
+                            </Link>
+                          )}
                         </div>
                       </div>
                     </motion.div>
@@ -630,13 +643,13 @@ const Welcome: React.FC = () => {
                 viewport={{ once: true }}
                 className="text-center"
               >
-                <Link to="/services">
+                <Link to="/courses">
                   <motion.button
                     whileHover={{ y: -2, scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="sketch-button-secondary text-sm sm:text-base py-2.5 sm:py-3 px-6 sm:px-8"
                   >
-                    <span>عرض جميع الخدمات</span>
+                    <span>عرض جميع الدورات</span>
                     <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                   </motion.button>
                 </Link>
