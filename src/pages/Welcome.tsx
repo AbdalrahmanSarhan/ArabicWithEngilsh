@@ -121,15 +121,26 @@ const Welcome: React.FC = () => {
     assessment: Compass,
   };
 
-  const courseColorMap: Record<string, string> = {
-    conversation: "from-blue-500 to-blue-600",
-    foundation: "from-emerald-500 to-emerald-600",
-    ielts: "from-red-500 to-red-600",
-    kids: "from-amber-500 to-amber-600",
-    embassy: "from-purple-500 to-purple-600",
-    exam: "from-cyan-500 to-cyan-600",
-    business: "from-teal-500 to-teal-600",
-    assessment: "from-orange-500 to-orange-600",
+  const courseGradientCSS: Record<string, string> = {
+    conversation: 'linear-gradient(135deg, #3498db 0%, #2e86c1 100%)',
+    foundation: 'linear-gradient(135deg, #27ae60 0%, #1e8449 100%)',
+    ielts: 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)',
+    kids: 'linear-gradient(135deg, #f39c12 0%, #d68910 100%)',
+    embassy: 'linear-gradient(135deg, #8e44ad 0%, #6c3483 100%)',
+    exam: 'linear-gradient(135deg, #2980b9 0%, #1a5276 100%)',
+    business: 'linear-gradient(135deg, #16a085 0%, #0e6655 100%)',
+    assessment: 'linear-gradient(135deg, #e67e22 0%, #ca6f1e 100%)',
+  };
+
+  const courseAccentText: Record<string, string> = {
+    conversation: 'text-blue-600 dark:text-blue-400',
+    foundation: 'text-emerald-600 dark:text-emerald-400',
+    ielts: 'text-red-600 dark:text-red-400',
+    kids: 'text-amber-600 dark:text-amber-400',
+    embassy: 'text-purple-600 dark:text-purple-400',
+    exam: 'text-cyan-600 dark:text-cyan-400',
+    business: 'text-teal-600 dark:text-teal-400',
+    assessment: 'text-orange-600 dark:text-orange-400',
   };
 
 
@@ -159,16 +170,16 @@ const Welcome: React.FC = () => {
 
   const features = [
     { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
-    { icon: Zap, title: "نتائج مضمونة", color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30" },
+    { icon: MessageCircle, title: "محادثات حقيقية", color: "text-success-600 dark:text-success-400", bgColor: "bg-success-50 dark:bg-success-900/30" },
+    { icon: Trophy, title: "شهادات معترف بها", color: "text-gold-600 dark:text-gold-400", bgColor: "bg-gold-50 dark:bg-gold-900/30" },
+    { icon: Zap, title: "نتائج مضمونة", color: "text-secondary-600 dark:text-secondary-400", bgColor: "bg-secondary-50 dark:bg-secondary-900/30" },
   ];
 
   const learningGoals = [
     { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/career-development" },
-    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
-    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/personal-development" },
-    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-600 dark:text-primary-400", bgColor: "bg-primary-50 dark:bg-primary-900/30", link: "/services/travel-immigration" },
+    { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-success-600 dark:text-success-400", bgColor: "bg-success-50 dark:bg-success-900/30", link: "/services/study-abroad-goal" },
+    { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-gold-600 dark:text-gold-400", bgColor: "bg-gold-50 dark:bg-gold-900/30", link: "/services/personal-development" },
+    { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-secondary-600 dark:text-secondary-400", bgColor: "bg-secondary-50 dark:bg-secondary-900/30", link: "/services/travel-immigration" },
   ];
 
   const earlyBirdBenefits = [
@@ -195,21 +206,21 @@ const Welcome: React.FC = () => {
       icon: Headphones, 
       title: "دعم فني على مدار الساعة",
       desc: "متاح 7 أيام في الأسبوع",
-      iconBg: "bg-primary-500",
-      cardBg: "bg-primary-50 dark:bg-primary-900/20",
-      borderColor: "border-primary-200 dark:border-primary-700",
-      titleColor: "text-primary-700 dark:text-primary-400",
-      descColor: "text-primary-600 dark:text-primary-300",
+      iconBg: "bg-success-500",
+      cardBg: "bg-success-50 dark:bg-success-900/20",
+      borderColor: "border-success-200 dark:border-success-700",
+      titleColor: "text-success-700 dark:text-success-400",
+      descColor: "text-success-600 dark:text-success-300",
     },
     { 
       icon: CheckCircle, 
       title: "خصوصيتك محمية 100%",
       desc: "بياناتك آمنة ومشفرة",
-      iconBg: "bg-primary-500",
-      cardBg: "bg-primary-50 dark:bg-primary-900/20",
-      borderColor: "border-primary-200 dark:border-primary-700",
-      titleColor: "text-primary-700 dark:text-primary-400",
-      descColor: "text-primary-600 dark:text-primary-300",
+      iconBg: "bg-gold-500",
+      cardBg: "bg-gold-50 dark:bg-gold-900/20",
+      borderColor: "border-gold-200 dark:border-gold-700",
+      titleColor: "text-gold-700 dark:text-gold-400",
+      descColor: "text-gold-600 dark:text-gold-300",
     },
   ];
 
@@ -253,9 +264,9 @@ const Welcome: React.FC = () => {
       desc: "سيقوم أحد خبرائنا بالتواصل معك لجدولة جلسة استشارية. خلال هذه الجلسة، سنقوم بتقييم دقيق لمستواك ونصمم لك خطة تعلم مخصصة.",
       time: "30 دقيقة",
       icon: Users,
-      color: "text-primary-600 dark:text-primary-400",
-      bgColor: "bg-primary-50 dark:bg-primary-900/30",
-      numBg: "bg-primary-500",
+      color: "text-gold-600 dark:text-gold-400",
+      bgColor: "bg-gold-50 dark:bg-gold-900/30",
+      numBg: "bg-gold-500",
     },
     {
       num: 3,
@@ -263,9 +274,9 @@ const Welcome: React.FC = () => {
       desc: "ابدأ فوراً في حضور جلساتك المباشرة مع مدربك المخصص. استمتع بمرونة كاملة في تحديد المواعيد وابدأ في تحقيق تقدم ملموس.",
       time: "حسب جدولك",
       icon: Rocket,
-      color: "text-primary-600 dark:text-primary-400",
-      bgColor: "bg-primary-50 dark:bg-primary-900/30",
-      numBg: "bg-primary-500",
+      color: "text-success-600 dark:text-success-400",
+      bgColor: "bg-success-50 dark:bg-success-900/30",
+      numBg: "bg-success-500",
     },
   ];
 
@@ -517,9 +528,8 @@ const Welcome: React.FC = () => {
                 {services.map((service, index) => {
                   const IconComponent =
                     (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
-                  const colorClass =
-                    courseColorMap[service.courseType] ||
-                    "from-primary-500 to-primary-600";
+                  const gradient = courseGradientCSS[service.courseType] || 'linear-gradient(135deg, #3498db 0%, #2e86c1 100%)';
+                  const accentText = courseAccentText[service.courseType] || 'text-primary-600 dark:text-primary-400';
 
                   return (
                     <Link to={`/courses/${service.slug}`} key={service.id} className="block">
@@ -531,28 +541,38 @@ const Welcome: React.FC = () => {
                         whileHover={{ y: -8, scale: 1.02 }}
                         className="sketch-card group cursor-pointer overflow-hidden flex flex-col h-full"
                       >
-                        <div className={`bg-gradient-to-br ${colorClass} p-4 sm:p-6 lg:p-8 text-center relative overflow-hidden`}>
-                          <div className="absolute inset-0">
-                            <div className="absolute top-1 right-1 sm:top-2 sm:right-2 text-white/10 text-3xl sm:text-5xl lg:text-6xl font-bold rotate-12 select-none">EN</div>
-                            <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 text-white/10 text-2xl sm:text-3xl lg:text-4xl font-bold -rotate-6 select-none font-cairo">ع</div>
-                          </div>
+                        <div className="relative p-4 sm:p-5 lg:p-6 text-center overflow-hidden" style={{ background: gradient }}>
+                          <svg className="absolute inset-0 w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                              <pattern id={`hex-welcome-${service.id}`} width="28" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
+                                <path d="M14 0L28 8V24L14 32L0 24V8Z" fill="none" stroke="white" strokeWidth="1"/>
+                                <path d="M14 16L28 24V40L14 48L0 40V24Z" fill="none" stroke="white" strokeWidth="1"/>
+                              </pattern>
+                            </defs>
+                            <rect width="100%" height="100%" fill={`url(#hex-welcome-${service.id})`}/>
+                          </svg>
                           <motion.div
                             whileHover={{ scale: 1.1, rotate: 5 }}
-                            className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 mx-auto bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-3 relative z-10 shadow-lg"
+                            className="w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center mb-2 sm:mb-3 relative z-10 shadow-lg border border-white/20"
                           >
-                            <IconComponent className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-white" />
+                            <IconComponent className="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-white" />
                           </motion.div>
-                          <div className="inline-block bg-white/25 backdrop-blur-sm rounded-full px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs text-white font-bold relative z-10 tracking-wide">
-                            {service.sessionDurationMinutes} دقيقة / جلسة
+                          <div className="flex items-center justify-center gap-2 relative z-10">
+                            <span className="inline-block bg-white/25 backdrop-blur-sm rounded-full px-2 sm:px-3 py-0.5 text-[9px] sm:text-[10px] text-white font-bold tracking-wide">
+                              {service.sessionsPerPackage} جلسة
+                            </span>
+                            <span className="inline-block bg-white/25 backdrop-blur-sm rounded-full px-2 sm:px-3 py-0.5 text-[9px] sm:text-[10px] text-white font-bold tracking-wide">
+                              {service.sessionDurationMinutes} د
+                            </span>
                           </div>
                         </div>
 
-                        <div className="p-3 sm:p-4 lg:p-5 flex flex-col flex-grow">
-                          <h3 className="font-bold text-sm sm:text-base lg:text-lg text-sketch-ink dark:text-white font-cairo mb-0.5 sm:mb-1 group-hover:text-primary-500 transition-colors leading-tight">
+                        <div className="p-3 sm:p-4 lg:p-5 flex flex-col flex-grow bg-white dark:bg-gray-800/50">
+                          <h3 className={`font-bold text-sm sm:text-base lg:text-lg font-cairo mb-0.5 sm:mb-1 transition-colors leading-tight ${accentText}`}>
                             {service.nameAr}
                           </h3>
                           {service.nameEn && (
-                            <p className="text-[10px] sm:text-xs text-primary-500 dark:text-primary-400 font-medium mb-1 sm:mb-2">
+                            <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-500 font-medium mb-1 sm:mb-2">
                               {service.nameEn}
                             </p>
                           )}
@@ -560,29 +580,22 @@ const Welcome: React.FC = () => {
                             {service.descriptionAr}
                           </p>
 
-                          <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-500 mb-2 sm:mb-3">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {service.sessionsPerPackage} جلسة
-                            </span>
+                          <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg px-2 py-1.5 sketch-border-sm border-gray-200 dark:border-gray-600">
                             <div className="flex items-center gap-1">
                               {service.hasDiscount && service.showOnWebsite && service.originalIndividualPrice && (
-                                <span className="text-gray-400 line-through font-cairo text-[9px]">
+                                <span className="text-gray-400 line-through font-cairo text-[9px] sm:text-[10px]">
                                   {service.originalIndividualPrice}$
                                 </span>
                               )}
-                              <span className="flex items-center gap-0.5 text-primary-600 dark:text-primary-400 font-bold">
+                              <span className={`flex items-center gap-0.5 font-bold text-xs sm:text-sm ${accentText}`}>
                                 <DollarSign className="w-3 h-3" />
                                 {service.individualPrice}
                               </span>
                             </div>
-                          </div>
-
-                          {service.hasDiscount && service.showOnWebsite && (
-                            <div className="mb-2 sm:mb-3">
+                            {service.hasDiscount && service.showOnWebsite && (
                               <span className="bg-red-500 text-white text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-md">خصم</span>
-                            </div>
-                          )}
+                            )}
+                          </div>
 
                           <motion.div
                             whileHover={{ scale: 1.03 }}
