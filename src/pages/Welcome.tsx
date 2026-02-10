@@ -513,79 +513,74 @@ const Welcome: React.FC = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: index * 0.06, duration: 0.4 }}
-                        whileHover={{ y: -5 }}
-                        className="relative rounded-2xl bg-white dark:bg-gray-900 border border-primary-100 dark:border-primary-900/40 flex flex-col h-full cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-[0_12px_40px_rgba(52,152,219,0.15)] dark:hover:shadow-[0_12px_40px_rgba(52,152,219,0.1)] hover:border-primary-300 dark:hover:border-primary-700"
+                        whileHover={{ y: -4 }}
+                        className="relative rounded-xl bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-700/60 flex flex-col h-full cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/8 dark:hover:shadow-primary-500/5 hover:border-primary-300 dark:hover:border-primary-600/50"
                       >
-                        <div className="relative bg-gradient-to-br from-primary-500 to-primary-700 dark:from-primary-600 dark:to-primary-800 p-5 sm:p-6 overflow-hidden">
-                          <div className="absolute inset-0 opacity-[0.07]">
-                            <div className="absolute top-2 right-3 text-white text-4xl sm:text-5xl font-bold rotate-12 select-none">EN</div>
-                            <div className="absolute bottom-2 left-3 text-white text-3xl sm:text-4xl font-bold -rotate-6 select-none font-cairo">ع</div>
-                          </div>
-                          <div className="relative z-10 flex items-center gap-3 sm:gap-4">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center flex-shrink-0 border border-white/20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                              <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                        <div className="p-5 sm:p-6 flex flex-col flex-grow">
+                          <div className="flex items-center gap-3 mb-4">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+                              <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500 dark:text-primary-400" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-base sm:text-lg text-white font-cairo leading-snug">
+                              <h3 className="font-bold text-[15px] sm:text-base text-gray-900 dark:text-gray-100 font-cairo leading-snug">
                                 {service.nameAr}
                               </h3>
                               {service.nameEn && (
-                                <p className="text-[11px] sm:text-xs text-white/60 font-medium truncate mt-0.5">
+                                <p className="text-[11px] text-gray-400 dark:text-gray-500 font-medium truncate mt-0.5">
                                   {service.nameEn}
                                 </p>
                               )}
                             </div>
-                          </div>
-                          <div className="relative z-10 flex items-center gap-2 mt-3">
-                            <span className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] text-white font-semibold border border-white/10">
-                              <Clock className="w-3 h-3" />
-                              {service.sessionsPerPackage} جلسة
-                            </span>
-                            <span className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] text-white font-semibold border border-white/10">
-                              <Clock className="w-3 h-3" />
-                              {service.sessionDurationMinutes} دقيقة
-                            </span>
                             {service.hasDiscount && service.showOnWebsite && (
-                              <span className="inline-flex items-center gap-1 bg-white text-primary-600 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-bold mr-auto">
-                                <Sparkles className="w-3 h-3" />
+                              <span className="bg-primary-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex-shrink-0">
                                 خصم {service.discountPercent || service.adjustmentPercent}%
                               </span>
                             )}
                           </div>
-                        </div>
 
-                        <div className="p-5 sm:p-6 flex flex-col flex-grow">
-                          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
+                          <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
                             {service.descriptionAr}
                           </p>
 
+                          <div className="flex items-center gap-3 text-[12px] text-gray-400 dark:text-gray-500 mb-4">
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              {service.sessionsPerPackage} جلسة
+                            </span>
+                            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              {service.sessionDurationMinutes} دقيقة
+                            </span>
+                          </div>
+
                           {service.tags && service.tags.length > 0 && (
-                            <div className="space-y-2 sm:space-y-2.5 mb-5 flex-grow">
+                            <div className="space-y-2 mb-5 flex-grow">
                               {service.tags.slice(0, 3).map((tag: string, i: number) => (
                                 <div key={i} className="flex items-start gap-2">
-                                  <CheckCircle className="w-4 h-4 text-primary-500 dark:text-primary-400 flex-shrink-0 mt-0.5" />
-                                  <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{tag}</span>
+                                  <CheckCircle className="w-3.5 h-3.5 text-primary-500 dark:text-primary-400 flex-shrink-0 mt-0.5" />
+                                  <span className="text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed">{tag}</span>
                                 </div>
                               ))}
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-primary-50 dark:border-gray-800">
+                          <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100 dark:border-gray-700/50">
                             <div className="flex items-baseline gap-1.5">
                               {service.hasDiscount && service.showOnWebsite && service.originalIndividualPrice && (
                                 <span className="text-gray-400 dark:text-gray-600 line-through text-xs font-cairo">
                                   {service.originalIndividualPrice}$
                                 </span>
                               )}
-                              <span className="text-2xl sm:text-3xl font-extrabold text-primary-600 dark:text-primary-400 font-cairo">
+                              <span className="text-2xl font-extrabold text-gray-900 dark:text-white font-cairo">
                                 {service.individualPrice}
                               </span>
                               <span className="text-sm text-gray-400 dark:text-gray-500 font-semibold">$</span>
                             </div>
-                            <div className="inline-flex items-center gap-1.5 bg-primary-500 hover:bg-primary-600 text-white text-xs sm:text-sm font-bold py-2.5 px-5 rounded-xl transition-all duration-300 group-hover:shadow-[0_4px_15px_rgba(52,152,219,0.4)]">
-                              <span>عرض التفاصيل</span>
-                              <ChevronLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-                            </div>
+                            <span className="inline-flex items-center gap-1 text-primary-500 dark:text-primary-400 text-sm font-semibold transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                              عرض التفاصيل
+                              <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
+                            </span>
                           </div>
                         </div>
                       </motion.div>
