@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -25,7 +25,6 @@ import {
   Trophy,
   ClipboardList,
   TrendingUp,
-  X,
   Compass,
   Baby,
   DollarSign,
@@ -96,8 +95,6 @@ const Welcome: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
-  const [selectedCourse, setSelectedCourse] = useState<CourseService | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const serviceIconMap: Record<string, any> = {
     MessageCircle,
@@ -135,27 +132,6 @@ const Welcome: React.FC = () => {
     assessment: "from-orange-500 to-orange-600",
   };
 
-  const planTypeLabels: Record<string, string> = {
-    individual: "فردي",
-    duo: "ثنائي",
-    group: "مجموعة",
-  };
-
-  const closeModal = useCallback(() => setSelectedCourse(null), []);
-
-  useEffect(() => {
-    if (!selectedCourse) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [selectedCourse, closeModal]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -539,11 +515,6 @@ const Welcome: React.FC = () => {
                       transition={{ delay: index * 0.08 }}
                       whileHover={{ y: -8, scale: 1.02 }}
                       className="sketch-card group cursor-pointer overflow-hidden flex flex-col"
-                      onClick={() => setSelectedCourse(service)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`عرض تفاصيل ${service.nameAr}`}
-                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedCourse(service); } }}
                     >
                       <div className={`bg-gradient-to-br ${colorClass} p-4 sm:p-6 lg:p-8 text-center relative overflow-hidden`}>
                         <div className="absolute inset-0">
@@ -592,13 +563,15 @@ const Welcome: React.FC = () => {
                           </div>
                         </div>
 
-                        <motion.div
-                          whileHover={{ scale: 1.03 }}
-                          className="sketch-button text-[10px] sm:text-xs lg:text-sm py-2 sm:py-2.5 px-3 sm:px-4 w-full justify-center inline-flex items-center gap-1.5 sm:gap-2 mt-auto"
-                        >
-                          <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
-                          <span>عرض التفاصيل</span>
-                        </motion.div>
+                        <Link to={`/courses/${service.slug}`}>
+                          <motion.div
+                            whileHover={{ scale: 1.03 }}
+                            className="sketch-button text-[10px] sm:text-xs lg:text-sm py-2 sm:py-2.5 px-3 sm:px-4 w-full justify-center inline-flex items-center gap-1.5 sm:gap-2 mt-auto"
+                          >
+                            <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>عرض التفاصيل</span>
+                          </motion.div>
+                        </Link>
                       </div>
                     </motion.div>
                   );
@@ -1214,180 +1187,6 @@ const Welcome: React.FC = () => {
         </footer>
       </div>
 
-      <AnimatePresence>
-        {selectedCourse && (() => {
-          const IconComponent =
-            (selectedCourse.icon && serviceIconMap[selectedCourse.icon]) || courseIconMap[selectedCourse.courseType] || MessageCircle;
-          const colorClass =
-            courseColorMap[selectedCourse.courseType] || "from-primary-500 to-primary-600";
-          const packages = selectedCourse.pricingPackages || [];
-          const planTypes = [...new Set(packages.map(p => p.planType))];
-
-          return (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4"
-              onClick={closeModal}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`تفاصيل ${selectedCourse.nameAr}`}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 30 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className={`bg-gradient-to-br ${colorClass} px-4 sm:px-6 py-4 sm:py-5 text-white relative flex-shrink-0`}>
-                  <button
-                    ref={closeButtonRef}
-                    onClick={closeModal}
-                    className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 w-8 h-8 sm:w-9 sm:h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/40 transition-all hover:scale-110 z-10"
-                    aria-label="إغلاق"
-                  >
-                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                  </button>
-                  <div className="flex items-center gap-3 pr-0 pl-10 sm:pl-12">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                      <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-bold font-cairo leading-tight">
-                        {selectedCourse.nameAr}
-                      </h3>
-                      {selectedCourse.nameEn && (
-                        <p className="text-white/80 text-xs sm:text-sm mt-0.5">{selectedCourse.nameEn}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="overflow-y-auto flex-1 p-4 sm:p-6">
-                  <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-base mb-5 leading-relaxed">
-                    {selectedCourse.descriptionAr}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-2 text-xs sm:text-sm">
-                      <Clock className="w-3.5 h-3.5 text-primary-500" />
-                      <span className="text-sketch-ink dark:text-white font-medium">
-                        {selectedCourse.sessionDurationMinutes} دقيقة / جلسة
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-2 text-xs sm:text-sm">
-                      <Users className="w-3.5 h-3.5 text-primary-500" />
-                      <span className="text-sketch-ink dark:text-white font-medium">
-                        أونلاين عبر Zoom
-                      </span>
-                    </div>
-                  </div>
-
-                  {selectedCourse.tags && selectedCourse.tags.length > 0 && (
-                    <div className="mb-6">
-                      <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo mb-3 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-primary-500" />
-                        ماذا ستتعلم؟
-                      </h4>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {selectedCourse.tags.map((tag, idx) => (
-                          <div
-                            key={idx}
-                            className="flex items-start gap-2 text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 bg-gradient-to-br from-white/60 to-primary-50/40 dark:from-dark-700/60 dark:to-primary-900/20 rounded-lg p-2.5"
-                          >
-                            <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">{tag}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {packages.length > 0 && (
-                    <div className="mb-5">
-                      <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo mb-3 flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-primary-500" />
-                        الأسعار والباقات
-                      </h4>
-                      {planTypes.map(planType => {
-                        const planPackages = packages.filter(p => p.planType === planType);
-                        return (
-                          <div key={planType} className="mb-4 last:mb-0">
-                            {planTypes.length > 1 && (
-                              <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xs sm:text-sm font-bold text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-3 py-1 rounded-full">
-                                  {planTypeLabels[planType] || planType}
-                                </span>
-                              </div>
-                            )}
-                            <div className={`grid gap-3 ${planPackages.length === 1 ? 'grid-cols-1 max-w-sm' : planPackages.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
-                              {planPackages.map((pkg, idx) => (
-                                <div
-                                  key={idx}
-                                  className={`sketch-card p-4 text-center relative overflow-hidden ${idx === 1 && planPackages.length >= 3 ? 'ring-2 ring-primary-500' : ''}`}
-                                >
-                                  {idx === 1 && planPackages.length >= 3 && (
-                                    <div className="absolute top-0 right-0 bg-primary-500 text-white text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
-                                      الأكثر طلباً
-                                    </div>
-                                  )}
-                                  <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
-                                    {pkg.sessions} جلسة × {pkg.duration} دقيقة
-                                  </div>
-                                  <div className="flex items-baseline justify-center gap-1 mb-2">
-                                    <span className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
-                                      {pkg.priceUSD}
-                                    </span>
-                                    <span className="text-xs text-sketch-pencil">$</span>
-                                  </div>
-                                  <div className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-500">
-                                    {pkg.priceJOD} دينار أردني
-                                  </div>
-                                  <div className="text-[10px] text-primary-500 dark:text-primary-400 mt-1 font-medium">
-                                    {(pkg.priceUSD / pkg.sessions).toFixed(0)}$ / جلسة
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 dark:border-dark-600">
-                    <Link to="/register" className="flex-1">
-                      <motion.button
-                        whileHover={{ y: -1, scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="sketch-button w-full py-3 text-sm sm:text-base justify-center"
-                        onClick={closeModal}
-                      >
-                        <Rocket className="w-4 h-4" />
-                        <span>سجّل الآن</span>
-                      </motion.button>
-                    </Link>
-                    <Link to="/contact" className="flex-1">
-                      <motion.button
-                        whileHover={{ y: -1, scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="sketch-button-secondary w-full py-3 text-sm sm:text-base justify-center"
-                        onClick={closeModal}
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                        <span>تواصل معنا</span>
-                      </motion.button>
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          );
-        })()}
-      </AnimatePresence>
     </div>
   );
 };

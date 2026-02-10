@@ -251,6 +251,8 @@ const Courses: React.FC = () => {
       kids: 'أطفال',
       embassy: 'سفارة',
       business: 'أعمال',
+      assessment: 'تحديد مستوى',
+      ielts: 'IELTS',
     };
     return labels[category] || category;
   };
@@ -943,6 +945,20 @@ const Courses: React.FC = () => {
                       <li className="text-xs text-primary-500">+ {previewCourse.features.length - 4} المزيد...</li>
                     )}
                   </ul>
+                </div>
+              )}
+
+              {previewCourse.slug && (
+                <div className="mt-4 p-3 bg-white dark:bg-dark-800 sketch-border-sm">
+                  <h4 className="text-sm font-bold text-sketch-ink dark:text-white mb-1">رابط الصفحة:</h4>
+                  <a 
+                    href={`/courses/${previewCourse.slug}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-xs text-primary-500 hover:underline break-all"
+                  >
+                    /courses/{previewCourse.slug}
+                  </a>
                 </div>
               )}
 

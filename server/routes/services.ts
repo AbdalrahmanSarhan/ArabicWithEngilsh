@@ -235,13 +235,20 @@ export function registerServiceRoutes(app: Express): void {
         .from(services)
         .where(eq(services.isActive, true));
 
-      const { ebooks } = await import("@shared/schema");
+      const { ebooks, courses } = await import("@shared/schema");
       const activeEbooks = await db.select({
         slug: ebooks.slug,
         updatedAt: ebooks.updatedAt,
       })
         .from(ebooks)
         .where(eq(ebooks.isActive, true));
+
+      const activeCourses = await db.select({
+        slug: courses.slug,
+        updatedAt: courses.updatedAt,
+      })
+        .from(courses)
+        .where(eq(courses.isActive, true));
       
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       
@@ -280,6 +287,15 @@ export function registerServiceRoutes(app: Express): void {
         xml += `    <lastmod>${ebook.updatedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]}</lastmod>\n`;
         xml += `    <changefreq>weekly</changefreq>\n`;
         xml += `    <priority>0.8</priority>\n`;
+        xml += `  </url>\n`;
+      }
+
+      for (const course of activeCourses) {
+        xml += `  <url>\n`;
+        xml += `    <loc>${baseUrl}/courses/${course.slug}</loc>\n`;
+        xml += `    <lastmod>${course.updatedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]}</lastmod>\n`;
+        xml += `    <changefreq>weekly</changefreq>\n`;
+        xml += `    <priority>0.9</priority>\n`;
         xml += `  </url>\n`;
       }
       
