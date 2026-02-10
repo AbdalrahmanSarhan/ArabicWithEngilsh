@@ -14,8 +14,6 @@ interface ExtendedCourse extends Partial<Course> {
   pdfUrl?: string;
   allowedPlans?: string[];
   valueBreakdown?: string[];
-  nameEn?: string;
-  descriptionEn?: string;
 }
 
 const LEVEL_OPTIONS = [
@@ -103,9 +101,9 @@ const Courses: React.FC = () => {
 
       const courseData: any = {
         nameAr: newCourse.name,
-        nameEn: newCourse.nameEn || newCourse.name,
+        nameEn: newCourse.name,
         descriptionAr: newCourse.description,
-        descriptionEn: newCourse.descriptionEn || newCourse.description,
+        descriptionEn: newCourse.description,
         courseType: newCourse.category || 'conversation',
         courseCategory: newCourse.courseCategory || null,
         level: (newCourse.levels && newCourse.levels.length > 0) ? newCourse.levels.join(',') : 'all',
@@ -165,9 +163,7 @@ const Courses: React.FC = () => {
     const levelsArr = levelStr.includes(',') ? levelStr.split(',') : [levelStr];
     setNewCourse({
       name: course.name,
-      nameEn: course.nameEn || '',
       description: course.description,
-      descriptionEn: course.descriptionEn || '',
       sessions: course.sessions,
       duration: course.duration,
       basePrice: course.basePrice,
@@ -255,8 +251,6 @@ const Courses: React.FC = () => {
       kids: 'أطفال',
       embassy: 'سفارة',
       business: 'أعمال',
-      assessment: 'تحديد مستوى',
-      ielts: 'IELTS',
     };
     return labels[category] || category;
   };
@@ -320,14 +314,7 @@ const Courses: React.FC = () => {
                         </div>
                         <div>
                           <h4 className="font-bold text-sketch-ink dark:text-white text-sm">{course.name}</h4>
-                          {course.nameEn && <p className="text-[10px] text-primary-500 font-medium">{course.nameEn}</p>}
                           <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-1 max-w-xs">{course.description}</p>
-                          {course.slug && (
-                            <a href={`/courses/${course.slug}`} target="_blank" rel="noopener noreferrer" className="text-[10px] text-primary-400 hover:text-primary-600 flex items-center gap-1 mt-0.5">
-                              <Eye className="w-3 h-3" />
-                              /courses/{course.slug}
-                            </a>
-                          )}
                         </div>
                       </div>
                     </td>
@@ -389,18 +376,11 @@ const Courses: React.FC = () => {
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h3 className="font-bold text-sketch-ink dark:text-white">{course.name}</h3>
-                  {course.nameEn && <p className="text-xs text-primary-500 font-medium">{course.nameEn}</p>}
                   <span className="text-xs text-sketch-pencil dark:text-gray-400">{getCategoryLabel(course.category)}</span>
                 </div>
                 {getStatusBadge(course.status)}
               </div>
-              <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-2 line-clamp-2">{course.description}</p>
-              {course.slug && (
-                <a href={`/courses/${course.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-400 hover:text-primary-600 flex items-center gap-1 mb-3">
-                  <Eye className="w-3 h-3" />
-                  عرض على الموقع
-                </a>
-              )}
+              <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-3 line-clamp-2">{course.description}</p>
               <div className="grid grid-cols-3 gap-2 mb-3 text-center">
                 <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
                   <Clock className="w-4 h-4 mx-auto text-primary-500 mb-1" />
@@ -482,20 +462,6 @@ const Courses: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                      الاسم بالإنجليزية
-                    </label>
-                    <input 
-                      type="text" 
-                      value={newCourse.nameEn || ''} 
-                      onChange={e => setNewCourse({...newCourse, nameEn: e.target.value})} 
-                      placeholder="e.g. Conversation Course" 
-                      maxLength={100}
-                      dir="ltr"
-                      className="sketch-input w-full py-2" 
-                    />
-                  </div>
-                  <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white">
                         الوصف <span className="text-accent-500">*</span>
@@ -538,12 +504,10 @@ const Courses: React.FC = () => {
                       <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
                         <option value="conversation">محادثة</option>
                         <option value="foundation">تأسيس</option>
-                        <option value="ielts">IELTS</option>
                         <option value="exam">اختبارات</option>
                         <option value="kids">أطفال</option>
                         <option value="embassy">سفارة</option>
                         <option value="business">أعمال</option>
-                        <option value="assessment">تحديد مستوى</option>
                       </select>
                     </div>
                     <div>
@@ -924,9 +888,6 @@ const Courses: React.FC = () => {
                   <h3 className="text-lg font-bold text-sketch-ink dark:text-white line-clamp-2">
                     {previewCourse.name}
                   </h3>
-                  {previewCourse.nameEn && (
-                    <p className="text-xs text-primary-500 font-medium -mt-1">{previewCourse.nameEn}</p>
-                  )}
                   
                   <p className="text-sm text-sketch-pencil dark:text-gray-400 line-clamp-2">
                     {previewCourse.description}
@@ -982,20 +943,6 @@ const Courses: React.FC = () => {
                       <li className="text-xs text-primary-500">+ {previewCourse.features.length - 4} المزيد...</li>
                     )}
                   </ul>
-                </div>
-              )}
-
-              {previewCourse.slug && (
-                <div className="mt-4 p-3 bg-white dark:bg-dark-800 sketch-border-sm">
-                  <h4 className="text-sm font-bold text-sketch-ink dark:text-white mb-1">رابط الصفحة:</h4>
-                  <a 
-                    href={`/courses/${previewCourse.slug}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-xs text-primary-500 hover:underline break-all"
-                  >
-                    /courses/{previewCourse.slug}
-                  </a>
                 </div>
               )}
 

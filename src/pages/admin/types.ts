@@ -79,9 +79,7 @@ export interface Course {
   id: number;
   dbId?: string;
   name: string;
-  nameEn?: string;
   description: string;
-  descriptionEn?: string;
   sessions: number;
   duration: number;
   basePrice: number;

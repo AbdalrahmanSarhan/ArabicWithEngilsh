@@ -45,13 +45,13 @@
   }
   
   .text-xs {
-    font-size: 0.8125rem !important;
-    line-height: 1.45 !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
   }
   
   .text-sm {
-    font-size: 0.9375rem !important;
-    line-height: 1.55 !important;
+    font-size: 1rem !important;
+    line-height: 1.6 !important;
   }
   
   body * {
@@ -800,14 +800,6 @@
 
   .dark .bg-gold-50 {
     background-color: rgba(243, 156, 18, 0.08) !important;
-  }
-
-  .dark .bg-secondary-50 {
-    background-color: rgba(142, 68, 173, 0.08) !important;
-  }
-
-  .dark .bg-accent-50 {
-    background-color: rgba(231, 76, 60, 0.08) !important;
   }
 
   .dark .shadow-sketch {

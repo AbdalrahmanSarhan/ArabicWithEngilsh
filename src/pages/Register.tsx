@@ -177,24 +177,24 @@ const Register: React.FC = () => {
   const totalSteps = getTotalSteps();
 
   const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-success-600 dark:text-success-400', bgColor: 'bg-success-50 dark:bg-success-900/30', students: '+2,500 طالب' },
-    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', icon: BookOpen, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', students: '+1,800 طالب' },
-    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-gold-600 dark:text-gold-400', bgColor: 'bg-gold-50 dark:bg-gold-900/30', students: '+1,200 طالب' },
-    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-secondary-600 dark:text-secondary-400', bgColor: 'bg-secondary-50 dark:bg-secondary-900/30', students: '+600 طالب' }
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+2,500 طالب' },
+    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', icon: BookOpen, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+1,800 طالب' },
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+600 طالب' }
   ];
 
   const dreams = [
-    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', icon: Briefcase, color: 'text-primary-600 dark:text-primary-400', stat: '73% حصلوا على ترقية' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-success-600 dark:text-success-400', stat: '156 قبول جامعي' },
-    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-gold-600 dark:text-gold-400', stat: '94% راضون تماماً' },
-    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-secondary-600 dark:text-secondary-400', stat: '89 تأشيرة ناجحة' }
+    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', icon: Briefcase, color: 'text-primary-500', stat: '73% حصلوا على ترقية' },
+    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-primary-500', stat: '156 قبول جامعي' },
+    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-primary-500', stat: '94% راضون تماماً' },
+    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-primary-500', stat: '89 تأشيرة ناجحة' }
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-gold-600 dark:text-gold-400', bgColor: 'bg-gold-50 dark:bg-gold-900/30', slots: '12 موعد متاح' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-600 dark:text-primary-400', bgColor: 'bg-primary-50 dark:bg-primary-900/30', slots: '8 مواعيد متاحة' },
-    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-accent-600 dark:text-accent-400', bgColor: 'bg-accent-50 dark:bg-accent-900/30', slots: '5 مواعيد فقط!' },
-    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-secondary-600 dark:text-secondary-400', bgColor: 'bg-secondary-50 dark:bg-secondary-900/30', slots: '3 مواعيد فقط!' }
+    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '3 مواعيد فقط!' }
   ];
 
   const courseIconMap: Record<string, any> = {
@@ -203,39 +203,6 @@ const Register: React.FC = () => {
     ielts: Target,
     kids: Star,
     embassy: Building,
-  };
-
-  const courseGradientCSS: Record<string, string> = {
-    conversation: 'linear-gradient(135deg, #3498db 0%, #2e86c1 100%)',
-    foundation: 'linear-gradient(135deg, #27ae60 0%, #1e8449 100%)',
-    ielts: 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)',
-    kids: 'linear-gradient(135deg, #f39c12 0%, #d68910 100%)',
-    embassy: 'linear-gradient(135deg, #8e44ad 0%, #6c3483 100%)',
-    exam: 'linear-gradient(135deg, #2980b9 0%, #1a5276 100%)',
-    business: 'linear-gradient(135deg, #16a085 0%, #0e6655 100%)',
-    assessment: 'linear-gradient(135deg, #e67e22 0%, #ca6f1e 100%)',
-  };
-
-  const courseAccentBorder: Record<string, string> = {
-    conversation: 'border-blue-500',
-    foundation: 'border-emerald-500',
-    ielts: 'border-red-500',
-    kids: 'border-amber-500',
-    embassy: 'border-purple-500',
-    exam: 'border-cyan-500',
-    business: 'border-teal-500',
-    assessment: 'border-orange-500',
-  };
-
-  const courseAccentText: Record<string, string> = {
-    conversation: 'text-blue-600',
-    foundation: 'text-emerald-600',
-    ielts: 'text-red-600',
-    kids: 'text-amber-600',
-    embassy: 'text-purple-600',
-    exam: 'text-cyan-600',
-    business: 'text-teal-600',
-    assessment: 'text-orange-600',
   };
 
   const defaultCourseDetails: Record<string, string[]> = {
@@ -1124,14 +1091,8 @@ const Register: React.FC = () => {
                         <label className="block text-xs sm:text-sm font-bold text-sketch-ink mb-2 sm:mb-4">
                           <span className="sketch-highlight">ماذا تريد أن تتعلم؟</span>
                         </label>
-                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                          {courseTypes.map((course, i) => {
-                            const gradient = courseGradientCSS[course.courseType] || 'linear-gradient(135deg, #3498db 0%, #2e86c1 100%)';
-                            const accentBorder = courseAccentBorder[course.courseType] || 'border-primary-500';
-                            const accentTextColor = courseAccentText[course.courseType] || 'text-primary-600';
-                            const isSelected = formData.courseType === course.id;
-
-                            return (
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                          {courseTypes.map((course, i) => (
                             <motion.div
                               key={course.id}
                               initial={{ opacity: 0, y: 10 }}
@@ -1145,71 +1106,44 @@ const Register: React.FC = () => {
                                   e.stopPropagation();
                                   setShowCourseDetails(showCourseDetails === course.id ? null : course.id);
                                 }}
-                                className="absolute top-2 left-2 z-10 w-6 h-6 bg-white shadow-sm sketch-border-sm border-gray-300 flex items-center justify-center hover:border-primary-400 hover:bg-primary-50 transition-all rounded-lg"
+                                className="absolute top-2 left-2 z-10 w-6 h-6 bg-white sketch-border-sm border-gray-300 flex items-center justify-center hover:border-primary-400 hover:bg-primary-50 transition-all"
                               >
-                                <HelpCircle className="w-3.5 h-3.5 text-gray-500" />
+                                <HelpCircle className="w-4 h-4 text-gray-500" />
                               </button>
                               
                               <button
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                                className={`w-full sketch-card overflow-hidden flex flex-col transition-all duration-200 ${isSelected ? `border-2 ${accentBorder} shadow-lg scale-[1.02]` : 'hover:shadow-md border border-gray-200 dark:border-gray-600'}`}
+                                className={`w-full option-sketch flex flex-col items-center text-center p-4 ${formData.courseType === course.id ? 'selected' : ''}`}
                               >
                                 {course.popular && (
-                                  <span className="absolute -top-2 right-1/2 translate-x-1/2 z-10 sketch-badge text-[9px]">الأكثر طلباً</span>
+                                  <span className="absolute -top-2 right-1/2 translate-x-1/2 sketch-badge text-[9px]">الأكثر طلباً</span>
                                 )}
+                                <div className={`w-12 h-12 mb-2 sketch-border-sm flex items-center justify-center ${course.popular ? 'bg-primary-100 border-primary-500' : 'bg-gray-100 border-gray-400'}`}>
+                                  <course.icon className={`w-6 h-6 ${course.popular ? 'text-primary-600' : 'text-gray-600'}`} />
+                                </div>
+                                <span className="font-bold text-sketch-ink">{course.label}</span>
+                                <span className="text-[10px] text-sketch-pencil">{course.desc}</span>
+                                <div className="mt-2 bg-primary-50 sketch-border-sm border-primary-300 px-2 py-1 relative">
+                                  {(course as any).hasDiscount && (course as any).showOnWebsite ? (
+                                    <>
+                                      <span className="text-[10px] text-gray-400 line-through block">{(course as any).originalBasePrice}$</span>
+                                      <span className={`text-sm font-bold ${(course as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600'}`}>{course.basePrice}</span>
+                                      <span className={`text-[10px] ${(course as any).adjustmentType === 'markup' ? 'text-orange-500' : 'text-primary-500'}`}> $</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span className="text-sm font-bold text-primary-600">{course.basePrice}</span>
+                                      <span className="text-[10px] text-primary-500"> $</span>
+                                    </>
+                                  )}
+                                </div>
                                 {(course as any).hasDiscount && (course as any).showOnWebsite && (
-                                  <span className={`absolute top-2 right-2 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-md z-10 ${(course as any).adjustmentType === 'markup' ? 'bg-orange-500' : 'bg-red-500'}`}>
+                                  <span className={`absolute -top-2 -right-2 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-md z-10 ${(course as any).adjustmentType === 'markup' ? 'bg-orange-500' : 'bg-red-500'}`}>
                                     {(course as any).adjustmentType === 'markup' ? '+' : '-'}{(course as any).adjustmentPercent || (course as any).discountPercent}%
                                   </span>
                                 )}
-
-                                <div className="relative p-3 sm:p-4 text-center overflow-hidden" style={{ background: gradient }}>
-                                  <svg className="absolute inset-0 w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                      <pattern id={`hex-reg-${course.id}`} width="28" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.7)">
-                                        <path d="M14 0L28 8V24L14 32L0 24V8Z" fill="none" stroke="white" strokeWidth="1"/>
-                                        <path d="M14 16L28 24V40L14 48L0 40V24Z" fill="none" stroke="white" strokeWidth="1"/>
-                                      </pattern>
-                                    </defs>
-                                    <rect width="100%" height="100%" fill={`url(#hex-reg-${course.id})`}/>
-                                  </svg>
-                                  <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center mb-1.5 relative z-10 border border-white/20">
-                                    <course.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                                  </div>
-                                  <div className="flex items-center justify-center gap-1.5 relative z-10">
-                                    <span className="bg-white/25 backdrop-blur-sm rounded-full px-2 py-0.5 text-[8px] sm:text-[9px] text-white font-bold">
-                                      {course.sessions} جلسة
-                                    </span>
-                                    <span className="bg-white/25 backdrop-blur-sm rounded-full px-2 py-0.5 text-[8px] sm:text-[9px] text-white font-bold">
-                                      {course.duration} د
-                                    </span>
-                                  </div>
-                                  {isSelected && (
-                                    <motion.div
-                                      initial={{ scale: 0 }}
-                                      animate={{ scale: 1 }}
-                                      className="absolute top-2 left-2 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md z-10"
-                                    >
-                                      <Check className={`w-3 h-3 ${accentTextColor}`} />
-                                    </motion.div>
-                                  )}
-                                </div>
-
-                                <div className="p-2.5 sm:p-3 text-center bg-white dark:bg-gray-800/50">
-                                  <span className={`font-bold text-sm sm:text-base ${accentTextColor}`}>{course.label}</span>
-                                  <span className="block text-[9px] sm:text-[10px] text-sketch-pencil mt-0.5">{course.desc}</span>
-                                  <div className="mt-2 bg-gray-50 dark:bg-gray-700/30 sketch-border-sm border-gray-200 dark:border-gray-600 px-2 py-1.5 rounded-lg">
-                                    {(course as any).hasDiscount && (course as any).showOnWebsite ? (
-                                      <div className="flex items-center justify-center gap-1.5">
-                                        <span className="text-[10px] text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
-                                        <span className={`text-sm font-bold ${accentTextColor}`}>{course.basePrice}$</span>
-                                      </div>
-                                    ) : (
-                                      <span className={`text-sm font-bold ${accentTextColor}`}>{course.basePrice}$</span>
-                                    )}
-                                  </div>
-                                </div>
+                                <span className="text-[9px] text-sketch-pencil mt-1">{course.sessions} حصة × {course.duration} دقيقة</span>
                               </button>
 
                               <AnimatePresence>
@@ -1218,18 +1152,18 @@ const Register: React.FC = () => {
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -10 }}
-                                    className="absolute top-full left-0 right-0 mt-2 z-20 bg-white dark:bg-gray-800 sketch-card p-4 shadow-lg"
+                                    className="absolute top-full left-0 right-0 mt-2 z-20 bg-white sketch-card p-4 shadow-lg"
                                   >
                                     <div className="flex items-center justify-between mb-3">
-                                      <h4 className="font-bold text-sketch-ink dark:text-white text-sm">ماذا ستتعلم؟</h4>
+                                      <h4 className="font-bold text-sketch-ink text-sm">ماذا ستتعلم؟</h4>
                                       <button type="button" onClick={() => setShowCourseDetails(null)} className="text-gray-400 hover:text-gray-600">
                                         <X className="w-4 h-4" />
                                       </button>
                                     </div>
                                     <ul className="space-y-2">
-                                      {course.details.map((detail: string, idx: number) => (
-                                        <li key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil dark:text-gray-400">
-                                          <CheckCircle className={`w-4 h-4 ${accentTextColor} flex-shrink-0 mt-0.5`} />
+                                      {course.details.map((detail, idx) => (
+                                        <li key={idx} className="flex items-start gap-2 text-xs text-sketch-pencil">
+                                          <CheckCircle className="w-4 h-4 text-success-500 flex-shrink-0 mt-0.5" />
                                           <span>{detail}</span>
                                         </li>
                                       ))}
@@ -1238,8 +1172,7 @@ const Register: React.FC = () => {
                                 )}
                               </AnimatePresence>
                             </motion.div>
-                            );
-                          })}
+                          ))}
                         </div>
                       </div>
 
