@@ -30,7 +30,32 @@
   * {
     box-sizing: border-box;
   }
-  
+
+  *:focus-visible {
+    outline: 2px solid #3498db;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .sketch-button:focus-visible,
+  .sketch-button-secondary:focus-visible {
+    outline: 3px solid #2e86c1;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.25), 0 2px 8px rgba(52, 152, 219, 0.3);
+  }
+
+  .sketch-card:focus-within {
+    outline: 2px solid rgba(52, 152, 219, 0.4);
+    outline-offset: 1px;
+  }
+
+  .sketch-input:focus-visible {
+    outline: 2px solid #3498db;
+    outline-offset: 0;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+  }
+
   body {
     font-family: var(--font-family-arabic, 'Tajawal', sans-serif);
     margin: 0;
@@ -1671,6 +1696,50 @@
   border: 2.5px solid rgba(148, 163, 184, 0.16);
   border-radius: 4px;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 640px) {
+  .sketch-button {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .sketch-button-secondary {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .sketch-input {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+
+  .option-sketch {
+    padding: 0.75rem;
+  }
+
+  .step-sketch {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (pointer: coarse) {
+  button:not(.inline-btn),
+  [role="button"],
+  select {
+    min-height: 44px;
+  }
+}
+
+.container-responsive {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 4vw, 2rem);
+  padding-right: clamp(1rem, 4vw, 2rem);
 }
 
 @media print {

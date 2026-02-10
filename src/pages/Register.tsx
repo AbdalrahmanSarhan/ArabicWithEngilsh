@@ -903,7 +903,7 @@ const Register: React.FC = () => {
 
         <PublicNavbar showRegisterButton={false} />
 
-        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
+        <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
           <div className="w-full max-w-6xl grid lg:grid-cols-3 gap-4 sm:gap-8">
             <div className="lg:col-span-2 order-1">
@@ -1427,30 +1427,32 @@ const Register: React.FC = () => {
                     <motion.div key="step3-wait" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-6">
                       <div className="grid gap-4">
                         <div>
-                          <label className="block text-sm font-bold text-sketch-ink mb-2">الاسم الكامل</label>
-                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className={`sketch-input ${errors.name ? 'border-accent-500' : ''}`} placeholder="أدخل اسمك الكامل" />
-                          {errors.name && <p className="text-accent-500 text-xs mt-1">{errors.name}</p>}
+                          <label htmlFor="wait-name" className="block text-sm font-bold text-sketch-ink mb-2">الاسم الكامل</label>
+                          <input id="wait-name" type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className={`sketch-input ${errors.name ? 'border-accent-500' : ''}`} placeholder="أدخل اسمك الكامل" aria-describedby={errors.name ? 'wait-name-error' : undefined} />
+                          {errors.name && <p id="wait-name-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.name}</p>}
                         </div>
                         <div>
-                          <label className="block text-sm font-bold text-sketch-ink mb-2">البريد الإلكتروني</label>
-                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className={`sketch-input ${errors.email ? 'border-accent-500' : ''}`} placeholder="example@email.com" dir="ltr" />
-                          {errors.email && <p className="text-accent-500 text-xs mt-1">{errors.email}</p>}
+                          <label htmlFor="wait-email" className="block text-sm font-bold text-sketch-ink mb-2">البريد الإلكتروني</label>
+                          <input id="wait-email" type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className={`sketch-input ${errors.email ? 'border-accent-500' : ''}`} placeholder="example@email.com" dir="ltr" aria-describedby={errors.email ? 'wait-email-error' : undefined} />
+                          {errors.email && <p id="wait-email-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.email}</p>}
                         </div>
                         <div>
-                          <label className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
+                          <label htmlFor="wait-phone" className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
                           <div className="flex gap-2" dir="ltr">
                             <select
+                              id="wait-country-code"
                               value={formData.countryCode}
                               onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
                               className="sketch-input w-28 text-sm py-2"
+                              aria-label="رمز الدولة"
                             >
                               {countryCodes.map(cc => (
                                 <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
                               ))}
                             </select>
-                            <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} placeholder="7X XXX XXXX" />
+                            <input id="wait-phone" type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} placeholder="7X XXX XXXX" aria-describedby={errors.phone ? 'wait-phone-error' : undefined} />
                           </div>
-                          {errors.phone && <p className="text-accent-500 text-xs mt-1">{errors.phone}</p>}
+                          {errors.phone && <p id="wait-phone-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.phone}</p>}
                         </div>
                       </div>
                       <div className="flex gap-4">
@@ -1483,7 +1485,7 @@ const Register: React.FC = () => {
                         </div>
 
                         <label className="flex items-start gap-3 cursor-pointer p-4 sketch-card hover:shadow-sketch-lg transition-all">
-                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
+                          <input id="accept-terms-wait" type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" aria-label="الموافقة على الشروط والأحكام" />
                           <span className="text-sm text-sketch-ink">
                             أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط والأحكام</Link>
                           </span>
@@ -1571,19 +1573,21 @@ const Register: React.FC = () => {
                     <motion.div key="step5-payment" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
                       <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid md:grid-cols-2 gap-4">
-                          <input type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="sketch-input md:col-span-2" />
-                          <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="sketch-input" dir="ltr" />
+                          <input id="now-name" type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="sketch-input md:col-span-2" aria-label="الاسم الكامل" />
+                          <input id="now-email" type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="sketch-input" dir="ltr" aria-label="البريد الإلكتروني" />
                           <div className="flex gap-2" dir="ltr">
                             <select
+                              id="now-country-code"
                               value={formData.countryCode}
                               onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
                               className="sketch-input w-24 text-xs py-2"
+                              aria-label="رمز الدولة"
                             >
                               {countryCodes.map(cc => (
                                 <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
                               ))}
                             </select>
-                            <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="7X XXX XXXX" className="sketch-input flex-1" />
+                            <input id="now-phone" type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="7X XXX XXXX" className="sketch-input flex-1" aria-label="رقم الهاتف" />
                           </div>
                         </div>
 
@@ -1734,12 +1738,12 @@ const Register: React.FC = () => {
                               <Lock className="w-4 h-4" />
                               <span>بياناتك محمية ومشفرة بالكامل</span>
                             </div>
-                            <input type="text" value={formData.cardNumber} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 16); setFormData(prev => ({ ...prev, cardNumber: v.replace(/(\d{4})/g, '$1 ').trim() })); }} placeholder="رقم البطاقة" className="sketch-input" dir="ltr" />
+                            <input id="card-number" type="text" value={formData.cardNumber} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 16); setFormData(prev => ({ ...prev, cardNumber: v.replace(/(\d{4})/g, '$1 ').trim() })); }} placeholder="رقم البطاقة" className="sketch-input" dir="ltr" aria-label="رقم البطاقة" />
                             <div className="grid grid-cols-2 gap-3">
-                              <input type="text" value={formData.cardExpiry} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2); setFormData(prev => ({ ...prev, cardExpiry: v })); }} placeholder="MM/YY" className="sketch-input" dir="ltr" />
-                              <input type="text" value={formData.cardCvv} onChange={(e) => setFormData(prev => ({ ...prev, cardCvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))} placeholder="CVV" className="sketch-input" dir="ltr" />
+                              <input id="card-expiry" type="text" value={formData.cardExpiry} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2); setFormData(prev => ({ ...prev, cardExpiry: v })); }} placeholder="MM/YY" className="sketch-input" dir="ltr" aria-label="تاريخ الانتهاء" />
+                              <input id="card-cvv" type="text" value={formData.cardCvv} onChange={(e) => setFormData(prev => ({ ...prev, cardCvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))} placeholder="CVV" className="sketch-input" dir="ltr" aria-label="رمز CVV" />
                             </div>
-                            <input type="text" value={formData.cardName} onChange={(e) => setFormData(prev => ({ ...prev, cardName: e.target.value }))} placeholder="الاسم على البطاقة" className="sketch-input" dir="ltr" />
+                            <input id="card-name" type="text" value={formData.cardName} onChange={(e) => setFormData(prev => ({ ...prev, cardName: e.target.value }))} placeholder="الاسم على البطاقة" className="sketch-input" dir="ltr" aria-label="الاسم على البطاقة" />
                           </motion.div>
                         )}
 
@@ -1767,7 +1771,7 @@ const Register: React.FC = () => {
                         </div>
 
                         <label className="flex items-start gap-3 cursor-pointer p-4 sketch-card hover:shadow-sketch-lg transition-all">
-                          <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
+                          <input id="accept-terms-now" type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" aria-label="الموافقة على الشروط والأحكام" />
                           <span className="text-sm text-sketch-ink">
                             أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline font-bold">سياسة الخصوصية</Link>
                           </span>
@@ -1840,7 +1844,7 @@ const Register: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
     </div>
   );

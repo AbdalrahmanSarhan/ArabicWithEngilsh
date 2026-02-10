@@ -309,6 +309,7 @@ const Welcome: React.FC = () => {
       >
         <PublicNavbar />
 
+        <main id="main-content">
         <section className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 relative z-10 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
@@ -1276,7 +1277,7 @@ const Welcome: React.FC = () => {
                 منصة تعليمية متكاملة لتعلم اللغة الإنجليزية للناطقين بالعربية
               </p>
               <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-primary-500 to-transparent rounded-full" />
-              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-gray-400 text-sm">
+              <nav aria-label="روابط التذييل" className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-gray-400 text-sm">
                 <Link to="/terms" className="hover:text-primary-400 transition-colors">
                   الشروط والأحكام
                 </Link>
@@ -1289,13 +1290,14 @@ const Welcome: React.FC = () => {
                 <Link to="/about" className="hover:text-primary-400 transition-colors">
                   من نحن
                 </Link>
-              </div>
+              </nav>
               <p className="text-gray-500 text-xs">
                 © 2026 عربي مع إنجليزي — جميع الحقوق محفوظة
               </p>
             </div>
           </div>
         </footer>
+        </main>
       </div>
 
     </div>

@@ -142,7 +142,7 @@ const About: React.FC = () => {
 
         <PublicNavbar showAboutButton={false} />
 
-        <div className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8">
+        <main id="main-content" className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8">
           {/* Hero Section - Creative Design */}
           <motion.section
             initial={{ opacity: 0 }}
@@ -600,7 +600,7 @@ const About: React.FC = () => {
               </div>
             </div>
           </footer>
-        </div>
+        </main>
       </div>
     </div>
   );

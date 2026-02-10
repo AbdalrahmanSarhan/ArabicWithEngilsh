@@ -33,11 +33,14 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   const isSketch = designStyle === 'sketch';
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <header role="navigation" aria-label="القائمة الرئيسية" className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isSketch 
         ? 'bg-white dark:bg-dark-900 border-b-[2.5px] border-gray-300 dark:border-dark-600' 
         : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50'
     }`}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-4 focus:z-[100] focus:bg-primary-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:shadow-lg">
+        تخطي إلى المحتوى الرئيسي
+      </a>
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3">
           <div className={`w-10 h-10 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1.5 transition-all duration-300 ${
@@ -58,6 +61,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                 : 'rounded-xl border-gray-200/60 dark:border-dark-600'
             }`}
             title={isSketch ? 'التصميم الحالي: سكتش — اضغط للتبديل' : 'التصميم الحالي: عصري — اضغط للتبديل'}
+            aria-label={isSketch ? 'تبديل إلى التصميم العصري' : 'تبديل إلى تصميم سكتش'}
           >
             <Palette className={`w-4 h-4 sm:w-5 sm:h-5 transition-all duration-300 ${
               isSketch ? 'text-amber-600 dark:text-amber-400' : 'text-primary-500 dark:text-primary-400'
@@ -80,13 +84,16 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                   : 'rounded-xl border-gray-200/60 dark:border-dark-600'
               }`}
               title="حجم الخط"
+              aria-label="إعدادات حجم الخط"
+              aria-expanded={showFontMenu}
+              aria-haspopup="true"
             >
               <Type className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-ink dark:text-white" />
             </button>
             {showFontMenu && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowFontMenu(false)} />
-                <div className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 border p-3.5 min-w-[180px] z-50 transition-all duration-300 ${
+                <div className="fixed inset-0 z-40" onClick={() => setShowFontMenu(false)} aria-hidden="true" />
+                <div role="dialog" aria-label="إعدادات حجم الخط" className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 border p-3.5 min-w-[180px] z-50 transition-all duration-300 ${
                   isSketch
                     ? 'rounded border-[2.5px] border-gray-300 dark:border-dark-600 shadow-[4px_4px_0_rgba(44,62,80,0.12)]'
                     : 'rounded-2xl border-gray-200/60 dark:border-dark-600 shadow-lg'
@@ -96,6 +103,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                     <button
                       onClick={decreaseFontSize}
                       disabled={fontSize === 'small'}
+                      aria-label="تصغير الخط"
                       className={`w-8 h-8 bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all ${
                         isSketch ? 'rounded-md' : 'rounded-lg'
                       }`}
@@ -108,6 +116,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                     <button
                       onClick={increaseFontSize}
                       disabled={fontSize === 'xlarge'}
+                      aria-label="تكبير الخط"
                       className={`w-8 h-8 bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all ${
                         isSketch ? 'rounded-md' : 'rounded-lg'
                       }`}
@@ -117,6 +126,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                   </div>
                   <button
                     onClick={() => setFontSize('normal')}
+                    aria-label="إعادة تعيين حجم الخط"
                     className={`w-full py-1.5 text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 hover:bg-primary-100 dark:hover:bg-primary-900/50 flex items-center justify-center gap-1 transition-all ${
                       isSketch ? 'rounded-md' : 'rounded-lg'
                     }`}
@@ -130,6 +140,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
           <button
             onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'تبديل إلى الوضع الفاتح' : 'تبديل إلى الوضع الداكن'}
             className={`w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 dark:bg-dark-800 border flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-all duration-300 ${
               isSketch
                 ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
@@ -142,6 +153,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {showHomeButton && !isHomePage && (
             <Link 
               to="/" 
+              aria-label="الصفحة الرئيسية"
               className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                 isSketch
                   ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'
@@ -156,6 +168,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {showAboutButton && !isAboutPage && !showHomeButton && (
             <Link 
               to="/about" 
+              aria-label="من نحن"
               className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 bg-gray-50 dark:bg-dark-800 border text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm ${
                 isSketch
                   ? 'rounded border-[2px] border-gray-300 dark:border-dark-600 shadow-[2px_2px_0_rgba(44,62,80,0.08)]'

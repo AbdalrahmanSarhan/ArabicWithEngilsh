@@ -69,7 +69,7 @@ const Terms: React.FC = () => {
 
         <PublicNavbar showHomeButton={true} showAboutButton={false} />
 
-        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
+        <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -126,15 +126,17 @@ const Terms: React.FC = () => {
                   <ArrowRight className="w-4 h-4" />
                   العودة للرئيسية
                 </Link>
+                <nav aria-label="روابط مفيدة">
                 <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">
                   <Link to="/privacy" className="hover:text-primary-500 transition-colors">سياسة الخصوصية</Link>
                   <Link to="/contact" className="hover:text-primary-500 transition-colors">تواصل معنا</Link>
                 </div>
+                </nav>
               </div>
             </div>
           </div>
         </motion.div>
-      </div>
+      </main>
     </div>
     </div>
   );

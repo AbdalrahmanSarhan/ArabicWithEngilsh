@@ -134,7 +134,7 @@ module.exports = {
         sketch: {
           paper: '#fafbff',
           ink: '#1e293b',
-          pencil: '#64748b',
+          pencil: '#4b5563',
           eraser: '#f1f5f9',
         }
       },

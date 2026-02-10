@@ -53,7 +53,7 @@ const Contact: React.FC = () => {
 
         <PublicNavbar showHomeButton={true} showAboutButton={false} />
 
-        <div className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
+        <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -160,8 +160,9 @@ const Contact: React.FC = () => {
                   <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
                     <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                       <div>
-                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الاسم الكامل</label>
+                        <label htmlFor="contact-name" className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الاسم الكامل</label>
                         <input
+                          id="contact-name"
                           type="text"
                           required
                           value={formData.name}
@@ -171,8 +172,9 @@ const Contact: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">البريد الإلكتروني</label>
+                        <label htmlFor="contact-email" className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">البريد الإلكتروني</label>
                         <input
+                          id="contact-email"
                           type="email"
                           required
                           value={formData.email}
@@ -184,8 +186,9 @@ const Contact: React.FC = () => {
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                       <div>
-                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">رقم الهاتف</label>
+                        <label htmlFor="contact-phone" className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">رقم الهاتف</label>
                         <input
+                          id="contact-phone"
                           type="tel"
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -194,8 +197,9 @@ const Contact: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الموضوع</label>
+                        <label htmlFor="contact-subject" className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الموضوع</label>
                         <select
+                          id="contact-subject"
                           value={formData.subject}
                           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                           className="sketch-input dark:bg-dark-700 dark:border-dark-500 dark:text-white text-sm sm:text-base"
@@ -210,8 +214,9 @@ const Contact: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الرسالة</label>
+                      <label htmlFor="contact-message" className="block text-xs sm:text-sm font-bold text-sketch-ink dark:text-white mb-1.5">الرسالة</label>
                       <textarea
+                        id="contact-message"
                         required
                         rows={4}
                         value={formData.message}
@@ -250,6 +255,7 @@ const Contact: React.FC = () => {
           </div>
 
           <div className="mt-6 sm:mt-8 text-center">
+            <nav aria-label="روابط مفيدة">
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">
               <Link to="/terms" className="hover:text-primary-500 transition-colors">الشروط والأحكام</Link>
               <span>•</span>
@@ -257,9 +263,10 @@ const Contact: React.FC = () => {
               <span>•</span>
               <Link to="/register" className="hover:text-primary-500 transition-colors">سجل الآن</Link>
             </div>
+            </nav>
           </div>
         </motion.div>
-      </div>
+      </main>
     </div>
     </div>
   );
