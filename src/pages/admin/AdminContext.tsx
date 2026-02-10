@@ -197,6 +197,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           pdfUrl: c.pdfUrl || '',
           allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
           valueBreakdown: c.valueBreakdown || [],
+          slug: c.slug || '',
+          icon: c.icon || 'BookOpen',
+          iconColor: c.iconColor || '#3498db',
+          pricingPackages: c.pricingPackages || [],
+          sortOrder: c.sortOrder || 0,
+          duoPrice: c.duoPrice || 0,
+          groupPrice: c.groupPrice || 0,
         }));
         setCourses(mappedCourses);
       }

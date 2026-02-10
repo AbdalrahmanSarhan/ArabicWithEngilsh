@@ -92,4 +92,11 @@ export interface Course {
   pdfUrl?: string;
   allowedPlans?: string[];
   valueBreakdown?: string[];
+  slug?: string;
+  icon?: string;
+  iconColor?: string;
+  pricingPackages?: any[];
+  sortOrder?: number;
+  duoPrice?: number;
+  groupPrice?: number;
 }

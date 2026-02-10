@@ -80,7 +80,7 @@ export function validateCourse(data: any): ValidationResult {
     }
   }
 
-  const sanitizedData = {
+  const sanitizedData: Record<string, any> = {
     nameAr: sanitizeString(data.nameAr),
     nameEn: sanitizeString(data.nameEn) || sanitizeString(data.nameAr),
     descriptionAr: sanitizeString(data.descriptionAr),
@@ -106,6 +106,22 @@ export function validateCourse(data: any): ValidationResult {
       ? data.valueBreakdown.map((v: any) => sanitizeString(String(v))).filter(Boolean).slice(0, 15) 
       : [],
   };
+
+  if (data.slug !== undefined) {
+    sanitizedData.slug = data.slug ? String(data.slug).toLowerCase().replace(/[^a-z0-9-]/g, '').substring(0, 100) : null;
+  }
+  if (data.pricingPackages !== undefined) {
+    sanitizedData.pricingPackages = Array.isArray(data.pricingPackages) ? data.pricingPackages.slice(0, 20) : null;
+  }
+  if (data.icon !== undefined) {
+    sanitizedData.icon = sanitizeString(data.icon) || 'BookOpen';
+  }
+  if (data.iconColor !== undefined) {
+    sanitizedData.iconColor = sanitizeString(data.iconColor) || '#3498db';
+  }
+  if (data.sortOrder !== undefined) {
+    sanitizedData.sortOrder = Math.abs(Number(data.sortOrder)) || 0;
+  }
 
   return { isValid: errors.length === 0, errors, sanitizedData };
 }

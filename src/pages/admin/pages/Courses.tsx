@@ -99,7 +99,7 @@ const Courses: React.FC = () => {
         if (uploadedUrl) pdfUrl = uploadedUrl;
       }
 
-      const courseData = {
+      const courseData: any = {
         nameAr: newCourse.name,
         nameEn: newCourse.name,
         descriptionAr: newCourse.description,
@@ -120,6 +120,11 @@ const Courses: React.FC = () => {
         allowedPlans: newCourse.allowedPlans || ['individual', 'duo', 'group'],
         valueBreakdown: newCourse.valueBreakdown || [],
       };
+      if ((newCourse as any).slug) courseData.slug = (newCourse as any).slug;
+      if ((newCourse as any).icon) courseData.icon = (newCourse as any).icon;
+      if ((newCourse as any).iconColor) courseData.iconColor = (newCourse as any).iconColor;
+      if ((newCourse as any).pricingPackages) courseData.pricingPackages = (newCourse as any).pricingPackages;
+      if ((newCourse as any).sortOrder !== undefined) courseData.sortOrder = (newCourse as any).sortOrder;
 
       if (editingCourse && editingCourse.dbId) {
         const res = await fetch(`/api/courses/${editingCourse.dbId}`, {
@@ -173,7 +178,12 @@ const Courses: React.FC = () => {
       pdfUrl: course.pdfUrl || '',
       allowedPlans: course.allowedPlans || ['individual', 'duo', 'group'],
       valueBreakdown: course.valueBreakdown || [],
-    });
+      slug: course.slug || '',
+      icon: course.icon || 'BookOpen',
+      iconColor: course.iconColor || '#3498db',
+      pricingPackages: course.pricingPackages || [],
+      sortOrder: course.sortOrder || 0,
+    } as any);
     setShowCourseModal(true);
   };
 
@@ -475,6 +485,18 @@ const Courses: React.FC = () => {
                         {validation.description}
                       </p>
                     )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رابط الدورة (Slug)</label>
+                    <input 
+                      type="text" 
+                      value={(newCourse as any).slug || ''} 
+                      onChange={e => setNewCourse({...newCourse, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')} as any)} 
+                      placeholder="مثال: conversation" 
+                      className="sketch-input w-full py-2" 
+                      dir="ltr"
+                    />
+                    <p className="text-xs text-sketch-pencil mt-1">سيكون الرابط: /courses/{(newCourse as any).slug || '...'}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>

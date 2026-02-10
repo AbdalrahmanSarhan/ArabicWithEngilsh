@@ -1,52 +1,57 @@
 import { sql } from "drizzle-orm";
 import { pgTable, varchar, timestamp, text, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 
-// Course table
+export interface PricingPackage {
+  planType: string;
+  sessions: number;
+  duration: number;
+  priceUSD: number;
+  priceJOD: number;
+}
+
 export const courses = pgTable("courses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   
-  // Basic info
+  slug: varchar("slug", { length: 255 }).unique(),
+  
   nameAr: varchar("name_ar", { length: 255 }).notNull(),
   nameEn: varchar("name_en", { length: 255 }).notNull(),
   descriptionAr: text("description_ar"),
   descriptionEn: text("description_en"),
   
-  // Type & level
-  courseType: varchar("course_type", { length: 50 }).notNull(), // conversation, ielts, toefl, business, general
-  courseCategory: varchar("course_category", { length: 100 }), // optional category after type
-  level: varchar("level", { length: 50 }).notNull(), // beginner, elementary, intermediate, advanced
+  courseType: varchar("course_type", { length: 50 }).notNull(),
+  courseCategory: varchar("course_category", { length: 100 }),
+  level: varchar("level", { length: 50 }).notNull(),
   
-  // Optional details
-  overview: text("overview"), // course overview
-  notes: text("notes"), // course notes
-  pdfUrl: varchar("pdf_url", { length: 500 }), // optional PDF file
+  overview: text("overview"),
+  notes: text("notes"),
+  pdfUrl: varchar("pdf_url", { length: 500 }),
   
-  // Pricing (per 12 sessions)
   individualPrice: integer("individual_price").default(150),
   duoPrice: integer("duo_price").default(125),
   groupPrice: integer("group_price").default(100),
   
-  // Session info
   sessionsPerPackage: integer("sessions_per_package").default(12),
   sessionDurationMinutes: integer("session_duration_minutes").default(60),
   
-  // Status
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
   
-  // Participation type: which plans are allowed
   allowedPlans: jsonb("allowed_plans").$type<string[]>().default(['individual', 'duo', 'group']),
   
-  // Media
+  pricingPackages: jsonb("pricing_packages").$type<PricingPackage[]>(),
+  
+  icon: varchar("icon", { length: 50 }).default("BookOpen"),
+  iconColor: varchar("icon_color", { length: 50 }).default("#3498db"),
+  
   thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
   
-  // Metadata
   tags: jsonb("tags").$type<string[]>(),
   
-  // Value breakdown - what student gets for the price
   valueBreakdown: jsonb("value_breakdown").$type<string[]>(),
   
-  // Timestamps
+  sortOrder: integer("sort_order").default(0),
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
