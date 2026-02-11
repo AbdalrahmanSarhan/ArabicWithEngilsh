@@ -138,6 +138,22 @@ Database-driven interactive demo management with:
 
 Database table: `interactive_previews` with fields for demoType, labelAr/labelEn, icon, content (JSONB), isActive, sortOrder.
 
+### Design System Page
+Public visual identity guide at `/design-system` with database-backed settings:
+- **Brand & Logo**: Light/dark logo previews with download assets (SVG, PNG 512/1024, WebP)
+- **Light Colors**: Color palette swatches with click-to-copy hex values
+- **Dark Colors**: Dark mode color tokens with brand blue comparison (#3498db vs #2968ed)
+- **Typography**: Font families (Cairo, Tajawal, Inter) with weight samples
+- **Components**: Border radii, shadows, and breakpoint references
+- **Contrast Checker**: WCAG 2.1 compliant contrast ratio calculator with AA/AAA badges, live preview, and quick-pick color pairs
+- **Backgrounds**: 8 brand patterns (gradients, dot grids, textures) with live previews and copy-CSS buttons
+- **Do's & Don'ts**: Visual examples for correct/incorrect logo, color, and typography usage
+- **Imagery Guidelines**: Photography style rules, color filter examples, and image selection guidelines
+- **Admin Editor**: 4-tab editor at `/admin/design-system` with RBAC `designSystem` permission
+- **Responsive**: Mobile-first with sticky nav, scroll-tracked active section highlighting
+
+Database table: `design_system_settings` with JSON content field for all brand configuration.
+
 # External Dependencies
 
 ## Core Libraries
