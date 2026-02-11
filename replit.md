@@ -154,6 +154,18 @@ Public visual identity guide at `/design-system` with database-backed settings:
 
 Database table: `design_system_settings` with JSON content field for all brand configuration.
 
+### Marketing & Media Guide
+Dedicated marketing design system page at `/design-system/marketing` with:
+- **Social Media Dimensions**: Complete 2026 size guide for Instagram, Facebook, X/Twitter, LinkedIn, TikTok, YouTube, Snapchat with quick-reference table and copy-to-clipboard
+- **Instagram Algorithm**: Top 3 ranking factors, content performance by format, algorithm-friendly design tips
+- **Safe Zones**: Visual safe zone diagrams for Stories, Reels, TikTok, YouTube Shorts with buffer measurements
+- **Content Strategy**: Brand consistency rules for color, typography, visual identity, bilingual content, CTAs, engagement hooks
+- **Brand Post Templates**: 6 template structures (Educational, Carousel, Story/Reel, Quote, Before/After, Announcement) with aspect ratios
+- **Marketing Do's & Don'ts**: Visual examples across 4 categories (brand usage, content design, typography, image quality)
+- **Imagery Guidelines**: Photography style, color filters, image selection rules for marketing
+- **Pre-Publish Checklist**: Interactive checklist for design quality, content, and platform optimization
+- **Navigation**: Linked from main Design System page header via "Marketing & Media" button
+
 # External Dependencies
 
 ## Core Libraries

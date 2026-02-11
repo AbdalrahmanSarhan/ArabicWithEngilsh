@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sun, Moon, Download, CheckCircle, XCircle } from 'lucide-react';
+import { Copy, Check, Sun, Moon, Download, CheckCircle, XCircle, Megaphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface DesignSystemColor {
   name: string;
@@ -193,6 +194,14 @@ const DesignSystemPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
+            <Link
+              to="/design-system/marketing"
+              className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors text-[10px] sm:text-xs font-medium"
+            >
+              <Megaphone className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span className="hidden sm:inline">Marketing & Media</span>
+              <span className="sm:hidden">Marketing</span>
+            </Link>
             <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 rounded-lg">
               <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-500" />
               <span className="text-xs text-gray-400">/</span>
