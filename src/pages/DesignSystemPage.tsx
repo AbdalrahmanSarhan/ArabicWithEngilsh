@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sun, Moon, Download } from 'lucide-react';
+import { Copy, Check, Sun, Moon, Download, CheckCircle, XCircle } from 'lucide-react';
 
 interface DesignSystemColor {
   name: string;
@@ -42,6 +42,8 @@ const DesignSystemPage: React.FC = () => {
   const [copied, setCopied] = useState('');
   const [downloading, setDownloading] = useState('');
   const [activeNav, setActiveNav] = useState('brand');
+  const [contrastFg, setContrastFg] = useState('#ffffff');
+  const [contrastBg, setContrastBg] = useState('#3498db');
 
   useEffect(() => {
     fetch('/api/design-system')
@@ -52,7 +54,7 @@ const DesignSystemPage: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['brand', 'colors', 'dark-colors', 'typography', 'components'];
+      const sections = ['brand', 'colors', 'dark-colors', 'typography', 'components', 'contrast-checker', 'backgrounds', 'dos-donts', 'imagery'];
       for (const id of sections.reverse()) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 160) {
@@ -173,6 +175,10 @@ const DesignSystemPage: React.FC = () => {
     { id: 'dark-colors', label: 'Dark Colors' },
     { id: 'typography', label: 'Typography' },
     { id: 'components', label: 'Components' },
+    { id: 'contrast-checker', label: 'Contrast' },
+    { id: 'backgrounds', label: 'Backgrounds' },
+    { id: 'dos-donts', label: "Do's & Don'ts" },
+    { id: 'imagery', label: 'Imagery' },
   ];
 
   return (
@@ -505,6 +511,370 @@ const DesignSystemPage: React.FC = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </motion.section>
+
+        <motion.section id="contrast-checker" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Contrast Checker</h2>
+
+          {(() => {
+            const hexToRgb = (hex: string) => {
+              const h = hex.replace('#', '');
+              return [parseInt(h.substring(0, 2), 16), parseInt(h.substring(2, 4), 16), parseInt(h.substring(4, 6), 16)];
+            };
+            const luminance = (hex: string) => {
+              const [r, g, b] = hexToRgb(hex).map(c => {
+                const s = c / 255;
+                return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+              });
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const l1 = luminance(contrastFg);
+            const l2 = luminance(contrastBg);
+            const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            const ratioStr = ratio.toFixed(2);
+            const aaNormal = ratio >= 4.5;
+            const aaLarge = ratio >= 3;
+            const aaaNormal = ratio >= 7;
+            const aaaLarge = ratio >= 4.5;
+
+            const quickPicks = [
+              { fg: '#ffffff', bg: '#3498db', label: 'White on Blue' },
+              { fg: '#0f172a', bg: '#ffffff', label: 'Dark on White' },
+              { fg: '#ffffff', bg: '#0f172a', label: 'White on Dark' },
+              { fg: '#ffffff', bg: '#e74c3c', label: 'White on Red' },
+              { fg: '#0f172a', bg: '#f39c12', label: 'Dark on Yellow' },
+              { fg: '#2968ed', bg: '#ebf5fb', label: 'Blue on Light' },
+            ];
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                  <h3 className="font-semibold text-gray-900 mb-4 text-sm sm:text-base">Color Inputs</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-xs sm:text-sm font-medium text-gray-700 mb-1.5 block">Text Color</label>
+                      <div className="flex items-center gap-2">
+                        <input type="color" value={contrastFg} onChange={e => setContrastFg(e.target.value)} className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer" />
+                        <input type="text" value={contrastFg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastFg(e.target.value); else if (e.target.value.length <= 7) setContrastFg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-xs sm:text-sm font-medium text-gray-700 mb-1.5 block">Background Color</label>
+                      <div className="flex items-center gap-2">
+                        <input type="color" value={contrastBg} onChange={e => setContrastBg(e.target.value)} className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer" />
+                        <input type="text" value={contrastBg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastBg(e.target.value); else if (e.target.value.length <= 7) setContrastBg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 p-4 bg-gray-50 rounded-xl">
+                    <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Contrast Ratio</p>
+                    <p className="text-3xl sm:text-4xl font-bold text-gray-900">{ratioStr}:1</p>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <div className={`p-3 rounded-xl text-center ${aaNormal ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                      <p className={`text-xs font-bold ${aaNormal ? 'text-green-700' : 'text-red-700'}`}>{aaNormal ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AA Normal Text</p>
+                      <p className="text-[9px] text-gray-400">≥ 4.5:1</p>
+                    </div>
+                    <div className={`p-3 rounded-xl text-center ${aaLarge ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                      <p className={`text-xs font-bold ${aaLarge ? 'text-green-700' : 'text-red-700'}`}>{aaLarge ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AA Large Text</p>
+                      <p className="text-[9px] text-gray-400">≥ 3:1</p>
+                    </div>
+                    <div className={`p-3 rounded-xl text-center ${aaaNormal ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                      <p className={`text-xs font-bold ${aaaNormal ? 'text-green-700' : 'text-red-700'}`}>{aaaNormal ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AAA Normal Text</p>
+                      <p className="text-[9px] text-gray-400">≥ 7:1</p>
+                    </div>
+                    <div className={`p-3 rounded-xl text-center ${aaaLarge ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                      <p className={`text-xs font-bold ${aaaLarge ? 'text-green-700' : 'text-red-700'}`}>{aaaLarge ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AAA Large Text</p>
+                      <p className="text-[9px] text-gray-400">≥ 4.5:1</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4 sm:space-y-6">
+                  <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                    <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Live Preview</h3>
+                    <div className="rounded-xl p-6 sm:p-8" style={{ backgroundColor: contrastBg }}>
+                      <p className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: contrastFg }}>Sample Heading</p>
+                      <p className="text-sm sm:text-base mb-3" style={{ color: contrastFg }}>This is body text to demonstrate how your color combination looks in practice.</p>
+                      <p className="text-xs sm:text-sm" style={{ color: contrastFg, fontFamily: "'Cairo', sans-serif" }} dir="rtl">هذا نص تجريبي لعرض مدى وضوح الألوان المختارة</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                    <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Quick Pick</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {quickPicks.map((qp, i) => (
+                        <button
+                          key={i}
+                          onClick={() => { setContrastFg(qp.fg); setContrastBg(qp.bg); }}
+                          className="p-3 rounded-xl border border-gray-200 hover:border-blue-300 transition-all text-left"
+                        >
+                          <div className="w-full h-8 rounded-lg mb-2 flex items-center justify-center text-xs font-bold" style={{ backgroundColor: qp.bg, color: qp.fg }}>Aa</div>
+                          <p className="text-[10px] sm:text-xs text-gray-600 truncate">{qp.label}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </motion.section>
+
+        <motion.section id="backgrounds" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Backgrounds</h2>
+
+          {(() => {
+            const backgrounds = [
+              { name: 'Primary Gradient', nameAr: 'تدرج أساسي', css: 'linear-gradient(135deg, #3498db 0%, #2968ed 100%)', style: { background: 'linear-gradient(135deg, #3498db 0%, #2968ed 100%)' } },
+              { name: 'Hero Gradient', nameAr: 'تدرج الهيرو', css: 'linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 50%, #aed6f1 100%)', style: { background: 'linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 50%, #aed6f1 100%)' } },
+              { name: 'Dark Gradient', nameAr: 'تدرج داكن', css: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', style: { background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)' } },
+              { name: 'Warm Accent', nameAr: 'تدرج دافئ', css: 'linear-gradient(135deg, #f39c12 0%, #e74c3c 100%)', style: { background: 'linear-gradient(135deg, #f39c12 0%, #e74c3c 100%)' } },
+              { name: 'Subtle Light', nameAr: 'خلفية فاتحة', css: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)', style: { background: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)' } },
+              { name: 'Dot Grid', nameAr: 'شبكة نقطية', css: 'radial-gradient(circle, #cbd5e1 1px, transparent 1px); background-size: 20px 20px; background-color: #f8fafc', style: { backgroundImage: 'radial-gradient(circle, #cbd5e1 1px, transparent 1px)', backgroundSize: '20px 20px', backgroundColor: '#f8fafc' } },
+              { name: 'Paper Texture', nameAr: 'ورق مسطر', css: 'repeating-linear-gradient(0deg, transparent, transparent 24px, #e2e8f0 24px, #e2e8f0 25px); background-color: #fefce8', style: { backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 24px, #e2e8f0 24px, #e2e8f0 25px)', backgroundColor: '#fefce8' } },
+              { name: 'Brand Mesh', nameAr: 'شبكة ملونة', css: 'radial-gradient(at 20% 80%, #ebf5fb 0%, transparent 50%), radial-gradient(at 80% 20%, #d6eaf8 0%, transparent 50%), radial-gradient(at 50% 50%, #f4ecf7 0%, transparent 70%); background-color: #f8fafc', style: { backgroundImage: 'radial-gradient(at 20% 80%, #ebf5fb 0%, transparent 50%), radial-gradient(at 80% 20%, #d6eaf8 0%, transparent 50%), radial-gradient(at 50% 50%, #f4ecf7 0%, transparent 70%)', backgroundColor: '#f8fafc' } },
+            ];
+
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {backgrounds.map((bg, i) => (
+                  <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                    <div className="h-[200px] w-full" style={bg.style} />
+                    <div className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <div>
+                          <h3 className="font-semibold text-gray-900 text-sm">{bg.name}</h3>
+                          <p className="text-xs text-gray-500" dir="rtl">{bg.nameAr}</p>
+                        </div>
+                        <button
+                          onClick={() => copyToClipboard(bg.css, `bg-${i}`)}
+                          className="p-1.5 sm:p-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors flex-shrink-0"
+                          title="Copy CSS"
+                        >
+                          {copied === `bg-${i}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5 text-gray-400" />}
+                        </button>
+                      </div>
+                      <code className="text-[9px] sm:text-[10px] text-gray-500 font-mono bg-gray-50 px-2 py-1.5 rounded-lg block break-all leading-relaxed">{bg.css}</code>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </motion.section>
+
+        <motion.section id="dos-donts" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Do's & Don'ts</h2>
+
+          {(() => {
+            const categories = [
+              {
+                title: 'Logo Usage',
+                items: [
+                  {
+                    type: 'do' as const,
+                    label: 'Logo with proper clear space',
+                    render: (
+                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32">
+                        <img src={content.logoLightUrl} alt="Logo" className="max-h-12" />
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'dont' as const,
+                    label: 'Logo stretched horizontally',
+                    render: (
+                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32">
+                        <img src={content.logoLightUrl} alt="Logo stretched" className="max-h-12" style={{ transform: 'scaleX(1.5)' }} />
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'do' as const,
+                    label: 'Blue logo on white background',
+                    render: (
+                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32 border border-gray-100">
+                        <img src={content.logoLightUrl} alt="Logo on white" className="max-h-12" />
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'dont' as const,
+                    label: 'Blue logo on dark background',
+                    render: (
+                      <div className="bg-gray-800 rounded-xl p-8 flex items-center justify-center h-32">
+                        <img src={content.logoLightUrl} alt="Logo on dark" className="max-h-12 opacity-30" />
+                      </div>
+                    ),
+                  },
+                ],
+              },
+              {
+                title: 'Color Usage',
+                items: [
+                  {
+                    type: 'do' as const,
+                    label: 'Brand blue (#3498db) for primary actions',
+                    render: (
+                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                        <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#3498db' }}>Primary Action</button>
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'dont' as const,
+                    label: 'Random blues for actions',
+                    render: (
+                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                        <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#0000ff' }}>Primary Action</button>
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'do' as const,
+                    label: 'Sufficient contrast for text',
+                    render: (
+                      <div className="rounded-xl p-6 flex items-center justify-center h-32" style={{ backgroundColor: '#3498db' }}>
+                        <p className="text-white font-medium text-sm">White text on brand blue</p>
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'dont' as const,
+                    label: 'Low contrast text',
+                    render: (
+                      <div className="bg-white rounded-xl p-6 flex items-center justify-center h-32 border border-gray-100">
+                        <p className="font-medium text-sm" style={{ color: '#d1d5db' }}>Light gray text on white</p>
+                      </div>
+                    ),
+                  },
+                ],
+              },
+              {
+                title: 'Typography',
+                items: [
+                  {
+                    type: 'do' as const,
+                    label: 'Cairo/Tajawal for Arabic text',
+                    render: (
+                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                        <p className="text-lg font-bold text-gray-900" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">عربي مع إنجليزي</p>
+                      </div>
+                    ),
+                  },
+                  {
+                    type: 'dont' as const,
+                    label: 'Generic sans-serif for Arabic',
+                    render: (
+                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                        <p className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Arial, sans-serif' }} dir="rtl">عربي مع إنجليزي</p>
+                      </div>
+                    ),
+                  },
+                ],
+              },
+            ];
+
+            return (
+              <div className="space-y-6 sm:space-y-8">
+                {categories.map((cat, ci) => (
+                  <div key={ci}>
+                    <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">{cat.title}</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                      {cat.items.map((item, ii) => (
+                        <div key={ii} className={`rounded-2xl border overflow-hidden ${item.type === 'do' ? 'border-green-200' : 'border-red-200'}`}>
+                          <div className={`px-4 py-2 flex items-center gap-2 ${item.type === 'do' ? 'bg-green-50' : 'bg-red-50'}`}>
+                            {item.type === 'do' ? <CheckCircle className="w-4 h-4 text-green-600" /> : <XCircle className="w-4 h-4 text-red-600" />}
+                            <span className={`text-xs sm:text-sm font-semibold ${item.type === 'do' ? 'text-green-700' : 'text-red-700'}`}>
+                              {item.type === 'do' ? '✓ DO' : '✗ DON\'T'}
+                            </span>
+                          </div>
+                          <div className="p-3 sm:p-4 bg-white">
+                            {item.render}
+                            <p className="text-xs sm:text-sm text-gray-600 mt-3">{item.label}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+        </motion.section>
+
+        <motion.section id="imagery" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Imagery Guidelines</h2>
+
+          <div className="space-y-6 sm:space-y-8">
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Photography Style</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                {[
+                  { icon: '☀️', title: 'Warm & Natural Lighting', desc: 'Use natural light, avoid harsh shadows' },
+                  { icon: '🌍', title: 'Authentic & Diverse', desc: 'Show real people from diverse backgrounds' },
+                  { icon: '📚', title: 'Education Focus', desc: 'Include learning contexts, classrooms, books' },
+                  { icon: '🔵', title: 'Blue Tint Overlay', desc: 'Apply brand blue (#3498db) at 10-15% opacity on hero images' },
+                ].map((item, i) => (
+                  <div key={i} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+                    <span className="text-2xl sm:text-3xl mb-3 block">{item.icon}</span>
+                    <h4 className="font-semibold text-gray-900 text-sm mb-1">{item.title}</h4>
+                    <p className="text-xs sm:text-sm text-gray-500">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Color Filters</h3>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                {[
+                  { name: 'Brand Blue Overlay', color: 'rgba(52,152,219,0.15)', base: '#e2e8f0' },
+                  { name: 'Warm Tint', color: 'rgba(243,156,18,0.1)', base: '#e2e8f0' },
+                  { name: 'Cool Tone', color: 'rgba(41,104,237,0.1)', base: '#e2e8f0' },
+                  { name: 'No Filter', color: 'transparent', base: '#e2e8f0' },
+                ].map((filter, i) => (
+                  <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                    <div className="h-28 sm:h-36 relative" style={{ backgroundColor: filter.base }}>
+                      <div className="absolute inset-0" style={{ backgroundColor: filter.color }} />
+                    </div>
+                    <div className="p-3 sm:p-4">
+                      <h4 className="font-medium text-gray-900 text-xs sm:text-sm">{filter.name}</h4>
+                      <code className="text-[9px] sm:text-[10px] text-gray-500 font-mono mt-1 block">{filter.color}</code>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Image Selection Rules</h3>
+              <ul className="space-y-2">
+                {[
+                  { ok: true, text: 'High resolution (min 1200px width)' },
+                  { ok: true, text: 'Consistent warm color temperature' },
+                  { ok: true, text: 'People showing positive engagement' },
+                  { ok: false, text: 'Stock photos with obvious posing' },
+                  { ok: false, text: 'Low quality or pixelated images' },
+                  { ok: false, text: 'Images with competing brand colors' },
+                ].map((rule, i) => (
+                  <li key={i} className="flex items-start gap-2 text-xs sm:text-sm">
+                    <span className={`mt-0.5 flex-shrink-0 ${rule.ok ? 'text-green-600' : 'text-red-500'}`}>
+                      {rule.ok ? '✓' : '✗'}
+                    </span>
+                    <span className="text-gray-600">{rule.text}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </motion.section>
