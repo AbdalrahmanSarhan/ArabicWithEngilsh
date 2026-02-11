@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عربي مع إنجليزي — Brand Design System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary-50: #ebf5fb; --primary-100: #d6eaf8; --primary-200: #aed6f1;
+      --primary-300: #85c1e9; --primary-400: #5dade2; --primary-500: #3498db;
+      --primary-600: #2e86c1; --primary-700: #2874a6; --primary-800: #21618c;
+      --primary-900: #1b4f72;
+      --secondary-50: #f4ecf7; --secondary-100: #e8daef; --secondary-200: #d2b4de;
+      --secondary-300: #bb8fce; --secondary-400: #a569bd; --secondary-500: #8e44ad;
+      --secondary-600: #7d3c98; --secondary-700: #6c3483; --secondary-800: #5b2c6f;
+      --secondary-900: #4a235a;
+      --accent-50: #fdedec; --accent-100: #fadbd8; --accent-200: #f5b7b1;
+      --accent-300: #f1948a; --accent-400: #ec7063; --accent-500: #e74c3c;
+      --accent-600: #cb4335; --accent-700: #b03a2e; --accent-800: #943126;
+      --accent-900: #78281f;
+      --success-50: #eafaf1; --success-100: #d5f5e3; --success-200: #abebc6;
+      --success-300: #82e0aa; --success-400: #58d68d; --success-500: #27ae60;
+      --success-600: #229954; --success-700: #1e8449; --success-800: #196f3d;
+      --success-900: #145a32;
+      --warning-50: #fef9e7; --warning-100: #fcf3cf; --warning-200: #f9e79f;
+      --warning-300: #f7dc6f; --warning-400: #f4d03f; --warning-500: #f1c40f;
+      --warning-600: #d4ac0d; --warning-700: #b7950b; --warning-800: #9a7d0a;
+      --warning-900: #7d6608;
+      --gold-50: #fef5e7; --gold-100: #fdebd0; --gold-200: #fad7a0;
+      --gold-300: #f8c471; --gold-400: #f5b041; --gold-500: #f39c12;
+      --gold-600: #d68910; --gold-700: #b9770e; --gold-800: #9c640c;
+      --gold-900: #7e5109;
+      --dark-50: #f8fafc; --dark-100: #f1f5f9; --dark-200: #e2e8f0;
+      --dark-300: #cbd5e1; --dark-400: #94a3b8; --dark-500: #64748b;
+      --dark-600: #475569; --dark-700: #334155; --dark-800: #1e293b;
+      --dark-900: #0f172a; --dark-950: #020617;
+      --sketch-paper: #fafbff; --sketch-ink: #1e293b;
+      --sketch-pencil: #4b5563; --sketch-eraser: #f1f5f9;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #3498db 0%, #1b4f72 100%);
+      color: white;
+      padding: 60px 0;
+      text-align: center;
+    }
+    .header h1 { font-family: 'Cairo', sans-serif; font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 1.1rem; opacity: 0.9; }
+    .header .subtitle { font-family: 'Tajawal', sans-serif; font-size: 1.8rem; font-weight: 700; direction: rtl; margin-bottom: 4px; }
+    .header .version { font-size: 0.85rem; opacity: 0.7; margin-top: 16px; }
+
+    /* Sections */
+    .section { padding: 48px 0; border-bottom: 1px solid #e2e8f0; }
+    .section:last-child { border-bottom: none; }
+    .section-title {
+      font-size: 1.5rem; font-weight: 700; color: #1e293b;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+    }
+    .section-title .badge {
+      font-size: 0.7rem; font-weight: 600; background: #ebf5fb;
+      color: #2e86c1; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;
+    }
+    .section-desc { color: #64748b; margin-bottom: 32px; font-size: 0.95rem; }
+
+    /* Logo Section */
+    .logo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .logo-box {
+      border-radius: 20px; padding: 48px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      border: 1.5px solid rgba(0,0,0,0.08); min-height: 280px; position: relative;
+    }
+    .logo-box.light { background: #ffffff; }
+    .logo-box.dark { background: #0f172a; }
+    .logo-box img { max-width: 120px; height: auto; }
+    .logo-box .logo-label {
+      font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 12px; border-radius: 6px; position: absolute; top: 16px; right: 16px;
+    }
+    .logo-box.light .logo-label { color: #64748b; background: #f1f5f9; }
+    .logo-box.dark .logo-label { color: #94a3b8; background: rgba(255,255,255,0.08); }
+    .logo-box .brand-name {
+      font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1.4rem; direction: rtl;
+    }
+    .logo-box.light .brand-name { color: #1e293b; }
+    .logo-box.dark .brand-name { color: #f1f5f9; }
+    .logo-box .brand-en { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.85rem; }
+    .logo-box.light .brand-en { color: #64748b; }
+    .logo-box.dark .brand-en { color: #94a3b8; }
+    .logo-download {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.8rem; padding: 6px 14px; border-radius: 8px;
+      text-decoration: none; font-weight: 600; transition: all 0.2s; cursor: pointer;
+      border: 1.5px solid rgba(52,152,219,0.3); color: #2e86c1; background: transparent;
+    }
+    .logo-download:hover { background: #ebf5fb; }
+    .logo-box.dark .logo-download { border-color: rgba(52,152,219,0.4); color: #5dade2; }
+    .logo-box.dark .logo-download:hover { background: rgba(52,152,219,0.1); }
+
+    /* Color Palette */
+    .palette-section { margin-bottom: 36px; }
+    .palette-label { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+    .palette-row { display: flex; gap: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .swatch {
+      flex: 1; padding: 24px 12px 14px; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end; min-height: 100px; gap: 4px; position: relative;
+    }
+    .swatch-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+    .swatch-hex { font-size: 0.7rem; font-family: 'SF Mono', 'Fira Code', monospace; opacity: 0.8; }
+    .swatch.text-dark .swatch-label, .swatch.text-dark .swatch-hex { color: #1e293b; }
+    .swatch.text-light .swatch-label, .swatch.text-light .swatch-hex { color: #ffffff; }
+    .swatch-star { position: absolute; top: 8px; right: 8px; font-size: 0.7rem; }
+
+    /* Typography */
+    .type-row { display: flex; align-items: baseline; gap: 32px; padding: 20px 0; border-bottom: 1px solid #f1f5f9; }
+    .type-meta { flex-shrink: 0; width: 180px; }
+    .type-meta .name { font-weight: 700; font-size: 0.85rem; color: #1e293b; }
+    .type-meta .details { font-size: 0.75rem; color: #94a3b8; font-family: 'SF Mono', monospace; }
+    .type-sample { flex: 1; }
+
+    /* Component Showcase */
+    .component-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .comp-box {
+      border-radius: 16px; padding: 32px; border: 1.5px solid rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .comp-box.light { background: #ffffff; }
+    .comp-box.dark { background: #0f172a; }
+    .comp-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .comp-box.light .comp-label { color: #94a3b8; }
+    .comp-box.dark .comp-label { color: #64748b; }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 28px; background: linear-gradient(135deg, #3498db, #2e86c1);
+      color: white; border: none; border-radius: 14px; font-weight: 600; font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(52,152,219,0.3), 0 4px 16px rgba(52,152,219,0.15);
+      cursor: pointer; font-family: 'Tajawal', sans-serif;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 28px; border-radius: 14px; font-weight: 600; font-size: 1rem;
+      cursor: pointer; font-family: 'Tajawal', sans-serif;
+    }
+    .btn-secondary.light { background: #fff; color: #1e293b; border: 1.5px solid rgba(30,41,59,0.15); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .btn-secondary.dark { background: rgba(255,255,255,0.05); color: #f1f5f9; border: 1.5px solid rgba(255,255,255,0.1); }
+    .btn-success {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 28px; background: linear-gradient(135deg, #27ae60, #229954);
+      color: white; border: none; border-radius: 14px; font-weight: 600; font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(39,174,96,0.3); cursor: pointer; font-family: 'Tajawal', sans-serif;
+    }
+
+    /* Cards */
+    .demo-card {
+      border-radius: 20px; padding: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .demo-card.light { background: #fff; border: 1.5px solid rgba(30,41,59,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06); }
+    .demo-card.dark { background: #1e293b; border: 1.5px solid rgba(255,255,255,0.06); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .demo-card h3 { font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+    .demo-card.light h3 { color: #1e293b; }
+    .demo-card.dark h3 { color: #f1f5f9; }
+    .demo-card p { font-size: 0.9rem; line-height: 1.6; }
+    .demo-card.light p { color: #64748b; }
+    .demo-card.dark p { color: #94a3b8; }
+
+    /* Inputs */
+    .demo-input {
+      width: 100%; padding: 14px 16px; border-radius: 12px; font-size: 0.95rem;
+      font-family: 'Tajawal', sans-serif; direction: rtl; outline: none;
+    }
+    .demo-input.light { background: #fff; border: 1.5px solid rgba(30,41,59,0.12); color: #1e293b; }
+    .demo-input.light::placeholder { color: #94a3b8; }
+    .demo-input.dark { background: #334155; border: 1.5px solid rgba(255,255,255,0.1); color: #f1f5f9; }
+    .demo-input.dark::placeholder { color: #64748b; }
+
+    /* Shadows */
+    .shadow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .shadow-box {
+      background: #fff; border-radius: 16px; padding: 24px; text-align: center;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .shadow-box .label { font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px; }
+    .shadow-box .value { font-size: 0.65rem; color: #94a3b8; font-family: monospace; margin-top: 4px; }
+
+    /* Spacing */
+    .spacing-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+    .spacing-bar { background: linear-gradient(135deg, #3498db, #2e86c1); border-radius: 4px; height: 24px; }
+    .spacing-label { font-size: 0.8rem; font-weight: 600; color: #64748b; min-width: 80px; }
+    .spacing-value { font-size: 0.75rem; color: #94a3b8; font-family: monospace; min-width: 160px; }
+
+    /* Dark Mode Colors Box */
+    .dark-mode-bg {
+      background: #0f172a; border-radius: 20px; padding: 32px;
+      border: 1.5px solid rgba(255,255,255,0.06); margin-top: 24px;
+    }
+    .dark-mode-bg .palette-label { color: #f1f5f9; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .logo-grid, .component-grid { grid-template-columns: 1fr; }
+      .shadow-grid { grid-template-columns: 1fr 1fr; }
+      .palette-row { flex-wrap: wrap; border-radius: 12px; }
+      .swatch { min-width: 50%; }
+      .type-row { flex-direction: column; gap: 8px; }
+      .type-meta { width: auto; }
+    }
+
+    /* Print */
+    @media print {
+      .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .swatch, .logo-box, .comp-box, .demo-card, .dark-mode-bg, .shadow-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section { break-inside: avoid; }
+    }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; justify-content: center; }
+    .toc a {
+      font-size: 0.85rem; color: rgba(255,255,255,0.85); text-decoration: none;
+      padding: 6px 16px; border-radius: 8px; background: rgba(255,255,255,0.1);
+      transition: all 0.2s;
+    }
+    .toc a:hover { background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <div class="subtitle">عربي مع إنجليزي</div>
+    <h1>Brand Design System</h1>
+    <p>Complete visual identity guide for marketing and design teams</p>
+    <div class="version">Version 1.0 — February 2026</div>
+    <div class="toc">
+      <a href="#logos">Logos</a>
+      <a href="#colors">Colors</a>
+      <a href="#typography">Typography</a>
+      <a href="#components">Components</a>
+      <a href="#shadows">Shadows</a>
+      <a href="#spacing">Spacing</a>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOS -->
+<div class="section" id="logos">
+  <div class="container">
+    <div class="section-title">Logo <span class="badge">Brand Mark</span></div>
+    <div class="section-desc">The logo uses the brand blue (#3498db) on light backgrounds and white (#ffffff) on dark backgrounds. Always maintain clear space around the logo.</div>
+
+    <div class="logo-grid">
+      <div class="logo-box light">
+        <span class="logo-label">Light Mode</span>
+        <img src="/ازرق.svg" alt="Logo - Light Mode (Blue)">
+        <div class="brand-name">عربي مع إنجليزي</div>
+        <div class="brand-en">Arabic with English</div>
+        <a class="logo-download" href="/ازرق.svg" download="logo-blue.svg">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download SVG
+        </a>
+      </div>
+
+      <div class="logo-box dark">
+        <span class="logo-label">Dark Mode</span>
+        <img src="/ابيض.svg" alt="Logo - Dark Mode (White)">
+        <div class="brand-name">عربي مع إنجليزي</div>
+        <div class="brand-en">Arabic with English</div>
+        <a class="logo-download" href="/ابيض.svg" download="logo-white.svg">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download SVG
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top: 32px; padding: 24px; background: #fef9e7; border-radius: 12px; border: 1px solid #f9e79f;">
+      <strong style="color: #9a7d0a;">Logo Usage Guidelines</strong>
+      <ul style="margin-top: 8px; color: #7d6608; font-size: 0.9rem; padding-left: 20px;">
+        <li>Minimum clear space: 50% of logo height on all sides</li>
+        <li>Minimum size: 32px height for digital, 10mm for print</li>
+        <li>Never stretch, rotate, or add effects to the logo</li>
+        <li>Use blue logo (#3498db) on white/light backgrounds only</li>
+        <li>Use white logo (#ffffff) on dark/colored backgrounds only</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- COLORS -->
+<div class="section" id="colors">
+  <div class="container">
+    <div class="section-title">Color Palette <span class="badge">Brand Colors</span></div>
+    <div class="section-desc">The primary blue (#3498db) is the core brand color. Supporting palettes provide hierarchy, feedback, and visual interest across light and dark themes.</div>
+
+    <!-- Primary -->
+    <div class="palette-section">
+      <div class="palette-label">Primary Blue — Brand Identity</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #ebf5fb;"><span class="swatch-label">50</span><span class="swatch-hex">#ebf5fb</span></div>
+        <div class="swatch text-dark" style="background: #d6eaf8;"><span class="swatch-label">100</span><span class="swatch-hex">#d6eaf8</span></div>
+        <div class="swatch text-dark" style="background: #aed6f1;"><span class="swatch-label">200</span><span class="swatch-hex">#aed6f1</span></div>
+        <div class="swatch text-dark" style="background: #85c1e9;"><span class="swatch-label">300</span><span class="swatch-hex">#85c1e9</span></div>
+        <div class="swatch text-dark" style="background: #5dade2;"><span class="swatch-label">400</span><span class="swatch-hex">#5dade2</span></div>
+        <div class="swatch text-light" style="background: #3498db;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#3498db</span></div>
+        <div class="swatch text-light" style="background: #2e86c1;"><span class="swatch-label">600</span><span class="swatch-hex">#2e86c1</span></div>
+        <div class="swatch text-light" style="background: #2874a6;"><span class="swatch-label">700</span><span class="swatch-hex">#2874a6</span></div>
+        <div class="swatch text-light" style="background: #21618c;"><span class="swatch-label">800</span><span class="swatch-hex">#21618c</span></div>
+        <div class="swatch text-light" style="background: #1b4f72;"><span class="swatch-label">900</span><span class="swatch-hex">#1b4f72</span></div>
+      </div>
+    </div>
+
+    <!-- Secondary -->
+    <div class="palette-section">
+      <div class="palette-label">Secondary Purple</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #f4ecf7;"><span class="swatch-label">50</span><span class="swatch-hex">#f4ecf7</span></div>
+        <div class="swatch text-dark" style="background: #e8daef;"><span class="swatch-label">100</span><span class="swatch-hex">#e8daef</span></div>
+        <div class="swatch text-dark" style="background: #d2b4de;"><span class="swatch-label">200</span><span class="swatch-hex">#d2b4de</span></div>
+        <div class="swatch text-dark" style="background: #bb8fce;"><span class="swatch-label">300</span><span class="swatch-hex">#bb8fce</span></div>
+        <div class="swatch text-light" style="background: #a569bd;"><span class="swatch-label">400</span><span class="swatch-hex">#a569bd</span></div>
+        <div class="swatch text-light" style="background: #8e44ad;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#8e44ad</span></div>
+        <div class="swatch text-light" style="background: #7d3c98;"><span class="swatch-label">600</span><span class="swatch-hex">#7d3c98</span></div>
+        <div class="swatch text-light" style="background: #6c3483;"><span class="swatch-label">700</span><span class="swatch-hex">#6c3483</span></div>
+        <div class="swatch text-light" style="background: #5b2c6f;"><span class="swatch-label">800</span><span class="swatch-hex">#5b2c6f</span></div>
+        <div class="swatch text-light" style="background: #4a235a;"><span class="swatch-label">900</span><span class="swatch-hex">#4a235a</span></div>
+      </div>
+    </div>
+
+    <!-- Accent -->
+    <div class="palette-section">
+      <div class="palette-label">Accent Red</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #fdedec;"><span class="swatch-label">50</span><span class="swatch-hex">#fdedec</span></div>
+        <div class="swatch text-dark" style="background: #fadbd8;"><span class="swatch-label">100</span><span class="swatch-hex">#fadbd8</span></div>
+        <div class="swatch text-dark" style="background: #f5b7b1;"><span class="swatch-label">200</span><span class="swatch-hex">#f5b7b1</span></div>
+        <div class="swatch text-dark" style="background: #f1948a;"><span class="swatch-label">300</span><span class="swatch-hex">#f1948a</span></div>
+        <div class="swatch text-light" style="background: #ec7063;"><span class="swatch-label">400</span><span class="swatch-hex">#ec7063</span></div>
+        <div class="swatch text-light" style="background: #e74c3c;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#e74c3c</span></div>
+        <div class="swatch text-light" style="background: #cb4335;"><span class="swatch-label">600</span><span class="swatch-hex">#cb4335</span></div>
+        <div class="swatch text-light" style="background: #b03a2e;"><span class="swatch-label">700</span><span class="swatch-hex">#b03a2e</span></div>
+        <div class="swatch text-light" style="background: #943126;"><span class="swatch-label">800</span><span class="swatch-hex">#943126</span></div>
+        <div class="swatch text-light" style="background: #78281f;"><span class="swatch-label">900</span><span class="swatch-hex">#78281f</span></div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="palette-section">
+      <div class="palette-label">Success Green</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #eafaf1;"><span class="swatch-label">50</span><span class="swatch-hex">#eafaf1</span></div>
+        <div class="swatch text-dark" style="background: #d5f5e3;"><span class="swatch-label">100</span><span class="swatch-hex">#d5f5e3</span></div>
+        <div class="swatch text-dark" style="background: #abebc6;"><span class="swatch-label">200</span><span class="swatch-hex">#abebc6</span></div>
+        <div class="swatch text-dark" style="background: #82e0aa;"><span class="swatch-label">300</span><span class="swatch-hex">#82e0aa</span></div>
+        <div class="swatch text-dark" style="background: #58d68d;"><span class="swatch-label">400</span><span class="swatch-hex">#58d68d</span></div>
+        <div class="swatch text-light" style="background: #27ae60;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#27ae60</span></div>
+        <div class="swatch text-light" style="background: #229954;"><span class="swatch-label">600</span><span class="swatch-hex">#229954</span></div>
+        <div class="swatch text-light" style="background: #1e8449;"><span class="swatch-label">700</span><span class="swatch-hex">#1e8449</span></div>
+        <div class="swatch text-light" style="background: #196f3d;"><span class="swatch-label">800</span><span class="swatch-hex">#196f3d</span></div>
+        <div class="swatch text-light" style="background: #145a32;"><span class="swatch-label">900</span><span class="swatch-hex">#145a32</span></div>
+      </div>
+    </div>
+
+    <!-- Warning -->
+    <div class="palette-section">
+      <div class="palette-label">Warning Yellow</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #fef9e7;"><span class="swatch-label">50</span><span class="swatch-hex">#fef9e7</span></div>
+        <div class="swatch text-dark" style="background: #fcf3cf;"><span class="swatch-label">100</span><span class="swatch-hex">#fcf3cf</span></div>
+        <div class="swatch text-dark" style="background: #f9e79f;"><span class="swatch-label">200</span><span class="swatch-hex">#f9e79f</span></div>
+        <div class="swatch text-dark" style="background: #f7dc6f;"><span class="swatch-label">300</span><span class="swatch-hex">#f7dc6f</span></div>
+        <div class="swatch text-dark" style="background: #f4d03f;"><span class="swatch-label">400</span><span class="swatch-hex">#f4d03f</span></div>
+        <div class="swatch text-dark" style="background: #f1c40f;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#f1c40f</span></div>
+        <div class="swatch text-dark" style="background: #d4ac0d;"><span class="swatch-label">600</span><span class="swatch-hex">#d4ac0d</span></div>
+        <div class="swatch text-light" style="background: #b7950b;"><span class="swatch-label">700</span><span class="swatch-hex">#b7950b</span></div>
+        <div class="swatch text-light" style="background: #9a7d0a;"><span class="swatch-label">800</span><span class="swatch-hex">#9a7d0a</span></div>
+        <div class="swatch text-light" style="background: #7d6608;"><span class="swatch-label">900</span><span class="swatch-hex">#7d6608</span></div>
+      </div>
+    </div>
+
+    <!-- Gold -->
+    <div class="palette-section">
+      <div class="palette-label">Gold</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #fef5e7;"><span class="swatch-label">50</span><span class="swatch-hex">#fef5e7</span></div>
+        <div class="swatch text-dark" style="background: #fdebd0;"><span class="swatch-label">100</span><span class="swatch-hex">#fdebd0</span></div>
+        <div class="swatch text-dark" style="background: #fad7a0;"><span class="swatch-label">200</span><span class="swatch-hex">#fad7a0</span></div>
+        <div class="swatch text-dark" style="background: #f8c471;"><span class="swatch-label">300</span><span class="swatch-hex">#f8c471</span></div>
+        <div class="swatch text-dark" style="background: #f5b041;"><span class="swatch-label">400</span><span class="swatch-hex">#f5b041</span></div>
+        <div class="swatch text-dark" style="background: #f39c12;"><span class="swatch-star">&#9733;</span><span class="swatch-label">500</span><span class="swatch-hex">#f39c12</span></div>
+        <div class="swatch text-light" style="background: #d68910;"><span class="swatch-label">600</span><span class="swatch-hex">#d68910</span></div>
+        <div class="swatch text-light" style="background: #b9770e;"><span class="swatch-label">700</span><span class="swatch-hex">#b9770e</span></div>
+        <div class="swatch text-light" style="background: #9c640c;"><span class="swatch-label">800</span><span class="swatch-hex">#9c640c</span></div>
+        <div class="swatch text-light" style="background: #7e5109;"><span class="swatch-label">900</span><span class="swatch-hex">#7e5109</span></div>
+      </div>
+    </div>
+
+    <!-- Neutrals / Dark -->
+    <div class="palette-section">
+      <div class="palette-label">Neutrals / Dark</div>
+      <div class="palette-row">
+        <div class="swatch text-dark" style="background: #f8fafc;"><span class="swatch-label">50</span><span class="swatch-hex">#f8fafc</span></div>
+        <div class="swatch text-dark" style="background: #f1f5f9;"><span class="swatch-label">100</span><span class="swatch-hex">#f1f5f9</span></div>
+        <div class="swatch text-dark" style="background: #e2e8f0;"><span class="swatch-label">200</span><span class="swatch-hex">#e2e8f0</span></div>
+        <div class="swatch text-dark" style="background: #cbd5e1;"><span class="swatch-label">300</span><span class="swatch-hex">#cbd5e1</span></div>
+        <div class="swatch text-dark" style="background: #94a3b8;"><span class="swatch-label">400</span><span class="swatch-hex">#94a3b8</span></div>
+        <div class="swatch text-light" style="background: #64748b;"><span class="swatch-label">500</span><span class="swatch-hex">#64748b</span></div>
+        <div class="swatch text-light" style="background: #475569;"><span class="swatch-label">600</span><span class="swatch-hex">#475569</span></div>
+        <div class="swatch text-light" style="background: #334155;"><span class="swatch-label">700</span><span class="swatch-hex">#334155</span></div>
+        <div class="swatch text-light" style="background: #1e293b;"><span class="swatch-label">800</span><span class="swatch-hex">#1e293b</span></div>
+        <div class="swatch text-light" style="background: #0f172a;"><span class="swatch-label">900</span><span class="swatch-hex">#0f172a</span></div>
+      </div>
+    </div>
+
+    <!-- Sketch Tokens -->
+    <div class="palette-section">
+      <div class="palette-label">Sketch Semantic Tokens</div>
+      <div class="palette-row" style="max-width: 600px;">
+        <div class="swatch text-dark" style="background: #fafbff; flex: 1;"><span class="swatch-label">Paper</span><span class="swatch-hex">#fafbff</span></div>
+        <div class="swatch text-light" style="background: #1e293b; flex: 1;"><span class="swatch-label">Ink</span><span class="swatch-hex">#1e293b</span></div>
+        <div class="swatch text-light" style="background: #4b5563; flex: 1;"><span class="swatch-label">Pencil</span><span class="swatch-hex">#4b5563</span></div>
+        <div class="swatch text-dark" style="background: #f1f5f9; flex: 1;"><span class="swatch-label">Eraser</span><span class="swatch-hex">#f1f5f9</span></div>
+      </div>
+    </div>
+
+    <!-- Dark Mode Theme Colors -->
+    <div class="dark-mode-bg">
+      <div class="palette-label" style="margin-bottom: 16px;">Dark Mode — Background & Surface Colors</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+        <div style="background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 600;">Background</div>
+          <div style="color: #f1f5f9; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#0f172a</div>
+        </div>
+        <div style="background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 600;">Surface / Cards</div>
+          <div style="color: #f1f5f9; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#1e293b</div>
+        </div>
+        <div style="background: #334155; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 600;">Elevated Surface</div>
+          <div style="color: #f1f5f9; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#334155</div>
+        </div>
+        <div style="background: #475569; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #cbd5e1; font-size: 0.75rem; font-weight: 600;">Borders</div>
+          <div style="color: #f1f5f9; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">rgba(255,255,255,0.1)</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px;">
+        <div style="border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #f1f5f9; font-size: 1.1rem; font-weight: 700; font-family: 'Cairo';">Primary Text</div>
+          <div style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#f1f5f9</div>
+        </div>
+        <div style="border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #94a3b8; font-size: 1.1rem; font-weight: 700; font-family: 'Cairo';">Secondary Text</div>
+          <div style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#94a3b8</div>
+        </div>
+        <div style="border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #64748b; font-size: 1.1rem; font-weight: 700; font-family: 'Cairo';">Muted Text</div>
+          <div style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#64748b</div>
+        </div>
+        <div style="border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center;">
+          <div style="color: #3498db; font-size: 1.1rem; font-weight: 700; font-family: 'Cairo';">Brand Blue</div>
+          <div style="color: #94a3b8; font-size: 0.8rem; font-family: monospace; margin-top: 4px;">#3498db</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TYPOGRAPHY -->
+<div class="section" id="typography">
+  <div class="container">
+    <div class="section-title">Typography <span class="badge">Fonts</span></div>
+    <div class="section-desc">Arabic text uses Tajawal for body and Cairo for headings. English text uses Inter. All fonts support multiple weights for hierarchy.</div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">Arabic — Heading</div>
+        <div class="details">Cairo / 800 Bold</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 2rem; direction: rtl; color: #1e293b;">
+        عربي مع إنجليزي — تعلم الإنجليزية
+      </div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">Arabic — Subheading</div>
+        <div class="details">Cairo / 700 Bold</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1.5rem; direction: rtl; color: #1e293b;">
+        دورات تعليمية متخصصة للمحادثة
+      </div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">Arabic — Body</div>
+        <div class="details">Tajawal / 400 Regular</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Tajawal', sans-serif; font-weight: 400; font-size: 1rem; direction: rtl; color: #4b5563; line-height: 1.8;">
+        منصة تعليمية متكاملة مصممة لمساعدة الناطقين بالعربية على إتقان اللغة الإنجليزية من خلال دورات تفاعلية ومحادثات حقيقية مع مدربين محترفين.
+      </div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">Arabic — Bold Body</div>
+        <div class="details">Tajawal / 700 Bold</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: 1rem; direction: rtl; color: #1e293b;">
+        سجل الآن واحصل على تقييم مجاني لمستواك
+      </div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">English — Heading</div>
+        <div class="details">Inter / 700 Bold</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.75rem; color: #1e293b;">
+        Learn English with Confidence
+      </div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="name">English — Body</div>
+        <div class="details">Inter / 400 Regular</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Inter', sans-serif; font-weight: 400; font-size: 1rem; color: #4b5563; line-height: 1.7;">
+        A comprehensive learning platform designed to help Arabic speakers master the English language through interactive courses and real conversations with professional trainers.
+      </div>
+    </div>
+
+    <div class="type-row" style="border-bottom: none;">
+      <div class="type-meta">
+        <div class="name">Fluid Scale</div>
+        <div class="details">CSS clamp()</div>
+      </div>
+      <div class="type-sample" style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #64748b;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead><tr style="text-align: left; border-bottom: 2px solid #e2e8f0;">
+            <th style="padding: 8px; font-size: 0.8rem;">Token</th>
+            <th style="padding: 8px; font-size: 0.8rem;">Value</th>
+          </tr></thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-xs</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-sm</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(0.875rem, 0.8rem + 0.35vw, 1rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-base</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(1rem, 0.9rem + 0.5vw, 1.125rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-lg</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(1.125rem, 1rem + 0.6vw, 1.25rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-xl</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-2xl</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(1.5rem, 1.25rem + 1.25vw, 2rem)</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-3xl</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(1.875rem, 1.5rem + 1.875vw, 2.5rem)</td></tr>
+            <tr><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">fluid-4xl</td><td style="padding: 8px; font-family: monospace; font-size: 0.75rem;">clamp(2.25rem, 1.75rem + 2.5vw, 3rem)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPONENTS -->
+<div class="section" id="components">
+  <div class="container">
+    <div class="section-title">Components <span class="badge">UI Elements</span></div>
+    <div class="section-desc">Core interactive elements used across the platform, shown in both light and dark mode variants.</div>
+
+    <div class="component-grid">
+      <!-- Buttons Light -->
+      <div class="comp-box light">
+        <div class="comp-label">Buttons — Light Mode</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <button class="btn-primary">سجل الآن</button>
+          <button class="btn-secondary light">عرض المزيد</button>
+          <button class="btn-success">تم بنجاح</button>
+        </div>
+        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">
+          border-radius: 14px &bull; padding: 14px 28px &bull; font-weight: 600
+        </div>
+      </div>
+
+      <!-- Buttons Dark -->
+      <div class="comp-box dark">
+        <div class="comp-label">Buttons — Dark Mode</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <button class="btn-primary">سجل الآن</button>
+          <button class="btn-secondary dark">عرض المزيد</button>
+          <button class="btn-success">تم بنجاح</button>
+        </div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
+          Same primary/success buttons, adapted secondary
+        </div>
+      </div>
+
+      <!-- Cards Light -->
+      <div class="comp-box light">
+        <div class="comp-label">Card — Light Mode</div>
+        <div class="demo-card light">
+          <h3 style="direction: rtl;">دورة المحادثة</h3>
+          <p style="direction: rtl;">تعلم المحادثة الإنجليزية بطريقة تفاعلية مع مدربين محترفين عبر جلسات مباشرة</p>
+        </div>
+        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">
+          border-radius: 20px &bull; border: 1.5px solid rgba(30,41,59,0.08)
+        </div>
+      </div>
+
+      <!-- Cards Dark -->
+      <div class="comp-box dark">
+        <div class="comp-label">Card — Dark Mode</div>
+        <div class="demo-card dark">
+          <h3 style="direction: rtl;">دورة المحادثة</h3>
+          <p style="direction: rtl;">تعلم المحادثة الإنجليزية بطريقة تفاعلية مع مدربين محترفين عبر جلسات مباشرة</p>
+        </div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
+          bg: #1e293b &bull; border: rgba(255,255,255,0.06)
+        </div>
+      </div>
+
+      <!-- Inputs Light -->
+      <div class="comp-box light">
+        <div class="comp-label">Input — Light Mode</div>
+        <input class="demo-input light" placeholder="البريد الإلكتروني" />
+        <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">
+          border-radius: 12px &bull; border: 1.5px solid rgba(30,41,59,0.12)
+        </div>
+      </div>
+
+      <!-- Inputs Dark -->
+      <div class="comp-box dark">
+        <div class="comp-label">Input — Dark Mode</div>
+        <input class="demo-input dark" placeholder="البريد الإلكتروني" />
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
+          bg: #334155 &bull; border: rgba(255,255,255,0.1)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHADOWS -->
+<div class="section" id="shadows">
+  <div class="container">
+    <div class="section-title">Shadows <span class="badge">Elevation</span></div>
+    <div class="section-desc">Four levels of elevation used to create depth and hierarchy in the interface.</div>
+
+    <div class="shadow-grid">
+      <div class="shadow-box" style="box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);">
+        <div style="width: 48px; height: 48px; background: #ebf5fb; border-radius: 12px; margin: 0 auto;"></div>
+        <div class="label">Sketch SM</div>
+        <div class="value">0 1px 2px, 0 2px 6px</div>
+      </div>
+      <div class="shadow-box" style="box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);">
+        <div style="width: 48px; height: 48px; background: #d6eaf8; border-radius: 12px; margin: 0 auto;"></div>
+        <div class="label">Sketch (Default)</div>
+        <div class="value">0 1px 3px, 0 4px 12px</div>
+      </div>
+      <div class="shadow-box" style="box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.06);">
+        <div style="width: 48px; height: 48px; background: #aed6f1; border-radius: 12px; margin: 0 auto;"></div>
+        <div class="label">Sketch LG</div>
+        <div class="value">0 4px 12px, 0 12px 32px</div>
+      </div>
+      <div class="shadow-box" style="box-shadow: 0 8px 24px rgba(0,0,0,0.1), 0 20px 48px rgba(0,0,0,0.08);">
+        <div style="width: 48px; height: 48px; background: #85c1e9; border-radius: 12px; margin: 0 auto;"></div>
+        <div class="label">Sketch XL</div>
+        <div class="value">0 8px 24px, 0 20px 48px</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="shadow-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="shadow-box" style="box-shadow: 0 4px 14px rgba(52,152,219,0.25);">
+          <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #3498db, #2e86c1); border-radius: 12px; margin: 0 auto;"></div>
+          <div class="label">Primary Glow</div>
+          <div class="value">0 4px 14px rgba(52,152,219,0.25)</div>
+        </div>
+        <div class="shadow-box" style="box-shadow: 0 4px 14px rgba(39,174,96,0.25);">
+          <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #27ae60, #229954); border-radius: 12px; margin: 0 auto;"></div>
+          <div class="label">Success Glow</div>
+          <div class="value">0 4px 14px rgba(39,174,96,0.25)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPACING -->
+<div class="section" id="spacing">
+  <div class="container">
+    <div class="section-title">Spacing & Borders <span class="badge">Layout</span></div>
+    <div class="section-desc">Fluid spacing tokens scale responsively between minimum and maximum values using CSS clamp().</div>
+
+    <div style="margin-bottom: 32px;">
+      <div class="palette-label" style="margin-bottom: 16px;">Fluid Spacing Scale</div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-1</div>
+        <div class="spacing-bar" style="width: 16px;"></div>
+        <div class="spacing-value">clamp(0.25rem, 0.2rem + 0.25vw, 0.5rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-2</div>
+        <div class="spacing-bar" style="width: 32px;"></div>
+        <div class="spacing-value">clamp(0.5rem, 0.4rem + 0.5vw, 0.75rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-3</div>
+        <div class="spacing-bar" style="width: 48px;"></div>
+        <div class="spacing-value">clamp(0.75rem, 0.6rem + 0.75vw, 1rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-4</div>
+        <div class="spacing-bar" style="width: 64px;"></div>
+        <div class="spacing-value">clamp(1rem, 0.8rem + 1vw, 1.5rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-5</div>
+        <div class="spacing-bar" style="width: 80px;"></div>
+        <div class="spacing-value">clamp(1.25rem, 1rem + 1.25vw, 2rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-6</div>
+        <div class="spacing-bar" style="width: 96px;"></div>
+        <div class="spacing-value">clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-8</div>
+        <div class="spacing-bar" style="width: 128px;"></div>
+        <div class="spacing-value">clamp(2rem, 1.5rem + 2.5vw, 3.5rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-10</div>
+        <div class="spacing-bar" style="width: 160px;"></div>
+        <div class="spacing-value">clamp(2.5rem, 2rem + 2.5vw, 4rem)</div>
+      </div>
+      <div class="spacing-row">
+        <div class="spacing-label">fluid-12</div>
+        <div class="spacing-bar" style="width: 192px;"></div>
+        <div class="spacing-value">clamp(3rem, 2.5rem + 2.5vw, 5rem)</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="palette-label" style="margin-bottom: 16px;">Border Radius Tokens</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; background: #ebf5fb; border: 2px solid #aed6f1; border-radius: 12px; margin: 0 auto;"></div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px;">12px</div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">Inputs / Small</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; background: #d6eaf8; border: 2px solid #85c1e9; border-radius: 14px; margin: 0 auto;"></div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px;">14px</div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">Buttons</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; background: #aed6f1; border: 2px solid #5dade2; border-radius: 16px; margin: 0 auto;"></div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px;">16px</div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">Borders</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; background: #85c1e9; border: 2px solid #3498db; border-radius: 20px; margin: 0 auto;"></div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px;">20px</div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">Cards</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; background: #3498db; border: 2px solid #2e86c1; border-radius: 9999px; margin: 0 auto;"></div>
+          <div style="font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 8px;">Full</div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">Pills / Badges</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 32px;">
+      <div class="palette-label" style="margin-bottom: 16px;">Breakpoints</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <thead><tr style="text-align: left; border-bottom: 2px solid #e2e8f0;">
+          <th style="padding: 10px; font-weight: 600;">Token</th>
+          <th style="padding: 10px; font-weight: 600;">Value</th>
+          <th style="padding: 10px; font-weight: 600;">Usage</th>
+        </tr></thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 10px; font-family: monospace;">xs</td><td style="padding: 10px;">400px</td><td style="padding: 10px; color: #64748b;">Small phones</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 10px; font-family: monospace;">sm</td><td style="padding: 10px;">640px</td><td style="padding: 10px; color: #64748b;">Large phones</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 10px; font-family: monospace;">md</td><td style="padding: 10px;">768px</td><td style="padding: 10px; color: #64748b;">Tablets</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 10px; font-family: monospace;">lg</td><td style="padding: 10px;">1024px</td><td style="padding: 10px; color: #64748b;">Small laptops</td></tr>
+          <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 10px; font-family: monospace;">xl</td><td style="padding: 10px;">1280px</td><td style="padding: 10px; color: #64748b;">Desktops</td></tr>
+          <tr><td style="padding: 10px; font-family: monospace;">2xl</td><td style="padding: 10px;">1536px</td><td style="padding: 10px; color: #64748b;">Large screens</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="background: #0f172a; color: #94a3b8; padding: 32px 0; text-align: center; font-size: 0.85rem;">
+  <div class="container">
+    <div style="font-family: 'Cairo', sans-serif; font-weight: 700; color: #f1f5f9; font-size: 1.1rem; direction: rtl; margin-bottom: 8px;">
+      عربي مع إنجليزي — Brand Design System v1.0
+    </div>
+    <div>February 2026 &bull; For internal use by marketing and design teams</div>
+  </div>
+</div>
+
+</body>
+</html>
