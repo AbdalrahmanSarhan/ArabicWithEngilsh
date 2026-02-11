@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sun, Moon } from 'lucide-react';
+import { Copy, Check, Sun, Moon, Download } from 'lucide-react';
 
 interface DesignSystemColor {
   name: string;
@@ -47,6 +47,61 @@ const DesignSystemPage: React.FC = () => {
       .then(data => { setContent(data); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
+
+  const downloadFile = (url: string, filename: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const downloadSvgAsPng = (svgUrl: string, filename: string, size: number, bgColor?: string) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, size, size);
+      }
+      const scale = Math.min(size / img.width, size / img.height) * 0.7;
+      const x = (size - img.width * scale) / 2;
+      const y = (size - img.height * scale) / 2;
+      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+      const pngUrl = canvas.toDataURL('image/png');
+      downloadFile(pngUrl, filename);
+    };
+    img.src = svgUrl;
+  };
+
+  const downloadSvgAsWebp = (svgUrl: string, filename: string, size: number, bgColor?: string) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, size, size);
+      }
+      const scale = Math.min(size / img.width, size / img.height) * 0.7;
+      const x = (size - img.width * scale) / 2;
+      const y = (size - img.height * scale) / 2;
+      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+      const webpUrl = canvas.toDataURL('image/webp', 0.95);
+      downloadFile(webpUrl, filename);
+    };
+    img.src = svgUrl;
+  };
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -128,6 +183,74 @@ const DesignSystemPage: React.FC = () => {
                 <img src={content.logoDarkUrl} alt="Logo Dark" className="max-h-24" />
               </div>
             </div>
+          </div>
+
+          <div className="mt-6 bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Download className="w-5 h-5 text-blue-500" />
+              Download Logo Assets
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-3">Blue Logo (Light Background)</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => downloadFile(content.logoLightUrl, 'arwithen-logo-blue.svg')}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> SVG
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsPng(content.logoLightUrl, 'arwithen-logo-blue-512.png', 512)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> PNG 512px
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsPng(content.logoLightUrl, 'arwithen-logo-blue-1024.png', 1024)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> PNG 1024px
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsWebp(content.logoLightUrl, 'arwithen-logo-blue-512.webp', 512)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> WebP
+                  </button>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-700 mb-3">White Logo (Dark Background)</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => downloadFile(content.logoDarkUrl, 'arwithen-logo-white.svg')}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> SVG
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsPng(content.logoDarkUrl, 'arwithen-logo-white-512.png', 512, '#0f172a')}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> PNG 512px
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsPng(content.logoDarkUrl, 'arwithen-logo-white-1024.png', 1024, '#0f172a')}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> PNG 1024px
+                  </button>
+                  <button
+                    onClick={() => downloadSvgAsWebp(content.logoDarkUrl, 'arwithen-logo-white-512.webp', 512, '#0f172a')}
+                    className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-50 text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <Download className="w-4 h-4" /> WebP
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-gray-400 mt-4">SVG is recommended for web use. PNG files include padding for social media. WebP for optimized web images.</p>
           </div>
 
           <div className="mt-6 bg-white rounded-2xl border border-gray-200 p-6">
@@ -249,16 +372,16 @@ const DesignSystemPage: React.FC = () => {
                 </div>
                 <div className="p-5 rounded-xl border border-blue-500/30 bg-blue-500/10">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl" style={{ background: '#5dade2' }} />
+                    <div className="w-12 h-12 rounded-xl" style={{ background: '#2968ed' }} />
                     <div>
                       <p className="text-sm font-medium text-gray-200">Adjusted Blue (Dark)</p>
-                      <p className="text-xs text-gray-400 font-mono">#5dade2</p>
+                      <p className="text-xs text-gray-400 font-mono">#2968ed</p>
                     </div>
-                    <button onClick={() => copyToClipboard('#5dade2', 'blue-dark')} className="ml-auto p-1.5 rounded-lg hover:bg-white/10">
+                    <button onClick={() => copyToClipboard('#2968ed', 'blue-dark')} className="ml-auto p-1.5 rounded-lg hover:bg-white/10">
                       {copied === 'blue-dark' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4 text-gray-500" />}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400">Lighter shade for dark backgrounds — better contrast and readability</p>
+                  <p className="text-xs text-gray-400">Vibrant blue for dark backgrounds — better contrast and readability</p>
                 </div>
               </div>
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -272,10 +395,10 @@ const DesignSystemPage: React.FC = () => {
                 </div>
                 <div className="p-4 rounded-xl bg-gray-900 border border-gray-700">
                   <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Dark Mode Preview</p>
-                  <p className="text-lg font-bold" style={{ color: '#5dade2' }}>عربي مع إنجليزي</p>
+                  <p className="text-lg font-bold" style={{ color: '#2968ed' }}>عربي مع إنجليزي</p>
                   <div className="mt-2 flex gap-2">
-                    <span className="px-3 py-1 text-xs text-white rounded-lg" style={{ background: '#5dade2' }}>Button</span>
-                    <span className="px-3 py-1 text-xs rounded-lg border" style={{ color: '#5dade2', borderColor: '#5dade2' }}>Outline</span>
+                    <span className="px-3 py-1 text-xs text-white rounded-lg" style={{ background: '#2968ed' }}>Button</span>
+                    <span className="px-3 py-1 text-xs rounded-lg border" style={{ color: '#2968ed', borderColor: '#2968ed' }}>Outline</span>
                   </div>
                 </div>
               </div>

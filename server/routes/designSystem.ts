@@ -64,7 +64,7 @@ const defaultDesignSystemContent: DesignSystemContent = {
     textPrimary: { label: "Primary Text", labelAr: "النص الأساسي", value: "#f1f5f9" },
     textSecondary: { label: "Secondary Text", labelAr: "النص الثانوي", value: "#94a3b8" },
     textMuted: { label: "Muted Text", labelAr: "النص الخافت", value: "#64748b" },
-    brandBlue: { label: "Brand Blue", labelAr: "الأزرق", value: "#3498db" }
+    brandBlue: { label: "Brand Blue (Dark)", labelAr: "الأزرق الداكن", value: "#2968ed" }
   },
   fonts: [
     { name: "Cairo", nameAr: "القاهرة", family: "'Cairo', sans-serif", weights: ["300", "400", "500", "600", "700", "800", "900"], usage: "Arabic Headings", usageAr: "العناوين العربية", sample: "عربي مع إنجليزي — تعلم الإنجليزية", sampleAr: "عربي مع إنجليزي — تعلم الإنجليزية" },
