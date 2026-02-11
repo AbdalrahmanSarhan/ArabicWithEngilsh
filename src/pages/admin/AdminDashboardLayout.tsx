@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -25,6 +25,7 @@ interface AdminPermissions {
   previews: boolean;
   discounts: boolean;
   ebooks: boolean;
+  designSystem: boolean;
 }
 
 interface AdminUser {
@@ -112,6 +113,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'previews', path: '/admin/previews', label: 'المقتطفات التفاعلية', icon: Sparkles, permission: 'previews' as keyof AdminPermissions },
     { id: 'ebooks', path: '/admin/ebooks', label: 'الكتب التفاعلية', icon: FileText, permission: 'ebooks' as keyof AdminPermissions },
     { id: 'discounts', path: '/admin/discounts', label: 'الخصومات العامة', icon: Percent, permission: 'discounts' as keyof AdminPermissions },
+    { id: 'design-system', path: '/admin/design-system', label: 'الهوية البصرية', icon: Palette, permission: 'designSystem' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

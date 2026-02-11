@@ -19,6 +19,7 @@ export interface AdminPermissions {
   previews: boolean;
   discounts: boolean;
   ebooks: boolean;
+  designSystem: boolean;
 }
 
 export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
@@ -38,6 +39,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     previews: true,
     discounts: true,
     ebooks: true,
+    designSystem: true,
   },
   admin: {
     dashboard: true,
@@ -55,6 +57,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     previews: true,
     discounts: true,
     ebooks: true,
+    designSystem: true,
   },
   moderator: {
     dashboard: true,
@@ -72,6 +75,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     previews: false,
     discounts: false,
     ebooks: false,
+    designSystem: false,
   },
   viewer: {
     dashboard: true,
@@ -89,6 +93,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     previews: false,
     discounts: false,
     ebooks: false,
+    designSystem: false,
   },
 };
 

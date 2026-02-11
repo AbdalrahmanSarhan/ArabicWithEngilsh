@@ -33,3 +33,6 @@ export * from "./models/ebook";
 
 // Global Discount models
 export * from "./models/globalDiscount";
+
+// Design System models
+export * from "./models/designSystem";

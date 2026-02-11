@@ -10,10 +10,11 @@ import Services from './pages/Services';
 import ServicePage from './pages/ServicePage';
 import EbookPage from './pages/EbookPage';
 import CoursePage from './pages/CoursePage';
+import DesignSystemPage from './pages/DesignSystemPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -48,6 +49,7 @@ const AppContent: React.FC = () => {
               <Route path="previews" element={<AdminPreviews />} />
               <Route path="discounts" element={<AdminDiscounts />} />
               <Route path="ebooks" element={<AdminEbooks />} />
+              <Route path="design-system" element={<AdminDesignSystem />} />
             </Route>
           </Routes>
         </AdminProvider>
@@ -68,6 +70,7 @@ const AppContent: React.FC = () => {
         <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/ebooks/:slug" element={<EbookPage />} />
         <Route path="/courses/:slug" element={<CoursePage />} />
+        <Route path="/design-system" element={<DesignSystemPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
