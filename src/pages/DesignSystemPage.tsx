@@ -40,7 +40,6 @@ const DesignSystemPage: React.FC = () => {
   const [content, setContent] = useState<DesignSystemContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState('');
-  const [darkPreview, setDarkPreview] = useState(false);
 
   useEffect(() => {
     fetch('/api/design-system')
@@ -83,26 +82,30 @@ const DesignSystemPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => setDarkPreview(!darkPreview)}
-              className="p-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors"
-              title="Toggle dark mode preview"
-            >
-              {darkPreview ? <Sun className="w-5 h-5 text-yellow-500" /> : <Moon className="w-5 h-5 text-gray-600" />}
-            </button>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
+              <Sun className="w-4 h-4 text-yellow-500" />
+              <span className="text-xs text-gray-500">/</span>
+              <Moon className="w-4 h-4 text-gray-600" />
+            </div>
           </div>
         </div>
       </header>
 
       <nav className="bg-white border-b border-gray-100 overflow-x-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-6">
-          {['brand', 'colors', 'typography', 'components'].map(section => (
+          {[
+            { id: 'brand', label: 'Brand & Logo' },
+            { id: 'colors', label: 'Light Mode Colors' },
+            { id: 'dark-colors', label: 'Dark Mode Colors' },
+            { id: 'typography', label: 'Typography' },
+            { id: 'components', label: 'Components' },
+          ].map(section => (
             <a
-              key={section}
-              href={`#${section}`}
-              className="py-3 px-2 text-sm font-medium text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-500 transition-colors whitespace-nowrap capitalize"
+              key={section.id}
+              href={`#${section.id}`}
+              className="py-3 px-2 text-sm font-medium text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-500 transition-colors whitespace-nowrap"
             >
-              {section === 'brand' ? 'Brand & Logo' : section === 'colors' ? 'Colors' : section === 'typography' ? 'Typography' : 'Components'}
+              {section.label}
             </a>
           ))}
         </div>
@@ -155,7 +158,10 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="colors" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">Color Palette</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
+            <Sun className="w-6 h-6 text-yellow-500 inline-block mr-2 mb-1" />
+            Light Mode Colors
+          </h2>
           
           <div className="space-y-6">
             {content.colors.map((color, i) => (
@@ -194,25 +200,87 @@ const DesignSystemPage: React.FC = () => {
             ))}
           </div>
 
-          {darkPreview && (
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Dark Mode Colors</h3>
-              <div className="bg-gray-900 rounded-2xl p-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {Object.entries(content.darkModeColors).map(([key, val]) => (
-                  <button
-                    key={key}
-                    onClick={() => copyToClipboard(val.value, `dark-${key}`)}
-                    className="p-3 rounded-xl border border-gray-700 text-center hover:border-gray-500 transition-colors"
-                  >
-                    <div className="w-full h-10 rounded-lg mb-2" style={{ background: val.value }} />
-                    <p className="text-xs text-gray-300">{val.label}</p>
-                    <p className="text-[10px] text-gray-500 font-mono">{val.value}</p>
-                    {copied === `dark-${key}` && <p className="text-[10px] text-green-400 mt-1">Copied!</p>}
-                  </button>
-                ))}
+        </motion.section>
+
+        <motion.section id="dark-colors" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200">
+            <Moon className="w-6 h-6 text-indigo-500 inline-block mr-2 mb-1" />
+            Dark Mode Colors
+          </h2>
+
+          <div className="bg-gradient-to-br from-gray-900 via-slate-900 to-gray-950 rounded-2xl border border-gray-700 p-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+              {Object.entries(content.darkModeColors).map(([key, val]) => (
+                <button
+                  key={key}
+                  onClick={() => copyToClipboard(val.value, `dark-${key}`)}
+                  className="group p-4 rounded-xl border border-gray-700 text-center hover:border-gray-500 transition-all hover:bg-white/5"
+                >
+                  <div className="w-full h-14 rounded-lg mb-3 transition-transform group-hover:scale-105" style={{ background: val.value }} />
+                  <p className="text-sm font-medium text-gray-200">{val.label}</p>
+                  <p className="text-xs text-gray-400 mt-0.5" dir="rtl">{val.labelAr}</p>
+                  <p className="text-[10px] text-gray-500 font-mono mt-1">{val.value}</p>
+                  {copied === `dark-${key}` && (
+                    <p className="text-[10px] text-green-400 mt-1 flex items-center justify-center gap-1">
+                      <Check className="w-3 h-3" /> Copied!
+                    </p>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="border-t border-gray-700 pt-6">
+              <h3 className="text-lg font-semibold text-gray-200 mb-4 flex items-center gap-2">
+                Brand Blue in Dark Mode
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-5 rounded-xl border border-gray-700 bg-white/5">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 rounded-xl" style={{ background: '#3498db' }} />
+                    <div>
+                      <p className="text-sm font-medium text-gray-200">Primary Blue (Light)</p>
+                      <p className="text-xs text-gray-400 font-mono">#3498db</p>
+                    </div>
+                    <button onClick={() => copyToClipboard('#3498db', 'blue-light')} className="ml-auto p-1.5 rounded-lg hover:bg-white/10">
+                      {copied === 'blue-light' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4 text-gray-500" />}
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-400">Used on light backgrounds for brand elements, links, and buttons</p>
+                </div>
+                <div className="p-5 rounded-xl border border-blue-500/30 bg-blue-500/10">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 rounded-xl" style={{ background: '#5dade2' }} />
+                    <div>
+                      <p className="text-sm font-medium text-gray-200">Adjusted Blue (Dark)</p>
+                      <p className="text-xs text-gray-400 font-mono">#5dade2</p>
+                    </div>
+                    <button onClick={() => copyToClipboard('#5dade2', 'blue-dark')} className="ml-auto p-1.5 rounded-lg hover:bg-white/10">
+                      {copied === 'blue-dark' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4 text-gray-500" />}
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-400">Lighter shade for dark backgrounds — better contrast and readability</p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-white border border-gray-200">
+                  <p className="text-xs text-gray-400 uppercase tracking-widest mb-2">Light Mode Preview</p>
+                  <p className="text-lg font-bold" style={{ color: '#3498db' }}>عربي مع إنجليزي</p>
+                  <div className="mt-2 flex gap-2">
+                    <span className="px-3 py-1 text-xs text-white rounded-lg" style={{ background: '#3498db' }}>Button</span>
+                    <span className="px-3 py-1 text-xs rounded-lg border" style={{ color: '#3498db', borderColor: '#3498db' }}>Outline</span>
+                  </div>
+                </div>
+                <div className="p-4 rounded-xl bg-gray-900 border border-gray-700">
+                  <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Dark Mode Preview</p>
+                  <p className="text-lg font-bold" style={{ color: '#5dade2' }}>عربي مع إنجليزي</p>
+                  <div className="mt-2 flex gap-2">
+                    <span className="px-3 py-1 text-xs text-white rounded-lg" style={{ background: '#5dade2' }}>Button</span>
+                    <span className="px-3 py-1 text-xs rounded-lg border" style={{ color: '#5dade2', borderColor: '#5dade2' }}>Outline</span>
+                  </div>
+                </div>
               </div>
             </div>
-          )}
+          </div>
         </motion.section>
 
         <motion.section id="typography" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
