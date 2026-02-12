@@ -171,7 +171,7 @@ Dedicated marketing design system page at `/design-system/marketing` with:
 ## Core Libraries
 - **react** (v18.3.1)
 - **react-dom** (v18.3.1)
-- **react-router-dom** (v7.6.3)
+- **react-router-dom** (v7.13.0)
 - **typescript** (v5.5.4)
 
 ## UI & Styling
@@ -182,7 +182,7 @@ Dedicated marketing design system page at `/design-system/marketing` with:
 - **postcss**
 
 ## HTTP & API Integration
-- **axios** (v1.11.0)
+- **axios** (v1.13.5)
 
 ## Build & Development Tools
 - **vite** (v5.2.0)
