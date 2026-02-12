@@ -15,19 +15,19 @@ interface ScrollTriggeredCTAProps {
 
 const DEFAULT_SECTIONS: SectionConfig[] = [
   { id: "hero", ctaText: "" },
-  { id: "features", ctaText: "سجل واكتشف المزيد" },
-  { id: "previews", ctaText: "أعجبك؟ سجل الآن" },
-  { id: "courses", ctaText: "سجل وابدأ التعلم" },
-  { id: "services", ctaText: "سجل واستفد من خدماتنا" },
-  { id: "ebooks", ctaText: "سجل واحصل على الكتب مجاناً" },
-  { id: "pricing", ctaText: "سجل واحصل على الخصم" },
-  { id: "howto", ctaText: "ابدأ رحلتك الآن" },
-  { id: "stats", ctaText: "انضم للمتعلمين" },
-  { id: "faq", ctaText: "سجل الآن" },
-  { id: "final-cta", ctaText: "لا تفوت الفرصة - سجل الآن" },
+  { id: "features", ctaText: "اكتشف المزيد عن تجربتنا" },
+  { id: "previews", ctaText: "جرّب بنفسك — مجاناً" },
+  { id: "courses", ctaText: "ابدأ رحلتك في تعلم الإنجليزية" },
+  { id: "services", ctaText: "تعرّف على خدماتنا التعليمية" },
+  { id: "ebooks", ctaText: "احصل على كتبك المجانية" },
+  { id: "pricing", ctaText: "استفد من العرض الحصري" },
+  { id: "howto", ctaText: "ابدأ خطوتك الأولى" },
+  { id: "stats", ctaText: "انضم لمجتمع المتعلمين" },
+  { id: "faq", ctaText: "عندك سؤال؟ نحن هنا" },
+  { id: "final-cta", ctaText: "مكانك محجوز — انضم إلينا" },
 ];
 
-const DEFAULT_CTA = "سجل الآن مجاناً";
+const DEFAULT_CTA = "انضم إلينا مجاناً";
 
 const ScrollTriggeredCTA: React.FC<ScrollTriggeredCTAProps> = ({
   sections = DEFAULT_SECTIONS,
@@ -109,8 +109,8 @@ const ScrollTriggeredCTA: React.FC<ScrollTriggeredCTAProps> = ({
                     className="sketch-button text-xs sm:text-sm py-2.5 px-4 sm:px-6 inline-flex items-center gap-2"
                   >
                     <Rocket className="w-4 h-4" />
-                    <span className="hidden sm:inline">سجل الآن</span>
-                    <span className="sm:hidden">سجل</span>
+                    <span className="hidden sm:inline">انضم إلينا</span>
+                    <span className="sm:hidden">انضم</span>
                   </motion.span>
                 </Link>
                 <AnimatePresence mode="wait">
