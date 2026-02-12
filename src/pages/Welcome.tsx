@@ -32,6 +32,8 @@ import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
+import FloatingWhatsApp from "../components/FloatingWhatsApp";
+import ScrollTriggeredCTA from "../components/ScrollTriggeredCTA";
 
 interface PricingPackage {
   planType: string;
@@ -310,7 +312,7 @@ const Welcome: React.FC = () => {
         <PublicNavbar />
 
         <main id="main-content">
-        <section className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 relative z-10 overflow-hidden">
+        <section data-section="hero" className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 relative z-10 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
             <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
@@ -454,7 +456,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="features" className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -515,10 +517,13 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <InteractivePreviews />
+        <div data-section="previews">
+          <InteractivePreviews />
+        </div>
 
         {services.length > 0 && (
           <section
+            data-section="courses"
             className="py-14 sm:py-20 px-4 relative z-10"
             aria-labelledby="services-heading"
           >
@@ -699,7 +704,7 @@ const Welcome: React.FC = () => {
 
         {/* Dynamic Services Section */}
         {dynamicServices.length > 0 && (
-          <section className="py-10 sm:py-14 px-4 relative z-10 bg-gradient-to-b from-transparent via-primary-50/30 to-transparent dark:via-primary-900/10">
+          <section data-section="services" className="py-10 sm:py-14 px-4 relative z-10 bg-gradient-to-b from-transparent via-primary-50/30 to-transparent dark:via-primary-900/10">
             <div className="max-w-7xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -879,9 +884,11 @@ const Welcome: React.FC = () => {
         </div>
       </section> */}
 
-        <FreeEbooks />
+        <div data-section="ebooks">
+          <FreeEbooks />
+        </div>
 
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="pricing" className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -946,8 +953,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        {/* How to Start Section */}
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="howto" className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -998,7 +1004,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-12 sm:py-16 px-4 relative z-10">
+        <section data-section="stats" className="py-12 sm:py-16 px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1164,8 +1170,7 @@ const Welcome: React.FC = () => {
           </div>
         </section> */}
 
-        {/* FAQ Section */}
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="faq" className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-3xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1220,8 +1225,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        {/* Final CTA Section */}
-        <section className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="final-cta" className="py-10 sm:py-14 px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -1261,6 +1265,9 @@ const Welcome: React.FC = () => {
             </motion.div>
           </div>
         </section>
+
+        <FloatingWhatsApp />
+        <ScrollTriggeredCTA />
 
         <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-8 sm:py-12 px-4">
           <div className="max-w-7xl mx-auto">

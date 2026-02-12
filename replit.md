@@ -166,6 +166,11 @@ Dedicated marketing design system page at `/design-system/marketing` with:
 - **Pre-Publish Checklist**: Interactive checklist for design quality, content, and platform optimization
 - **Navigation**: Linked from main Design System page header via "Marketing & Media" button
 
+### Conversion Optimization
+Smart floating UI components to increase registration rates:
+- **FloatingWhatsApp**: Green WhatsApp button (bottom-left, z-50) with auto-tooltip, pulse animation, session-dismissible, opens wa.me with configurable phone number and pre-filled message
+- **ScrollTriggeredCTA**: Smart CTA bar (bottom, z-40) appears after 40% scroll, uses IntersectionObserver to track 11 data-section attributes on Welcome page and dynamically changes CTA text per section (e.g., "سجل وابدأ التعلم" near courses, "سجل واحصل على الكتب مجاناً" near ebooks), session-dismissible, positioned above WhatsApp button
+
 # External Dependencies
 
 ## Core Libraries
