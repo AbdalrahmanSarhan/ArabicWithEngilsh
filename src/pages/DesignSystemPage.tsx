@@ -232,7 +232,7 @@ const DesignSystemPage: React.FC = () => {
         </div>
       </header>
 
-      <nav className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-[53px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide">
+      <nav className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-[49px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide scroll-smooth">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex gap-1 sm:gap-4">
           {navItems.map(section => (
             <a
@@ -340,7 +340,7 @@ const DesignSystemPage: React.FC = () => {
                     <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300" dir="rtl">{color.nameAr}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+                <div className="grid grid-cols-3 min-[400px]:grid-cols-5 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
                   {Object.entries(color.shades).map(([shade, hex]) => (
                     <button
                       key={shade}
@@ -678,7 +678,7 @@ const DesignSystemPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {backgrounds.map((bg, i) => (
                   <div key={i} className="sketch-card overflow-hidden">
-                    <div className="h-[200px] w-full" style={bg.style} />
+                    <div className="h-[140px] sm:h-[200px] w-full" style={bg.style} />
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div>
@@ -714,7 +714,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Logo with proper clear space',
                     render: (
-                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-24 sm:h-32">
                         <img src={content.logoLightUrl} alt="Logo" className="max-h-12" />
                       </div>
                     ),
@@ -723,7 +723,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Logo stretched horizontally',
                     render: (
-                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-24 sm:h-32">
                         <img src={content.logoLightUrl} alt="Logo stretched" className="max-h-12" style={{ transform: 'scaleX(1.5)' }} />
                       </div>
                     ),
@@ -732,7 +732,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Blue logo on white background',
                     render: (
-                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32 border border-dark-100 dark:border-dark-200">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-24 sm:h-32 border border-dark-100 dark:border-dark-200">
                         <img src={content.logoLightUrl} alt="Logo on white" className="max-h-12" />
                       </div>
                     ),
@@ -741,7 +741,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Blue logo on dark background',
                     render: (
-                      <div className="bg-dark-800 rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-dark-800 rounded-xl p-8 flex items-center justify-center h-24 sm:h-32">
                         <img src={content.logoLightUrl} alt="Logo on dark" className="max-h-12 opacity-30" />
                       </div>
                     ),
@@ -755,7 +755,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Brand blue (#3498db) for primary actions',
                     render: (
-                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-24 sm:h-32">
                         <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#3498db' }}>Primary Action</button>
                       </div>
                     ),
@@ -764,7 +764,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Random blues for actions',
                     render: (
-                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-24 sm:h-32">
                         <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#0000ff' }}>Primary Action</button>
                       </div>
                     ),
@@ -773,7 +773,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Sufficient contrast for text',
                     render: (
-                      <div className="rounded-xl p-6 flex items-center justify-center h-32" style={{ backgroundColor: '#3498db' }}>
+                      <div className="rounded-xl p-6 flex items-center justify-center h-24 sm:h-32" style={{ backgroundColor: '#3498db' }}>
                         <p className="text-white font-medium text-sm">White text on brand blue</p>
                       </div>
                     ),
@@ -782,7 +782,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Low contrast text',
                     render: (
-                      <div className="bg-white dark:bg-dark-50 rounded-xl p-6 flex items-center justify-center h-32 border border-dark-100 dark:border-dark-200">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-6 flex items-center justify-center h-24 sm:h-32 border border-dark-100 dark:border-dark-200">
                         <p className="font-medium text-sm" style={{ color: '#d1d5db' }}>Light gray text on white</p>
                       </div>
                     ),
@@ -796,7 +796,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Cairo/Tajawal for Arabic text',
                     render: (
-                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-24 sm:h-32">
                         <p className="text-lg font-bold text-sketch-ink dark:text-white" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">عربي مع إنجليزي</p>
                       </div>
                     ),
@@ -805,7 +805,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Generic sans-serif for Arabic',
                     render: (
-                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-24 sm:h-32">
                         <p className="text-lg font-bold text-sketch-ink dark:text-white" style={{ fontFamily: 'Arial, sans-serif' }} dir="rtl">عربي مع إنجليزي</p>
                       </div>
                     ),
@@ -848,7 +848,7 @@ const DesignSystemPage: React.FC = () => {
           <div className="space-y-6 sm:space-y-8">
             <div>
               <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Photography Style</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                 {[
                   { icon: '☀️', title: 'Warm & Natural Lighting', desc: 'Use natural light, avoid harsh shadows' },
                   { icon: '🌍', title: 'Authentic & Diverse', desc: 'Show real people from diverse backgrounds' },
@@ -874,7 +874,7 @@ const DesignSystemPage: React.FC = () => {
                   { name: 'No Filter', color: 'transparent', base: '#e2e8f0' },
                 ].map((filter, i) => (
                   <div key={i} className="sketch-card overflow-hidden">
-                    <div className="h-28 sm:h-36 relative" style={{ backgroundColor: filter.base }}>
+                    <div className="h-20 sm:h-36 relative" style={{ backgroundColor: filter.base }}>
                       <div className="absolute inset-0" style={{ backgroundColor: filter.color }} />
                     </div>
                     <div className="p-3 sm:p-4">
