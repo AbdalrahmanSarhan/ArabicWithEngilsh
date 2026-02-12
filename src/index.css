@@ -1760,4 +1760,26 @@
     box-shadow: none !important;
     border-width: 1px !important;
   }
+
+  body::before {
+    content: "© عربي مع إنجليزي — هذا المحتوى محمي بحقوق الملكية الفكرية — الطباعة غير مسموحة";
+    display: block;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 40px 20px;
+    color: #333;
+    direction: rtl;
+  }
+
+  body > *:not(script):not(style) {
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body::before {
+    visibility: visible !important;
+    height: auto !important;
+  }
 }

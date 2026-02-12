@@ -21,6 +21,7 @@ import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastContainer';
+import ContentProtection from './components/ContentProtection';
 
 const AppContent: React.FC = () => {
   const { dir } = useLanguage();
@@ -60,21 +61,23 @@ const AppContent: React.FC = () => {
 
   return (
     <div dir={dir} className="font-tajawal">
-      <Routes>
-        <Route path="/" element={<Welcome />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/services/:slug" element={<ServicePage />} />
-        <Route path="/ebooks/:slug" element={<EbookPage />} />
-        <Route path="/courses/:slug" element={<CoursePage />} />
-        <Route path="/design-system" element={<DesignSystemPage />} />
-        <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <ContentProtection>
+        <Routes>
+          <Route path="/" element={<Welcome />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services/:slug" element={<ServicePage />} />
+          <Route path="/ebooks/:slug" element={<EbookPage />} />
+          <Route path="/courses/:slug" element={<CoursePage />} />
+          <Route path="/design-system" element={<DesignSystemPage />} />
+          <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ContentProtection>
     </div>
   );
 };
