@@ -15,7 +15,7 @@ import DesignSystemMarketingPage from './pages/DesignSystemMarketingPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection } from './pages/admin/pages';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -52,6 +52,7 @@ const AppContent: React.FC = () => {
               <Route path="discounts" element={<AdminDiscounts />} />
               <Route path="ebooks" element={<AdminEbooks />} />
               <Route path="design-system" element={<AdminDesignSystem />} />
+              <Route path="content-protection" element={<AdminContentProtection />} />
             </Route>
           </Routes>
         </AdminProvider>

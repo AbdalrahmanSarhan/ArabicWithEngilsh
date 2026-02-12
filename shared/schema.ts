@@ -36,3 +36,6 @@ export * from "./models/globalDiscount";
 
 // Design System models
 export * from "./models/designSystem";
+
+// Content Protection models
+export * from "./models/contentProtection";

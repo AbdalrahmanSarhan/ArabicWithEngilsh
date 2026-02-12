@@ -1,30 +1,65 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 
-interface ContentProtectionProps {
-  children: React.ReactNode;
-  enabled?: boolean;
-  watermarkText?: string;
+interface ProtectionSettings {
+  disableRightClick: boolean;
+  disableCopy: boolean;
+  disableTextSelection: boolean;
+  disableKeyboardShortcuts: boolean;
+  disableImageDrag: boolean;
+  disablePrint: boolean;
+  showWatermark: boolean;
+  watermarkText: string;
+  showNotice: boolean;
+  noticeText: string;
 }
 
-const ContentProtection: React.FC<ContentProtectionProps> = ({
-  children,
-  enabled = true,
-  watermarkText = "© عربي مع إنجليزي — جميع الحقوق محفوظة",
-}) => {
+const defaultSettings: ProtectionSettings = {
+  disableRightClick: true,
+  disableCopy: true,
+  disableTextSelection: true,
+  disableKeyboardShortcuts: true,
+  disableImageDrag: true,
+  disablePrint: true,
+  showWatermark: true,
+  watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
+  showNotice: true,
+  noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
+};
+
+interface ContentProtectionProps {
+  children: React.ReactNode;
+}
+
+const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
+  const [settings, setSettings] = useState<ProtectionSettings>(defaultSettings);
   const [showNotice, setShowNotice] = useState(false);
-  const noticeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settingsRef = useRef<ProtectionSettings>(defaultSettings);
+
+  useEffect(() => {
+    fetch("/api/content-protection")
+      .then((res) => res.json())
+      .then((data: ProtectionSettings) => {
+        setSettings(data);
+        settingsRef.current = data;
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   const triggerNotice = useCallback(() => {
+    if (!settingsRef.current.showNotice) return;
     setShowNotice(true);
     if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
     noticeTimeoutRef.current = setTimeout(() => setShowNotice(false), 2500);
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
-
     const resolveElement = (target: EventTarget | null): HTMLElement | null => {
       if (!target) return null;
       if (target instanceof HTMLElement) return target;
@@ -38,6 +73,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
     };
 
     const handleContextMenu = (e: MouseEvent) => {
+      if (!settingsRef.current.disableRightClick) return;
       const el = resolveElement(e.target);
       if (isExcluded(el)) return;
       e.preventDefault();
@@ -45,6 +81,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
     };
 
     const handleCopy = (e: ClipboardEvent) => {
+      if (!settingsRef.current.disableCopy) return;
       const el = resolveElement(e.target);
       if (isExcluded(el)) return;
       e.preventDefault();
@@ -52,6 +89,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!settingsRef.current.disableKeyboardShortcuts) return;
       const el = resolveElement(e.target);
       if (isExcluded(el)) return;
 
@@ -71,6 +109,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
     };
 
     const handleDragStart = (e: DragEvent) => {
+      if (!settingsRef.current.disableImageDrag) return;
       const el = resolveElement(e.target);
       if (!el || el.closest("[data-no-protect]")) return;
       if (el.tagName === "IMG" || el.tagName === "CANVAS" || el.tagName === "SVG") {
@@ -79,6 +118,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
     };
 
     const handleSelectStart = (e: Event) => {
+      if (!settingsRef.current.disableTextSelection) return;
       const el = resolveElement(e.target);
       if (isExcluded(el)) return;
       e.preventDefault();
@@ -98,33 +138,39 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
       document.removeEventListener("selectstart", handleSelectStart);
       if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
     };
-  }, [enabled, triggerNotice]);
+  }, [triggerNotice]);
 
-  if (!enabled) return <>{children}</>;
+  const anyProtectionActive = settings.disableRightClick || settings.disableCopy || 
+    settings.disableTextSelection || settings.disableKeyboardShortcuts || 
+    settings.disableImageDrag || settings.showWatermark || settings.showNotice;
+
+  if (!anyProtectionActive) return <>{children}</>;
 
   return (
     <>
       {children}
 
-      <div
-        className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden select-none"
-        aria-hidden="true"
-        style={{ opacity: 0.012 }}
-      >
-        <div className="w-full h-full flex flex-wrap items-center justify-center gap-32 -rotate-45">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <span
-              key={i}
-              className="text-sketch-ink dark:text-white text-sm font-bold whitespace-nowrap"
-            >
-              {watermarkText}
-            </span>
-          ))}
+      {settings.showWatermark && (
+        <div
+          className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden select-none"
+          aria-hidden="true"
+          style={{ opacity: 0.012 }}
+        >
+          <div className="w-full h-full flex flex-wrap items-center justify-center gap-32 -rotate-45">
+            {Array.from({ length: 20 }).map((_, i) => (
+              <span
+                key={i}
+                className="text-sketch-ink dark:text-white text-sm font-bold whitespace-nowrap"
+              >
+                {settings.watermarkText}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <AnimatePresence>
-        {showNotice && (
+        {showNotice && settings.showNotice && (
           <motion.div
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -137,7 +183,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({
               <ShieldCheck className="w-5 h-5 text-primary-500" />
             </div>
             <p className="text-sm font-bold text-sketch-ink dark:text-white leading-relaxed">
-              هذا المحتوى محمي بحقوق الملكية الفكرية
+              {settings.noticeText}
             </p>
           </motion.div>
         )}

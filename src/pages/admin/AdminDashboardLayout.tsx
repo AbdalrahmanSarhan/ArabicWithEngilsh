@@ -26,6 +26,7 @@ interface AdminPermissions {
   discounts: boolean;
   ebooks: boolean;
   designSystem: boolean;
+  contentProtection: boolean;
 }
 
 interface AdminUser {
@@ -114,6 +115,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'ebooks', path: '/admin/ebooks', label: 'الكتب التفاعلية', icon: FileText, permission: 'ebooks' as keyof AdminPermissions },
     { id: 'discounts', path: '/admin/discounts', label: 'الخصومات العامة', icon: Percent, permission: 'discounts' as keyof AdminPermissions },
     { id: 'design-system', path: '/admin/design-system', label: 'الهوية البصرية', icon: Palette, permission: 'designSystem' as keyof AdminPermissions },
+    { id: 'content-protection', path: '/admin/content-protection', label: 'حماية الملكية', icon: Shield, permission: 'contentProtection' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

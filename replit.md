@@ -166,6 +166,19 @@ Dedicated marketing design system page at `/design-system/marketing` with:
 - **Pre-Publish Checklist**: Interactive checklist for design quality, content, and platform optimization
 - **Navigation**: Linked from main Design System page header via "Marketing & Media" button
 
+### Content Protection System
+Database-driven content protection with admin toggle controls:
+- **Admin Page**: Full control panel at `/admin/content-protection` with RBAC `contentProtection` permission
+- **8 Toggle Controls**: Right-click, copy, text selection, keyboard shortcuts, image drag, print, watermark, notice - each independently toggleable
+- **Bulk Actions**: Enable all, disable all, restore defaults buttons
+- **Custom Text**: Editable watermark text and notice message
+- **Public API**: `/api/content-protection` returns active settings for frontend
+- **Smart Handlers**: Event handlers use `settingsRef` for instant reactivity, exclude inputs/textareas/contenteditable
+- **Print Protection**: CSS hides all content on print, shows copyright notice
+- **Invisible Watermark**: Low-opacity diagonal text overlay with `pointer-events-none`
+
+Database table: `content_protection_settings` with JSONB settings field.
+
 ### Conversion Optimization
 Smart floating UI components to increase registration rates:
 - **FloatingWhatsApp**: Green WhatsApp button (bottom-left, z-50) with auto-tooltip, pulse animation, session-dismissible, opens wa.me with configurable phone number and pre-filled message

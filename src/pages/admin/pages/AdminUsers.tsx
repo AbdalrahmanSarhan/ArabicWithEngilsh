@@ -19,6 +19,7 @@ interface AdminPermissions {
   discounts: boolean;
   ebooks: boolean;
   designSystem: boolean;
+  contentProtection: boolean;
 }
 
 interface AdminUser {
@@ -56,6 +57,7 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   discounts: 'الخصومات العامة',
   ebooks: 'الكتب المجانية',
   designSystem: 'الهوية البصرية',
+  contentProtection: 'حماية الملكية',
 };
 
 const permissionGroups = [
@@ -87,15 +89,15 @@ const permissionGroups = [
     title: 'التواصل والإعدادات',
     icon: Settings,
     color: 'text-accent-500',
-    permissions: ['emails', 'settings', 'designSystem'] as (keyof AdminPermissions)[],
+    permissions: ['emails', 'settings', 'designSystem', 'contentProtection'] as (keyof AdminPermissions)[],
   },
 ];
 
 const defaultPermissions: Record<string, AdminPermissions> = {
-  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true },
-  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true },
-  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false },
-  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false },
+  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: true },
+  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: false },
+  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false },
+  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false },
 };
 
 export default function AdminUsers() {
