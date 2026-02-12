@@ -30,11 +30,22 @@ export function requireAdminAuth(req: AuthenticatedRequest, res: Response, next:
 }
 
 export function requirePermission(permission: keyof AdminPermissions) {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (!req.session?.adminUserId) {
       return res.status(401).json({ message: "غير مصرح - يجب تسجيل الدخول" });
     }
-    const permissions = req.session.adminPermissions;
+    let permissions = req.session.adminPermissions;
+    if (!permissions || !(permission in permissions)) {
+      try {
+        const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, req.session.adminUserId));
+        if (user) {
+          permissions = user.permissions || defaultPermissions[user.role as AdminRole] || defaultPermissions.viewer;
+          req.session.adminPermissions = permissions;
+        }
+      } catch (e) {
+        console.error("Error refreshing permissions:", e);
+      }
+    }
     if (!permissions || !permissions[permission]) {
       return res.status(403).json({ message: "لا تملك صلاحية الوصول لهذا القسم" });
     }
