@@ -156,27 +156,27 @@ const DesignSystemMarketingPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300" dir="ltr">
-      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50 transition-colors">
+    <div className="min-h-screen bg-sketch-paper dark:bg-dark-900 transition-colors duration-300" dir="ltr">
+      <header className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-0 z-50 transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-            <Link to="/design-system" className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0" aria-label="Back to Design System">
-              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 dark:text-gray-400" />
+            <Link to="/design-system" className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors flex-shrink-0" aria-label="Back to Design System">
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-dark-400 dark:text-dark-300" />
             </Link>
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-xl font-bold text-gray-900 dark:text-white truncate">Marketing & Media Guide</h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate hidden sm:block">Social media dimensions, algorithms & design guidelines — 2026</p>
+              <h1 className="text-sm sm:text-xl font-bold text-sketch-ink dark:text-white truncate">Marketing & Media Guide</h1>
+              <p className="text-xs sm:text-sm text-dark-400 dark:text-dark-300 truncate hidden sm:block">Social media dimensions, algorithms & design guidelines — 2026</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors"
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-gray-600" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-dark-400" />}
             </button>
-            <div className="flex items-center gap-1 px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-[10px] sm:text-xs font-medium">
+            <div className="flex items-center gap-1 px-2 py-1 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-lg text-[10px] sm:text-xs font-medium">
               <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               2026
             </div>
@@ -184,7 +184,7 @@ const DesignSystemMarketingPage: React.FC = () => {
         </div>
       </header>
 
-      <nav className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 sticky top-[53px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide transition-colors">
+      <nav className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-[53px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex gap-0.5 sm:gap-1">
           {navItems.map(section => (
             <a
@@ -192,8 +192,8 @@ const DesignSystemMarketingPage: React.FC = () => {
               href={`#${section.id}`}
               className={`py-2.5 sm:py-3 px-2 sm:px-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 sm:gap-1.5 ${
                 activeNav === section.id
-                  ? 'text-blue-600 dark:text-blue-400 border-blue-500'
-                  : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300'
+                  ? 'text-primary-500 dark:text-primary-400 border-primary-500'
+                  : 'text-dark-400 dark:text-dark-300 border-transparent hover:text-primary-500 dark:hover:text-primary-400 hover:border-primary-300'
               }`}
             >
               <section.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 hidden sm:block" />
@@ -209,41 +209,41 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="dimensions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                <Maximize className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
+                <Maximize className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 dark:text-primary-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Social Media Dimensions</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Updated February 2026</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Social Media Dimensions</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Updated February 2026</p>
               </div>
             </div>
-            <div className="h-px bg-gradient-to-r from-blue-200 via-blue-100 to-transparent dark:from-blue-800 dark:via-blue-900/50 mt-3" />
+            <div className="h-px bg-gradient-to-r from-primary-200 via-primary-100 to-transparent dark:from-primary-800 dark:via-primary-900/50 mt-3" />
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 mb-6 sm:mb-8 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4 text-sm sm:text-base flex items-center gap-2">
+          <div className="sketch-card p-4 sm:p-6 mb-6 sm:mb-8">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base flex items-center gap-2">
               <Zap className="w-4 h-4 text-yellow-500" />
               Quick Reference — Most Used Sizes
             </h3>
             <div className="overflow-x-auto -mx-4 sm:mx-0">
               <table className="w-full text-xs sm:text-sm min-w-[400px]">
                 <thead>
-                  <tr className="border-b border-gray-200 dark:border-gray-700">
-                    <th className="text-left py-2.5 px-4 sm:px-0 sm:pr-3 text-gray-500 dark:text-gray-400 font-medium">Type</th>
-                    <th className="text-left py-2.5 pr-3 text-gray-500 dark:text-gray-400 font-medium">Size</th>
-                    <th className="text-left py-2.5 pr-3 text-gray-500 dark:text-gray-400 font-medium">Ratio</th>
-                    <th className="text-left py-2.5 text-gray-500 dark:text-gray-400 font-medium">Platforms</th>
+                  <tr className="border-b border-gray-200 dark:border-dark-700">
+                    <th className="text-left py-2.5 px-4 sm:px-0 sm:pr-3 text-dark-400 dark:text-dark-300 font-medium">Type</th>
+                    <th className="text-left py-2.5 pr-3 text-dark-400 dark:text-dark-300 font-medium">Size</th>
+                    <th className="text-left py-2.5 pr-3 text-dark-400 dark:text-dark-300 font-medium">Ratio</th>
+                    <th className="text-left py-2.5 text-dark-400 dark:text-dark-300 font-medium">Platforms</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quickRef.map((item, i) => (
-                    <tr key={i} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
-                      <td className="py-3 px-4 sm:px-0 sm:pr-3 font-medium text-gray-900 dark:text-white">{item.label}</td>
-                      <td className="py-3 pr-3 font-mono text-blue-600 dark:text-blue-400">{item.size}</td>
+                    <tr key={i} className="border-b border-gray-100 dark:border-dark-700 last:border-0">
+                      <td className="py-3 px-4 sm:px-0 sm:pr-3 font-medium text-sketch-ink dark:text-white">{item.label}</td>
+                      <td className="py-3 pr-3 font-mono text-primary-500 dark:text-primary-400">{item.size}</td>
                       <td className="py-3 pr-3">
-                        <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded-md text-[10px] sm:text-xs">{item.ratio}</span>
+                        <span className="px-2 py-0.5 bg-gray-100 dark:bg-dark-800 text-dark-500 dark:text-dark-300 rounded-md text-[10px] sm:text-xs">{item.ratio}</span>
                       </td>
-                      <td className="py-3 text-gray-500 dark:text-gray-400">{item.platforms}</td>
+                      <td className="py-3 text-dark-400 dark:text-dark-300">{item.platforms}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -253,23 +253,23 @@ const DesignSystemMarketingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {platforms.map((platform, pi) => (
-              <div key={pi} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-2.5">
+              <div key={pi} className="sketch-card overflow-hidden hover:shadow-md transition-shadow">
+                <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100 dark:border-dark-700 flex items-center gap-2.5">
                   <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: platform.color + '18' }}>
                     <platform.icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" style={{ color: platform.color }} />
                   </div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">{platform.name}</h3>
-                  <span className="ml-auto text-[10px] text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-800 px-2 py-0.5 rounded-full">{platform.sizes.length} sizes</span>
+                  <h3 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base">{platform.name}</h3>
+                  <span className="ml-auto text-[10px] text-dark-400 dark:text-dark-400 bg-gray-50 dark:bg-dark-800 px-2 py-0.5 rounded-full">{platform.sizes.length} sizes</span>
                 </div>
-                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                <div className="divide-y divide-gray-100 dark:divide-dark-700">
                   {platform.sizes.map((size, si) => (
-                    <div key={si} className="px-4 sm:px-5 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                    <div key={si} className="px-4 sm:px-5 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-dark-800/50 transition-colors">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{size.type}</span>
+                        <span className="text-xs sm:text-sm font-medium text-sketch-ink dark:text-gray-100 truncate">{size.type}</span>
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
-                        <span className="font-mono text-xs text-blue-600 dark:text-blue-400">{size.dims}</span>
-                        <span className="px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-[10px] text-gray-500 dark:text-gray-400 hidden sm:inline-block">{size.ratio}</span>
+                        <span className="font-mono text-xs text-primary-500 dark:text-primary-400">{size.dims}</span>
+                        <span className="px-1.5 py-0.5 bg-gray-100 dark:bg-dark-800 rounded text-[10px] text-dark-400 dark:text-dark-300 hidden sm:inline-block">{size.ratio}</span>
                       </div>
                     </div>
                   ))}
@@ -278,9 +278,9 @@ const DesignSystemMarketingPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="mt-6 sm:mt-8 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-2xl p-4 sm:p-6">
-            <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-3 text-sm sm:text-base flex items-center gap-2">
-              <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <div className="mt-6 sm:mt-8 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-2xl p-4 sm:p-6">
+            <h3 className="font-semibold text-primary-900 dark:text-primary-200 mb-3 text-sm sm:text-base flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary-500 dark:text-primary-400" />
               Universal Rules — 2026
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
@@ -292,8 +292,8 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { text: 'JPG/PNG for images, MP4 for video', icon: Image },
                 { text: 'Test on both mobile and desktop before publishing', icon: Eye },
               ].map((rule, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-blue-800 dark:text-blue-200">
-                  <rule.icon className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-blue-500 dark:text-blue-400" />
+                <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-primary-800 dark:text-primary-200">
+                  <rule.icon className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-primary-500 dark:text-primary-400" />
                   {rule.text}
                 </div>
               ))}
@@ -305,40 +305,40 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="instagram-algo" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-pink-100 dark:bg-pink-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center">
                 <Instagram className="w-4 h-4 sm:w-5 sm:h-5 text-pink-600 dark:text-pink-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Instagram Algorithm & Design</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">How to design for Instagram's 2026 algorithm</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Instagram Algorithm & Design</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">How to design for Instagram's 2026 algorithm</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-pink-200 via-pink-100 to-transparent dark:from-pink-800 dark:via-pink-900/50 mt-3" />
           </div>
 
           <div className="bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-purple-950/40 dark:via-pink-950/30 dark:to-orange-950/20 rounded-2xl border border-pink-200 dark:border-pink-800/50 p-4 sm:p-6 mb-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 text-sm sm:text-base">Top 3 Ranking Factors (Confirmed by Adam Mosseri)</h3>
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base">Top 3 Ranking Factors (Confirmed by Adam Mosseri)</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {[
-                { rank: '1', title: 'Watch Time', desc: 'How long people watch your content. The #1 signal for Reels.', icon: Clock, color: 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/40' },
-                { rank: '2', title: 'Sends / Shares', desc: 'DM shares are weighted 3-5× higher than likes. Best signal for new audiences.', icon: Share2, color: 'text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40' },
-                { rank: '3', title: 'Likes per Reach', desc: 'Still important for reaching existing followers.', icon: Heart, color: 'text-pink-600 dark:text-pink-400 bg-pink-100 dark:bg-pink-900/40' },
+                { rank: '1', title: 'Watch Time', desc: 'How long people watch your content. The #1 signal for Reels.', icon: Clock, color: 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30' },
+                { rank: '2', title: 'Sends / Shares', desc: 'DM shares are weighted 3-5× higher than likes. Best signal for new audiences.', icon: Share2, color: 'text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30' },
+                { rank: '3', title: 'Likes per Reach', desc: 'Still important for reaching existing followers.', icon: Heart, color: 'text-pink-600 dark:text-pink-400 bg-pink-100 dark:bg-pink-900/30' },
               ].map((factor, i) => (
-                <div key={i} className="bg-white dark:bg-gray-900 rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div key={i} className="sketch-card p-3 sm:p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${factor.color}`}>
                       #{factor.rank}
                     </span>
-                    <h4 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">{factor.title}</h4>
+                    <h4 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base">{factor.title}</h4>
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">{factor.desc}</p>
+                  <p className="text-xs sm:text-sm text-dark-500 dark:text-dark-300">{factor.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 mb-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 text-sm sm:text-base">Content Performance by Format</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base">Content Performance by Format</h3>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 { format: 'Reels', best: 'Discovery & new audiences', metric: '2.46% avg engagement', icon: Play, color: '#E4405F' },
@@ -346,20 +346,20 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { format: 'Stories', best: 'Intimacy & engagement', metric: '+35% reach for <10K accounts', icon: Clock, color: '#F56040' },
                 { format: 'Feed Photos', best: 'Brand presence', metric: '0.70% avg engagement', icon: Image, color: '#405DE6' },
               ].map((item, i) => (
-                <div key={i} className="p-3 sm:p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all hover:-translate-y-0.5">
+                <div key={i} className="p-3 sm:p-4 rounded-xl border border-gray-200 dark:border-dark-700 hover:shadow-md transition-all hover:-translate-y-0.5">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center mb-3" style={{ backgroundColor: item.color + '15' }}>
                     <item.icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: item.color }} />
                   </div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">{item.format}</h4>
-                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mb-2">{item.best}</p>
-                  <p className="text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-lg inline-block">{item.metric}</p>
+                  <h4 className="font-semibold text-sketch-ink dark:text-white text-sm mb-1">{item.format}</h4>
+                  <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300 mb-2">{item.best}</p>
+                  <p className="text-[10px] sm:text-xs font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 px-2 py-1 rounded-lg inline-block">{item.metric}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 text-sm sm:text-base flex items-center gap-2">
+          <div className="sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-green-500" />
               Algorithm-Friendly Design Tips
             </h3>
@@ -374,13 +374,13 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { title: 'Optimal Reel Length', desc: 'Sweet spot is up to 3 minutes. Short enough for completion, long enough for value.', icon: Clock },
                 { title: 'Trial Reels Feature', desc: 'Shows content to non-followers first. If it performs well, post broadly. Reduces risk.', icon: Users },
               ].map((tip, i) => (
-                <div key={i} className="flex gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
-                    <tip.icon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <div key={i} className="flex gap-3 p-3 rounded-xl bg-gray-50 dark:bg-dark-800/60 hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center flex-shrink-0">
+                    <tip.icon className="w-4 h-4 text-primary-500 dark:text-primary-400" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="font-medium text-gray-900 dark:text-white text-xs sm:text-sm">{tip.title}</h4>
-                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">{tip.desc}</p>
+                    <h4 className="font-medium text-sketch-ink dark:text-white text-xs sm:text-sm">{tip.title}</h4>
+                    <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300 mt-0.5">{tip.desc}</p>
                   </div>
                 </div>
               ))}
@@ -392,12 +392,12 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="safe-zones" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                 <Grid3X3 className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Safe Zones & Text Placement</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Keep important elements inside these safe areas</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Safe Zones & Text Placement</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Keep important elements inside these safe areas</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-green-200 via-green-100 to-transparent dark:from-green-800 dark:via-green-900/50 mt-3" />
@@ -451,16 +451,16 @@ const DesignSystemMarketingPage: React.FC = () => {
                 color: '#FF0000',
               },
             ].map((zone, i) => (
-              <div key={i} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 shadow-sm">
+              <div key={i} className="sketch-card p-4 sm:p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: zone.color }} />
-                  <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">{zone.title}</h3>
+                  <h3 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base">{zone.title}</h3>
                 </div>
 
                 <div className="relative w-full max-w-[180px] mx-auto mb-4" style={{ aspectRatio: '9/16' }}>
-                  <div className="absolute inset-0 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">
+                  <div className="absolute inset-0 rounded-xl border-2 border-dashed border-gray-300 dark:border-dark-600 bg-gray-100 dark:bg-dark-800">
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-[9px] text-gray-400 dark:text-gray-500">{zone.canvas}</p>
+                      <p className="text-[9px] text-dark-400 dark:text-dark-400">{zone.canvas}</p>
                     </div>
                   </div>
                   <div
@@ -481,20 +481,20 @@ const DesignSystemMarketingPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[10px] sm:text-xs py-1.5 border-b border-gray-100 dark:border-gray-800">
-                    <span className="text-gray-500 dark:text-gray-400">Canvas</span>
-                    <span className="font-mono text-gray-700 dark:text-gray-300">{zone.canvas}</span>
+                  <div className="flex justify-between text-[10px] sm:text-xs py-1.5 border-b border-gray-100 dark:border-dark-700">
+                    <span className="text-dark-400 dark:text-dark-300">Canvas</span>
+                    <span className="font-mono text-dark-500 dark:text-dark-300">{zone.canvas}</span>
                   </div>
-                  <div className="flex justify-between text-[10px] sm:text-xs py-1.5 border-b border-gray-100 dark:border-gray-800">
-                    <span className="text-gray-500 dark:text-gray-400">Safe Area</span>
+                  <div className="flex justify-between text-[10px] sm:text-xs py-1.5 border-b border-gray-100 dark:border-dark-700">
+                    <span className="text-dark-400 dark:text-dark-300">Safe Area</span>
                     <span className="font-mono font-medium" style={{ color: zone.color }}>{zone.safeArea}</span>
                   </div>
                   <div className="pt-1 space-y-1">
                     {zone.buffers.map((buf, bi) => (
                       <div key={bi} className="flex items-start gap-2 text-[10px] sm:text-xs">
-                        <span className="font-medium text-gray-700 dark:text-gray-300 w-12 flex-shrink-0">{buf.label}:</span>
-                        <span className="font-mono text-gray-500 dark:text-gray-400">{buf.value}</span>
-                        <span className="text-gray-400 dark:text-gray-500 hidden sm:inline">— {buf.reason}</span>
+                        <span className="font-medium text-dark-500 dark:text-dark-300 w-12 flex-shrink-0">{buf.label}:</span>
+                        <span className="font-mono text-dark-400 dark:text-dark-300">{buf.value}</span>
+                        <span className="text-dark-400 dark:text-dark-400 hidden sm:inline">— {buf.reason}</span>
                       </div>
                     ))}
                   </div>
@@ -503,8 +503,8 @@ const DesignSystemMarketingPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="mt-4 sm:mt-6 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-3 text-sm sm:text-base">Typography Rules for Social Media</h3>
+          <div className="mt-4 sm:mt-6 sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Typography Rules for Social Media</h3>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 { label: 'Min Font Size', value: '42px+', desc: 'Readable on mobile screens' },
@@ -512,10 +512,10 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { label: 'Line Spacing', value: '1.3×', desc: 'For comfortable reading' },
                 { label: 'Contrast Ratio', value: '≥ 4.5:1', desc: 'WCAG AA compliance' },
               ].map((rule, i) => (
-                <div key={i} className="p-3 sm:p-4 rounded-xl bg-gray-50 dark:bg-gray-800/60 text-center">
-                  <p className="text-lg sm:text-2xl font-bold text-blue-600 dark:text-blue-400">{rule.value}</p>
-                  <p className="text-xs font-medium text-gray-900 dark:text-gray-100 mt-1">{rule.label}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{rule.desc}</p>
+                <div key={i} className="p-3 sm:p-4 rounded-xl bg-gray-50 dark:bg-dark-800/60 text-center">
+                  <p className="text-lg sm:text-2xl font-bold text-primary-500 dark:text-primary-400">{rule.value}</p>
+                  <p className="text-xs font-medium text-sketch-ink dark:text-gray-100 mt-1">{rule.label}</p>
+                  <p className="text-[10px] text-dark-400 dark:text-dark-300 mt-0.5">{rule.desc}</p>
                 </div>
               ))}
             </div>
@@ -536,12 +536,12 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="content-strategy" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
                 <Target className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Content Strategy Guide</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Best practices for "عربي مع إنجليزي" marketing</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Content Strategy Guide</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Best practices for "عربي مع إنجليزي" marketing</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-indigo-200 via-indigo-100 to-transparent dark:from-indigo-800 dark:via-indigo-900/50 mt-3" />
@@ -592,15 +592,15 @@ const DesignSystemMarketingPage: React.FC = () => {
                 tips: ['هل تعلم؟ format', 'Before/After reveals', 'Quiz carousels', 'Save-worthy tips']
               },
             ].map((item, i) => (
-              <div key={i} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-5 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
+              <div key={i} className="sketch-card p-4 sm:p-5 hover:shadow-md transition-all hover:-translate-y-0.5">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ backgroundColor: item.color + '15' }}>
                   <item.icon className="w-5 h-5" style={{ color: item.color }} />
                 </div>
-                <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base mb-1">{item.title}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{item.desc}</p>
-                <div className="space-y-1.5 pt-2 border-t border-gray-100 dark:border-gray-800">
+                <h3 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base mb-1">{item.title}</h3>
+                <p className="text-xs text-dark-400 dark:text-dark-300 mb-3">{item.desc}</p>
+                <div className="space-y-1.5 pt-2 border-t border-gray-100 dark:border-dark-700">
                   {item.tips.map((tip, ti) => (
-                    <div key={ti} className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-600 dark:text-gray-300">
+                    <div key={ti} className="flex items-center gap-2 text-[10px] sm:text-xs text-dark-500 dark:text-dark-300">
                       <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
                       {tip}
                     </div>
@@ -615,12 +615,12 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="brand-templates" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                 <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Brand Post Templates</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Ready-to-use template structures</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Brand Post Templates</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Ready-to-use template structures</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-purple-200 via-purple-100 to-transparent dark:from-purple-800 dark:via-purple-900/50 mt-3" />
@@ -671,7 +671,7 @@ const DesignSystemMarketingPage: React.FC = () => {
                 textColor: '#ffffff'
               },
             ].map((template, i) => (
-              <div key={i} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm hover:shadow-md transition-all">
+              <div key={i} className="sketch-card overflow-hidden hover:shadow-md transition-all">
                 <div className="p-4 sm:p-5 flex items-start gap-3">
                   <div
                     className="w-14 sm:w-16 rounded-lg flex-shrink-0 flex items-center justify-center shadow-sm"
@@ -685,12 +685,12 @@ const DesignSystemMarketingPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-0.5">{template.title}</h3>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-2">{template.ratio}</p>
+                    <h3 className="font-semibold text-sketch-ink dark:text-white text-sm mb-0.5">{template.title}</h3>
+                    <p className="text-[10px] text-dark-400 dark:text-dark-400 mb-2">{template.ratio}</p>
                     <ol className="space-y-1">
                       {template.structure.map((step, si) => (
-                        <li key={si} className="text-[10px] sm:text-xs text-gray-600 dark:text-gray-300 flex items-start gap-1.5">
-                          <span className="w-4 h-4 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 flex items-center justify-center text-[8px] flex-shrink-0 mt-0.5 font-medium">{si + 1}</span>
+                        <li key={si} className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 flex items-start gap-1.5">
+                          <span className="w-4 h-4 rounded-full bg-gray-100 dark:bg-dark-800 text-dark-400 dark:text-dark-400 flex items-center justify-center text-[8px] flex-shrink-0 mt-0.5 font-medium">{si + 1}</span>
                           {step}
                         </li>
                       ))}
@@ -706,12 +706,12 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="dos-donts" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-100 dark:bg-orange-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600 dark:text-orange-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Marketing Do's & Don'ts</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Visual rules for brand consistency</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Marketing Do's & Don'ts</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Visual rules for brand consistency</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-orange-200 via-orange-100 to-transparent dark:from-orange-800 dark:via-orange-900/50 mt-3" />
@@ -788,8 +788,8 @@ const DesignSystemMarketingPage: React.FC = () => {
             },
           ].map((category, ci) => (
             <div key={ci} className="mb-6 sm:mb-8">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-3 text-sm sm:text-base flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-blue-500" />
+              <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-primary-500" />
                 {category.category}
               </h3>
               <div className="space-y-3">
@@ -806,7 +806,7 @@ const DesignSystemMarketingPage: React.FC = () => {
                       >
                         {(item.doPreview as any).logo ? (
                           <div className={`${(item.doPreview as any).clearSpace ? 'p-4' : 'p-0'}`}>
-                            <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
                               <span className="text-white text-xs font-bold">Logo</span>
                             </div>
                           </div>
@@ -842,10 +842,10 @@ const DesignSystemMarketingPage: React.FC = () => {
                       >
                         {(item.dontPreview as any).logo ? (
                           <div className={`${(item.dontPreview as any).clearSpace ? 'p-4' : 'p-0'} flex gap-0`}>
-                            <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
                               <span className="text-white text-xs font-bold">Logo</span>
                             </div>
-                            <span className="text-xs text-gray-600 -ml-1 mt-1">Text too close</span>
+                            <span className="text-xs text-dark-500 -ml-1 mt-1">Text too close</span>
                           </div>
                         ) : (
                           <span
@@ -875,19 +875,19 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="imagery" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center">
                 <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 dark:text-teal-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Marketing Imagery Guidelines</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Photography and visual style rules</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Marketing Imagery Guidelines</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Photography and visual style rules</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-teal-200 via-teal-100 to-transparent dark:from-teal-800 dark:via-teal-900/50 mt-3" />
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 text-sm sm:text-base">Photography Style for Social Media</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base">Photography Style for Social Media</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { title: 'Warm & Natural Lighting', titleAr: 'إضاءة طبيعية ودافئة', desc: 'Use natural light when possible. Avoid harsh shadows and overly processed filters.', icon: '☀️' },
@@ -897,20 +897,20 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { title: 'Clean Backgrounds', titleAr: 'خلفيات نظيفة', desc: 'Simple, uncluttered backgrounds. Content should be the focus.', icon: '✨' },
                 { title: 'Consistent Mood', titleAr: 'أجواء متسقة', desc: 'Warm, welcoming, motivating. Every image should convey progress.', icon: '🎯' },
               ].map((item, i) => (
-                <div key={i} className="flex gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <div key={i} className="flex gap-3 p-3 rounded-xl bg-gray-50 dark:bg-dark-800/60 hover:bg-gray-100 dark:hover:bg-dark-800 transition-colors">
                   <span className="text-xl sm:text-2xl flex-shrink-0">{item.icon}</span>
                   <div>
-                    <h4 className="font-medium text-gray-900 dark:text-white text-xs sm:text-sm">{item.title}</h4>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500" dir="rtl">{item.titleAr}</p>
-                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1">{item.desc}</p>
+                    <h4 className="font-medium text-sketch-ink dark:text-white text-xs sm:text-sm">{item.title}</h4>
+                    <p className="text-[10px] text-dark-400 dark:text-dark-400" dir="rtl">{item.titleAr}</p>
+                    <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300 mt-1">{item.desc}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 text-sm sm:text-base">Color Filters for Marketing Images</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base">Color Filters for Marketing Images</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { name: 'Brand Blue Overlay', nameAr: 'طبقة أزرق', color: 'rgba(52,152,219,0.15)', usage: 'Hero images, featured posts' },
@@ -919,27 +919,27 @@ const DesignSystemMarketingPage: React.FC = () => {
                 { name: 'No Filter', nameAr: 'بدون فلتر', color: 'transparent', usage: 'Product shots, screenshots' },
               ].map((filter, i) => (
                 <div key={i} className="text-left">
-                  <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 mb-2">
-                    <div className="absolute inset-0 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700" />
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-gray-200 dark:border-dark-700 mb-2">
+                    <div className="absolute inset-0 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-dark-600 dark:to-dark-700" />
                     <div className="absolute inset-0" style={{ backgroundColor: filter.color }} />
                     <div className="absolute inset-0 flex items-center justify-center">
                       {filter.color === 'transparent' ? (
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400">Original</span>
+                        <span className="text-[10px] text-dark-400 dark:text-dark-300">Original</span>
                       ) : (
                         <div className="w-8 h-8 rounded-full border-2 border-white/60" style={{ backgroundColor: filter.color }} />
                       )}
                     </div>
                   </div>
-                  <p className="text-xs font-medium text-gray-900 dark:text-white truncate">{filter.name}</p>
-                  <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate" dir="rtl">{filter.nameAr}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 hidden sm:block">{filter.usage}</p>
+                  <p className="text-xs font-medium text-sketch-ink dark:text-white truncate">{filter.name}</p>
+                  <p className="text-[10px] text-dark-400 dark:text-dark-400 truncate" dir="rtl">{filter.nameAr}</p>
+                  <p className="text-[10px] text-dark-400 dark:text-dark-300 mt-0.5 hidden sm:block">{filter.usage}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-3 text-sm sm:text-base">Image Selection Rules for Marketing</h3>
+          <div className="sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Image Selection Rules for Marketing</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 { text: 'High resolution: minimum 1080px width for social, 1200px for ads', good: true },
@@ -966,12 +966,12 @@ const DesignSystemMarketingPage: React.FC = () => {
         <motion.section id="checklist" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                 <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Pre-Publish Checklist</h2>
-                <p className="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Go through this before publishing any content</p>
+                <h2 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">Pre-Publish Checklist</h2>
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400">Go through this before publishing any content</p>
               </div>
             </div>
             <div className="h-px bg-gradient-to-r from-emerald-200 via-emerald-100 to-transparent dark:from-emerald-800 dark:via-emerald-900/50 mt-3" />
@@ -1016,8 +1016,8 @@ const DesignSystemMarketingPage: React.FC = () => {
                 ]
               },
             ].map((section, si) => (
-              <div key={si} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 sm:p-5 shadow-sm">
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-3 text-sm sm:text-base flex items-center gap-2">
+              <div key={si} className="sketch-card p-4 sm:p-5">
+                <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: section.color }} />
                   {section.title}
                 </h3>
@@ -1025,14 +1025,14 @@ const DesignSystemMarketingPage: React.FC = () => {
                   {section.checks.map((check, ci) => {
                     const key = `${si}-${ci}`;
                     return (
-                      <label key={ci} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-600 dark:text-gray-300 cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors group">
+                      <label key={ci} className="flex items-start gap-2.5 text-xs sm:text-sm text-dark-500 dark:text-dark-300 cursor-pointer hover:text-sketch-ink dark:hover:text-white transition-colors group">
                         <input
                           type="checkbox"
                           checked={checklistState[key] || false}
                           onChange={() => toggleCheck(key)}
-                          className="mt-0.5 rounded border-gray-300 dark:border-gray-600 text-blue-500 focus:ring-blue-500 dark:bg-gray-800"
+                          className="mt-0.5 rounded border-gray-300 dark:border-dark-600 text-primary-500 focus:ring-primary-500 dark:bg-dark-800"
                         />
-                        <span className={checklistState[key] ? 'line-through text-gray-400 dark:text-gray-500' : ''}>{check}</span>
+                        <span className={checklistState[key] ? 'line-through text-dark-400 dark:text-dark-400' : ''}>{check}</span>
                       </label>
                     );
                   })}
@@ -1041,8 +1041,8 @@ const DesignSystemMarketingPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="mt-6 sm:mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-800/50 rounded-2xl p-4 sm:p-6">
-            <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-3 text-sm sm:text-base">Design Workflow Summary</h3>
+          <div className="mt-6 sm:mt-8 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-2xl p-4 sm:p-6">
+            <h3 className="font-semibold text-primary-900 dark:text-primary-200 mb-3 text-sm sm:text-base">Design Workflow Summary</h3>
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {[
                 'Choose platform & ratio',
@@ -1052,8 +1052,8 @@ const DesignSystemMarketingPage: React.FC = () => {
                 'Review on mobile',
                 'Export & publish',
               ].map((step, i) => (
-                <div key={i} className="flex items-center gap-1.5 text-xs sm:text-sm text-blue-800 dark:text-blue-200 bg-white dark:bg-gray-900 px-3 py-1.5 rounded-full border border-blue-200 dark:border-blue-800/50 shadow-sm">
-                  <span className="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">{i + 1}</span>
+                <div key={i} className="flex items-center gap-1.5 text-xs sm:text-sm text-primary-800 dark:text-primary-200 bg-white dark:bg-dark-800 px-3 py-1.5 rounded-full border border-primary-200 dark:border-primary-800/50 shadow-sm">
+                  <span className="w-5 h-5 rounded-full bg-primary-500 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">{i + 1}</span>
                   {step}
                 </div>
               ))}
@@ -1063,10 +1063,10 @@ const DesignSystemMarketingPage: React.FC = () => {
 
       </main>
 
-      <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 py-4 sm:py-6 mt-10 transition-colors">
+      <footer className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-t border-gray-200/50 dark:border-dark-700/50 py-4 sm:py-6 mt-10 transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs text-gray-400 dark:text-gray-500">Arabic with English — Marketing & Media Guide v1.0</p>
-          <Link to="/design-system" className="text-xs text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 transition-colors">
+          <p className="text-xs text-dark-400 dark:text-dark-400">Arabic with English — Marketing & Media Guide v1.0</p>
+          <Link to="/design-system" className="text-xs text-primary-500 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 flex items-center gap-1 transition-colors">
             <ArrowLeft className="w-3 h-3" />
             Back to Design System
           </Link>

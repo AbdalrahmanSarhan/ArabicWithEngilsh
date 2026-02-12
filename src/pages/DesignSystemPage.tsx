@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Copy, Check, Sun, Moon, Download, CheckCircle, XCircle, Megaphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 
 interface DesignSystemColor {
   name: string;
@@ -45,6 +46,20 @@ const DesignSystemPage: React.FC = () => {
   const [activeNav, setActiveNav] = useState('brand');
   const [contrastFg, setContrastFg] = useState('#ffffff');
   const [contrastBg, setContrastBg] = useState('#3498db');
+  const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    document.title = 'Design System — Brand Guidelines';
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) {
+      meta.setAttribute('content', 'Complete design system and brand guidelines including colors, typography, components, and usage rules.');
+    } else {
+      const newMeta = document.createElement('meta');
+      newMeta.name = 'description';
+      newMeta.content = 'Complete design system and brand guidelines including colors, typography, components, and usage rules.';
+      document.head.appendChild(newMeta);
+    }
+  }, []);
 
   useEffect(() => {
     fetch('/api/design-system')
@@ -143,10 +158,10 @@ const DesignSystemPage: React.FC = () => {
       disabled={downloading === id}
       className={`flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm rounded-xl transition-all active:scale-95 ${
         downloading === id 
-          ? 'bg-green-50 text-green-600 border border-green-200' 
+          ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-800' 
           : primary 
-            ? 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100' 
-            : 'bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100'
+            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800 hover:bg-primary-100 dark:hover:bg-primary-900/30' 
+            : 'bg-sketch-paper dark:bg-dark-700 text-dark-500 dark:text-dark-300 border border-dark-200 dark:border-dark-600 hover:bg-dark-100 dark:hover:bg-dark-600'
       }`}
     >
       {downloading === id ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
@@ -156,16 +171,16 @@ const DesignSystemPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-sketch-paper dark:bg-dark-900">
+        <div className="w-12 h-12 border-4 border-primary-200 border-t-primary-500 rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!content) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-gray-500 text-lg">Unable to load design system data.</p>
+      <div className="min-h-screen flex items-center justify-center bg-sketch-paper dark:bg-dark-900">
+        <p className="text-dark-400 dark:text-dark-300 text-lg">Unable to load design system data.</p>
       </div>
     );
   }
@@ -183,35 +198,41 @@ const DesignSystemPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="ltr">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div className="min-h-screen bg-sketch-paper dark:bg-dark-900" dir="ltr">
+      <header className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-            <img src={content.logoLightUrl} alt={content.brandNameEn} className="h-8 sm:h-10 flex-shrink-0" />
+            <img src={theme === 'dark' ? content.logoDarkUrl : content.logoLightUrl} alt={content.brandNameEn} className="h-8 sm:h-10 flex-shrink-0" />
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-xl font-bold text-gray-900 truncate">{content.brandNameEn} — Design System</h1>
-              <p className="text-xs sm:text-sm text-gray-500 truncate hidden sm:block">v{content.version} · {content.tagline}</p>
+              <h1 className="text-sm sm:text-xl font-bold text-sketch-ink dark:text-white truncate">{content.brandNameEn} — Design System</h1>
+              <p className="text-xs sm:text-sm text-dark-400 dark:text-dark-300 truncate hidden sm:block">v{content.version} · {content.tagline}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <Link
               to="/design-system/marketing"
-              className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors text-[10px] sm:text-xs font-medium"
+              className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors text-[10px] sm:text-xs font-medium"
             >
               <Megaphone className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Marketing & Media</span>
               <span className="sm:hidden">Marketing</span>
             </Link>
-            <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-gray-100 rounded-lg">
-              <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-500" />
-              <span className="text-xs text-gray-400">/</span>
-              <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-600" />
-            </div>
+            <button
+              onClick={toggleTheme}
+              className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-dark-100 dark:bg-dark-700 rounded-lg hover:bg-dark-200 dark:hover:bg-dark-600 transition-colors cursor-pointer"
+              aria-label="Toggle dark mode"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-yellow-500" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-dark-500" />
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      <nav className="bg-white border-b border-gray-100 sticky top-[53px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide">
+      <nav className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50 sticky top-[53px] sm:top-[65px] z-40 overflow-x-auto scrollbar-hide">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex gap-1 sm:gap-4">
           {navItems.map(section => (
             <a
@@ -219,8 +240,8 @@ const DesignSystemPage: React.FC = () => {
               href={`#${section.id}`}
               className={`py-2.5 sm:py-3 px-2 sm:px-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeNav === section.id
-                  ? 'text-blue-600 border-blue-500'
-                  : 'text-gray-500 border-transparent hover:text-blue-600 hover:border-blue-300'
+                  ? 'text-primary-500 dark:text-primary-400 border-primary-500'
+                  : 'text-dark-400 dark:text-dark-300 border-transparent hover:text-primary-500 dark:hover:text-primary-400 hover:border-primary-300'
               }`}
             >
               {section.label}
@@ -231,31 +252,31 @@ const DesignSystemPage: React.FC = () => {
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-12">
         <motion.section id="brand" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Brand & Logo</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Brand & Logo</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-8 flex flex-col items-center justify-center">
-              <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest mb-3 sm:mb-4">Light Background</p>
-              <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-100 w-full flex items-center justify-center">
+            <div className="sketch-card p-4 sm:p-8 flex flex-col items-center justify-center">
+              <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300 uppercase tracking-widest mb-3 sm:mb-4">Light Background</p>
+              <div className="bg-white dark:bg-dark-50 p-6 sm:p-8 rounded-xl border border-dark-100 dark:border-dark-200 w-full flex items-center justify-center">
                 <img src={content.logoLightUrl} alt="Logo Light" className="max-h-16 sm:max-h-24" />
               </div>
             </div>
-            <div className="bg-gray-900 rounded-2xl border border-gray-700 p-4 sm:p-8 flex flex-col items-center justify-center">
-              <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest mb-3 sm:mb-4">Dark Background</p>
-              <div className="bg-gray-900 p-6 sm:p-8 rounded-xl border border-gray-800 w-full flex items-center justify-center">
+            <div className="bg-dark-900 rounded-2xl border border-dark-700 p-4 sm:p-8 flex flex-col items-center justify-center">
+              <p className="text-[10px] sm:text-xs text-dark-400 uppercase tracking-widest mb-3 sm:mb-4">Dark Background</p>
+              <div className="bg-dark-900 p-6 sm:p-8 rounded-xl border border-dark-800 w-full flex items-center justify-center">
                 <img src={content.logoDarkUrl} alt="Logo Dark" className="max-h-16 sm:max-h-24" />
               </div>
             </div>
           </div>
 
-          <div className="mt-4 sm:mt-6 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2 text-sm sm:text-base">
-              <Download className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
+          <div className="mt-4 sm:mt-6 sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 flex items-center gap-2 text-sm sm:text-base">
+              <Download className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />
               Download Logo Assets
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               <div>
-                <p className="text-xs sm:text-sm font-medium text-gray-700 mb-2 sm:mb-3">Blue Logo (Light Background)</p>
+                <p className="text-xs sm:text-sm font-medium text-dark-500 dark:text-dark-200 mb-2 sm:mb-3">Blue Logo (Light Background)</p>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   <DownloadBtn id="blue-svg" label="SVG" primary onClick={() => downloadSvgFile(content.logoLightUrl, 'arwithen-logo-blue.svg')} />
                   <DownloadBtn id="blue-png-512" label="PNG 512" onClick={() => convertAndDownload(content.logoLightUrl, 'arwithen-logo-blue-512.png', 512, 'png')} />
@@ -264,7 +285,7 @@ const DesignSystemPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-medium text-gray-700 mb-2 sm:mb-3">White Logo (Dark Background)</p>
+                <p className="text-xs sm:text-sm font-medium text-dark-500 dark:text-dark-200 mb-2 sm:mb-3">White Logo (Dark Background)</p>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   <DownloadBtn id="white-svg" label="SVG" primary onClick={() => downloadSvgFile(content.logoDarkUrl, 'arwithen-logo-white.svg')} />
                   <DownloadBtn id="white-png-512" label="PNG 512" onClick={() => convertAndDownload(content.logoDarkUrl, 'arwithen-logo-white-512.png', 512, 'png', '#0f172a')} />
@@ -273,50 +294,50 @@ const DesignSystemPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            <p className="text-[10px] sm:text-xs text-gray-400 mt-3 sm:mt-4">SVG for web & print. PNG for social media. WebP for optimized web images.</p>
+            <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400 mt-3 sm:mt-4">SVG for web & print. PNG for social media. WebP for optimized web images.</p>
           </div>
 
-          <div className="mt-4 sm:mt-6 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-            <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Logo Usage Guidelines</h3>
+          <div className="mt-4 sm:mt-6 sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Logo Usage Guidelines</h3>
             <ul className="space-y-2">
               {content.logoGuidelines.map((g, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-gray-600">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
+                <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-dark-500 dark:text-dark-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-1.5 flex-shrink-0" />
                   {g}
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-4 sm:mt-6 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-            <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Brand Names</h3>
+          <div className="mt-4 sm:mt-6 sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Brand Names</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="p-3 sm:p-4 bg-gray-50 rounded-xl">
-                <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest mb-1">Arabic</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">{content.brandNameAr}</p>
+              <div className="p-3 sm:p-4 bg-sketch-paper dark:bg-dark-700 rounded-xl">
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400 uppercase tracking-widest mb-1">Arabic</p>
+                <p className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">{content.brandNameAr}</p>
               </div>
-              <div className="p-3 sm:p-4 bg-gray-50 rounded-xl">
-                <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest mb-1">English</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900" style={{ fontFamily: "'Inter', sans-serif" }}>{content.brandNameEn}</p>
+              <div className="p-3 sm:p-4 bg-sketch-paper dark:bg-dark-700 rounded-xl">
+                <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400 uppercase tracking-widest mb-1">English</p>
+                <p className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white" style={{ fontFamily: "'Inter', sans-serif" }}>{content.brandNameEn}</p>
               </div>
             </div>
           </div>
         </motion.section>
 
         <motion.section id="colors" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">
             <Sun className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500 inline-block mr-2 mb-0.5" />
             Light Mode Colors
           </h2>
 
           <div className="space-y-4 sm:space-y-6">
             {content.colors.map((color, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+              <div key={i} className="sketch-card p-4 sm:p-6">
                 <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg flex-shrink-0" style={{ background: color.shades['500'] || '#ccc' }} />
                   <div>
-                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base">{color.name}</h3>
-                    <p className="text-[10px] sm:text-xs text-gray-500" dir="rtl">{color.nameAr}</p>
+                    <h3 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base">{color.name}</h3>
+                    <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300" dir="rtl">{color.nameAr}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
@@ -328,7 +349,7 @@ const DesignSystemPage: React.FC = () => {
                       title={`Copy ${hex}`}
                     >
                       <div
-                        className="w-full sm:w-14 md:w-16 aspect-square rounded-lg sm:rounded-xl border border-gray-200 transition-transform group-hover:scale-105"
+                        className="w-full sm:w-14 md:w-16 aspect-square rounded-lg sm:rounded-xl border border-dark-200 dark:border-dark-600 transition-transform group-hover:scale-105"
                         style={{ background: hex }}
                       >
                         {copied === `${color.name}-${shade}` && (
@@ -337,8 +358,8 @@ const DesignSystemPage: React.FC = () => {
                           </div>
                         )}
                       </div>
-                      <p className="text-[8px] sm:text-[10px] text-gray-500 mt-0.5 sm:mt-1">{shade}</p>
-                      <p className="text-[7px] sm:text-[9px] text-gray-400 font-mono hidden sm:block">{hex}</p>
+                      <p className="text-[8px] sm:text-[10px] text-dark-400 dark:text-dark-300 mt-0.5 sm:mt-1">{shade}</p>
+                      <p className="text-[7px] sm:text-[9px] text-dark-400 dark:text-dark-400 font-mono hidden sm:block">{hex}</p>
                     </button>
                   ))}
                 </div>
@@ -348,23 +369,23 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="dark-colors" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">
             <Moon className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-500 inline-block mr-2 mb-0.5" />
             Dark Mode Colors
           </h2>
 
-          <div className="bg-gradient-to-br from-gray-900 via-slate-900 to-gray-950 rounded-2xl border border-gray-700 p-4 sm:p-8">
+          <div className="bg-gradient-to-br from-dark-900 via-slate-900 to-dark-950 rounded-2xl border border-dark-700 p-4 sm:p-8">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
               {Object.entries(content.darkModeColors).map(([key, val]) => (
                 <button
                   key={key}
                   onClick={() => copyToClipboard(val.value, `dark-${key}`)}
-                  className="group p-2.5 sm:p-4 rounded-xl border border-gray-700 text-center hover:border-gray-500 transition-all hover:bg-white/5"
+                  className="group p-2.5 sm:p-4 rounded-xl border border-dark-700 text-center hover:border-dark-500 transition-all hover:bg-white/5"
                 >
                   <div className="w-full h-10 sm:h-14 rounded-lg mb-2 sm:mb-3 transition-transform group-hover:scale-105" style={{ background: val.value }} />
-                  <p className="text-xs sm:text-sm font-medium text-gray-200 truncate">{val.label}</p>
-                  <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate" dir="rtl">{val.labelAr}</p>
-                  <p className="text-[9px] sm:text-[10px] text-gray-500 font-mono mt-0.5">{val.value}</p>
+                  <p className="text-xs sm:text-sm font-medium text-dark-200 truncate">{val.label}</p>
+                  <p className="text-[10px] sm:text-xs text-dark-400 mt-0.5 truncate" dir="rtl">{val.labelAr}</p>
+                  <p className="text-[9px] sm:text-[10px] text-dark-500 font-mono mt-0.5">{val.value}</p>
                   {copied === `dark-${key}` && (
                     <p className="text-[9px] sm:text-[10px] text-green-400 mt-1 flex items-center justify-center gap-1">
                       <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Copied!
@@ -374,49 +395,49 @@ const DesignSystemPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="border-t border-gray-700 pt-4 sm:pt-6">
-              <h3 className="text-base sm:text-lg font-semibold text-gray-200 mb-3 sm:mb-4">
+            <div className="border-t border-dark-700 pt-4 sm:pt-6">
+              <h3 className="text-base sm:text-lg font-semibold text-dark-200 mb-3 sm:mb-4">
                 Brand Blue in Dark Mode
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="p-3 sm:p-5 rounded-xl border border-gray-700 bg-white/5">
+                <div className="p-3 sm:p-5 rounded-xl border border-dark-700 bg-white/5">
                   <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex-shrink-0" style={{ background: '#3498db' }} />
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-medium text-gray-200">Primary Blue (Light)</p>
-                      <p className="text-[10px] sm:text-xs text-gray-400 font-mono">#3498db</p>
+                      <p className="text-xs sm:text-sm font-medium text-dark-200">Primary Blue (Light)</p>
+                      <p className="text-[10px] sm:text-xs text-dark-400 font-mono">#3498db</p>
                     </div>
                     <button onClick={() => copyToClipboard('#3498db', 'blue-light')} className="ml-auto p-1 sm:p-1.5 rounded-lg hover:bg-white/10 flex-shrink-0">
-                      {copied === 'blue-light' ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />}
+                      {copied === 'blue-light' ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-dark-500" />}
                     </button>
                   </div>
-                  <p className="text-[10px] sm:text-xs text-gray-400">For light backgrounds — links, buttons, brand elements</p>
+                  <p className="text-[10px] sm:text-xs text-dark-400">For light backgrounds — links, buttons, brand elements</p>
                 </div>
                 <div className="p-3 sm:p-5 rounded-xl border border-blue-500/30 bg-blue-500/10">
                   <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                     <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex-shrink-0" style={{ background: '#2968ed' }} />
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-medium text-gray-200">Adjusted Blue (Dark)</p>
-                      <p className="text-[10px] sm:text-xs text-gray-400 font-mono">#2968ed</p>
+                      <p className="text-xs sm:text-sm font-medium text-dark-200">Adjusted Blue (Dark)</p>
+                      <p className="text-[10px] sm:text-xs text-dark-400 font-mono">#2968ed</p>
                     </div>
                     <button onClick={() => copyToClipboard('#2968ed', 'blue-dark')} className="ml-auto p-1 sm:p-1.5 rounded-lg hover:bg-white/10 flex-shrink-0">
-                      {copied === 'blue-dark' ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500" />}
+                      {copied === 'blue-dark' ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-dark-500" />}
                     </button>
                   </div>
-                  <p className="text-[10px] sm:text-xs text-gray-400">Vibrant blue for dark backgrounds — better contrast</p>
+                  <p className="text-[10px] sm:text-xs text-dark-400">Vibrant blue for dark backgrounds — better contrast</p>
                 </div>
               </div>
               <div className="mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="p-3 sm:p-4 rounded-xl bg-white border border-gray-200">
-                  <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest mb-2">Light Mode Preview</p>
+                <div className="p-3 sm:p-4 rounded-xl bg-white border border-dark-200">
+                  <p className="text-[10px] sm:text-xs text-dark-400 uppercase tracking-widest mb-2">Light Mode Preview</p>
                   <p className="text-base sm:text-lg font-bold" style={{ color: '#3498db' }}>عربي مع إنجليزي</p>
                   <div className="mt-2 flex gap-2">
                     <span className="px-2.5 sm:px-3 py-1 text-[10px] sm:text-xs text-white rounded-lg" style={{ background: '#3498db' }}>Button</span>
                     <span className="px-2.5 sm:px-3 py-1 text-[10px] sm:text-xs rounded-lg border" style={{ color: '#3498db', borderColor: '#3498db' }}>Outline</span>
                   </div>
                 </div>
-                <div className="p-3 sm:p-4 rounded-xl bg-gray-900 border border-gray-700">
-                  <p className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-widest mb-2">Dark Mode Preview</p>
+                <div className="p-3 sm:p-4 rounded-xl bg-dark-900 border border-dark-700">
+                  <p className="text-[10px] sm:text-xs text-dark-500 uppercase tracking-widest mb-2">Dark Mode Preview</p>
                   <p className="text-base sm:text-lg font-bold" style={{ color: '#2968ed' }}>عربي مع إنجليزي</p>
                   <div className="mt-2 flex gap-2">
                     <span className="px-2.5 sm:px-3 py-1 text-[10px] sm:text-xs text-white rounded-lg" style={{ background: '#2968ed' }}>Button</span>
@@ -429,91 +450,91 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="typography" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Typography</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Typography</h2>
 
           <div className="space-y-4 sm:space-y-6">
             {content.fonts.map((font, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+              <div key={i} className="sketch-card p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base truncate">{font.name} — <span dir="rtl">{font.nameAr}</span></h3>
-                    <p className="text-xs sm:text-sm text-gray-500 truncate">{font.usage} · <span dir="rtl">{font.usageAr}</span></p>
+                    <h3 className="font-semibold text-sketch-ink dark:text-white text-sm sm:text-base truncate">{font.name} — <span dir="rtl">{font.nameAr}</span></h3>
+                    <p className="text-xs sm:text-sm text-dark-400 dark:text-dark-300 truncate">{font.usage} · <span dir="rtl">{font.usageAr}</span></p>
                   </div>
                   <button
                     onClick={() => copyToClipboard(font.family, `font-${font.name}`)}
-                    className="p-1.5 sm:p-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors flex-shrink-0 ml-2"
+                    className="p-1.5 sm:p-2 rounded-lg border border-dark-200 dark:border-dark-600 hover:bg-dark-100 dark:hover:bg-dark-700 transition-colors flex-shrink-0 ml-2"
                     title="Copy font family"
                   >
-                    {copied === `font-${font.name}` ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-500" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />}
+                    {copied === `font-${font.name}` ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-500 dark:text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-dark-400 dark:text-dark-400" />}
                   </button>
                 </div>
-                <div className="p-3 sm:p-4 bg-gray-50 rounded-xl mb-3 sm:mb-4" dir="rtl">
-                  <p style={{ fontFamily: font.family }} className="text-lg sm:text-2xl text-gray-900">{font.sampleAr}</p>
+                <div className="p-3 sm:p-4 bg-sketch-paper dark:bg-dark-700 rounded-xl mb-3 sm:mb-4" dir="rtl">
+                  <p style={{ fontFamily: font.family }} className="text-lg sm:text-2xl text-sketch-ink dark:text-white">{font.sampleAr}</p>
                 </div>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-3">
                   {font.weights.map(w => (
-                    <span key={w} className="px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs bg-gray-100 text-gray-600 rounded-full">{w}</span>
+                    <span key={w} className="px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs bg-dark-100 dark:bg-dark-700 text-dark-500 dark:text-dark-300 rounded-full">{w}</span>
                   ))}
                 </div>
-                <code className="text-[10px] sm:text-xs text-gray-500 font-mono bg-gray-100 px-2 sm:px-3 py-1 rounded-lg block overflow-x-auto">{font.family}</code>
+                <code className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300 font-mono bg-dark-100 dark:bg-dark-700 px-2 sm:px-3 py-1 rounded-lg block overflow-x-auto">{font.family}</code>
               </div>
             ))}
           </div>
         </motion.section>
 
         <motion.section id="components" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Components & Spacing</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Components & Spacing</h2>
 
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-            <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Border Radius</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Border Radius</h3>
             <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
               {Object.entries(content.borderRadii).map(([key, val]) => (
-                <div key={key} className="text-center p-2 sm:p-4 bg-gray-50 rounded-xl">
+                <div key={key} className="text-center p-2 sm:p-4 bg-sketch-paper dark:bg-dark-700 rounded-xl">
                   <div
-                    className="w-12 h-12 sm:w-20 sm:h-20 mx-auto bg-blue-100 border-2 border-blue-300 mb-2 sm:mb-3"
+                    className="w-12 h-12 sm:w-20 sm:h-20 mx-auto bg-primary-100 dark:bg-primary-900/30 border-2 border-primary-300 dark:border-primary-700 mb-2 sm:mb-3"
                     style={{ borderRadius: val.value }}
                   />
-                  <p className="text-[10px] sm:text-sm font-medium text-gray-900">{val.label}</p>
-                  <p className="text-[9px] sm:text-xs text-gray-500 hidden sm:block" dir="rtl">{val.labelAr}</p>
-                  <code className="text-[8px] sm:text-[10px] text-gray-400 font-mono">{val.value}</code>
+                  <p className="text-[10px] sm:text-sm font-medium text-sketch-ink dark:text-white">{val.label}</p>
+                  <p className="text-[9px] sm:text-xs text-dark-400 dark:text-dark-300 hidden sm:block" dir="rtl">{val.labelAr}</p>
+                  <code className="text-[8px] sm:text-[10px] text-dark-400 dark:text-dark-400 font-mono">{val.value}</code>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-            <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Shadows</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Shadows</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {Object.entries(content.shadows).map(([key, val]) => (
                 <button
                   key={key}
                   onClick={() => copyToClipboard(val.value, `shadow-${key}`)}
-                  className="p-4 sm:p-6 bg-white rounded-xl border border-gray-100 text-left hover:border-blue-200 transition-colors"
+                  className="p-4 sm:p-6 bg-white dark:bg-dark-800 rounded-xl border border-dark-100 dark:border-dark-600 text-left hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
                   style={{ boxShadow: val.value }}
                 >
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
-                    <p className="text-xs sm:text-sm font-medium text-gray-900">{val.label}</p>
-                    {copied === `shadow-${key}` ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-500" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />}
+                    <p className="text-xs sm:text-sm font-medium text-sketch-ink dark:text-white">{val.label}</p>
+                    {copied === `shadow-${key}` ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-500 dark:text-green-400" /> : <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-dark-400" />}
                   </div>
-                  <p className="text-[10px] sm:text-xs text-gray-500" dir="rtl">{val.labelAr}</p>
-                  <code className="text-[8px] sm:text-[9px] text-gray-400 font-mono mt-1 sm:mt-2 block break-all">{val.value}</code>
+                  <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-300" dir="rtl">{val.labelAr}</p>
+                  <code className="text-[8px] sm:text-[9px] text-dark-400 dark:text-dark-400 font-mono mt-1 sm:mt-2 block break-all">{val.value}</code>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-            <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Breakpoints</h3>
+          <div className="sketch-card p-4 sm:p-6">
+            <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Breakpoints</h3>
             <div className="space-y-2 sm:space-y-3">
               {Object.entries(content.breakpoints).map(([key, val]) => (
                 <div key={key} className="flex items-center gap-2 sm:gap-4">
-                  <span className="text-xs sm:text-sm font-mono text-blue-600 w-7 sm:w-8 flex-shrink-0">{key}</span>
-                  <code className="text-xs sm:text-sm text-gray-600 font-mono w-14 sm:w-20 flex-shrink-0">{val.value}</code>
-                  <span className="text-xs sm:text-sm text-gray-500 hidden sm:inline">{val.label}</span>
+                  <span className="text-xs sm:text-sm font-mono text-primary-600 dark:text-primary-400 w-7 sm:w-8 flex-shrink-0">{key}</span>
+                  <code className="text-xs sm:text-sm text-dark-500 dark:text-dark-300 font-mono w-14 sm:w-20 flex-shrink-0">{val.value}</code>
+                  <span className="text-xs sm:text-sm text-dark-400 dark:text-dark-300 hidden sm:inline">{val.label}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="h-2 sm:h-3 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-2 sm:h-3 bg-dark-100 dark:bg-dark-700 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"
+                        className="h-full bg-gradient-to-r from-primary-400 to-primary-600 rounded-full"
                         style={{ width: `${Math.min(100, (parseInt(val.value) / 1536) * 100)}%` }}
                       />
                     </div>
@@ -525,7 +546,7 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="contrast-checker" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Contrast Checker</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Contrast Checker</h2>
 
           {(() => {
             const hexToRgb = (hex: string) => {
@@ -559,57 +580,57 @@ const DesignSystemPage: React.FC = () => {
 
             return (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                  <h3 className="font-semibold text-gray-900 mb-4 text-sm sm:text-base">Color Inputs</h3>
+                <div className="sketch-card p-4 sm:p-6">
+                  <h3 className="font-semibold text-sketch-ink dark:text-white mb-4 text-sm sm:text-base">Color Inputs</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs sm:text-sm font-medium text-gray-700 mb-1.5 block">Text Color</label>
+                      <label className="text-xs sm:text-sm font-medium text-dark-500 dark:text-dark-200 mb-1.5 block">Text Color</label>
                       <div className="flex items-center gap-2">
-                        <input type="color" value={contrastFg} onChange={e => setContrastFg(e.target.value)} className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer" />
-                        <input type="text" value={contrastFg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastFg(e.target.value); else if (e.target.value.length <= 7) setContrastFg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        <input type="color" value={contrastFg} onChange={e => setContrastFg(e.target.value)} className="w-10 h-10 rounded-lg border border-dark-200 dark:border-dark-600 cursor-pointer" />
+                        <input type="text" value={contrastFg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastFg(e.target.value); else if (e.target.value.length <= 7) setContrastFg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-dark-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none" />
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs sm:text-sm font-medium text-gray-700 mb-1.5 block">Background Color</label>
+                      <label className="text-xs sm:text-sm font-medium text-dark-500 dark:text-dark-200 mb-1.5 block">Background Color</label>
                       <div className="flex items-center gap-2">
-                        <input type="color" value={contrastBg} onChange={e => setContrastBg(e.target.value)} className="w-10 h-10 rounded-lg border border-gray-200 cursor-pointer" />
-                        <input type="text" value={contrastBg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastBg(e.target.value); else if (e.target.value.length <= 7) setContrastBg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                        <input type="color" value={contrastBg} onChange={e => setContrastBg(e.target.value)} className="w-10 h-10 rounded-lg border border-dark-200 dark:border-dark-600 cursor-pointer" />
+                        <input type="text" value={contrastBg} onChange={e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) setContrastBg(e.target.value); else if (e.target.value.length <= 7) setContrastBg(e.target.value); }} className="flex-1 px-3 py-2 text-sm font-mono border border-dark-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none" />
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 p-4 bg-gray-50 rounded-xl">
-                    <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Contrast Ratio</p>
-                    <p className="text-3xl sm:text-4xl font-bold text-gray-900">{ratioStr}:1</p>
+                  <div className="mt-5 p-4 bg-sketch-paper dark:bg-dark-700 rounded-xl">
+                    <p className="text-xs text-dark-400 dark:text-dark-400 uppercase tracking-widest mb-2">Contrast Ratio</p>
+                    <p className="text-3xl sm:text-4xl font-bold text-sketch-ink dark:text-white">{ratioStr}:1</p>
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <div className={`p-3 rounded-xl text-center ${aaNormal ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                      <p className={`text-xs font-bold ${aaNormal ? 'text-green-700' : 'text-red-700'}`}>{aaNormal ? 'PASS' : 'FAIL'}</p>
-                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AA Normal Text</p>
-                      <p className="text-[9px] text-gray-400">≥ 4.5:1</p>
+                    <div className={`p-3 rounded-xl text-center ${aaNormal ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
+                      <p className={`text-xs font-bold ${aaNormal ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{aaNormal ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 mt-0.5">AA Normal Text</p>
+                      <p className="text-[9px] text-dark-400">≥ 4.5:1</p>
                     </div>
-                    <div className={`p-3 rounded-xl text-center ${aaLarge ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                      <p className={`text-xs font-bold ${aaLarge ? 'text-green-700' : 'text-red-700'}`}>{aaLarge ? 'PASS' : 'FAIL'}</p>
-                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AA Large Text</p>
-                      <p className="text-[9px] text-gray-400">≥ 3:1</p>
+                    <div className={`p-3 rounded-xl text-center ${aaLarge ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
+                      <p className={`text-xs font-bold ${aaLarge ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{aaLarge ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 mt-0.5">AA Large Text</p>
+                      <p className="text-[9px] text-dark-400">≥ 3:1</p>
                     </div>
-                    <div className={`p-3 rounded-xl text-center ${aaaNormal ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                      <p className={`text-xs font-bold ${aaaNormal ? 'text-green-700' : 'text-red-700'}`}>{aaaNormal ? 'PASS' : 'FAIL'}</p>
-                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AAA Normal Text</p>
-                      <p className="text-[9px] text-gray-400">≥ 7:1</p>
+                    <div className={`p-3 rounded-xl text-center ${aaaNormal ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
+                      <p className={`text-xs font-bold ${aaaNormal ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{aaaNormal ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 mt-0.5">AAA Normal Text</p>
+                      <p className="text-[9px] text-dark-400">≥ 7:1</p>
                     </div>
-                    <div className={`p-3 rounded-xl text-center ${aaaLarge ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                      <p className={`text-xs font-bold ${aaaLarge ? 'text-green-700' : 'text-red-700'}`}>{aaaLarge ? 'PASS' : 'FAIL'}</p>
-                      <p className="text-[10px] sm:text-xs text-gray-600 mt-0.5">AAA Large Text</p>
-                      <p className="text-[9px] text-gray-400">≥ 4.5:1</p>
+                    <div className={`p-3 rounded-xl text-center ${aaaLarge ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'}`}>
+                      <p className={`text-xs font-bold ${aaaLarge ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{aaaLarge ? 'PASS' : 'FAIL'}</p>
+                      <p className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 mt-0.5">AAA Large Text</p>
+                      <p className="text-[9px] text-dark-400">≥ 4.5:1</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4 sm:space-y-6">
-                  <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                    <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Live Preview</h3>
+                  <div className="sketch-card p-4 sm:p-6">
+                    <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Live Preview</h3>
                     <div className="rounded-xl p-6 sm:p-8" style={{ backgroundColor: contrastBg }}>
                       <p className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: contrastFg }}>Sample Heading</p>
                       <p className="text-sm sm:text-base mb-3" style={{ color: contrastFg }}>This is body text to demonstrate how your color combination looks in practice.</p>
@@ -617,17 +638,17 @@ const DesignSystemPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                    <h3 className="font-semibold text-gray-900 mb-3 text-sm sm:text-base">Quick Pick</h3>
+                  <div className="sketch-card p-4 sm:p-6">
+                    <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 text-sm sm:text-base">Quick Pick</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {quickPicks.map((qp, i) => (
                         <button
                           key={i}
                           onClick={() => { setContrastFg(qp.fg); setContrastBg(qp.bg); }}
-                          className="p-3 rounded-xl border border-gray-200 hover:border-blue-300 transition-all text-left"
+                          className="p-3 rounded-xl border border-dark-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700 transition-all text-left"
                         >
                           <div className="w-full h-8 rounded-lg mb-2 flex items-center justify-center text-xs font-bold" style={{ backgroundColor: qp.bg, color: qp.fg }}>Aa</div>
-                          <p className="text-[10px] sm:text-xs text-gray-600 truncate">{qp.label}</p>
+                          <p className="text-[10px] sm:text-xs text-dark-500 dark:text-dark-300 truncate">{qp.label}</p>
                         </button>
                       ))}
                     </div>
@@ -639,7 +660,7 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="backgrounds" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Backgrounds</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Backgrounds</h2>
 
           {(() => {
             const backgrounds = [
@@ -656,23 +677,23 @@ const DesignSystemPage: React.FC = () => {
             return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {backgrounds.map((bg, i) => (
-                  <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                  <div key={i} className="sketch-card overflow-hidden">
                     <div className="h-[200px] w-full" style={bg.style} />
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div>
-                          <h3 className="font-semibold text-gray-900 text-sm">{bg.name}</h3>
-                          <p className="text-xs text-gray-500" dir="rtl">{bg.nameAr}</p>
+                          <h3 className="font-semibold text-sketch-ink dark:text-white text-sm">{bg.name}</h3>
+                          <p className="text-xs text-dark-400 dark:text-dark-300" dir="rtl">{bg.nameAr}</p>
                         </div>
                         <button
                           onClick={() => copyToClipboard(bg.css, `bg-${i}`)}
-                          className="p-1.5 sm:p-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors flex-shrink-0"
+                          className="p-1.5 sm:p-2 rounded-lg border border-dark-200 dark:border-dark-600 hover:bg-dark-100 dark:hover:bg-dark-700 transition-colors flex-shrink-0"
                           title="Copy CSS"
                         >
-                          {copied === `bg-${i}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5 text-gray-400" />}
+                          {copied === `bg-${i}` ? <Check className="w-3.5 h-3.5 text-green-500 dark:text-green-400" /> : <Copy className="w-3.5 h-3.5 text-dark-400" />}
                         </button>
                       </div>
-                      <code className="text-[9px] sm:text-[10px] text-gray-500 font-mono bg-gray-50 px-2 py-1.5 rounded-lg block break-all leading-relaxed">{bg.css}</code>
+                      <code className="text-[9px] sm:text-[10px] text-dark-400 dark:text-dark-400 font-mono bg-sketch-paper dark:bg-dark-700 px-2 py-1.5 rounded-lg block break-all leading-relaxed">{bg.css}</code>
                     </div>
                   </div>
                 ))}
@@ -682,7 +703,7 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="dos-donts" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Do's & Don'ts</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Do's & Don'ts</h2>
 
           {(() => {
             const categories = [
@@ -693,7 +714,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Logo with proper clear space',
                     render: (
-                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32">
                         <img src={content.logoLightUrl} alt="Logo" className="max-h-12" />
                       </div>
                     ),
@@ -702,7 +723,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Logo stretched horizontally',
                     render: (
-                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32">
                         <img src={content.logoLightUrl} alt="Logo stretched" className="max-h-12" style={{ transform: 'scaleX(1.5)' }} />
                       </div>
                     ),
@@ -711,7 +732,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Blue logo on white background',
                     render: (
-                      <div className="bg-white rounded-xl p-8 flex items-center justify-center h-32 border border-gray-100">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-8 flex items-center justify-center h-32 border border-dark-100 dark:border-dark-200">
                         <img src={content.logoLightUrl} alt="Logo on white" className="max-h-12" />
                       </div>
                     ),
@@ -720,7 +741,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Blue logo on dark background',
                     render: (
-                      <div className="bg-gray-800 rounded-xl p-8 flex items-center justify-center h-32">
+                      <div className="bg-dark-800 rounded-xl p-8 flex items-center justify-center h-32">
                         <img src={content.logoLightUrl} alt="Logo on dark" className="max-h-12 opacity-30" />
                       </div>
                     ),
@@ -734,7 +755,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Brand blue (#3498db) for primary actions',
                     render: (
-                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
                         <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#3498db' }}>Primary Action</button>
                       </div>
                     ),
@@ -743,7 +764,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Random blues for actions',
                     render: (
-                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
                         <button className="px-6 py-2.5 text-white rounded-xl font-medium text-sm" style={{ backgroundColor: '#0000ff' }}>Primary Action</button>
                       </div>
                     ),
@@ -761,7 +782,7 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Low contrast text',
                     render: (
-                      <div className="bg-white rounded-xl p-6 flex items-center justify-center h-32 border border-gray-100">
+                      <div className="bg-white dark:bg-dark-50 rounded-xl p-6 flex items-center justify-center h-32 border border-dark-100 dark:border-dark-200">
                         <p className="font-medium text-sm" style={{ color: '#d1d5db' }}>Light gray text on white</p>
                       </div>
                     ),
@@ -775,8 +796,8 @@ const DesignSystemPage: React.FC = () => {
                     type: 'do' as const,
                     label: 'Cairo/Tajawal for Arabic text',
                     render: (
-                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
-                        <p className="text-lg font-bold text-gray-900" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">عربي مع إنجليزي</p>
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                        <p className="text-lg font-bold text-sketch-ink dark:text-white" style={{ fontFamily: "'Cairo', sans-serif" }} dir="rtl">عربي مع إنجليزي</p>
                       </div>
                     ),
                   },
@@ -784,8 +805,8 @@ const DesignSystemPage: React.FC = () => {
                     type: 'dont' as const,
                     label: 'Generic sans-serif for Arabic',
                     render: (
-                      <div className="bg-gray-50 rounded-xl p-6 flex items-center justify-center h-32">
-                        <p className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Arial, sans-serif' }} dir="rtl">عربي مع إنجليزي</p>
+                      <div className="bg-sketch-paper dark:bg-dark-700 rounded-xl p-6 flex items-center justify-center h-32">
+                        <p className="text-lg font-bold text-sketch-ink dark:text-white" style={{ fontFamily: 'Arial, sans-serif' }} dir="rtl">عربي مع إنجليزي</p>
                       </div>
                     ),
                   },
@@ -797,19 +818,19 @@ const DesignSystemPage: React.FC = () => {
               <div className="space-y-6 sm:space-y-8">
                 {categories.map((cat, ci) => (
                   <div key={ci}>
-                    <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">{cat.title}</h3>
+                    <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">{cat.title}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                       {cat.items.map((item, ii) => (
-                        <div key={ii} className={`rounded-2xl border overflow-hidden ${item.type === 'do' ? 'border-green-200' : 'border-red-200'}`}>
-                          <div className={`px-4 py-2 flex items-center gap-2 ${item.type === 'do' ? 'bg-green-50' : 'bg-red-50'}`}>
-                            {item.type === 'do' ? <CheckCircle className="w-4 h-4 text-green-600" /> : <XCircle className="w-4 h-4 text-red-600" />}
-                            <span className={`text-xs sm:text-sm font-semibold ${item.type === 'do' ? 'text-green-700' : 'text-red-700'}`}>
+                        <div key={ii} className={`rounded-2xl border overflow-hidden ${item.type === 'do' ? 'border-green-200 dark:border-green-800' : 'border-red-200 dark:border-red-800'}`}>
+                          <div className={`px-4 py-2 flex items-center gap-2 ${item.type === 'do' ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
+                            {item.type === 'do' ? <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" /> : <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />}
+                            <span className={`text-xs sm:text-sm font-semibold ${item.type === 'do' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
                               {item.type === 'do' ? '✓ DO' : '✗ DON\'T'}
                             </span>
                           </div>
-                          <div className="p-3 sm:p-4 bg-white">
+                          <div className="p-3 sm:p-4 bg-white dark:bg-dark-800">
                             {item.render}
-                            <p className="text-xs sm:text-sm text-gray-600 mt-3">{item.label}</p>
+                            <p className="text-xs sm:text-sm text-dark-500 dark:text-dark-300 mt-3">{item.label}</p>
                           </div>
                         </div>
                       ))}
@@ -822,11 +843,11 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
 
         <motion.section id="imagery" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6 pb-3 border-b border-gray-200">Imagery Guidelines</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white mb-4 sm:mb-6 pb-3 border-b border-dark-200/50 dark:border-dark-700/50">Imagery Guidelines</h2>
 
           <div className="space-y-6 sm:space-y-8">
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Photography Style</h3>
+              <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Photography Style</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {[
                   { icon: '☀️', title: 'Warm & Natural Lighting', desc: 'Use natural light, avoid harsh shadows' },
@@ -834,17 +855,17 @@ const DesignSystemPage: React.FC = () => {
                   { icon: '📚', title: 'Education Focus', desc: 'Include learning contexts, classrooms, books' },
                   { icon: '🔵', title: 'Blue Tint Overlay', desc: 'Apply brand blue (#3498db) at 10-15% opacity on hero images' },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+                  <div key={i} className="sketch-card p-4 sm:p-5">
                     <span className="text-2xl sm:text-3xl mb-3 block">{item.icon}</span>
-                    <h4 className="font-semibold text-gray-900 text-sm mb-1">{item.title}</h4>
-                    <p className="text-xs sm:text-sm text-gray-500">{item.desc}</p>
+                    <h4 className="font-semibold text-sketch-ink dark:text-white text-sm mb-1">{item.title}</h4>
+                    <p className="text-xs sm:text-sm text-dark-400 dark:text-dark-300">{item.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Color Filters</h3>
+              <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Color Filters</h3>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {[
                   { name: 'Brand Blue Overlay', color: 'rgba(52,152,219,0.15)', base: '#e2e8f0' },
@@ -852,21 +873,21 @@ const DesignSystemPage: React.FC = () => {
                   { name: 'Cool Tone', color: 'rgba(41,104,237,0.1)', base: '#e2e8f0' },
                   { name: 'No Filter', color: 'transparent', base: '#e2e8f0' },
                 ].map((filter, i) => (
-                  <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                  <div key={i} className="sketch-card overflow-hidden">
                     <div className="h-28 sm:h-36 relative" style={{ backgroundColor: filter.base }}>
                       <div className="absolute inset-0" style={{ backgroundColor: filter.color }} />
                     </div>
                     <div className="p-3 sm:p-4">
-                      <h4 className="font-medium text-gray-900 text-xs sm:text-sm">{filter.name}</h4>
-                      <code className="text-[9px] sm:text-[10px] text-gray-500 font-mono mt-1 block">{filter.color}</code>
+                      <h4 className="font-medium text-sketch-ink dark:text-white text-xs sm:text-sm">{filter.name}</h4>
+                      <code className="text-[9px] sm:text-[10px] text-dark-400 dark:text-dark-400 font-mono mt-1 block">{filter.color}</code>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-              <h3 className="font-semibold text-gray-900 mb-3 sm:mb-4 text-sm sm:text-base">Image Selection Rules</h3>
+            <div className="sketch-card p-4 sm:p-6">
+              <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Image Selection Rules</h3>
               <ul className="space-y-2">
                 {[
                   { ok: true, text: 'High resolution (min 1200px width)' },
@@ -877,10 +898,10 @@ const DesignSystemPage: React.FC = () => {
                   { ok: false, text: 'Images with competing brand colors' },
                 ].map((rule, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs sm:text-sm">
-                    <span className={`mt-0.5 flex-shrink-0 ${rule.ok ? 'text-green-600' : 'text-red-500'}`}>
+                    <span className={`mt-0.5 flex-shrink-0 ${rule.ok ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
                       {rule.ok ? '✓' : '✗'}
                     </span>
-                    <span className="text-gray-600">{rule.text}</span>
+                    <span className="text-dark-500 dark:text-dark-300">{rule.text}</span>
                   </li>
                 ))}
               </ul>
@@ -889,10 +910,10 @@ const DesignSystemPage: React.FC = () => {
         </motion.section>
       </main>
 
-      <footer className="bg-white border-t border-gray-200 py-4 sm:py-6 mt-8 sm:mt-12">
+      <footer className="bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-t border-gray-200/50 dark:border-dark-700/50 py-4 sm:py-6 mt-8 sm:mt-12">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 text-center">
-          <p className="text-xs sm:text-sm text-gray-500">{content.brandNameEn} Design System · v{content.version}</p>
-          <p className="text-[10px] sm:text-xs text-gray-400 mt-1" dir="rtl">{content.taglineAr}</p>
+          <p className="text-xs sm:text-sm text-dark-400 dark:text-dark-300">{content.brandNameEn} Design System · v{content.version}</p>
+          <p className="text-[10px] sm:text-xs text-dark-400 dark:text-dark-400 mt-1" dir="rtl">{content.taglineAr}</p>
         </div>
       </footer>
     </div>
