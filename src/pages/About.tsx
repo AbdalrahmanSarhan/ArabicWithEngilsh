@@ -16,7 +16,6 @@ import {
   ArrowLeft,
   GraduationCap,
   Lightbulb,
-  Quote,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";

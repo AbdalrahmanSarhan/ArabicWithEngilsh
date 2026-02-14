@@ -17,6 +17,7 @@ import { registerGlobalDiscountRoutes } from "./routes/globalDiscounts";
 import { registerEbookRoutes } from "./routes/ebooks";
 import { registerDesignSystemRoutes } from "./routes/designSystem";
 import { registerContentProtectionRoutes } from "./routes/contentProtection";
+import { registerContactRoutes } from "./routes/contact";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -55,6 +56,7 @@ async function setupRoutes() {
   registerEbookRoutes(app);
   registerDesignSystemRoutes(app);
   registerContentProtectionRoutes(app);
+  registerContactRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

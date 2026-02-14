@@ -95,10 +95,10 @@ const ScrollTriggeredCTA: React.FC<ScrollTriggeredCTAProps> = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 60, opacity: 0 }}
           transition={{ type: "spring", damping: 28, stiffness: 350 }}
-          className="fixed bottom-0 left-0 right-0 z-40"
+          className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none"
           dir="rtl"
         >
-          <div className="mx-0 sm:mx-4 mb-[60px] sm:mb-[72px]">
+          <div className="mx-0 sm:mx-4 mb-[56px] sm:mb-[76px] pointer-events-auto">
             <div className="bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm border-t sm:border border-gray-200/60 dark:border-dark-600/60 sm:rounded-xl sm:shadow-md px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 max-w-3xl mx-auto">
               <AnimatePresence mode="wait">
                 <motion.p

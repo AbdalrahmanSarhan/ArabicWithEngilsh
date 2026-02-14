@@ -15,10 +15,32 @@ const Contact: React.FC = () => {
     message: '',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setSubmitError('');
+    setIsLoading(true);
+    
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      
+      if (!response.ok) {
+        throw new Error('فشل إرسال الرسالة');
+      }
+      
+      setIsSubmitted(true);
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch {
+      setSubmitError('حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى أو التواصل عبر واتساب.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const contactInfo = [
@@ -225,14 +247,36 @@ const Contact: React.FC = () => {
                         placeholder="اكتب رسالتك هنا..."
                       />
                     </div>
+                    {submitError && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-600 dark:text-red-400 text-center"
+                      >
+                        {submitError}
+                      </motion.div>
+                    )}
                     <motion.button
                       whileHover={{ x: -3, y: -3 }}
                       whileTap={{ x: 2, y: 2 }}
                       type="submit"
-                      className="w-full sketch-button py-3 sm:py-4 text-sm sm:text-lg"
+                      disabled={isLoading}
+                      className="w-full sketch-button py-3 sm:py-4 text-sm sm:text-lg disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-                      إرسال الرسالة
+                      {isLoading ? (
+                        <span className="flex items-center justify-center gap-2">
+                          <svg className="animate-spin w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                          </svg>
+                          جارٍ الإرسال...
+                        </span>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                          إرسال الرسالة
+                        </>
+                      )}
                     </motion.button>
                   </form>
                 )}

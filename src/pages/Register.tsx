@@ -394,8 +394,32 @@ const Register: React.FC = () => {
 
   const canProceedStep1 = formData.level && formData.dream;
   const canProceedStep2 = formData.studyTime && formData.courseType && formData.trainerPreference;
-  const canProceedStep3Wait = formData.name && formData.email && formData.phone;
-  const canProceedStep5 = formData.paymentMethod && formData.name && formData.email && formData.phone && acceptTerms;
+  const canProceedStep3Wait = formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone);
+  const canProceedStep5 = formData.paymentMethod && formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone) && acceptTerms;
+
+  const validateField = (field: string, value: string) => {
+    let error = '';
+    switch (field) {
+      case 'name':
+        if (!value || value.trim().length === 0) error = 'الاسم مطلوب';
+        else if (value.trim().length < 3) error = 'الاسم يجب أن يكون 3 أحرف على الأقل';
+        break;
+      case 'email':
+        if (!value || value.trim().length === 0) error = 'البريد الإلكتروني مطلوب';
+        else if (!isValidEmail(value)) error = 'البريد الإلكتروني غير صالح';
+        break;
+      case 'phone':
+        if (!value || value.trim().length === 0) error = 'رقم الهاتف مطلوب';
+        else if (!isValidPhone(value)) error = 'رقم الهاتف غير صالح';
+        break;
+    }
+    setErrors(prev => {
+      if (error) return { ...prev, [field]: error };
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const checkFriendsValid = () => {
     const plan = plans.find(p => p.id === formData.selectedPlan);
@@ -1284,13 +1308,13 @@ const Register: React.FC = () => {
                       <div className="grid gap-4">
                         <div>
                           <label htmlFor="wait-name" className="block text-sm font-bold text-sketch-ink mb-2">الاسم الكامل</label>
-                          <input id="wait-name" type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} className={`sketch-input ${errors.name ? 'border-accent-500' : ''}`} placeholder="أدخل اسمك الكامل" aria-describedby={errors.name ? 'wait-name-error' : undefined} />
-                          {errors.name && <p id="wait-name-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.name}</p>}
+                          <input id="wait-name" type="text" value={formData.name} onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }} onBlur={() => validateField('name', formData.name)} className={`sketch-input ${errors.name ? 'border-accent-500' : ''}`} placeholder="أدخل اسمك الكامل" aria-describedby={errors.name ? 'wait-name-error' : undefined} />
+                          {errors.name && <p id="wait-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.name}</p>}
                         </div>
                         <div>
                           <label htmlFor="wait-email" className="block text-sm font-bold text-sketch-ink mb-2">البريد الإلكتروني</label>
-                          <input id="wait-email" type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} className={`sketch-input ${errors.email ? 'border-accent-500' : ''}`} placeholder="example@email.com" dir="ltr" aria-describedby={errors.email ? 'wait-email-error' : undefined} />
-                          {errors.email && <p id="wait-email-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.email}</p>}
+                          <input id="wait-email" type="email" value={formData.email} onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }} onBlur={() => validateField('email', formData.email)} className={`sketch-input ${errors.email ? 'border-accent-500' : ''}`} placeholder="example@email.com" dir="ltr" aria-describedby={errors.email ? 'wait-email-error' : undefined} />
+                          {errors.email && <p id="wait-email-error" role="alert" className="text-xs text-red-500 mt-1">{errors.email}</p>}
                         </div>
                         <div>
                           <label htmlFor="wait-phone" className="block text-sm font-bold text-sketch-ink mb-2">رقم الهاتف</label>
@@ -1306,16 +1330,16 @@ const Register: React.FC = () => {
                                 <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
                               ))}
                             </select>
-                            <input id="wait-phone" type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} placeholder="7X XXX XXXX" aria-describedby={errors.phone ? 'wait-phone-error' : undefined} />
+                            <input id="wait-phone" type="tel" value={formData.phone} onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }} onBlur={() => validateField('phone', formData.phone)} className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} placeholder="7X XXX XXXX" aria-describedby={errors.phone ? 'wait-phone-error' : undefined} />
                           </div>
-                          {errors.phone && <p id="wait-phone-error" role="alert" className="text-accent-500 text-xs mt-1">{errors.phone}</p>}
+                          {errors.phone && <p id="wait-phone-error" role="alert" className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                         </div>
                       </div>
                       <div className="flex gap-4">
                         <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                           <ChevronRight className="w-5 h-5" /> السابق
                         </button>
-                        <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="button" onClick={nextStep} disabled={!canProceedStep3Wait} className="flex-1 sketch-button py-4 disabled:opacity-50">
+                        <motion.button whileHover={canProceedStep3Wait ? { x: -3, y: -3 } : {}} whileTap={canProceedStep3Wait ? { x: 2, y: 2 } : {}} type="button" onClick={() => { if (canProceedStep3Wait) { nextStep(); } else { validateField('name', formData.name); validateField('email', formData.email); validateField('phone', formData.phone); } }} className={`flex-1 sketch-button py-4 ${!canProceedStep3Wait ? 'opacity-50' : ''}`}>
                           <span className="flex items-center justify-center gap-2">التالي <ChevronLeft className="w-5 h-5" /></span>
                         </motion.button>
                       </div>
@@ -1429,21 +1453,30 @@ const Register: React.FC = () => {
                     <motion.div key="step5-payment" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
                       <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid md:grid-cols-2 gap-4">
-                          <input id="now-name" type="text" value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="الاسم الكامل" className="sketch-input md:col-span-2" aria-label="الاسم الكامل" />
-                          <input id="now-email" type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))} placeholder="البريد الإلكتروني" className="sketch-input" dir="ltr" aria-label="البريد الإلكتروني" />
-                          <div className="flex gap-2" dir="ltr">
-                            <select
-                              id="now-country-code"
-                              value={formData.countryCode}
-                              onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
-                              className="sketch-input w-24 text-xs py-2"
-                              aria-label="رمز الدولة"
-                            >
-                              {countryCodes.map(cc => (
-                                <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
-                              ))}
-                            </select>
-                            <input id="now-phone" type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} placeholder="7X XXX XXXX" className="sketch-input flex-1" aria-label="رقم الهاتف" />
+                          <div className="md:col-span-2">
+                            <input id="now-name" type="text" value={formData.name} onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }} onBlur={() => validateField('name', formData.name)} placeholder="الاسم الكامل" className={`sketch-input w-full ${errors.name ? 'border-accent-500' : ''}`} aria-label="الاسم الكامل" />
+                            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                          </div>
+                          <div>
+                            <input id="now-email" type="email" value={formData.email} onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }} onBlur={() => validateField('email', formData.email)} placeholder="البريد الإلكتروني" className={`sketch-input w-full ${errors.email ? 'border-accent-500' : ''}`} dir="ltr" aria-label="البريد الإلكتروني" />
+                            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                          </div>
+                          <div>
+                            <div className="flex gap-2" dir="ltr">
+                              <select
+                                id="now-country-code"
+                                value={formData.countryCode}
+                                onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
+                                className="sketch-input w-24 text-xs py-2"
+                                aria-label="رمز الدولة"
+                              >
+                                {countryCodes.map(cc => (
+                                  <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
+                                ))}
+                              </select>
+                              <input id="now-phone" type="tel" value={formData.phone} onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }} onBlur={() => validateField('phone', formData.phone)} placeholder="7X XXX XXXX" className={`sketch-input flex-1 ${errors.phone ? 'border-accent-500' : ''}`} aria-label="رقم الهاتف" />
+                            </div>
+                            {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                           </div>
                         </div>
 
@@ -1637,7 +1670,7 @@ const Register: React.FC = () => {
                           <button type="button" onClick={prevStep} className="flex-1 sketch-button-secondary py-4 flex items-center justify-center gap-2">
                             <ChevronRight className="w-5 h-5" /> السابق
                           </button>
-                          <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} type="submit" disabled={!canProceedStep5 || isLoading} className="flex-1 sketch-button-success py-4 font-bold disabled:opacity-50">
+                          <motion.button whileHover={canProceedStep5 ? { x: -3, y: -3 } : {}} whileTap={canProceedStep5 ? { x: 2, y: 2 } : {}} type={canProceedStep5 ? 'submit' : 'button'} onClick={() => { if (!canProceedStep5) { validateField('name', formData.name); validateField('email', formData.email); validateField('phone', formData.phone); } }} disabled={isLoading} className={`flex-1 sketch-button-success py-4 font-bold ${!canProceedStep5 ? 'opacity-50' : ''} ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}>
                             {isLoading ? <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
                               <span className="flex items-center justify-center gap-2">
                                 {formData.paymentMethod === 'card' ? 'ادفع الآن' : 'تأكيد التسجيل'}
