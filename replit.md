@@ -169,13 +169,14 @@ Dedicated marketing design system page at `/design-system/marketing` with:
 ### Content Protection System
 Database-driven content protection with admin toggle controls:
 - **Admin Page**: Full control panel at `/admin/content-protection` with RBAC `contentProtection` permission
-- **8 Toggle Controls**: Right-click, copy, text selection, keyboard shortcuts, image drag, print, watermark, notice - each independently toggleable
+- **9 Toggle Controls**: Right-click, copy, text selection, keyboard shortcuts, image drag, print, screenshot prevention, watermark, notice - each independently toggleable
 - **Bulk Actions**: Enable all, disable all, restore defaults buttons
 - **Custom Text**: Editable watermark text and notice message
 - **Public API**: `/api/content-protection` returns active settings for frontend
 - **Smart Handlers**: Event handlers use `settingsRef` for instant reactivity, exclude inputs/textareas/contenteditable
 - **Print Protection**: CSS hides all content on print, shows copyright notice
 - **Invisible Watermark**: Low-opacity diagonal text overlay with `pointer-events-none`
+- **Screenshot Prevention**: Blurs entire page on tab switch/window blur, blocks PrintScreen key, shows protection overlay with shield icon and Arabic message
 
 Database table: `content_protection_settings` with JSONB settings field.
 

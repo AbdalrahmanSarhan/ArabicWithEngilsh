@@ -9,6 +9,7 @@ interface ProtectionSettings {
   disableKeyboardShortcuts: boolean;
   disableImageDrag: boolean;
   disablePrint: boolean;
+  disableScreenshot: boolean;
   showWatermark: boolean;
   watermarkText: string;
   showNotice: boolean;
@@ -22,6 +23,7 @@ const defaultSettings: ProtectionSettings = {
   disableKeyboardShortcuts: true,
   disableImageDrag: true,
   disablePrint: true,
+  disableScreenshot: true,
   showWatermark: true,
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,
@@ -89,9 +91,25 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!settingsRef.current.disableKeyboardShortcuts) return;
       const el = resolveElement(e.target);
       if (isExcluded(el)) return;
+
+      const isScreenshotKey = e.key === "PrintScreen" || 
+        (e.metaKey && e.shiftKey && (e.key === "3" || e.key === "4" || e.key === "5")) ||
+        (e.key === "Snapshot");
+
+      if (isScreenshotKey && settingsRef.current.disableScreenshot) {
+        e.preventDefault();
+        const overlay = document.getElementById("screenshot-blur-overlay");
+        if (overlay) {
+          overlay.style.display = "block";
+          setTimeout(() => { overlay.style.display = "none"; }, 2000);
+        }
+        triggerNotice();
+        return;
+      }
+
+      if (!settingsRef.current.disableKeyboardShortcuts) return;
 
       if (
         (e.ctrlKey && e.key === "s") ||
@@ -124,11 +142,43 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
       e.preventDefault();
     };
 
+    const handleVisibilityChange = () => {
+      if (!settingsRef.current.disableScreenshot) return;
+      const overlay = document.getElementById("screenshot-blur-overlay");
+      if (!overlay) return;
+      if (document.hidden) {
+        overlay.style.display = "block";
+      } else {
+        setTimeout(() => {
+          overlay.style.display = "none";
+        }, 300);
+      }
+    };
+
+    const handleWindowBlur = () => {
+      if (!settingsRef.current.disableScreenshot) return;
+      const overlay = document.getElementById("screenshot-blur-overlay");
+      if (overlay) overlay.style.display = "block";
+    };
+
+    const handleWindowFocus = () => {
+      if (!settingsRef.current.disableScreenshot) return;
+      const overlay = document.getElementById("screenshot-blur-overlay");
+      if (overlay) {
+        setTimeout(() => {
+          overlay.style.display = "none";
+        }, 300);
+      }
+    };
+
     document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("copy", handleCopy);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("dragstart", handleDragStart);
     document.addEventListener("selectstart", handleSelectStart);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("focus", handleWindowFocus);
 
     return () => {
       document.removeEventListener("contextmenu", handleContextMenu);
@@ -136,19 +186,43 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("dragstart", handleDragStart);
       document.removeEventListener("selectstart", handleSelectStart);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("focus", handleWindowFocus);
       if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
     };
   }, [triggerNotice]);
 
   const anyProtectionActive = settings.disableRightClick || settings.disableCopy || 
     settings.disableTextSelection || settings.disableKeyboardShortcuts || 
-    settings.disableImageDrag || settings.showWatermark || settings.showNotice;
+    settings.disableImageDrag || settings.disableScreenshot || settings.showWatermark || settings.showNotice;
 
   if (!anyProtectionActive) return <>{children}</>;
 
   return (
     <>
       {children}
+
+      {settings.disableScreenshot && (
+        <div
+          id="screenshot-blur-overlay"
+          className="fixed inset-0 z-[99999] pointer-events-none select-none"
+          style={{
+            display: "none",
+            backdropFilter: "blur(30px)",
+            WebkitBackdropFilter: "blur(30px)",
+            backgroundColor: "rgba(255,255,255,0.85)",
+          }}
+          aria-hidden="true"
+        >
+          <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+            <ShieldCheck className="w-16 h-16 text-primary-500 opacity-60" />
+            <p className="text-lg font-bold text-sketch-ink/70 font-cairo" dir="rtl">
+              المحتوى محمي — لا يمكن التقاط صورة للشاشة
+            </p>
+          </div>
+        </div>
+      )}
 
       {settings.showWatermark && (
         <div

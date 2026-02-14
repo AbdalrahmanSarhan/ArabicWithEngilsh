@@ -8,6 +8,7 @@ export interface ContentProtectionSettings {
   disableKeyboardShortcuts: boolean;
   disableImageDrag: boolean;
   disablePrint: boolean;
+  disableScreenshot: boolean;
   showWatermark: boolean;
   watermarkText: string;
   showNotice: boolean;
@@ -21,6 +22,7 @@ export const defaultContentProtectionSettings: ContentProtectionSettings = {
   disableKeyboardShortcuts: true,
   disableImageDrag: true,
   disablePrint: true,
+  disableScreenshot: true,
   showWatermark: true,
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,

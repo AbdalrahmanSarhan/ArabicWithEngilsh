@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { 
   ShieldCheck, Save, RefreshCw, MousePointer, Copy, Type, 
   Keyboard, Image, Printer, Droplets, MessageSquare, Loader2,
-  CheckCircle2, XCircle, ToggleLeft, ToggleRight
+  CheckCircle2, XCircle, ToggleLeft, ToggleRight, Monitor
 } from 'lucide-react';
 
 interface ProtectionSettings {
@@ -13,6 +13,7 @@ interface ProtectionSettings {
   disableKeyboardShortcuts: boolean;
   disableImageDrag: boolean;
   disablePrint: boolean;
+  disableScreenshot: boolean;
   showWatermark: boolean;
   watermarkText: string;
   showNotice: boolean;
@@ -26,6 +27,7 @@ const defaultSettings: ProtectionSettings = {
   disableKeyboardShortcuts: true,
   disableImageDrag: true,
   disablePrint: true,
+  disableScreenshot: true,
   showWatermark: true,
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,
@@ -154,6 +156,7 @@ export default function ContentProtectionAdmin() {
       disableKeyboardShortcuts: true,
       disableImageDrag: true,
       disablePrint: true,
+      disableScreenshot: true,
       showWatermark: true,
       showNotice: true,
     };
@@ -170,6 +173,7 @@ export default function ContentProtectionAdmin() {
       disableKeyboardShortcuts: false,
       disableImageDrag: false,
       disablePrint: false,
+      disableScreenshot: false,
       showWatermark: false,
       showNotice: false,
     };
@@ -184,6 +188,7 @@ export default function ContentProtectionAdmin() {
     settings.disableKeyboardShortcuts,
     settings.disableImageDrag,
     settings.disablePrint,
+    settings.disableScreenshot,
     settings.showWatermark,
     settings.showNotice,
   ].filter(Boolean).length;
@@ -219,7 +224,7 @@ export default function ContentProtectionAdmin() {
                 ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300' 
                 : 'bg-gold-100 text-gold-700 dark:bg-gold-900/30 dark:text-gold-300'
           }`}>
-            {activeCount}/8 مفعّل
+            {activeCount}/9 مفعّل
           </span>
         </div>
       </div>
@@ -294,6 +299,13 @@ export default function ContentProtectionAdmin() {
             description="يخفي المحتوى عند محاولة طباعة الصفحة"
             checked={settings.disablePrint}
             onChange={(v) => updateSetting('disablePrint', v)}
+          />
+          <ToggleCard
+            icon={Monitor}
+            label="منع تصوير الشاشة"
+            description="يطمس المحتوى عند محاولة أخذ سكرين شوت أو تبديل التطبيقات"
+            checked={settings.disableScreenshot}
+            onChange={(v) => updateSetting('disableScreenshot', v)}
           />
         </div>
       </div>
