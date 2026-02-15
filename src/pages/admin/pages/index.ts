@@ -12,3 +12,4 @@ export { default as GlobalDiscounts } from './GlobalDiscounts';
 export { default as Ebooks } from './Ebooks';
 export { default as DesignSystem } from './DesignSystem';
 export { default as ContentProtection } from './ContentProtection';
+export { default as TrainerApplications } from './TrainerApplications';

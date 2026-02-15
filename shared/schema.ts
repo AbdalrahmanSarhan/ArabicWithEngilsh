@@ -39,3 +39,6 @@ export * from "./models/designSystem";
 
 // Content Protection models
 export * from "./models/contentProtection";
+
+// Trainer Application models
+export * from "./models/trainerApplication";
