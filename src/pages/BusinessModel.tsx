@@ -27,6 +27,26 @@ import {
   CheckCircle2,
   ArrowUpRight,
   X,
+  MapPin,
+  Building2,
+  PenTool,
+  GraduationCap,
+  Compass,
+  LineChart,
+  Flag,
+  Crown,
+  Star,
+  Layers,
+  FileText,
+  MessageCircle,
+  Calendar,
+  Percent,
+  Video,
+  Mic,
+  Share2,
+  CircleDollarSign,
+  BookOpen,
+  PieChart,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -545,19 +565,562 @@ export default function BusinessModel() {
         </div>
       </section>
 
+      <section className={`py-16 ${c("bg-gray-50", "bg-gray-900")}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <MapPin className={`w-6 h-6 ${c("text-primary-600", "text-primary-400")}`} />
+              <span className={`text-sm font-medium ${c("text-primary-600", "text-primary-400")}`}>Market Research</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>دراسة السوق الأردني والعربي</h2>
+            <div className="w-16 h-1 bg-primary-500 mx-auto mb-6 rounded-full" />
+            <p className={`text-sm max-w-2xl mx-auto ${c("text-gray-500", "text-gray-400")}`}>
+              تحليل شامل لسوق تعليم اللغة الإنجليزية في الأردن والمنطقة العربية مع فرص النمو والتوسع
+            </p>
+          </motion.div>
+
+          <div className={`rounded-2xl border-2 p-6 sm:p-8 mb-8 ${c("bg-white border-primary-100", "bg-gray-800 border-primary-800/50")}`}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-primary-50", "bg-primary-900/30")}`}>
+                <PieChart className={`w-5 h-5 ${c("text-primary-600", "text-primary-400")}`} />
+              </div>
+              <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>حجم السوق والأرقام الرئيسية</h3>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              {[
+                { value: "203.8", unit: "مليار $", label: "حجم سوق التعليم الإلكتروني العالمي 2025", color: "text-primary-600 dark:text-primary-400" },
+                { value: "23.2", unit: "مليار $", label: "سوق الشرق الأوسط وأفريقيا 2028", color: "text-emerald-600 dark:text-emerald-400" },
+                { value: "8.2%", unit: "سنوياً", label: "معدل النمو السنوي المركّب", color: "text-amber-600 dark:text-amber-400" },
+                { value: "10M+", unit: "متعلم", label: "عدد مستخدمي إدراك (أكبر منصة عربية)", color: "text-purple-600 dark:text-purple-400" },
+              ].map((stat, i) => (
+                <motion.div key={i} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+                  className={`text-center p-4 rounded-xl ${c("bg-gray-50", "bg-gray-700/50")}`}>
+                  <div className={`text-2xl sm:text-3xl font-bold ${stat.color}`}>{stat.value}</div>
+                  <div className={`text-xs font-medium ${stat.color} mb-1`}>{stat.unit}</div>
+                  <div className={`text-[11px] ${c("text-gray-500", "text-gray-400")}`}>{stat.label}</div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border-2 p-6 ${c("bg-white border-blue-100", "bg-gray-800 border-blue-800/50")}`}>
+              <div className="flex items-center gap-3 mb-5">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-blue-50", "bg-blue-900/30")}`}>
+                  <Flag className={`w-5 h-5 ${c("text-blue-600", "text-blue-400")}`} />
+                </div>
+                <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>السوق الأردني</h3>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { text: "الأردن في المرتبة الخامسة عربياً في جودة التعليم والمرتبة 45 عالمياً", icon: <GraduationCap className="w-4 h-4" /> },
+                  { text: "نسبة انتشار الإنترنت تتجاوز 90% مع استخدام عالي للهواتف الذكية", icon: <Globe className="w-4 h-4" /> },
+                  { text: "سوق العمل يتطلب مهارات الإنجليزية: قطاع السياحة، تكنولوجيا المعلومات، البنوك", icon: <Building2 className="w-4 h-4" /> },
+                  { text: "وجود فجوة كبيرة بين مخرجات التعليم واحتياجات سوق العمل الفعلية", icon: <Target className="w-4 h-4" /> },
+                  { text: "نسبة بطالة الشباب (15-24 سنة) مرتفعة مما يزيد الطلب على تطوير المهارات", icon: <Users className="w-4 h-4" /> },
+                  { text: "بيئة ريادة أعمال نشطة مع دعم حكومي للتكنولوجيا التعليمية", icon: <Rocket className="w-4 h-4" /> },
+                ].map((item, i) => (
+                  <div key={i} className={`flex items-start gap-3 p-3 rounded-xl ${c("bg-blue-50/50", "bg-blue-900/10")}`}>
+                    <span className={`mt-0.5 ${c("text-blue-600", "text-blue-400")}`}>{item.icon}</span>
+                    <span className={`text-sm ${c("text-gray-700", "text-gray-300")}`}>{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border-2 p-6 ${c("bg-white border-emerald-100", "bg-gray-800 border-emerald-800/50")}`}>
+              <div className="flex items-center gap-3 mb-5">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-emerald-50", "bg-emerald-900/30")}`}>
+                  <Globe className={`w-5 h-5 ${c("text-emerald-600", "text-emerald-400")}`} />
+                </div>
+                <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>السوق العربي الأوسع</h3>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { text: "أكثر من 400 مليون ناطق بالعربية يمثلون سوقاً ضخماً للتعلم", icon: <Users className="w-4 h-4" /> },
+                  { text: "السعودية والإمارات تقودان التحول الرقمي مع رؤية 2030 وبرنامج المليون مبرمج", icon: <Crown className="w-4 h-4" /> },
+                  { text: "مصر أكبر سوق من حيث عدد السكان مع أكثر من 100 مليون نسمة", icon: <MapPin className="w-4 h-4" /> },
+                  { text: "نمو سريع في التعليم المتنقل: 14.5% سنوياً ليصل إلى 125 مليار $ بحلول 2033", icon: <LineChart className="w-4 h-4" /> },
+                  { text: "أكثر من 1,400 جامعة عربية و2 مليون خريج سنوياً يحتاجون تطوير لغتهم", icon: <GraduationCap className="w-4 h-4" /> },
+                  { text: "معدل الإيرادات لكل مستخدم (ARPU) في التعليم الإلكتروني: 218.77 دولار", icon: <CircleDollarSign className="w-4 h-4" /> },
+                ].map((item, i) => (
+                  <div key={i} className={`flex items-start gap-3 p-3 rounded-xl ${c("bg-emerald-50/50", "bg-emerald-900/10")}`}>
+                    <span className={`mt-0.5 ${c("text-emerald-600", "text-emerald-400")}`}>{item.icon}</span>
+                    <span className={`text-sm ${c("text-gray-700", "text-gray-300")}`}>{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border-2 p-6 sm:p-8 ${c("bg-white border-amber-100", "bg-gray-800 border-amber-800/50")}`}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-amber-50", "bg-amber-900/30")}`}>
+                <Compass className={`w-5 h-5 ${c("text-amber-600", "text-amber-400")}`} />
+              </div>
+              <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>الفرص والميزة التنافسية</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                { title: "فجوة المحتوى العربي", text: "معظم منصات تعليم الإنجليزية مصممة للغرب. لا توجد منصة عربية شاملة تفهم تحديات المتعلم العربي", icon: <Lightbulb className="w-5 h-5" /> },
+                { title: "الطلب المتزايد", text: "الإنجليزية شرط أساسي للتوظيف في الخليج والشركات متعددة الجنسيات. الطلب يتزايد سنوياً", icon: <TrendingUp className="w-5 h-5" /> },
+                { title: "التحول الرقمي", text: "التعليم الإلكتروني أصبح مقبولاً اجتماعياً بعد جائحة كورونا. 70% يفضلون التعلم عبر الإنترنت", icon: <Globe className="w-5 h-5" /> },
+                { title: "التسعير التنافسي", text: "المعاهد التقليدية مكلفة (500-2000$ للدورة). نقدم بديلاً بجودة عالية وسعر مناسب", icon: <DollarSign className="w-5 h-5" /> },
+                { title: "التخصص الدقيق", text: "نركز على تعليم الإنجليزية للعرب حصراً، مما يسمح بمحتوى مخصص وفعال أكثر", icon: <Target className="w-5 h-5" /> },
+                { title: "الذكاء الاصطناعي", text: "فرصة لدمج AI في التعلم التكيفي. سوق AI في التعليم ينمو 12.7% سنوياً ليصل 22.3 مليار $", icon: <Zap className="w-5 h-5" /> },
+              ].map((item, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+                  className={`p-4 rounded-xl border ${c("border-amber-100 bg-amber-50/30", "border-amber-800/30 bg-amber-900/10")}`}>
+                  <div className={`mb-2 ${c("text-amber-600", "text-amber-400")}`}>{item.icon}</div>
+                  <h4 className={`font-bold text-sm mb-1.5 ${c("text-gray-900", "text-white")}`}>{item.title}</h4>
+                  <p className={`text-xs leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{item.text}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-white", "bg-gray-800/50")}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <Megaphone className={`w-6 h-6 ${c("text-indigo-600", "text-indigo-400")}`} />
+              <span className={`text-sm font-medium ${c("text-indigo-600", "text-indigo-400")}`}>Marketing Strategy</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>الخطة التسويقية الاحترافية</h2>
+            <div className="w-16 h-1 bg-indigo-500 mx-auto mb-6 rounded-full" />
+            <p className={`text-sm max-w-2xl mx-auto ${c("text-gray-500", "text-gray-400")}`}>
+              خطة تسويقية شاملة تغطي جميع القنوات والمراحل لبناء قاعدة طلاب قوية ومستدامة
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            {[
+              {
+                phase: "المرحلة الأولى",
+                phaseEn: "Pre-Launch",
+                period: "قبل الإطلاق (3 أشهر)",
+                color: c("border-blue-200 bg-blue-50/50", "border-blue-800/50 bg-blue-900/20"),
+                iconColor: c("text-blue-600", "text-blue-400"),
+                iconBg: c("bg-blue-100", "bg-blue-800/40"),
+                items: [
+                  "بناء صفحة هبوط احترافية لجمع البريد الإلكتروني للمهتمين",
+                  "إنشاء حسابات على وسائل التواصل الاجتماعي ونشر محتوى تعليمي مجاني يومياً",
+                  "إنتاج 20-30 فيديو تعليمي قصير (Reels/TikTok) لبناء الجمهور",
+                  "التواصل مع 10-15 مؤثر في مجال التعليم لعرض شراكات",
+                  "إطلاق قائمة انتظار مع عرض خاص للمسجلين الأوائل (خصم 50%)",
+                  "كتابة 10 مقالات SEO حول تعلم الإنجليزية للعرب",
+                  "تجهيز حملات بريد إلكتروني ترحيبية وتعريفية",
+                ],
+              },
+              {
+                phase: "المرحلة الثانية",
+                phaseEn: "Launch",
+                period: "الإطلاق (3-6 أشهر)",
+                color: c("border-emerald-200 bg-emerald-50/50", "border-emerald-800/50 bg-emerald-900/20"),
+                iconColor: c("text-emerald-600", "text-emerald-400"),
+                iconBg: c("bg-emerald-100", "bg-emerald-800/40"),
+                items: [
+                  "إطلاق حملات إعلانية مدفوعة على فيسبوك وإنستغرام (ميزانية: 500-1500$/شهر)",
+                  "إعلانات جوجل مستهدفة لكلمات: تعلم إنجليزي، كورس إنجليزي، IELTS",
+                  "تفعيل برنامج الإحالة: ادعُ صديقك واحصل على شهر مجاناً",
+                  "إطلاق تجربة مجانية لمدة 7 أيام لكل مستخدم جديد",
+                  "التسويق عبر مجموعات فيسبوك والمنتديات التعليمية",
+                  "إرسال عروض خاصة عبر البريد الإلكتروني والواتساب",
+                  "إنتاج محتوى على يوتيوب: دروس مجانية + ترويج للمنصة",
+                ],
+              },
+              {
+                phase: "المرحلة الثالثة",
+                phaseEn: "Growth",
+                period: "النمو والتوسع (6-18 شهر)",
+                color: c("border-purple-200 bg-purple-50/50", "border-purple-800/50 bg-purple-900/20"),
+                iconColor: c("text-purple-600", "text-purple-400"),
+                iconBg: c("bg-purple-100", "bg-purple-800/40"),
+                items: [
+                  "توسيع الإعلانات لتشمل السعودية ومصر والإمارات والعراق",
+                  "شراكات استراتيجية مع شركات ومؤسسات (B2B) لتدريب الموظفين",
+                  "إطلاق برنامج سفراء المنصة مع طلاب متميزين",
+                  "تطوير تطبيق هاتف محمول لزيادة الوصول",
+                  "التسويق عبر البودكاست التعليمي الخاص بالمنصة",
+                  "المشاركة في معارض تعليمية وتقنية في الأردن والخليج",
+                  "تحسين معدل التحويل من خلال اختبارات A/B المستمرة",
+                ],
+              },
+            ].map((phase, idx) => (
+              <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.15 }}
+                className={`rounded-2xl border-2 p-6 ${phase.color}`}>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${phase.iconBg}`}>
+                    <span className={`text-sm font-bold ${phase.iconColor}`}>{idx + 1}</span>
+                  </div>
+                  <div>
+                    <h3 className={`font-bold ${c("text-gray-900", "text-white")}`}>{phase.phase}</h3>
+                    <p className={`text-[10px] font-medium ${c("text-gray-400", "text-gray-500")}`}>{phase.phaseEn}</p>
+                  </div>
+                </div>
+                <p className={`text-xs mb-4 font-medium ${phase.iconColor}`}>{phase.period}</p>
+                <div className="space-y-2.5">
+                  {phase.items.map((item, i) => (
+                    <div key={i} className={`flex items-start gap-2 text-xs ${c("text-gray-700", "text-gray-300")}`}>
+                      <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${phase.iconColor}`} />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border-2 p-6 sm:p-8 ${c("bg-white border-indigo-100", "bg-gray-800 border-indigo-800/50")}`}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-indigo-50", "bg-indigo-900/30")}`}>
+                <BarChart3 className={`w-5 h-5 ${c("text-indigo-600", "text-indigo-400")}`} />
+              </div>
+              <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>قنوات التسويق والميزانية المقترحة</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { channel: "إعلانات وسائل التواصل", budget: "40%", detail: "فيسبوك، إنستغرام، تيك توك - استهداف دقيق بحسب العمر والاهتمامات والموقع الجغرافي", icon: <Share2 className="w-5 h-5" /> },
+                { channel: "التسويق بالمحتوى", budget: "25%", detail: "يوتيوب، مدونة، بودكاست - محتوى تعليمي مجاني يبني الثقة ويجذب الطلاب عضوياً", icon: <Video className="w-5 h-5" /> },
+                { channel: "إعلانات جوجل (SEM/SEO)", budget: "20%", detail: "استهداف كلمات بحث مثل: تعلم إنجليزي، كورسات إنجليزي أونلاين، اختبار IELTS", icon: <Globe className="w-5 h-5" /> },
+                { channel: "التسويق بالبريد والواتساب", budget: "15%", detail: "حملات مؤتمتة: ترحيب، متابعة، عروض خاصة، تذكير بالدروس، استعادة العملاء", icon: <MessageCircle className="w-5 h-5" /> },
+              ].map((ch, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+                  className={`p-4 rounded-xl border ${c("border-indigo-100 bg-indigo-50/30", "border-indigo-800/30 bg-indigo-900/10")}`}>
+                  <div className={`mb-3 ${c("text-indigo-600", "text-indigo-400")}`}>{ch.icon}</div>
+                  <h4 className={`font-bold text-sm mb-1 ${c("text-gray-900", "text-white")}`}>{ch.channel}</h4>
+                  <div className={`text-lg font-bold mb-2 ${c("text-indigo-600", "text-indigo-400")}`}>{ch.budget}</div>
+                  <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{ch.detail}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-gray-50", "bg-gray-900")}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <Compass className={`w-6 h-6 ${c("text-teal-600", "text-teal-400")}`} />
+              <span className={`text-sm font-medium ${c("text-teal-600", "text-teal-400")}`}>Expansion Strategy</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>استراتيجية التوسع</h2>
+            <div className="w-16 h-1 bg-teal-500 mx-auto mb-6 rounded-full" />
+            <p className={`text-sm max-w-2xl mx-auto ${c("text-gray-500", "text-gray-400")}`}>
+              خارطة طريق واضحة للتوسع من السوق الأردني إلى الأسواق العربية والعالمية
+            </p>
+          </motion.div>
+
+          <div className="relative">
+            <div className={`absolute top-0 bottom-0 right-6 sm:right-8 w-0.5 ${c("bg-teal-200", "bg-teal-800")} hidden lg:block`} />
+            <div className="space-y-8">
+              {[
+                {
+                  year: "السنة الأولى",
+                  title: "تأسيس القاعدة في الأردن",
+                  icon: <Flag className="w-5 h-5" />,
+                  color: c("border-blue-200 bg-blue-50", "border-blue-800/50 bg-blue-900/20"),
+                  iconColor: c("text-blue-600 bg-blue-100", "text-blue-400 bg-blue-800/40"),
+                  targets: ["الوصول إلى 5,000 طالب مسجل", "تحقيق إيرادات شهرية: 3,000-5,000$", "إطلاق 20+ دورة تعليمية متكاملة"],
+                  actions: [
+                    "التركيز على السوق الأردني كسوق اختباري لتحسين المنتج",
+                    "بناء فريق محلي من المدربين المعتمدين (5-10 مدربين)",
+                    "إقامة شراكات مع 3-5 مؤسسات أردنية (جامعات، مراكز تدريب)",
+                    "بناء قصص نجاح حقيقية من طلاب أردنيين للتسويق",
+                    "الحصول على اعتماد من جهات تعليمية أردنية",
+                  ],
+                },
+                {
+                  year: "السنة الثانية",
+                  title: "التوسع إلى الخليج والعراق",
+                  icon: <Rocket className="w-5 h-5" />,
+                  color: c("border-emerald-200 bg-emerald-50", "border-emerald-800/50 bg-emerald-900/20"),
+                  iconColor: c("text-emerald-600 bg-emerald-100", "text-emerald-400 bg-emerald-800/40"),
+                  targets: ["الوصول إلى 25,000 طالب", "تحقيق إيرادات شهرية: 15,000-25,000$", "دخول 3 أسواق جديدة (السعودية، الإمارات، العراق)"],
+                  actions: [
+                    "توطين المحتوى ليناسب اللهجات المحلية (الخليجية، العراقية)",
+                    "فتح باقات B2B للشركات السعودية والإماراتية",
+                    "التعاقد مع مؤثرين محليين في كل سوق جديد",
+                    "إضافة دورات متخصصة: إنجليزي أعمال، IELTS، طبي، هندسي",
+                    "إطلاق تطبيق هاتف محمول لزيادة الوصول",
+                  ],
+                },
+                {
+                  year: "السنة الثالثة",
+                  title: "الريادة العربية والتوسع العالمي",
+                  icon: <Crown className="w-5 h-5" />,
+                  color: c("border-purple-200 bg-purple-50", "border-purple-800/50 bg-purple-900/20"),
+                  iconColor: c("text-purple-600 bg-purple-100", "text-purple-400 bg-purple-800/40"),
+                  targets: ["الوصول إلى 100,000+ طالب", "تحقيق إيرادات شهرية: 50,000-100,000$", "التواجد في جميع الدول العربية الرئيسية"],
+                  actions: [
+                    "التوسع لمصر والمغرب العربي (أكبر الأسواق من حيث السكان)",
+                    "إطلاق برنامج شهادات معتمدة دولياً بالتعاون مع جامعات",
+                    "دمج الذكاء الاصطناعي في التعلم التكيفي والتقييم",
+                    "فتح فرص للاستثمار أو البحث عن جولة تمويل Seed/Series A",
+                    "استهداف المغتربين العرب في أوروبا وأمريكا وأستراليا",
+                  ],
+                },
+              ].map((stage, idx) => (
+                <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.15 }}
+                  className={`rounded-2xl border-2 p-6 ${stage.color} lg:mr-12`}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${stage.iconColor}`}>{stage.icon}</div>
+                    <div>
+                      <span className={`text-xs font-medium ${c("text-gray-400", "text-gray-500")}`}>{stage.year}</span>
+                      <h3 className={`font-bold ${c("text-gray-900", "text-white")}`}>{stage.title}</h3>
+                    </div>
+                  </div>
+                  <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 p-3 rounded-xl ${c("bg-white/70", "bg-gray-800/50")}`}>
+                    {stage.targets.map((t, i) => (
+                      <div key={i} className={`text-xs font-medium text-center p-2 rounded-lg ${c("bg-gray-50", "bg-gray-700/50")} ${c("text-gray-700", "text-gray-300")}`}>
+                        <Star className={`w-3.5 h-3.5 mx-auto mb-1 ${c("text-amber-500", "text-amber-400")}`} />
+                        {t}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="space-y-2">
+                    {stage.actions.map((a, i) => (
+                      <div key={i} className={`flex items-start gap-2 text-sm ${c("text-gray-700", "text-gray-300")}`}>
+                        <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${c("text-teal-500", "text-teal-400")}`} />
+                        <span>{a}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-white", "bg-gray-800/50")}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <Building2 className={`w-6 h-6 ${c("text-orange-600", "text-orange-400")}`} />
+              <span className={`text-sm font-medium ${c("text-orange-600", "text-orange-400")}`}>Institutional Partnerships</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>كيفية الاتفاق مع المؤسسات</h2>
+            <div className="w-16 h-1 bg-orange-500 mx-auto mb-6 rounded-full" />
+            <p className={`text-sm max-w-2xl mx-auto ${c("text-gray-500", "text-gray-400")}`}>
+              دليل عملي للتعاون مع الجامعات والشركات والمؤسسات التعليمية بأفضل الطرق
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border-2 p-6 ${c("bg-white border-orange-100", "bg-gray-800 border-orange-800/50")}`}>
+              <div className="flex items-center gap-3 mb-5">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-orange-50", "bg-orange-900/30")}`}>
+                  <GraduationCap className={`w-5 h-5 ${c("text-orange-600", "text-orange-400")}`} />
+                </div>
+                <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>التعاون مع الجامعات والمعاهد</h3>
+              </div>
+              <div className="space-y-4">
+                {[
+                  { step: "1", title: "تحديد الجامعات المستهدفة", text: "البدء بالجامعات الأردنية (الأردنية، اليرموك، مؤتة) ثم التوسع للخليج. التركيز على كليات الأعمال والهندسة والطب" },
+                  { step: "2", title: "إعداد عرض القيمة", text: "تجهيز ملف تعريفي يوضح: تحسين نتائج الطلاب في الإنجليزي، تقارير تقدم جماعية، أسعار خاصة للمجموعات، شهادات معتمدة" },
+                  { step: "3", title: "التواصل مع صناع القرار", text: "التواصل مع عمداء الكليات ومراكز اللغات عبر بريد رسمي + اجتماع تعريفي. تقديم تجربة مجانية لمدة شهر" },
+                  { step: "4", title: "نموذج التعاون المقترح", text: "اشتراك مؤسسي بسعر مخفض (50-70% خصم)، مع لوحة تحكم للإدارة لمتابعة تقدم الطلاب وإصدار تقارير دورية" },
+                  { step: "5", title: "المتابعة والتطوير", text: "تقارير شهرية للمؤسسة، تخصيص المحتوى حسب احتياجاتهم، إضافة دورات متخصصة بناءً على طلبهم" },
+                ].map((item, i) => (
+                  <div key={i} className={`flex items-start gap-3`}>
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-white ${c("bg-orange-500", "bg-orange-600")}`}>{item.step}</div>
+                    <div>
+                      <h4 className={`font-bold text-sm mb-0.5 ${c("text-gray-900", "text-white")}`}>{item.title}</h4>
+                      <p className={`text-xs leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border-2 p-6 ${c("bg-white border-rose-100", "bg-gray-800 border-rose-800/50")}`}>
+              <div className="flex items-center gap-3 mb-5">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-rose-50", "bg-rose-900/30")}`}>
+                  <Briefcase className={`w-5 h-5 ${c("text-rose-600", "text-rose-400")}`} />
+                </div>
+                <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>التعاون مع الشركات (B2B)</h3>
+              </div>
+              <div className="space-y-4">
+                {[
+                  { step: "1", title: "تحديد القطاعات المستهدفة", text: "شركات السياحة والفنادق، البنوك والمؤسسات المالية، شركات التكنولوجيا، المستشفيات، شركات الطيران والخدمات" },
+                  { step: "2", title: "إعداد باقات مخصصة", text: "باقة أساسية (10-50 موظف): 15$/موظف/شهر، باقة متقدمة (50-200): 10$/موظف/شهر، باقة مؤسسية (200+): سعر مخصص" },
+                  { step: "3", title: "عرض قيمة للشركة", text: "تحسين أداء الموظفين، تقليل تكاليف التدريب التقليدي بنسبة 60-70%، تقارير تقدم شاملة، مرونة في الوقت" },
+                  { step: "4", title: "طريقة التواصل", text: "التواصل مع مدير الموارد البشرية أو التدريب. تقديم عرض تجريبي مجاني لـ 10 موظفين لمدة شهر كامل" },
+                  { step: "5", title: "العقد والشروط", text: "عقد سنوي مع خصم، دفع ربع سنوي أو سنوي، إمكانية تخصيص المحتوى، لوحة تحكم إدارية، دعم فني مخصص" },
+                ].map((item, i) => (
+                  <div key={i} className={`flex items-start gap-3`}>
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-white ${c("bg-rose-500", "bg-rose-600")}`}>{item.step}</div>
+                    <div>
+                      <h4 className={`font-bold text-sm mb-0.5 ${c("text-gray-900", "text-white")}`}>{item.title}</h4>
+                      <p className={`text-xs leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border-2 p-6 sm:p-8 ${c("bg-white border-violet-100", "bg-gray-800 border-violet-800/50")}`}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-violet-50", "bg-violet-900/30")}`}>
+                <FileText className={`w-5 h-5 ${c("text-violet-600", "text-violet-400")}`} />
+              </div>
+              <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>نماذج العقود والاتفاقيات المقترحة</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                { title: "اتفاقية شراكة مؤسسية", desc: "عقد شامل يحدد عدد المستخدمين، مدة الاشتراك، مستوى الدعم، حقوق الطرفين، وشروط التجديد والإلغاء", icon: <Building2 className="w-5 h-5" /> },
+                { title: "اتفاقية تقاسم الإيرادات", desc: "نموذج Revenue Share: المؤسسة تسوق ونحن نقدم المحتوى. تقاسم 70/30 أو 60/40 حسب حجم الشريك", icon: <Percent className="w-5 h-5" /> },
+                { title: "اتفاقية العلامة البيضاء", desc: "White Label: المؤسسة تستخدم محتوانا تحت علامتها التجارية. مناسب للشركات الكبرى والجامعات", icon: <Layers className="w-5 h-5" /> },
+                { title: "عقد مدرب مستقل", desc: "اتفاقية مع مدربين مستقلين: نسبة العمولة، حقوق المحتوى، معايير الجودة، وجدول المدفوعات", icon: <Users className="w-5 h-5" /> },
+                { title: "اتفاقية تسويق بالعمولة", desc: "Affiliate Agreement: مؤثرون ومسوقون يحصلون على 15-25% عمولة لكل اشتراك مدفوع عبر رابطهم", icon: <Share2 className="w-5 h-5" /> },
+                { title: "مذكرة تفاهم أولية (MOU)", desc: "وثيقة غير ملزمة لبدء النقاشات مع المؤسسات. تحدد نوايا التعاون والإطار العام قبل العقد الرسمي", icon: <Handshake className="w-5 h-5" /> },
+              ].map((item, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+                  className={`p-4 rounded-xl border ${c("border-violet-100 bg-violet-50/30", "border-violet-800/30 bg-violet-900/10")}`}>
+                  <div className={`mb-2 ${c("text-violet-600", "text-violet-400")}`}>{item.icon}</div>
+                  <h4 className={`font-bold text-sm mb-1.5 ${c("text-gray-900", "text-white")}`}>{item.title}</h4>
+                  <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-gray-50", "bg-gray-900")}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <PenTool className={`w-6 h-6 ${c("text-pink-600", "text-pink-400")}`} />
+              <span className={`text-sm font-medium ${c("text-pink-600", "text-pink-400")}`}>Content Creator Collaboration</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>التعاون مع كاتبي وصناع المحتوى</h2>
+            <div className="w-16 h-1 bg-pink-500 mx-auto mb-6 rounded-full" />
+            <p className={`text-sm max-w-2xl mx-auto ${c("text-gray-500", "text-gray-400")}`}>
+              أفضل الطرق والنماذج للتعاون مع المدربين وصناع المحتوى التعليمي لبناء مكتبة محتوى غنية ومتنوعة
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            {[
+              {
+                title: "مدربون بدوام كامل",
+                titleEn: "Full-time Trainers",
+                icon: <BookOpen className="w-5 h-5" />,
+                color: c("border-blue-200 bg-blue-50/50", "border-blue-800/50 bg-blue-900/20"),
+                iconColor: c("text-blue-600 bg-blue-100", "text-blue-400 bg-blue-800/40"),
+                items: [
+                  { label: "الشروط", text: "شهادة CELTA أو TESOL + خبرة 3 سنوات في تعليم الإنجليزية للعرب" },
+                  { label: "المهام", text: "إعداد 4-6 دروس فيديو أسبوعياً + تمارين + اختبارات + جلسات محادثة مباشرة" },
+                  { label: "الراتب", text: "500-1,500$/شهر حسب الخبرة والإنتاجية + حوافز على الأداء" },
+                  { label: "المزايا", text: "عقد سنوي، مرونة في مكان العمل، تدريب مستمر، حصة من أرباح الدورات" },
+                ],
+              },
+              {
+                title: "صناع محتوى مستقلون",
+                titleEn: "Freelance Creators",
+                icon: <PenTool className="w-5 h-5" />,
+                color: c("border-pink-200 bg-pink-50/50", "border-pink-800/50 bg-pink-900/20"),
+                iconColor: c("text-pink-600 bg-pink-100", "text-pink-400 bg-pink-800/40"),
+                items: [
+                  { label: "النموذج", text: "المدرب ينشئ دورته الخاصة على المنصة ويحصل على نسبة من المبيعات" },
+                  { label: "تقاسم الإيرادات", text: "المدرب: 60-70% | المنصة: 30-40% (تشمل التسويق والاستضافة والدعم)" },
+                  { label: "معايير الجودة", text: "مراجعة المحتوى قبل النشر، حد أدنى لجودة الفيديو والصوت، التزام بمنهجية المنصة" },
+                  { label: "الدعم المقدم", text: "أدوات تصميم وتسجيل، فريق إنتاج للمونتاج، تسويق الدورة، تقارير مبيعات" },
+                ],
+              },
+              {
+                title: "مؤثرون وسفراء",
+                titleEn: "Influencers & Ambassadors",
+                icon: <Mic className="w-5 h-5" />,
+                color: c("border-purple-200 bg-purple-50/50", "border-purple-800/50 bg-purple-900/20"),
+                iconColor: c("text-purple-600 bg-purple-100", "text-purple-400 bg-purple-800/40"),
+                items: [
+                  { label: "الفئة المستهدفة", text: "صناع محتوى تعليمي (5K-500K متابع) على يوتيوب وإنستغرام وتيك توك" },
+                  { label: "نماذج التعاون", text: "عمولة 15-25% لكل اشتراك | محتوى مشترك | رعاية فيديوهات | سفير رسمي" },
+                  { label: "آلية العمل", text: "رابط إحالة مخصص + كوبون خصم حصري + لوحة تحكم لمتابعة الإحالات والأرباح" },
+                  { label: "معايير الاختيار", text: "جودة المحتوى، نسبة التفاعل (>3%)، توافق الجمهور مع فئتنا المستهدفة" },
+                ],
+              },
+            ].map((type, idx) => (
+              <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.12 }}
+                className={`rounded-2xl border-2 p-6 ${type.color}`}>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${type.iconColor}`}>{type.icon}</div>
+                  <div>
+                    <h3 className={`font-bold ${c("text-gray-900", "text-white")}`}>{type.title}</h3>
+                    <p className={`text-[10px] font-medium ${c("text-gray-400", "text-gray-500")}`}>{type.titleEn}</p>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  {type.items.map((item, i) => (
+                    <div key={i}>
+                      <span className={`text-xs font-bold ${c("text-gray-900", "text-white")}`}>{item.label}:</span>
+                      <p className={`text-xs leading-relaxed mt-0.5 ${c("text-gray-600", "text-gray-400")}`}>{item.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border-2 p-6 sm:p-8 ${c("bg-white border-pink-100", "bg-gray-800 border-pink-800/50")}`}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-pink-50", "bg-pink-900/30")}`}>
+                <Calendar className={`w-5 h-5 ${c("text-pink-600", "text-pink-400")}`} />
+              </div>
+              <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>خطة استقطاب صناع المحتوى</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { step: "البحث والتحديد", text: "البحث في يوتيوب وإنستغرام وتيك توك عن معلمي إنجليزي عرب. إعداد قائمة بـ 50-100 مؤثر محتمل مرتبين حسب الأولوية", icon: <Target className="w-5 h-5" /> },
+                { step: "التواصل والعرض", text: "إرسال رسالة شخصية لكل مؤثر (ليست نسخة واحدة). توضيح الفائدة المتبادلة وتقديم عرض تجريبي للمنصة مجاناً", icon: <MessageCircle className="w-5 h-5" /> },
+                { step: "التجربة والتقييم", text: "فترة تجربة شهر واحد. تقييم جودة المحتوى المقدم ومدى التزام الطرف الآخر. قياس النتائج بالأرقام", icon: <BarChart3 className="w-5 h-5" /> },
+                { step: "التعاقد والتوسع", text: "توقيع اتفاقية رسمية مع الناجحين. بناء علاقة طويلة الأمد. توسيع التعاون تدريجياً مع نمو المنصة", icon: <Handshake className="w-5 h-5" /> },
+              ].map((item, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+                  className={`p-4 rounded-xl border ${c("border-pink-100 bg-pink-50/30", "border-pink-800/30 bg-pink-900/10")}`}>
+                  <div className={`mb-3 flex items-center gap-2`}>
+                    <span className={c("text-pink-600", "text-pink-400")}>{item.icon}</span>
+                    <span className={`text-xs font-bold ${c("text-pink-600", "text-pink-400")}`}>الخطوة {i + 1}</span>
+                  </div>
+                  <h4 className={`font-bold text-sm mb-1.5 ${c("text-gray-900", "text-white")}`}>{item.step}</h4>
+                  <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.text}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       <section className={`py-16 ${c("bg-gradient-to-br from-primary-600 to-blue-700", "bg-gradient-to-br from-primary-800 to-gray-800")}`}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <Rocket className="w-12 h-12 text-amber-300 mx-auto mb-6" />
             <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">الخلاصة</h2>
             <p className="text-base sm:text-lg text-blue-100 leading-relaxed max-w-2xl mx-auto mb-6">
-              نموذج العمل التجاري لمنصة «عربي مع إنجليزي» مبني على تقديم قيمة حقيقية للمتعلم العربي من خلال محتوى تعليمي مصمم خصيصاً لاحتياجاته، مع نظام إيرادات متنوع يضمن الاستدامة والنمو. نسعى لبناء أكبر منصة عربية متخصصة في تعليم الإنجليزية.
+              نموذج العمل التجاري لمنصة «عربي مع إنجليزي» مبني على تقديم قيمة حقيقية للمتعلم العربي، مدعوم بدراسة سوق شاملة وخطة تسويقية احترافية واستراتيجية توسع مدروسة. نسعى لبناء أكبر منصة عربية متخصصة في تعليم الإنجليزية من الأردن إلى العالم العربي.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-6 text-white/80 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-white/80 text-sm">
               <div className="flex items-center gap-2"><Shield className="w-5 h-5 text-amber-300" /><span>نموذج مستدام</span></div>
               <div className="flex items-center gap-2"><Users className="w-5 h-5 text-amber-300" /><span>تركيز على العميل</span></div>
               <div className="flex items-center gap-2"><TrendingUp className="w-5 h-5 text-amber-300" /><span>نمو متسارع</span></div>
               <div className="flex items-center gap-2"><Award className="w-5 h-5 text-amber-300" /><span>تميز تنافسي</span></div>
+              <div className="flex items-center gap-2"><MapPin className="w-5 h-5 text-amber-300" /><span>دراسة سوق شاملة</span></div>
+              <div className="flex items-center gap-2"><Megaphone className="w-5 h-5 text-amber-300" /><span>خطة تسويقية</span></div>
             </div>
           </motion.div>
         </div>
