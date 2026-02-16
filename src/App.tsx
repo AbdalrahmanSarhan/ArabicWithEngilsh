@@ -17,6 +17,7 @@ import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
 import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers } from './pages/admin/pages';
 import TrainerRegistration from './pages/TrainerRegistration';
+import BusinessModel from './pages/BusinessModel';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -77,6 +78,7 @@ const AppContent: React.FC = () => {
           <Route path="/ebooks/:slug" element={<EbookPage />} />
           <Route path="/courses/:slug" element={<CoursePage />} />
           <Route path="/trainers" element={<TrainerRegistration />} />
+          <Route path="/business-model" element={<BusinessModel />} />
           <Route path="/design-system" element={<DesignSystemPage />} />
           <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
