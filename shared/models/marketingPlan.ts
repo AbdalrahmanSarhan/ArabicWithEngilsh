@@ -108,3 +108,53 @@ export type MarketingKpi = typeof marketingKpis.$inferSelect;
 export type InsertMarketingKpi = typeof marketingKpis.$inferInsert;
 export type MarketingTip = typeof marketingTips.$inferSelect;
 export type InsertMarketingTip = typeof marketingTips.$inferInsert;
+
+// Marketing Content Tasks - مهام كاتب المحتوى
+export const marketingContent = pgTable("marketing_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title", { length: 255 }).notNull(),
+  contentType: varchar("content_type", { length: 50 }).notNull(), // post, story, reel, article, script, caption
+  platform: varchar("platform", { length: 100 }).notNull(), // instagram, youtube, tiktok, facebook, twitter, whatsapp, website
+  body: text("body"), // نص المحتوى
+  assignee: varchar("assignee", { length: 200 }).notNull(), // اسم كاتب المحتوى
+  status: varchar("status", { length: 30 }).notNull().default("pending"), // pending, in_progress, review, revision, approved, published
+  priority: varchar("priority", { length: 20 }).notNull().default("medium"), // low, medium, high, urgent
+  month: varchar("month", { length: 50 }), // الشهر المرتبط
+  dueDate: varchar("due_date", { length: 50 }), // تاريخ التسليم
+  deliveredAt: varchar("delivered_at", { length: 50 }), // تاريخ التسليم الفعلي
+  notes: text("notes"),
+  campaignId: varchar("campaign_id", { length: 255 }), // ربط بالحملة التسويقية
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Marketing Design Tasks - مهام المصمم
+export const marketingDesigns = pgTable("marketing_designs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title", { length: 255 }).notNull(),
+  designType: varchar("design_type", { length: 50 }).notNull(), // post_design, story_design, banner, thumbnail, logo, ad, infographic, carousel
+  platform: varchar("platform", { length: 100 }).notNull(), // instagram, youtube, tiktok, facebook, twitter, website
+  dimensions: varchar("dimensions", { length: 100 }), // 1080x1080, 1920x1080, etc.
+  description: text("description"), // وصف التصميم المطلوب
+  assignee: varchar("assignee", { length: 200 }).notNull(), // اسم المصمم
+  status: varchar("status", { length: 30 }).notNull().default("pending"), // pending, in_progress, review, revision, approved, delivered
+  priority: varchar("priority", { length: 20 }).notNull().default("medium"), // low, medium, high, urgent
+  month: varchar("month", { length: 50 }),
+  dueDate: varchar("due_date", { length: 50 }),
+  deliveredAt: varchar("delivered_at", { length: 50 }),
+  fileUrl: varchar("file_url", { length: 500 }), // رابط الملف
+  notes: text("notes"),
+  campaignId: varchar("campaign_id", { length: 255 }),
+  contentId: varchar("content_id", { length: 255 }), // ربط بمهمة المحتوى
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type MarketingContentTask = typeof marketingContent.$inferSelect;
+export type InsertMarketingContentTask = typeof marketingContent.$inferInsert;
+export type MarketingDesignTask = typeof marketingDesigns.$inferSelect;
+export type InsertMarketingDesignTask = typeof marketingDesigns.$inferInsert;

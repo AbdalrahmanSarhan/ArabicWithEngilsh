@@ -5,6 +5,7 @@ import {
   Zap, TrendingUp, MessageCircle, Mic, DollarSign, Target,
   Lightbulb, CheckCircle2, Youtube, Instagram, Facebook, Phone,
   Hash, Clapperboard, PartyPopper, Loader2, ArrowLeft,
+  FileText, Palette, ClipboardCheck, Clock, User,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -17,6 +18,8 @@ interface ViralIdea { id: string; title: string; description: string; icon: stri
 interface Budget { id: string; channel: string; budget: string; percent: string; }
 interface Kpi { id: string; metric: string; target: string; current: string; }
 interface Tip { id: string; tip: string; detail: string; }
+interface ContentTask { id: string; title: string; contentType: string; platform: string; body: string | null; assignee: string; status: string; priority: string; month: string | null; dueDate: string | null; deliveredAt: string | null; notes: string | null; }
+interface DesignTask { id: string; title: string; designType: string; platform: string; dimensions: string | null; description: string | null; assignee: string; status: string; priority: string; month: string | null; dueDate: string | null; deliveredAt: string | null; fileUrl: string | null; notes: string | null; }
 
 const iconMap: Record<string, React.ReactNode> = {
   Youtube: <Youtube className="w-5 h-5" />,
@@ -51,6 +54,8 @@ export default function MarketingPlan() {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [kpis, setKpis] = useState<Kpi[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
+  const [contentTasks, setContentTasks] = useState<ContentTask[]>([]);
+  const [designTasks, setDesignTasks] = useState<DesignTask[]>([]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +77,7 @@ export default function MarketingPlan() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [c, p, ie, vi, b, k, t] = await Promise.all([
+      const [c, p, ie, vi, b, k, t, ct, dt] = await Promise.all([
         fetch("/api/marketing/campaigns").then(r => r.json()),
         fetch("/api/marketing/platforms").then(r => r.json()),
         fetch("/api/marketing/islamic-events").then(r => r.json()),
@@ -80,9 +85,12 @@ export default function MarketingPlan() {
         fetch("/api/marketing/budgets").then(r => r.json()),
         fetch("/api/marketing/kpis").then(r => r.json()),
         fetch("/api/marketing/tips").then(r => r.json()),
+        fetch("/api/marketing/content").then(r => r.json()),
+        fetch("/api/marketing/designs").then(r => r.json()),
       ]);
       setCampaigns(c); setPlatforms(p); setIslamicEvents(ie);
       setViralIdeas(vi); setBudgets(b); setKpis(k); setTips(t);
+      setContentTasks(ct); setDesignTasks(dt);
     } catch (err) {
       console.error("Error fetching marketing data:", err);
     } finally {
@@ -403,6 +411,248 @@ export default function MarketingPlan() {
                       <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.detail}</p>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {contentTasks.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden ${c("border-cyan-200 bg-cyan-50/30", "border-cyan-800/30 bg-cyan-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-cyan-100", "bg-cyan-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-cyan-500", "bg-cyan-600")} text-white`}>
+                <FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-cyan-800", "text-cyan-300")}`}>إدارة المحتوى</h3>
+                <p className={`text-xs ${c("text-cyan-600", "text-cyan-400")}`}>مهام كاتب المحتوى وحالة كل مهمة</p>
+              </div>
+              <div className="mr-auto flex gap-2">
+                <span className={`text-[10px] px-2 py-1 rounded-full font-bold ${c("bg-green-100 text-green-700", "bg-green-900/30 text-green-400")}`}>
+                  {contentTasks.filter(t => t.status === 'published' || t.status === 'approved').length} مكتمل
+                </span>
+                <span className={`text-[10px] px-2 py-1 rounded-full font-bold ${c("bg-amber-100 text-amber-700", "bg-amber-900/30 text-amber-400")}`}>
+                  {contentTasks.filter(t => t.status === 'pending' || t.status === 'in_progress').length} قيد العمل
+                </span>
+              </div>
+            </div>
+            <div className="p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {contentTasks.map((task, i) => (
+                  <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
+                    className={`p-3 rounded-xl border ${c("border-gray-100 bg-white", "border-gray-700 bg-gray-800/50")}`}>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h4 className={`text-xs font-bold leading-tight ${c("text-gray-900", "text-white")}`}>{task.title}</h4>
+                      <span className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+                        task.status === 'published' || task.status === 'approved' ? c("bg-emerald-100 text-emerald-700", "bg-emerald-900/30 text-emerald-400") :
+                        task.status === 'review' ? c("bg-purple-100 text-purple-700", "bg-purple-900/30 text-purple-400") :
+                        task.status === 'in_progress' ? c("bg-blue-100 text-blue-700", "bg-blue-900/30 text-blue-400") :
+                        task.status === 'revision' ? c("bg-orange-100 text-orange-700", "bg-orange-900/30 text-orange-400") :
+                        c("bg-amber-100 text-amber-700", "bg-amber-900/30 text-amber-400")
+                      }`}>{
+                        task.status === 'pending' ? 'معلّق' : task.status === 'in_progress' ? 'قيد العمل' :
+                        task.status === 'review' ? 'مراجعة' : task.status === 'revision' ? 'تعديلات' :
+                        task.status === 'approved' ? 'مُعتمد' : 'منشور'
+                      }</span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>النوع:</span>
+                        <span className={`text-[9px] font-bold ${c("text-cyan-600", "text-cyan-400")}`}>{
+                          task.contentType === 'post' ? 'بوست' : task.contentType === 'story' ? 'ستوري' :
+                          task.contentType === 'reel' ? 'ريلز' : task.contentType === 'article' ? 'مقال' :
+                          task.contentType === 'script' ? 'سكربت' : 'كابشن'
+                        }</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>المنصة:</span>
+                        <span className={`text-[9px] ${c("text-gray-600", "text-gray-400")}`}>{task.platform}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                          <User className={`w-2.5 h-2.5 ${c("text-gray-400", "text-gray-500")}`} />
+                          <span className={`text-[9px] ${c("text-gray-500", "text-gray-400")}`}>{task.assignee}</span>
+                        </div>
+                        {task.dueDate && (
+                          <div className="flex items-center gap-1">
+                            <Clock className={`w-2.5 h-2.5 ${c("text-gray-400", "text-gray-500")}`} />
+                            <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>{task.dueDate}</span>
+                          </div>
+                        )}
+                      </div>
+                      {task.priority && (
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                          task.priority === 'urgent' ? c("bg-red-100 text-red-700", "bg-red-900/30 text-red-400") :
+                          task.priority === 'high' ? c("bg-orange-100 text-orange-700", "bg-orange-900/30 text-orange-400") :
+                          task.priority === 'medium' ? c("bg-blue-100 text-blue-700", "bg-blue-900/30 text-blue-400") :
+                          c("bg-gray-100 text-gray-600", "bg-gray-800 text-gray-400")
+                        }`}>{
+                          task.priority === 'urgent' ? 'عاجل' : task.priority === 'high' ? 'عالي' :
+                          task.priority === 'medium' ? 'متوسط' : 'منخفض'
+                        }</span>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {designTasks.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden ${c("border-pink-200 bg-pink-50/30", "border-pink-800/30 bg-pink-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-pink-100", "bg-pink-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-pink-500", "bg-pink-600")} text-white`}>
+                <Palette className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-pink-800", "text-pink-300")}`}>إدارة التصميمات</h3>
+                <p className={`text-xs ${c("text-pink-600", "text-pink-400")}`}>مهام المصمم وحالة التسليم</p>
+              </div>
+              <div className="mr-auto flex gap-2">
+                <span className={`text-[10px] px-2 py-1 rounded-full font-bold ${c("bg-green-100 text-green-700", "bg-green-900/30 text-green-400")}`}>
+                  {designTasks.filter(t => t.status === 'delivered' || t.status === 'approved').length} مُسلّم
+                </span>
+                <span className={`text-[10px] px-2 py-1 rounded-full font-bold ${c("bg-amber-100 text-amber-700", "bg-amber-900/30 text-amber-400")}`}>
+                  {designTasks.filter(t => t.status === 'pending' || t.status === 'in_progress').length} قيد العمل
+                </span>
+              </div>
+            </div>
+            <div className="p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {designTasks.map((task, i) => (
+                  <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
+                    className={`p-3 rounded-xl border ${c("border-gray-100 bg-white", "border-gray-700 bg-gray-800/50")}`}>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h4 className={`text-xs font-bold leading-tight ${c("text-gray-900", "text-white")}`}>{task.title}</h4>
+                      <span className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+                        task.status === 'delivered' || task.status === 'approved' ? c("bg-emerald-100 text-emerald-700", "bg-emerald-900/30 text-emerald-400") :
+                        task.status === 'review' ? c("bg-purple-100 text-purple-700", "bg-purple-900/30 text-purple-400") :
+                        task.status === 'in_progress' ? c("bg-blue-100 text-blue-700", "bg-blue-900/30 text-blue-400") :
+                        task.status === 'revision' ? c("bg-orange-100 text-orange-700", "bg-orange-900/30 text-orange-400") :
+                        c("bg-amber-100 text-amber-700", "bg-amber-900/30 text-amber-400")
+                      }`}>{
+                        task.status === 'pending' ? 'معلّق' : task.status === 'in_progress' ? 'قيد العمل' :
+                        task.status === 'review' ? 'مراجعة' : task.status === 'revision' ? 'تعديلات' :
+                        task.status === 'approved' ? 'مُعتمد' : 'مُسلّم'
+                      }</span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>النوع:</span>
+                        <span className={`text-[9px] font-bold ${c("text-pink-600", "text-pink-400")}`}>{
+                          task.designType === 'post_design' ? 'تصميم بوست' : task.designType === 'story_design' ? 'تصميم ستوري' :
+                          task.designType === 'banner' ? 'بانر' : task.designType === 'thumbnail' ? 'صورة مصغرة' :
+                          task.designType === 'logo' ? 'شعار' : task.designType === 'ad' ? 'إعلان' :
+                          task.designType === 'infographic' ? 'انفوجرافيك' : 'كاروسيل'
+                        }</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>المنصة:</span>
+                        <span className={`text-[9px] ${c("text-gray-600", "text-gray-400")}`}>{task.platform}</span>
+                      </div>
+                      {task.dimensions && (
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>الأبعاد:</span>
+                          <span className={`text-[9px] font-mono ${c("text-gray-500", "text-gray-400")}`}>{task.dimensions}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                          <User className={`w-2.5 h-2.5 ${c("text-gray-400", "text-gray-500")}`} />
+                          <span className={`text-[9px] ${c("text-gray-500", "text-gray-400")}`}>{task.assignee}</span>
+                        </div>
+                        {task.dueDate && (
+                          <div className="flex items-center gap-1">
+                            <Clock className={`w-2.5 h-2.5 ${c("text-gray-400", "text-gray-500")}`} />
+                            <span className={`text-[9px] ${c("text-gray-400", "text-gray-500")}`}>{task.dueDate}</span>
+                          </div>
+                        )}
+                      </div>
+                      {task.priority && (
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                          task.priority === 'urgent' ? c("bg-red-100 text-red-700", "bg-red-900/30 text-red-400") :
+                          task.priority === 'high' ? c("bg-orange-100 text-orange-700", "bg-orange-900/30 text-orange-400") :
+                          task.priority === 'medium' ? c("bg-blue-100 text-blue-700", "bg-blue-900/30 text-blue-400") :
+                          c("bg-gray-100 text-gray-600", "bg-gray-800 text-gray-400")
+                        }`}>{
+                          task.priority === 'urgent' ? 'عاجل' : task.priority === 'high' ? 'عالي' :
+                          task.priority === 'medium' ? 'متوسط' : 'منخفض'
+                        }</span>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {(contentTasks.length > 0 || designTasks.length > 0) && (
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden ${c("border-emerald-200 bg-emerald-50/30", "border-emerald-800/30 bg-emerald-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-emerald-100", "bg-emerald-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-emerald-500", "bg-emerald-600")} text-white`}>
+                <ClipboardCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-emerald-800", "text-emerald-300")}`}>ملخص التسليمات</h3>
+                <p className={`text-xs ${c("text-emerald-600", "text-emerald-400")}`}>نظرة شاملة على حالة جميع المهام</p>
+              </div>
+            </div>
+            <div className="p-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-cyan-600", "text-cyan-400")}`}>{contentTasks.length}</p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>مهام المحتوى</p>
+                </div>
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-pink-600", "text-pink-400")}`}>{designTasks.length}</p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>مهام التصميم</p>
+                </div>
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-emerald-600", "text-emerald-400")}`}>
+                    {contentTasks.filter(t => t.status === 'published' || t.status === 'approved').length + designTasks.filter(t => t.status === 'delivered' || t.status === 'approved').length}
+                  </p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>مكتمل</p>
+                </div>
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-blue-600", "text-blue-400")}`}>
+                    {contentTasks.filter(t => t.status === 'in_progress').length + designTasks.filter(t => t.status === 'in_progress').length}
+                  </p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>قيد العمل</p>
+                </div>
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-purple-600", "text-purple-400")}`}>
+                    {contentTasks.filter(t => t.status === 'review').length + designTasks.filter(t => t.status === 'review').length}
+                  </p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>مراجعة</p>
+                </div>
+                <div className={`p-3 rounded-xl text-center ${c("bg-white border border-gray-100", "bg-gray-800 border border-gray-700")}`}>
+                  <p className={`text-lg font-bold ${c("text-amber-600", "text-amber-400")}`}>
+                    {contentTasks.filter(t => t.status === 'pending').length + designTasks.filter(t => t.status === 'pending').length}
+                  </p>
+                  <p className={`text-[10px] ${c("text-gray-500", "text-gray-400")}`}>معلّق</p>
+                </div>
+              </div>
+
+              <div className={`p-3 rounded-xl ${c("bg-gray-50", "bg-gray-800/50")}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-xs font-bold ${c("text-gray-700", "text-gray-300")}`}>نسبة الإنجاز الكلية</span>
+                  <span className={`text-xs font-bold ${c("text-emerald-600", "text-emerald-400")}`}>
+                    {contentTasks.length + designTasks.length > 0
+                      ? Math.round(((contentTasks.filter(t => t.status === 'published' || t.status === 'approved').length + designTasks.filter(t => t.status === 'delivered' || t.status === 'approved').length) / (contentTasks.length + designTasks.length)) * 100)
+                      : 0}%
+                  </span>
+                </div>
+                <div className={`w-full h-2.5 rounded-full ${c("bg-gray-200", "bg-gray-700")}`}>
+                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all" style={{
+                    width: `${contentTasks.length + designTasks.length > 0
+                      ? Math.round(((contentTasks.filter(t => t.status === 'published' || t.status === 'approved').length + designTasks.filter(t => t.status === 'delivered' || t.status === 'approved').length) / (contentTasks.length + designTasks.length)) * 100)
+                      : 0}%`
+                  }} />
                 </div>
               </div>
             </div>

@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Megaphone, Plus, Trash2, X, Save, Loader2, Edit2,
   Calendar, Share2, Moon, Flame, DollarSign, Target, Lightbulb,
-  ToggleLeft, ToggleRight, ChevronDown, ChevronUp, RefreshCw
+  ToggleLeft, ToggleRight, RefreshCw,
+  FileText, Palette, ClipboardCheck, Filter
 } from 'lucide-react';
 
-type TabKey = 'campaigns' | 'platforms' | 'islamic-events' | 'viral-ideas' | 'budgets' | 'kpis' | 'tips';
+type TabKey = 'campaigns' | 'platforms' | 'islamic-events' | 'viral-ideas' | 'budgets' | 'kpis' | 'tips' | 'content' | 'designs' | 'deliveries';
 
-const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
+const PLAN_TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
   { key: 'campaigns', label: 'التقويم التسويقي', icon: Calendar },
   { key: 'platforms', label: 'السوشال ميديا', icon: Share2 },
   { key: 'islamic-events', label: 'المناسبات الإسلامية', icon: Moon },
@@ -18,33 +19,156 @@ const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
   { key: 'tips', label: 'نصائح تسويقية', icon: Lightbulb },
 ];
 
+const MGMT_TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
+  { key: 'content', label: 'إدارة المحتوى', icon: FileText },
+  { key: 'designs', label: 'إدارة التصميمات', icon: Palette },
+  { key: 'deliveries', label: 'لوحة التسليمات', icon: ClipboardCheck },
+];
+
+const CRUD_TABS: TabKey[] = ['campaigns', 'platforms', 'islamic-events', 'viral-ideas', 'budgets', 'kpis', 'tips', 'content', 'designs'];
+
+const CONTENT_TYPE_OPTIONS = [
+  { value: 'post', label: 'بوست' },
+  { value: 'story', label: 'ستوري' },
+  { value: 'reel', label: 'ريلز' },
+  { value: 'article', label: 'مقال' },
+  { value: 'script', label: 'سكربت' },
+  { value: 'caption', label: 'كابشن' },
+];
+
+const PLATFORM_OPTIONS = [
+  { value: 'instagram', label: 'إنستغرام' },
+  { value: 'youtube', label: 'يوتيوب' },
+  { value: 'tiktok', label: 'تيك توك' },
+  { value: 'facebook', label: 'فيسبوك' },
+  { value: 'twitter', label: 'تويتر/X' },
+  { value: 'whatsapp', label: 'واتساب' },
+  { value: 'website', label: 'الموقع' },
+];
+
+const DESIGN_TYPE_OPTIONS = [
+  { value: 'post_design', label: 'تصميم بوست' },
+  { value: 'story_design', label: 'تصميم ستوري' },
+  { value: 'banner', label: 'بانر' },
+  { value: 'thumbnail', label: 'صورة مصغرة' },
+  { value: 'logo', label: 'شعار' },
+  { value: 'ad', label: 'إعلان' },
+  { value: 'infographic', label: 'انفوجرافيك' },
+  { value: 'carousel', label: 'كاروسيل' },
+];
+
+const CONTENT_STATUS_OPTIONS = [
+  { value: 'pending', label: 'معلّق' },
+  { value: 'in_progress', label: 'قيد العمل' },
+  { value: 'review', label: 'مراجعة' },
+  { value: 'revision', label: 'تعديلات' },
+  { value: 'approved', label: 'مُعتمد' },
+  { value: 'published', label: 'منشور' },
+];
+
+const DESIGN_STATUS_OPTIONS = [
+  { value: 'pending', label: 'معلّق' },
+  { value: 'in_progress', label: 'قيد العمل' },
+  { value: 'review', label: 'مراجعة' },
+  { value: 'revision', label: 'تعديلات' },
+  { value: 'approved', label: 'مُعتمد' },
+  { value: 'delivered', label: 'مُسلّم' },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: 'low', label: 'منخفضة' },
+  { value: 'medium', label: 'متوسطة' },
+  { value: 'high', label: 'عالية' },
+  { value: 'urgent', label: 'عاجلة' },
+];
+
+const getStatusBadgeClass = (status: string) => {
+  switch (status) {
+    case 'pending': return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400';
+    case 'in_progress': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+    case 'review': return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400';
+    case 'revision': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400';
+    case 'approved': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+    case 'published': return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400';
+    case 'delivered': return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400';
+    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+  }
+};
+
+const getPriorityBadgeClass = (priority: string) => {
+  switch (priority) {
+    case 'low': return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+    case 'medium': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
+    case 'high': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400';
+    case 'urgent': return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+  }
+};
+
+const getStatusLabel = (status: string) => {
+  const all = [...CONTENT_STATUS_OPTIONS, ...DESIGN_STATUS_OPTIONS];
+  return all.find(s => s.value === status)?.label || status;
+};
+
+const getPriorityLabel = (priority: string) => {
+  return PRIORITY_OPTIONS.find(p => p.value === priority)?.label || priority;
+};
+
+const getContentTypeLabel = (t: string) => CONTENT_TYPE_OPTIONS.find(o => o.value === t)?.label || t;
+const getDesignTypeLabel = (t: string) => DESIGN_TYPE_OPTIONS.find(o => o.value === t)?.label || t;
+const getPlatformLabel = (p: string) => PLATFORM_OPTIONS.find(o => o.value === p)?.label || p;
+
+const PRIORITY_ORDER: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
+
 export default function MarketingAdmin() {
   const [activeTab, setActiveTab] = useState<TabKey>('campaigns');
-  const [data, setData] = useState<Record<TabKey, any[]>>({
+  const [data, setData] = useState<Record<string, any[]>>({
     campaigns: [], platforms: [], 'islamic-events': [], 'viral-ideas': [],
-    budgets: [], kpis: [], tips: [],
+    budgets: [], kpis: [], tips: [], content: [], designs: [],
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [showForm, setShowForm] = useState(false);
 
+  const [deliveriesData, setDeliveriesData] = useState<any>(null);
+  const [deliveriesLoading, setDeliveriesLoading] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterType, setFilterType] = useState('all');
+  const [filterAssignee, setFilterAssignee] = useState('all');
+
   useEffect(() => { fetchAll(); }, []);
+
+  useEffect(() => {
+    if (activeTab === 'deliveries') fetchDeliveries();
+  }, [activeTab]);
 
   const fetchAll = async () => {
     setLoading(true);
     try {
       const results: Record<string, any[]> = {};
-      for (const tab of TABS) {
-        const res = await fetch(`/api/marketing/admin/${tab.key}`, { credentials: 'include' });
-        if (res.ok) results[tab.key] = await res.json();
-        else results[tab.key] = [];
+      for (const tab of CRUD_TABS) {
+        const res = await fetch(`/api/marketing/admin/${tab}`, { credentials: 'include' });
+        if (res.ok) results[tab] = await res.json();
+        else results[tab] = [];
       }
-      setData(results as any);
+      setData(results);
     } catch (err) {
       console.error('Error fetching marketing data:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchDeliveries = async () => {
+    setDeliveriesLoading(true);
+    try {
+      const res = await fetch('/api/marketing/admin/stats', { credentials: 'include' });
+      if (res.ok) setDeliveriesData(await res.json());
+    } catch (err) {
+      console.error('Error fetching deliveries:', err);
+    } finally {
+      setDeliveriesLoading(false);
     }
   };
 
@@ -63,7 +187,7 @@ export default function MarketingAdmin() {
         method,
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(isEdit ? body : body),
+        body: JSON.stringify(body),
       });
       
       if (res.ok) {
@@ -103,6 +227,21 @@ export default function MarketingAdmin() {
     }
   };
 
+  const handleStatusChange = async (taskType: string, id: string, newStatus: string) => {
+    try {
+      await fetch(`/api/marketing/admin/${taskType}/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status: newStatus }),
+      });
+      await fetchDeliveries();
+      await fetchAll();
+    } catch (err) {
+      console.error('Error updating status:', err);
+    }
+  };
+
   const getEmptyItem = (): any => {
     switch (activeTab) {
       case 'campaigns': return { month: '', monthOrder: 1, event: '', campaign: '', discount: '', coupon: '', isActive: true, sortOrder: 0 };
@@ -112,6 +251,8 @@ export default function MarketingAdmin() {
       case 'budgets': return { channel: '', budget: '', percent: '', isActive: true, sortOrder: 0 };
       case 'kpis': return { metric: '', target: '', current: '-', isActive: true, sortOrder: 0 };
       case 'tips': return { tip: '', detail: '', isActive: true, sortOrder: 0 };
+      case 'content': return { title: '', contentType: 'post', platform: 'instagram', body: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', notes: '', isActive: true, sortOrder: 0 };
+      case 'designs': return { title: '', designType: 'post_design', platform: 'instagram', dimensions: '', description: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', fileUrl: '', notes: '', isActive: true, sortOrder: 0 };
       default: return {};
     }
   };
@@ -357,6 +498,120 @@ export default function MarketingAdmin() {
           </div>
         )}
 
+        {activeTab === 'content' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">العنوان *</label>
+              <input className="sketch-input w-full py-2" value={editingItem.title || ''} onChange={e => updateField('title', e.target.value)} placeholder="عنوان المحتوى" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">نوع المحتوى *</label>
+              <select className="sketch-input w-full py-2" value={editingItem.contentType || 'post'} onChange={e => updateField('contentType', e.target.value)}>
+                {CONTENT_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">المنصة *</label>
+              <select className="sketch-input w-full py-2" value={editingItem.platform || 'instagram'} onChange={e => updateField('platform', e.target.value)}>
+                {PLATFORM_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">نص المحتوى</label>
+              <textarea className="sketch-input w-full py-2" rows={3} value={editingItem.body || ''} onChange={e => updateField('body', e.target.value)} placeholder="نص المحتوى..." />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">المسؤول *</label>
+              <input className="sketch-input w-full py-2" value={editingItem.assignee || ''} onChange={e => updateField('assignee', e.target.value)} placeholder="اسم المسؤول" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الحالة</label>
+              <select className="sketch-input w-full py-2" value={editingItem.status || 'pending'} onChange={e => updateField('status', e.target.value)}>
+                {CONTENT_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الأولوية</label>
+              <select className="sketch-input w-full py-2" value={editingItem.priority || 'medium'} onChange={e => updateField('priority', e.target.value)}>
+                {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الشهر</label>
+              <input className="sketch-input w-full py-2" value={editingItem.month || ''} onChange={e => updateField('month', e.target.value)} placeholder="يناير" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">تاريخ التسليم</label>
+              <input className="sketch-input w-full py-2" value={editingItem.dueDate || ''} onChange={e => updateField('dueDate', e.target.value)} placeholder="2026-03-15" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">ملاحظات</label>
+              <textarea className="sketch-input w-full py-2" rows={2} value={editingItem.notes || ''} onChange={e => updateField('notes', e.target.value)} placeholder="ملاحظات إضافية..." />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'designs' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">العنوان *</label>
+              <input className="sketch-input w-full py-2" value={editingItem.title || ''} onChange={e => updateField('title', e.target.value)} placeholder="عنوان التصميم" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">نوع التصميم *</label>
+              <select className="sketch-input w-full py-2" value={editingItem.designType || 'post_design'} onChange={e => updateField('designType', e.target.value)}>
+                {DESIGN_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">المنصة *</label>
+              <select className="sketch-input w-full py-2" value={editingItem.platform || 'instagram'} onChange={e => updateField('platform', e.target.value)}>
+                {PLATFORM_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الأبعاد</label>
+              <input className="sketch-input w-full py-2" value={editingItem.dimensions || ''} onChange={e => updateField('dimensions', e.target.value)} placeholder="1080x1080" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الوصف</label>
+              <textarea className="sketch-input w-full py-2" rows={3} value={editingItem.description || ''} onChange={e => updateField('description', e.target.value)} placeholder="وصف التصميم المطلوب..." />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">المصمم *</label>
+              <input className="sketch-input w-full py-2" value={editingItem.assignee || ''} onChange={e => updateField('assignee', e.target.value)} placeholder="اسم المصمم" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الحالة</label>
+              <select className="sketch-input w-full py-2" value={editingItem.status || 'pending'} onChange={e => updateField('status', e.target.value)}>
+                {DESIGN_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الأولوية</label>
+              <select className="sketch-input w-full py-2" value={editingItem.priority || 'medium'} onChange={e => updateField('priority', e.target.value)}>
+                {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الشهر</label>
+              <input className="sketch-input w-full py-2" value={editingItem.month || ''} onChange={e => updateField('month', e.target.value)} placeholder="يناير" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">تاريخ التسليم</label>
+              <input className="sketch-input w-full py-2" value={editingItem.dueDate || ''} onChange={e => updateField('dueDate', e.target.value)} placeholder="2026-03-15" />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">رابط الملف</label>
+              <input className="sketch-input w-full py-2" value={editingItem.fileUrl || ''} onChange={e => updateField('fileUrl', e.target.value)} placeholder="https://..." />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">ملاحظات</label>
+              <textarea className="sketch-input w-full py-2" rows={2} value={editingItem.notes || ''} onChange={e => updateField('notes', e.target.value)} placeholder="ملاحظات إضافية..." />
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الترتيب</label>
@@ -379,7 +634,7 @@ export default function MarketingAdmin() {
   };
 
   const renderItemCard = (item: any) => {
-    const getDisplayFields = (): { label: string; value: string }[] => {
+    const getDisplayFields = (): { label: string; value: any; badge?: string }[] => {
       switch (activeTab) {
         case 'campaigns': return [
           { label: 'الشهر', value: item.month },
@@ -419,6 +674,25 @@ export default function MarketingAdmin() {
           { label: 'النصيحة', value: item.tip },
           { label: 'التفاصيل', value: item.detail },
         ];
+        case 'content': return [
+          { label: 'العنوان', value: item.title },
+          { label: 'نوع المحتوى', value: getContentTypeLabel(item.contentType) },
+          { label: 'المنصة', value: getPlatformLabel(item.platform) },
+          { label: 'المسؤول', value: item.assignee },
+          { label: 'الحالة', value: getStatusLabel(item.status), badge: 'status' },
+          { label: 'الأولوية', value: getPriorityLabel(item.priority), badge: 'priority' },
+          { label: 'تاريخ التسليم', value: item.dueDate },
+        ];
+        case 'designs': return [
+          { label: 'العنوان', value: item.title },
+          { label: 'نوع التصميم', value: getDesignTypeLabel(item.designType) },
+          { label: 'المنصة', value: getPlatformLabel(item.platform) },
+          { label: 'المصمم', value: item.assignee },
+          { label: 'الأبعاد', value: item.dimensions },
+          { label: 'الحالة', value: getStatusLabel(item.status), badge: 'status' },
+          { label: 'الأولوية', value: getPriorityLabel(item.priority), badge: 'priority' },
+          { label: 'تاريخ التسليم', value: item.dueDate },
+        ];
         default: return [];
       }
     };
@@ -431,7 +705,13 @@ export default function MarketingAdmin() {
             {getDisplayFields().map((field, i) => (
               <div key={i} className="flex items-start gap-2">
                 <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 whitespace-nowrap min-w-[50px]">{field.label}:</span>
-                <span className="text-xs text-gray-700 dark:text-gray-300 truncate">{field.value}</span>
+                {field.badge === 'status' ? (
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClass(item.status)}`}>{field.value}</span>
+                ) : field.badge === 'priority' ? (
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getPriorityBadgeClass(item.priority)}`}>{field.value}</span>
+                ) : (
+                  <span className="text-xs text-gray-700 dark:text-gray-300 truncate">{field.value}</span>
+                )}
               </div>
             ))}
           </div>
@@ -451,6 +731,164 @@ export default function MarketingAdmin() {
     );
   };
 
+  const renderDeliveriesDashboard = () => {
+    if (deliveriesLoading || !deliveriesData) {
+      return (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
+        </div>
+      );
+    }
+
+    const { contentStats, designStats, allTasks } = deliveriesData;
+
+    const completedContent = contentStats.approved + contentStats.published;
+    const completedDesigns = designStats.approved + designStats.delivered;
+
+    const assignees = [...new Set(allTasks.map((t: any) => t.assignee))].filter(Boolean) as string[];
+
+    let filteredTasks = [...allTasks];
+    if (filterStatus !== 'all') filteredTasks = filteredTasks.filter((t: any) => t.status === filterStatus);
+    if (filterType !== 'all') filteredTasks = filteredTasks.filter((t: any) => t.taskType === filterType);
+    if (filterAssignee !== 'all') filteredTasks = filteredTasks.filter((t: any) => t.assignee === filterAssignee);
+
+    filteredTasks.sort((a: any, b: any) => {
+      const pa = PRIORITY_ORDER[a.priority] ?? 99;
+      const pb = PRIORITY_ORDER[b.priority] ?? 99;
+      if (pa !== pb) return pa - pb;
+      if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+      if (a.dueDate) return -1;
+      if (b.dueDate) return 1;
+      return 0;
+    });
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{contentStats.total}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">إجمالي المحتوى</div>
+          </div>
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{designStats.total}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">إجمالي التصميمات</div>
+          </div>
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-green-600 dark:text-green-400">{completedContent}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">محتوى مكتمل</div>
+          </div>
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{completedDesigns}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">تصميمات مكتملة</div>
+          </div>
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{contentStats.pending}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">محتوى معلّق</div>
+          </div>
+          <div className="sketch-card p-3 text-center">
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{designStats.pending}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">تصميمات معلّقة</div>
+          </div>
+        </div>
+
+        <div className="sketch-card p-3">
+          <div className="flex items-center gap-2 mb-3">
+            <Filter className="w-4 h-4 text-gray-500" />
+            <span className="text-xs font-bold text-gray-600 dark:text-gray-400">تصفية</span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <div>
+              <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-1">الحالة</label>
+              <select className="sketch-input py-1 text-xs" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                <option value="all">الكل</option>
+                <option value="pending">معلّق</option>
+                <option value="in_progress">قيد العمل</option>
+                <option value="review">مراجعة</option>
+                <option value="revision">تعديلات</option>
+                <option value="approved">مُعتمد</option>
+                <option value="published">منشور</option>
+                <option value="delivered">مُسلّم</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-1">النوع</label>
+              <select className="sketch-input py-1 text-xs" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                <option value="all">الكل</option>
+                <option value="content">محتوى</option>
+                <option value="design">تصميم</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-1">المسؤول</label>
+              <select className="sketch-input py-1 text-xs" value={filterAssignee} onChange={e => setFilterAssignee(e.target.value)}>
+                <option value="all">الكل</option>
+                {assignees.map(a => <option key={a} value={a}>{a}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs text-gray-500 dark:text-gray-400">{filteredTasks.length} مهمة</p>
+
+        <div className="space-y-3">
+          {filteredTasks.map((task: any) => {
+            const isContent = task.taskType === 'content';
+            const statusOptions = isContent ? CONTENT_STATUS_OPTIONS : DESIGN_STATUS_OPTIONS;
+            return (
+              <motion.div key={`${task.taskType}-${task.id}`} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="sketch-card p-4 space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isContent ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'}`}>
+                        {isContent ? 'محتوى' : 'تصميم'}
+                      </span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClass(task.status)}`}>
+                        {getStatusLabel(task.status)}
+                      </span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getPriorityBadgeClass(task.priority)}`}>
+                        {getPriorityLabel(task.priority)}
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-gray-800 dark:text-white">{task.title}</div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                        <span className="font-bold">المسؤول:</span> {task.assignee}
+                      </span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                        <span className="font-bold">المنصة:</span> {getPlatformLabel(task.platform)}
+                      </span>
+                      {task.dueDate && (
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                          <span className="font-bold">التسليم:</span> {task.dueDate}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <select
+                      className="sketch-input py-1 px-2 text-[10px] font-bold"
+                      value={task.status}
+                      onChange={e => handleStatusChange(task.taskType, task.id, e.target.value)}
+                    >
+                      {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+          {filteredTasks.length === 0 && (
+            <div className="text-center py-10 text-gray-400 dark:text-gray-500">
+              <ClipboardCheck className="w-10 h-10 mx-auto mb-3 opacity-30" />
+              <p className="text-sm">لا توجد مهام مطابقة</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -459,6 +897,8 @@ export default function MarketingAdmin() {
     );
   }
 
+  const isDeliveriesTab = activeTab === 'deliveries';
+
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
       <div className="flex items-center justify-between">
@@ -466,51 +906,83 @@ export default function MarketingAdmin() {
           <Megaphone className="w-5 h-5 text-green-600 dark:text-green-400" />
           <h2 className="text-lg font-bold text-gray-800 dark:text-white">الخطة التسويقية 2026</h2>
         </div>
-        <button onClick={fetchAll} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title="تحديث">
+        <button onClick={() => { fetchAll(); if (activeTab === 'deliveries') fetchDeliveries(); }} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title="تحديث">
           <RefreshCw className="w-4 h-4 text-gray-500" />
         </button>
       </div>
 
-      <div className="flex gap-2 flex-wrap">
-        {TABS.map(tab => (
-          <button key={tab.key} onClick={() => { setActiveTab(tab.key); setShowForm(false); setEditingItem(null); }}
-            className={`px-3 py-1.5 text-xs font-bold sketch-border-sm transition-all flex items-center gap-1.5 ${
-              activeTab === tab.key
-                ? 'bg-primary-500 text-white border-primary-600'
-                : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
-            }`}>
-            <tab.icon className="w-3.5 h-3.5" />
-            <span>{tab.label}</span>
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-              activeTab === tab.key ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-600'
-            }`}>{data[tab.key]?.length || 0}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          {data[activeTab]?.length || 0} عنصر
-        </p>
-        <button onClick={() => { setEditingItem(null); setShowForm(true); }}
-          className="px-3 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg hover:bg-green-600 flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5" /><span>إضافة جديد</span>
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {showForm && renderForm()}
-      </AnimatePresence>
-
-      <div className="space-y-3">
-        {(data[activeTab] || []).map((item: any) => renderItemCard(item))}
-        {(data[activeTab] || []).length === 0 && (
-          <div className="text-center py-10 text-gray-400 dark:text-gray-500">
-            <Megaphone className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">لا توجد بيانات بعد</p>
+      <div className="space-y-2">
+        <div>
+          <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1.5">الخطة</p>
+          <div className="flex gap-2 flex-wrap">
+            {PLAN_TABS.map(tab => (
+              <button key={tab.key} onClick={() => { setActiveTab(tab.key); setShowForm(false); setEditingItem(null); }}
+                className={`px-3 py-1.5 text-xs font-bold sketch-border-sm transition-all flex items-center gap-1.5 ${
+                  activeTab === tab.key
+                    ? 'bg-primary-500 text-white border-primary-600'
+                    : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                }`}>
+                <tab.icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                  activeTab === tab.key ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-600'
+                }`}>{data[tab.key]?.length || 0}</span>
+              </button>
+            ))}
           </div>
-        )}
+        </div>
+        <div>
+          <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1.5">الإدارة</p>
+          <div className="flex gap-2 flex-wrap">
+            {MGMT_TABS.map(tab => (
+              <button key={tab.key} onClick={() => { setActiveTab(tab.key); setShowForm(false); setEditingItem(null); }}
+                className={`px-3 py-1.5 text-xs font-bold sketch-border-sm transition-all flex items-center gap-1.5 ${
+                  activeTab === tab.key
+                    ? 'bg-primary-500 text-white border-primary-600'
+                    : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                }`}>
+                <tab.icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+                {tab.key !== 'deliveries' && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                    activeTab === tab.key ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-600'
+                  }`}>{data[tab.key]?.length || 0}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {isDeliveriesTab ? (
+        renderDeliveriesDashboard()
+      ) : (
+        <>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {data[activeTab]?.length || 0} عنصر
+            </p>
+            <button onClick={() => { setEditingItem(null); setShowForm(true); }}
+              className="px-3 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg hover:bg-green-600 flex items-center gap-1.5">
+              <Plus className="w-3.5 h-3.5" /><span>إضافة جديد</span>
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {showForm && renderForm()}
+          </AnimatePresence>
+
+          <div className="space-y-3">
+            {(data[activeTab] || []).map((item: any) => renderItemCard(item))}
+            {(data[activeTab] || []).length === 0 && (
+              <div className="text-center py-10 text-gray-400 dark:text-gray-500">
+                <Megaphone className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                <p className="text-sm">لا توجد بيانات بعد</p>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </motion.div>
   );
 }
