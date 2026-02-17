@@ -48,3 +48,6 @@ export * from "./models/marketingPlan";
 
 // CRM models
 export * from "./models/crm";
+
+// Article/Guide models
+export * from "./models/article";
