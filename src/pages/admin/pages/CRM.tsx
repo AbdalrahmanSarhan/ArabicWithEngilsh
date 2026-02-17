@@ -6,6 +6,7 @@ import {
   X, Save, Loader2, BarChart3, Clock, Bell, AlertTriangle, CheckCircle2,
   ChevronDown, Calendar, StickyNote, Filter, Eye, PhoneCall, Video
 } from "lucide-react";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 type TabKey = "dashboard" | "contacts" | "interactions" | "reminders";
 
@@ -411,22 +412,27 @@ const CRM = () => {
             <BarChart3 className="w-4 h-4 text-teal-500" />
             مصادر جهات الاتصال
           </h3>
-          <div className="space-y-3">
-            {SOURCES.map(s => {
-              const count = stats?.sources?.[s.value] || 0;
-              const total = stats?.totalContacts || 1;
-              const pct = Math.round((count / total) * 100);
-              return (
-                <div key={s.value} className="flex items-center gap-3">
-                  <span className="text-xs text-sketch-pencil dark:text-gray-400 font-cairo w-24">{s.label}</span>
-                  <div className="flex-1 bg-gray-100 dark:bg-dark-700 rounded-full h-2">
-                    <div className="h-2 rounded-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                  <span className="text-xs text-sketch-pencil dark:text-gray-400 w-8 text-left">{count}</span>
-                </div>
-              );
-            })}
-          </div>
+          {(() => {
+            const SOURCE_COLORS = ["#14b8a6", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#6b7280"];
+            const pieData = SOURCES.map((s, i) => ({
+              name: s.label,
+              value: stats?.sources?.[s.value] || 0,
+              fill: SOURCE_COLORS[i % SOURCE_COLORS.length],
+            })).filter(d => d.value > 0);
+            if (pieData.length === 0) {
+              return <p className="text-sm text-sketch-pencil dark:text-gray-400 font-cairo text-center py-8">لا توجد بيانات بعد</p>;
+            }
+            return (
+              <ResponsiveContainer width="100%" height={220}>
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value" label={({ name, percent }: any) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}>
+                    {pieData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                  </Pie>
+                  <Tooltip formatter={(value: any) => [`${value} جهة اتصال`, ""]} contentStyle={{ fontFamily: "Cairo", direction: "rtl" }} />
+                </PieChart>
+              </ResponsiveContainer>
+            );
+          })()}
         </div>
       </div>
     </motion.div>

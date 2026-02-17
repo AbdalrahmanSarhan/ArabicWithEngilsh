@@ -15,7 +15,7 @@ import DesignSystemMarketingPage from './pages/DesignSystemMarketingPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM, UTMAnalytics as AdminUTM } from './pages/admin/pages';
 import TrainerRegistration from './pages/TrainerRegistration';
 import BusinessModel from './pages/BusinessModel';
 import MarketingPlan from './pages/MarketingPlan';
@@ -62,6 +62,7 @@ const AppContent: React.FC = () => {
               <Route path="trainers" element={<AdminTrainers />} />
               <Route path="marketing" element={<AdminMarketing />} />
               <Route path="crm" element={<AdminCRM />} />
+              <Route path="utm" element={<AdminUTM />} />
             </Route>
           </Routes>
         </AdminProvider>

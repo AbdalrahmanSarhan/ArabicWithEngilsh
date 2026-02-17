@@ -275,4 +275,63 @@ export function registerCrmRoutes(app: Express): void {
       res.status(500).json({ message: "Failed to delete reminder" });
     }
   });
+
+  app.get("/api/crm/utm-analytics", ...auth, async (_req, res) => {
+    try {
+      const contacts = await db.select().from(crmContacts);
+
+      const sourceStats: Record<string, number> = {};
+      const utmDetails: Record<string, number> = {};
+      const stageBySource: Record<string, Record<string, number>> = {};
+      const monthlyGrowth: Record<string, Record<string, number>> = {};
+
+      contacts.forEach(c => {
+        sourceStats[c.source] = (sourceStats[c.source] || 0) + 1;
+
+        if (!stageBySource[c.source]) stageBySource[c.source] = {};
+        stageBySource[c.source][c.stage] = (stageBySource[c.source][c.stage] || 0) + 1;
+
+        const tags: string[] = Array.isArray(c.tags) ? c.tags : [];
+        tags.forEach((tag: string) => {
+          if (typeof tag === 'string' && tag.startsWith("utm:")) {
+            const utmVal = tag.replace("utm:", "");
+            utmDetails[utmVal] = (utmDetails[utmVal] || 0) + 1;
+          }
+        });
+
+        if (c.createdAt) {
+          const d = new Date(c.createdAt);
+          const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+          if (!monthlyGrowth[monthKey]) monthlyGrowth[monthKey] = {};
+          monthlyGrowth[monthKey][c.source] = (monthlyGrowth[monthKey][c.source] || 0) + 1;
+        }
+      });
+
+      const conversionBySource: Record<string, { total: number; students: number; rate: number }> = {};
+      Object.entries(stageBySource).forEach(([source, stages]) => {
+        const total = Object.values(stages).reduce((a, b) => a + b, 0);
+        const students = stages["student"] || 0;
+        conversionBySource[source] = { total, students, rate: total > 0 ? Math.round((students / total) * 100) : 0 };
+      });
+
+      const sortedMonths = Object.keys(monthlyGrowth).sort();
+      const monthlyData = sortedMonths.map(month => ({
+        month,
+        ...monthlyGrowth[month],
+        total: Object.values(monthlyGrowth[month]).reduce((a, b) => a + b, 0),
+      }));
+
+      res.json({
+        sourceStats,
+        utmDetails,
+        stageBySource,
+        conversionBySource,
+        monthlyData,
+        totalContacts: contacts.length,
+      });
+    } catch (error) {
+      console.error("Error fetching UTM analytics:", error);
+      res.status(500).json({ message: "Failed to fetch UTM analytics" });
+    }
+  });
 }
