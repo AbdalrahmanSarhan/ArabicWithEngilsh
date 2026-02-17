@@ -52,6 +52,14 @@ import {
   Clapperboard,
   Trophy,
   Sparkles,
+  Moon,
+  Instagram,
+  Youtube,
+  Facebook,
+  Phone,
+  Hash,
+  Flame,
+  PartyPopper,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -1551,6 +1559,420 @@ export default function BusinessModel() {
                       <p className={`text-xs font-bold mb-1 ${c("text-gray-500", "text-gray-400")}`}>{item.item}</p>
                       <p className={`text-sm font-bold ${i === 3 ? c("text-primary-700", "text-primary-300") : c("text-gray-900", "text-white")}`}>{item.cost}</p>
                       <p className={`text-[10px] mt-1 ${c("text-gray-400", "text-gray-500")}`}>{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-gradient-to-b from-gray-50 to-white", "bg-gradient-to-b from-gray-800 to-gray-900")}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mb-4 ${c("bg-green-100 text-green-700", "bg-green-900/30 text-green-400")}`}>
+              <Megaphone className="w-4 h-4" />
+              <span>Marketing Plan 2026</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>الخطة التسويقية الشاملة 2026</h2>
+            <p className={`max-w-3xl mx-auto leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>
+              تقويم تسويقي كامل مربوط بالمناسبات الإسلامية والمواسم العالمية مع استراتيجية سوشال ميديا لكل منصة. كل شهر فيه حملات وعروض وأفكار محتوى جاهزة للتنفيذ.
+            </p>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden mb-10 ${c("border-gray-200", "border-gray-700")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-green-100", "bg-green-900/30")}`}>
+              <Moon className={`w-5 h-5 ${c("text-green-700", "text-green-400")}`} />
+              <h3 className={`font-bold ${c("text-green-800", "text-white")}`}>التقويم التسويقي 2026 - المناسبات والمواسم</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[11px]">
+                <thead>
+                  <tr className={c("bg-green-50", "bg-green-900/20")}>
+                    <th className={`p-2.5 text-right font-bold ${c("text-green-800", "text-green-300")}`}>الشهر</th>
+                    <th className={`p-2.5 text-right font-bold ${c("text-green-800", "text-green-300")}`}>المناسبة</th>
+                    <th className={`p-2.5 text-right font-bold ${c("text-green-800", "text-green-300")}`}>الحملة التسويقية</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-green-800", "text-green-300")}`}>الخصم</th>
+                    <th className={`p-2.5 text-right font-bold ${c("text-green-800", "text-green-300")}`}>الكوبون</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { month: "يناير", event: "بداية السنة الجديدة", campaign: "حملة 'ابدأ سنتك بالإنجليزي' - قرار السنة الجديدة", discount: "40%", coupon: "NEWYEAR40" },
+                    { month: "فبراير", event: "🌙 بداية رمضان (18 فبراير)", campaign: "حملة 'استعد لرمضان بالإنجليزي' - تعلم أذكار وأدعية بالإنجليزية", discount: "30%", coupon: "RAMADAN30" },
+                    { month: "مارس", event: "🌙 رمضان كامل + عيد الفطر (19-20 مارس)", campaign: "عرض 'هدية العيد' - اشترِ دورة واهدِ صديقك دورة مجاناً", discount: "50%", coupon: "EIDGIFT50" },
+                    { month: "أبريل", event: "🚀 الإطلاق الرسمي + شوال", campaign: "حملة الإطلاق الكبرى - 'المنصة العربية الأولى لتعليم الإنجليزي'", discount: "50%", coupon: "LAUNCH50" },
+                    { month: "مايو", event: "🕋 عيد الأضحى (27 مايو) + يوم عرفة", campaign: "حملة 'عيد مبارك' - خصومات عيد الأضحى + هدايا للمشتركين", discount: "40%", coupon: "ADHA40" },
+                    { month: "يونيو", event: "🗓️ رأس السنة الهجرية (16 يونيو)", campaign: "حملة 'بداية جديدة' - سنة هجرية جديدة = مهارة جديدة", discount: "25%", coupon: "HIJRI25" },
+                    { month: "يوليو", event: "الإجازة الصيفية", campaign: "حملة 'صيفك إنجليزي' - دورة صيفية مكثفة بسعر خاص", discount: "35%", coupon: "SUMMER35" },
+                    { month: "أغسطس", event: "🕌 المولد النبوي (25 أغسطس)", campaign: "حملة 'بمناسبة المولد النبوي' - تعلم سيرة النبي بالإنجليزية", discount: "30%", coupon: "MAWLID30" },
+                    { month: "سبتمبر", event: "🎒 العودة للمدارس والجامعات", campaign: "حملة 'Back to School' - خصم خاص للطلاب والمعلمين", discount: "45%", coupon: "SCHOOL45" },
+                    { month: "أكتوبر", event: "🌍 التوسع الخليجي", campaign: "حملة 'مرحبا الخليج' - عروض خاصة للسعودية والإمارات", discount: "30%", coupon: "GULF30" },
+                    { month: "نوفمبر", event: "🛒 الجمعة البيضاء (27 نوفمبر)", campaign: "أكبر خصم بالسنة - 'الجمعة البيضاء' على كل الدورات", discount: "60%", coupon: "BLACK60" },
+                    { month: "ديسمبر", event: "🎄 نهاية السنة + 🌍 يوم اللغة العربية (18 ديسمبر)", campaign: "حملة 'اختم سنتك صح' - عروض نهاية السنة + احتفال باللغة العربية", discount: "40%", coupon: "YEAR40" },
+                  ].map((row, i) => (
+                    <tr key={i} className={`border-t ${c("border-gray-100", "border-gray-800")} ${i % 2 === 0 ? c("bg-white", "bg-gray-900/50") : c("bg-gray-50", "bg-gray-800/30")}`}>
+                      <td className={`p-2.5 font-bold ${c("text-gray-900", "text-white")}`}>{row.month}</td>
+                      <td className={`p-2.5 ${c("text-gray-700", "text-gray-300")}`}>{row.event}</td>
+                      <td className={`p-2.5 ${c("text-gray-600", "text-gray-400")}`}>{row.campaign}</td>
+                      <td className={`p-2.5 text-center font-bold ${c("text-green-600", "text-green-400")}`}>{row.discount}</td>
+                      <td className={`p-2.5 font-mono font-bold ${c("text-primary-600", "text-primary-400")}`}>{row.coupon}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden mb-10 ${c("border-indigo-200 bg-indigo-50/30", "border-indigo-800/30 bg-indigo-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-indigo-100", "bg-indigo-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-indigo-500", "bg-indigo-600")} text-white`}>
+                <Share2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-indigo-800", "text-indigo-300")}`}>استراتيجية السوشال ميديا - كل منصة بخطة</h3>
+                <p className={`text-xs ${c("text-indigo-600", "text-indigo-400")}`}>خطة محتوى أسبوعية لكل منصة مع أنواع المحتوى والتوقيت</p>
+              </div>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  {
+                    platform: "يوتيوب",
+                    icon: <Youtube className="w-5 h-5" />,
+                    color: "red",
+                    frequency: "2-3 فيديوهات/أسبوع",
+                    content: [
+                      "دروس تعليمية كاملة (10-20 دقيقة) - الدورات المجانية",
+                      "Shorts قصيرة (60 ثانية) - كلمة اليوم أو عبارة مفيدة",
+                      "بث مباشر أسبوعي - Q&A مع المدربة راما",
+                      "فيديوهات قبل/بعد - قصص نجاح الطلاب",
+                    ],
+                    bestTime: "2:00 - 5:00 مساءً (توقيت الأردن)",
+                    goal: "10K مشترك نهاية 2026",
+                  },
+                  {
+                    platform: "إنستغرام",
+                    icon: <Instagram className="w-5 h-5" />,
+                    color: "pink",
+                    frequency: "منشور يومي + 3-5 ستوري",
+                    content: [
+                      "Reels تعليمية قصيرة (15-30 ثانية) - نصائح سريعة",
+                      "كاروسيل (Carousel) - 10 كلمات جديدة كل يوم",
+                      "ستوري تفاعلية - كويزات واستطلاعات يومية",
+                      "بوستات تحفيزية - اقتباسات وقصص نجاح بالإنجليزي",
+                    ],
+                    bestTime: "7:00 - 9:00 مساءً",
+                    goal: "15K متابع نهاية 2026",
+                  },
+                  {
+                    platform: "تيك توك",
+                    icon: <Clapperboard className="w-5 h-5" />,
+                    color: "gray",
+                    frequency: "1-2 فيديو يومياً",
+                    content: [
+                      "فيديوهات ترندينغ - تعلم إنجليزي مع الترندات",
+                      "تحديات لغوية - 'نطق هالكلمة صح'",
+                      "ردود فعل على أخطاء شائعة بالإنجليزي",
+                      "محتوى كوميدي تعليمي - مواقف يومية مضحكة",
+                    ],
+                    bestTime: "6:00 - 10:00 مساءً",
+                    goal: "20K متابع نهاية 2026",
+                  },
+                  {
+                    platform: "فيسبوك",
+                    icon: <Facebook className="w-5 h-5" />,
+                    color: "blue",
+                    frequency: "3-4 منشورات/أسبوع",
+                    content: [
+                      "منشورات تعليمية مفصلة - شرح قواعد ومواضيع",
+                      "مجموعة فيسبوك 'عائلة عربي مع إنجليزي' - مجتمع تعليمي",
+                      "إعلانات مدفوعة مستهدفة - حسب العمر والاهتمام",
+                      "بث مباشر شهري - درس مجاني مفتوح للجميع",
+                    ],
+                    bestTime: "12:00 - 2:00 ظهراً و8:00 مساءً",
+                    goal: "5K متابع + 2K عضو بالمجموعة",
+                  },
+                  {
+                    platform: "واتساب",
+                    icon: <Phone className="w-5 h-5" />,
+                    color: "green",
+                    frequency: "3 رسائل/أسبوع",
+                    content: [
+                      "رسالة يومية - 'كلمة اليوم' مع النطق والمثال",
+                      "إشعارات العروض والخصومات الخاصة",
+                      "مجموعات واتساب تعليمية (محادثة بالإنجليزي)",
+                      "رسائل شخصية للمتابعة مع الطلاب المسجلين",
+                    ],
+                    bestTime: "9:00 صباحاً و7:00 مساءً",
+                    goal: "3K جهة اتصال نهاية 2026",
+                  },
+                  {
+                    platform: "تويتر/X",
+                    icon: <Hash className="w-5 h-5" />,
+                    color: "sky",
+                    frequency: "2-3 تغريدات/يوم",
+                    content: [
+                      "ثريدات تعليمية - '10 أخطاء شائعة بالإنجليزي'",
+                      "تغريدات سريعة - نصيحة أو كلمة جديدة",
+                      "التفاعل مع الترندات - ربط الأحداث بالتعلم",
+                      "إعادة نشر محتوى الطلاب وشهاداتهم",
+                    ],
+                    bestTime: "10:00 صباحاً و9:00 مساءً",
+                    goal: "5K متابع نهاية 2026",
+                  },
+                ].map((platform, i) => {
+                  const colorMap: Record<string, { border: string; bg: string; text: string; iconBg: string }> = {
+                    red: { border: c("border-red-100", "border-red-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-red-600", "text-red-400"), iconBg: c("bg-red-100", "bg-red-900/30") },
+                    pink: { border: c("border-pink-100", "border-pink-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-pink-600", "text-pink-400"), iconBg: c("bg-pink-100", "bg-pink-900/30") },
+                    gray: { border: c("border-gray-200", "border-gray-700"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-gray-700", "text-gray-300"), iconBg: c("bg-gray-100", "bg-gray-800") },
+                    blue: { border: c("border-blue-100", "border-blue-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-blue-600", "text-blue-400"), iconBg: c("bg-blue-100", "bg-blue-900/30") },
+                    green: { border: c("border-green-100", "border-green-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-green-600", "text-green-400"), iconBg: c("bg-green-100", "bg-green-900/30") },
+                    sky: { border: c("border-sky-100", "border-sky-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-sky-600", "text-sky-400"), iconBg: c("bg-sky-100", "bg-sky-900/30") },
+                  };
+                  const colors = colorMap[platform.color];
+                  return (
+                    <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
+                      className={`p-4 rounded-xl border ${colors.border} ${colors.bg}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${colors.iconBg}`}>
+                          <span className={colors.text}>{platform.icon}</span>
+                        </div>
+                        <div>
+                          <p className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{platform.platform}</p>
+                          <p className={`text-[10px] ${colors.text}`}>{platform.frequency}</p>
+                        </div>
+                      </div>
+                      <ul className="space-y-1.5 mb-3">
+                        {platform.content.map((item, j) => (
+                          <li key={j} className="flex items-start gap-1.5">
+                            <CheckCircle2 className={`w-3 h-3 shrink-0 mt-0.5 ${colors.text}`} />
+                            <span className={`text-[10px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className={`pt-2 border-t ${c("border-gray-100", "border-gray-700")} flex justify-between items-center`}>
+                        <span className={`text-[10px] ${c("text-gray-400", "text-gray-500")}`}>أفضل وقت: {platform.bestTime}</span>
+                        <span className={`text-[10px] font-bold ${colors.text}`}>{platform.goal}</span>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden mb-10 ${c("border-amber-200 bg-amber-50/30", "border-amber-800/30 bg-amber-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-amber-100", "bg-amber-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-amber-500", "bg-amber-600")} text-white`}>
+                <Moon className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-amber-800", "text-amber-300")}`}>حملات المناسبات الإسلامية - تفاصيل كاملة</h3>
+                <p className={`text-xs ${c("text-amber-600", "text-amber-400")}`}>أفكار محتوى وعروض مخصصة لكل مناسبة إسلامية في 2026</p>
+              </div>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  {
+                    event: "🌙 رمضان المبارك",
+                    date: "18 فبراير - 19 مارس 2026",
+                    color: "purple",
+                    ideas: [
+                      "سلسلة 'كلمة رمضانية بالإنجليزي' يومياً (30 كلمة)",
+                      "فيديو 'كيف تشرح رمضان لصديقك الأجنبي'",
+                      "تحدي رمضان: تعلم 5 كلمات يومياً طوال الشهر",
+                      "محتوى خاص: أدعية وأذكار بالإنجليزي مع النطق",
+                      "بث مباشر أسبوعي بعد الإفطار - درس مجاني",
+                    ],
+                    offer: "خصم 30% طوال رمضان + محتوى مجاني يومي",
+                  },
+                  {
+                    event: "🎉 عيد الفطر المبارك",
+                    date: "19-20 مارس 2026",
+                    color: "green",
+                    ideas: [
+                      "حملة 'هدية العيد' - اشترِ دورة واهدِ واحدة مجاناً",
+                      "فيديو 'كيف تقول عيد مبارك بـ 10 لغات'",
+                      "مسابقة العيد: أفضل تهنئة عيد بالإنجليزي تفوز بدورة",
+                      "كاروسيل: عبارات تهنئة العيد بالإنجليزي",
+                      "ستوري تفاعلية: شاركنا عيدك بالإنجليزي",
+                    ],
+                    offer: "خصم 50% لمدة أسبوع + هدية دورة لصديق",
+                  },
+                  {
+                    event: "🕋 عيد الأضحى + الحج",
+                    date: "25-27 مايو 2026",
+                    color: "teal",
+                    ideas: [
+                      "سلسلة 'مصطلحات الحج بالإنجليزي' (10 فيديوهات قصيرة)",
+                      "فيديو 'كيف تشرح الحج لغير المسلمين'",
+                      "محتوى خاص: مناسك الحج بالإنجليزي مع الرسومات",
+                      "تحدي: ترجم خطبة عيد الأضحى بالإنجليزي",
+                      "كاروسيل: قصة سيدنا إبراهيم بالإنجليزي",
+                    ],
+                    offer: "خصم 40% + محتوى حصري عن الحج بالإنجليزي",
+                  },
+                  {
+                    event: "🕌 المولد النبوي الشريف",
+                    date: "25 أغسطس 2026",
+                    color: "emerald",
+                    ideas: [
+                      "سلسلة 'سيرة النبي بالإنجليزي' (5 فيديوهات)",
+                      "فيديو 'صفات النبي محمد ﷺ بالإنجليزي'",
+                      "كاروسيل: 10 أحاديث نبوية مترجمة بالإنجليزي",
+                      "مسابقة: أفضل ترجمة لحديث نبوي تفوز بجائزة",
+                      "بث مباشر: قصص من السيرة النبوية بالإنجليزي",
+                    ],
+                    offer: "خصم 30% + سلسلة السيرة النبوية مجاناً",
+                  },
+                ].map((item, i) => {
+                  const eventColorMap: Record<string, { border: string; bg: string; text: string; headerBg: string }> = {
+                    purple: { border: c("border-purple-100", "border-purple-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-purple-600", "text-purple-400"), headerBg: c("bg-purple-50", "bg-purple-900/20") },
+                    green: { border: c("border-green-100", "border-green-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-green-600", "text-green-400"), headerBg: c("bg-green-50", "bg-green-900/20") },
+                    teal: { border: c("border-teal-100", "border-teal-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-teal-600", "text-teal-400"), headerBg: c("bg-teal-50", "bg-teal-900/20") },
+                    emerald: { border: c("border-emerald-100", "border-emerald-800/20"), bg: c("bg-white", "bg-gray-800/50"), text: c("text-emerald-600", "text-emerald-400"), headerBg: c("bg-emerald-50", "bg-emerald-900/20") },
+                  };
+                  const colors = eventColorMap[item.color];
+                  return (
+                    <motion.div key={i} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
+                      className={`rounded-xl border overflow-hidden ${colors.border}`}>
+                      <div className={`p-3 ${colors.headerBg}`}>
+                        <h4 className={`font-bold text-sm ${c("text-gray-900", "text-white")}`}>{item.event}</h4>
+                        <p className={`text-[10px] ${colors.text}`}>{item.date}</p>
+                      </div>
+                      <div className={`p-3 ${colors.bg}`}>
+                        <p className={`text-[10px] font-bold mb-2 ${c("text-gray-500", "text-gray-400")}`}>أفكار المحتوى:</p>
+                        <ul className="space-y-1.5 mb-3">
+                          {item.ideas.map((idea, j) => (
+                            <li key={j} className="flex items-start gap-1.5">
+                              <CheckCircle2 className={`w-3 h-3 shrink-0 mt-0.5 ${colors.text}`} />
+                              <span className={`text-[10px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{idea}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className={`p-2 rounded-lg ${colors.headerBg}`}>
+                          <p className={`text-[10px] font-bold ${colors.text}`}>{item.offer}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden mb-10 ${c("border-rose-200 bg-rose-50/30", "border-rose-800/30 bg-rose-900/10")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-rose-100", "bg-rose-900/30")}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-rose-500", "bg-rose-600")} text-white`}>
+                <Flame className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className={`font-bold ${c("text-rose-800", "text-rose-300")}`}>أفكار محتوى فيروسي - المحتوى اللي بينتشر</h3>
+                <p className={`text-xs ${c("text-rose-600", "text-rose-400")}`}>أنواع المحتوى الأكثر انتشاراً وتفاعلاً مع الجمهور العربي</p>
+              </div>
+            </div>
+            <div className="p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { title: "تحديات لغوية", desc: "'نطق هالكلمة صح'، 'ترجم هالجملة'، 'أكمل المحادثة'", icon: <Trophy className="w-5 h-5" />, engagement: "مشاركة عالية" },
+                  { title: "أخطاء شائعة", desc: "'أخطاء العرب بالإنجليزي'، 'لا تقول كذا قول كذا'", icon: <Zap className="w-5 h-5" />, engagement: "تفاعل عالي جداً" },
+                  { title: "قبل وبعد", desc: "فيديوهات تحول مستوى الطلاب - قبل الدورة وبعدها", icon: <TrendingUp className="w-5 h-5" />, engagement: "إقناع قوي" },
+                  { title: "مواقف يومية", desc: "'بالمطعم'، 'بالمطار'، 'بمقابلة عمل' - محادثات واقعية", icon: <MessageCircle className="w-5 h-5" />, engagement: "محتوى عملي" },
+                  { title: "ترجمة أغاني", desc: "ترجمة أغاني إنجليزية مشهورة مع شرح المعاني والعبارات", icon: <Mic className="w-5 h-5" />, engagement: "جذب شريحة الشباب" },
+                  { title: "مسابقات أسبوعية", desc: "كويز أسبوعي بجائزة - خصم أو دورة مجانية للفائز", icon: <PartyPopper className="w-5 h-5" />, engagement: "بناء مجتمع" },
+                ].map((item, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
+                    className={`p-4 rounded-xl border ${c("border-rose-100 bg-white", "border-rose-800/20 bg-gray-800/50")}`}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={c("text-rose-600", "text-rose-400")}>{item.icon}</span>
+                      <h4 className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{item.title}</h4>
+                    </div>
+                    <p className={`text-[10px] leading-relaxed mb-2 ${c("text-gray-600", "text-gray-400")}`}>{item.desc}</p>
+                    <span className={`text-[10px] font-bold ${c("text-rose-600", "text-rose-400")}`}>{item.engagement}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`p-5 rounded-2xl border ${c("border-blue-200 bg-blue-50/30", "border-blue-800/30 bg-blue-900/10")}`}>
+              <div className="flex items-center gap-2 mb-4">
+                <DollarSign className={`w-5 h-5 ${c("text-blue-600", "text-blue-400")}`} />
+                <h3 className={`font-bold ${c("text-blue-800", "text-blue-300")}`}>ميزانية التسويق الشهرية</h3>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { channel: "إعلانات فيسبوك/إنستغرام", budget: "$150-300", percent: "40%" },
+                  { channel: "إعلانات يوتيوب", budget: "$50-100", percent: "15%" },
+                  { channel: "إعلانات تيك توك", budget: "$50-100", percent: "15%" },
+                  { channel: "تعاون مع مؤثرين", budget: "$100-200", percent: "20%" },
+                  { channel: "أدوات تصميم ومونتاج", budget: "$30-50", percent: "10%" },
+                ].map((item, i) => (
+                  <div key={i} className={`flex items-center justify-between p-2.5 rounded-lg ${c("bg-white", "bg-gray-800")}`}>
+                    <span className={`text-[11px] ${c("text-gray-700", "text-gray-300")}`}>{item.channel}</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[11px] font-bold ${c("text-blue-600", "text-blue-400")}`}>{item.budget}</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${c("bg-blue-100 text-blue-600", "bg-blue-900/30 text-blue-400")}`}>{item.percent}</span>
+                    </div>
+                  </div>
+                ))}
+                <div className={`p-3 rounded-lg text-center ${c("bg-blue-100 border border-blue-200", "bg-blue-900/30 border border-blue-700")}`}>
+                  <p className={`text-xs font-bold ${c("text-blue-800", "text-blue-300")}`}>المجموع: $380-750/شهر (تزيد تدريجياً مع نمو الإيرادات)</p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`p-5 rounded-2xl border ${c("border-violet-200 bg-violet-50/30", "border-violet-800/30 bg-violet-900/10")}`}>
+              <div className="flex items-center gap-2 mb-4">
+                <Target className={`w-5 h-5 ${c("text-violet-600", "text-violet-400")}`} />
+                <h3 className={`font-bold ${c("text-violet-800", "text-violet-300")}`}>مؤشرات الأداء (KPIs)</h3>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { metric: "إجمالي المتابعين (كل المنصات)", target: "50,000+", current: "0" },
+                  { metric: "معدل التفاعل (Engagement Rate)", target: "5-8%", current: "-" },
+                  { metric: "مشاهدات يوتيوب شهرياً", target: "100K+", current: "0" },
+                  { metric: "تحويل من محتوى مجاني لمدفوع", target: "3-5%", current: "-" },
+                  { metric: "تكلفة اكتساب عميل (CAC)", target: "أقل من $15", current: "-" },
+                ].map((item, i) => (
+                  <div key={i} className={`p-2.5 rounded-lg ${c("bg-white", "bg-gray-800")}`}>
+                    <p className={`text-[11px] ${c("text-gray-600", "text-gray-400")}`}>{item.metric}</p>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className={`text-xs font-bold ${c("text-violet-600", "text-violet-400")}`}>الهدف: {item.target}</span>
+                      <span className={`text-[10px] ${c("text-gray-400", "text-gray-500")}`}>الحالي: {item.current}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`p-5 rounded-2xl border ${c("border-primary-200 bg-primary-50/30", "border-primary-800/30 bg-primary-900/10")}`}>
+            <div className="flex items-start gap-3">
+              <Lightbulb className={`w-6 h-6 shrink-0 mt-0.5 ${c("text-primary-600", "text-primary-400")}`} />
+              <div>
+                <h3 className={`font-bold mb-3 ${c("text-primary-800", "text-primary-300")}`}>نصائح ذهبية للتسويق</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { tip: "80% محتوى مفيد مجاني + 20% ترويج", detail: "لا تسوّق طول الوقت. قدّم قيمة حقيقية والناس بتيجي لحالها" },
+                    { tip: "استخدم اللهجة المحلية مش الفصحى", detail: "الناس تتفاعل أكثر مع المحتوى اللي بيحكي بلهجتهم. خاطب كل بلد بلهجته" },
+                    { tip: "الاستمرارية أهم من الكمية", detail: "أفضل تنشر 3 محتويات ممتازة بالأسبوع من 10 محتويات عادية" },
+                    { tip: "تابع الأرقام وعدّل", detail: "كل أسبوع شوف شو اللي نجح وشو اللي ما نجح. عدّل الخطة بناءً على النتائج" },
+                  ].map((item, i) => (
+                    <div key={i} className={`p-3 rounded-lg ${c("bg-white", "bg-gray-800")}`}>
+                      <p className={`text-xs font-bold mb-1 ${c("text-primary-700", "text-primary-300")}`}>{item.tip}</p>
+                      <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.detail}</p>
                     </div>
                   ))}
                 </div>
