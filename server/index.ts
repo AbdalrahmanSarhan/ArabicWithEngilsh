@@ -19,6 +19,7 @@ import { registerDesignSystemRoutes } from "./routes/designSystem";
 import { registerContentProtectionRoutes } from "./routes/contentProtection";
 import { registerContactRoutes } from "./routes/contact";
 import { registerTrainerApplicationRoutes } from "./routes/trainerApplications";
+import { registerMarketingRoutes } from "./routes/marketing";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -59,6 +60,7 @@ async function setupRoutes() {
   registerContentProtectionRoutes(app);
   registerContactRoutes(app);
   registerTrainerApplicationRoutes(app);
+  registerMarketingRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

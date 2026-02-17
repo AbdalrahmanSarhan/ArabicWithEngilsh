@@ -22,6 +22,7 @@ export interface AdminPermissions {
   designSystem: boolean;
   contentProtection: boolean;
   trainers: boolean;
+  marketing: boolean;
 }
 
 export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
@@ -44,6 +45,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     designSystem: true,
     contentProtection: true,
     trainers: true,
+    marketing: true,
   },
   admin: {
     dashboard: true,
@@ -64,6 +66,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     designSystem: true,
     contentProtection: false,
     trainers: true,
+    marketing: true,
   },
   moderator: {
     dashboard: true,
@@ -84,6 +87,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     designSystem: false,
     contentProtection: false,
     trainers: false,
+    marketing: false,
   },
   viewer: {
     dashboard: true,
@@ -104,6 +108,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     designSystem: false,
     contentProtection: false,
     trainers: false,
+    marketing: false,
   },
 };
 

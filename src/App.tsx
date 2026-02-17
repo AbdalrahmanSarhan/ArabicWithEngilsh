@@ -15,9 +15,10 @@ import DesignSystemMarketingPage from './pages/DesignSystemMarketingPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing } from './pages/admin/pages';
 import TrainerRegistration from './pages/TrainerRegistration';
 import BusinessModel from './pages/BusinessModel';
+import MarketingPlan from './pages/MarketingPlan';
 import AdminUsers from './pages/admin/pages/AdminUsers';
 import AdminEmails from './pages/admin/pages/Emails';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -56,6 +57,7 @@ const AppContent: React.FC = () => {
               <Route path="design-system" element={<AdminDesignSystem />} />
               <Route path="content-protection" element={<AdminContentProtection />} />
               <Route path="trainers" element={<AdminTrainers />} />
+              <Route path="marketing" element={<AdminMarketing />} />
             </Route>
           </Routes>
         </AdminProvider>
@@ -79,6 +81,7 @@ const AppContent: React.FC = () => {
           <Route path="/courses/:slug" element={<CoursePage />} />
           <Route path="/trainers" element={<TrainerRegistration />} />
           <Route path="/business-model" element={<BusinessModel />} />
+          <Route path="/marketing-plan" element={<MarketingPlan />} />
           <Route path="/design-system" element={<DesignSystemPage />} />
           <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

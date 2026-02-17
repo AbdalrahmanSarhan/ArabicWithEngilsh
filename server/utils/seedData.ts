@@ -43,6 +43,95 @@ async function fixMissingSlugsAndColors() {
   }
 }
 
+async function seedMarketingData() {
+  try {
+    const { marketingCampaigns, marketingPlatforms, marketingIslamicEvents, marketingViralIdeas, marketingBudgets, marketingKpis, marketingTips } = await import("@shared/schema");
+    
+    // Check if already seeded
+    const existingCampaigns = await db.select().from(marketingCampaigns);
+    if (existingCampaigns.length > 0) {
+      console.log(`Found ${existingCampaigns.length} marketing campaign(s)`);
+      return;
+    }
+
+    console.log("Seeding marketing plan data...");
+
+    // Seed campaigns
+    await db.insert(marketingCampaigns).values([
+      { month: "يناير", monthOrder: 1, event: "بداية السنة الجديدة", campaign: "حملة 'ابدأ سنتك بالإنجليزي' - قرار السنة الجديدة", discount: "40%", coupon: "NEWYEAR40", sortOrder: 1 },
+      { month: "فبراير", monthOrder: 2, event: "🌙 بداية رمضان (18 فبراير)", campaign: "حملة 'استعد لرمضان بالإنجليزي' - تعلم أذكار وأدعية بالإنجليزية", discount: "30%", coupon: "RAMADAN30", sortOrder: 2 },
+      { month: "مارس", monthOrder: 3, event: "🌙 رمضان كامل + عيد الفطر (19-20 مارس)", campaign: "عرض 'هدية العيد' - اشترِ دورة واهدِ صديقك دورة مجاناً", discount: "50%", coupon: "EIDGIFT50", sortOrder: 3 },
+      { month: "أبريل", monthOrder: 4, event: "🚀 الإطلاق الرسمي + شوال", campaign: "حملة الإطلاق الكبرى - 'المنصة العربية الأولى لتعليم الإنجليزي'", discount: "50%", coupon: "LAUNCH50", sortOrder: 4 },
+      { month: "مايو", monthOrder: 5, event: "🕋 عيد الأضحى (27 مايو) + يوم عرفة", campaign: "حملة 'عيد مبارك' - خصومات عيد الأضحى + هدايا للمشتركين", discount: "40%", coupon: "ADHA40", sortOrder: 5 },
+      { month: "يونيو", monthOrder: 6, event: "🗓️ رأس السنة الهجرية (16 يونيو)", campaign: "حملة 'بداية جديدة' - سنة هجرية جديدة = مهارة جديدة", discount: "25%", coupon: "HIJRI25", sortOrder: 6 },
+      { month: "يوليو", monthOrder: 7, event: "الإجازة الصيفية", campaign: "حملة 'صيفك إنجليزي' - دورة صيفية مكثفة بسعر خاص", discount: "35%", coupon: "SUMMER35", sortOrder: 7 },
+      { month: "أغسطس", monthOrder: 8, event: "🕌 المولد النبوي (25 أغسطس)", campaign: "حملة 'بمناسبة المولد النبوي' - تعلم سيرة النبي بالإنجليزية", discount: "30%", coupon: "MAWLID30", sortOrder: 8 },
+      { month: "سبتمبر", monthOrder: 9, event: "🎒 العودة للمدارس والجامعات", campaign: "حملة 'Back to School' - خصم خاص للطلاب والمعلمين", discount: "45%", coupon: "SCHOOL45", sortOrder: 9 },
+      { month: "أكتوبر", monthOrder: 10, event: "🌍 التوسع الخليجي", campaign: "حملة 'مرحبا الخليج' - عروض خاصة للسعودية والإمارات", discount: "30%", coupon: "GULF30", sortOrder: 10 },
+      { month: "نوفمبر", monthOrder: 11, event: "🛒 الجمعة البيضاء (27 نوفمبر)", campaign: "أكبر خصم بالسنة - 'الجمعة البيضاء' على كل الدورات", discount: "60%", coupon: "BLACK60", sortOrder: 11 },
+      { month: "ديسمبر", monthOrder: 12, event: "🎄 نهاية السنة + 🌍 يوم اللغة العربية (18 ديسمبر)", campaign: "حملة 'اختم سنتك صح' - عروض نهاية السنة + احتفال باللغة العربية", discount: "40%", coupon: "YEAR40", sortOrder: 12 },
+    ]);
+
+    // Seed platforms
+    await db.insert(marketingPlatforms).values([
+      { platform: "يوتيوب", icon: "Youtube", color: "red", frequency: "2-3 فيديوهات/أسبوع", content: ["دروس تعليمية كاملة (10-20 دقيقة) - الدورات المجانية", "Shorts قصيرة (60 ثانية) - كلمة اليوم أو عبارة مفيدة", "بث مباشر أسبوعي - Q&A مع المدربة راما", "فيديوهات قبل/بعد - قصص نجاح الطلاب"], bestTime: "2:00 - 5:00 مساءً (توقيت الأردن)", goal: "10K مشترك نهاية 2026", sortOrder: 1 },
+      { platform: "إنستغرام", icon: "Instagram", color: "pink", frequency: "منشور يومي + 3-5 ستوري", content: ["Reels تعليمية قصيرة (15-30 ثانية) - نصائح سريعة", "كاروسيل (Carousel) - 10 كلمات جديدة كل يوم", "ستوري تفاعلية - كويزات واستطلاعات يومية", "بوستات تحفيزية - اقتباسات وقصص نجاح بالإنجليزي"], bestTime: "7:00 - 9:00 مساءً", goal: "15K متابع نهاية 2026", sortOrder: 2 },
+      { platform: "تيك توك", icon: "Clapperboard", color: "gray", frequency: "1-2 فيديو يومياً", content: ["فيديوهات ترندينغ - تعلم إنجليزي مع الترندات", "تحديات لغوية - 'نطق هالكلمة صح'", "ردود فعل على أخطاء شائعة بالإنجليزي", "محتوى كوميدي تعليمي - مواقف يومية مضحكة"], bestTime: "6:00 - 10:00 مساءً", goal: "20K متابع نهاية 2026", sortOrder: 3 },
+      { platform: "فيسبوك", icon: "Facebook", color: "blue", frequency: "3-4 منشورات/أسبوع", content: ["منشورات تعليمية مفصلة - شرح قواعد ومواضيع", "مجموعة فيسبوك 'عائلة عربي مع إنجليزي' - مجتمع تعليمي", "إعلانات مدفوعة مستهدفة - حسب العمر والاهتمام", "بث مباشر شهري - درس مجاني مفتوح للجميع"], bestTime: "12:00 - 2:00 ظهراً و8:00 مساءً", goal: "5K متابع + 2K عضو بالمجموعة", sortOrder: 4 },
+      { platform: "واتساب", icon: "Phone", color: "green", frequency: "3 رسائل/أسبوع", content: ["رسالة يومية - 'كلمة اليوم' مع النطق والمثال", "إشعارات العروض والخصومات الخاصة", "مجموعات واتساب تعليمية (محادثة بالإنجليزي)", "رسائل شخصية للمتابعة مع الطلاب المسجلين"], bestTime: "9:00 صباحاً و7:00 مساءً", goal: "3K جهة اتصال نهاية 2026", sortOrder: 5 },
+      { platform: "تويتر/X", icon: "Hash", color: "sky", frequency: "2-3 تغريدات/يوم", content: ["ثريدات تعليمية - '10 أخطاء شائعة بالإنجليزي'", "تغريدات سريعة - نصيحة أو كلمة جديدة", "التفاعل مع الترندات - ربط الأحداث بالتعلم", "إعادة نشر محتوى الطلاب وشهاداتهم"], bestTime: "10:00 صباحاً و9:00 مساءً", goal: "5K متابع نهاية 2026", sortOrder: 6 },
+    ]);
+
+    // Seed Islamic events
+    await db.insert(marketingIslamicEvents).values([
+      { event: "🌙 رمضان المبارك", date: "18 فبراير - 19 مارس 2026", color: "purple", ideas: ["سلسلة 'كلمة رمضانية بالإنجليزي' يومياً (30 كلمة)", "فيديو 'كيف تشرح رمضان لصديقك الأجنبي'", "تحدي رمضان: تعلم 5 كلمات يومياً طوال الشهر", "محتوى خاص: أدعية وأذكار بالإنجليزي مع النطق", "بث مباشر أسبوعي بعد الإفطار - درس مجاني"], offer: "خصم 30% طوال رمضان + محتوى مجاني يومي", sortOrder: 1 },
+      { event: "🎉 عيد الفطر المبارك", date: "19-20 مارس 2026", color: "green", ideas: ["حملة 'هدية العيد' - اشترِ دورة واهدِ واحدة مجاناً", "فيديو 'كيف تقول عيد مبارك بـ 10 لغات'", "مسابقة العيد: أفضل تهنئة عيد بالإنجليزي تفوز بدورة", "كاروسيل: عبارات تهنئة العيد بالإنجليزي", "ستوري تفاعلية: شاركنا عيدك بالإنجليزي"], offer: "خصم 50% لمدة أسبوع + هدية دورة لصديق", sortOrder: 2 },
+      { event: "🕋 عيد الأضحى + الحج", date: "25-27 مايو 2026", color: "teal", ideas: ["سلسلة 'مصطلحات الحج بالإنجليزي' (10 فيديوهات قصيرة)", "فيديو 'كيف تشرح الحج لغير المسلمين'", "محتوى خاص: مناسك الحج بالإنجليزي مع الرسومات", "تحدي: ترجم خطبة عيد الأضحى بالإنجليزي", "كاروسيل: قصة سيدنا إبراهيم بالإنجليزي"], offer: "خصم 40% + محتوى حصري عن الحج بالإنجليزي", sortOrder: 3 },
+      { event: "🕌 المولد النبوي الشريف", date: "25 أغسطس 2026", color: "emerald", ideas: ["سلسلة 'سيرة النبي بالإنجليزي' (5 فيديوهات)", "فيديو 'صفات النبي محمد ﷺ بالإنجليزي'", "كاروسيل: 10 أحاديث نبوية مترجمة بالإنجليزي", "مسابقة: أفضل ترجمة لحديث نبوي تفوز بجائزة", "بث مباشر: قصص من السيرة النبوية بالإنجليزي"], offer: "خصم 30% + سلسلة السيرة النبوية مجاناً", sortOrder: 4 },
+    ]);
+
+    // Seed viral ideas
+    await db.insert(marketingViralIdeas).values([
+      { title: "تحديات لغوية", description: "'نطق هالكلمة صح'، 'ترجم هالجملة'، 'أكمل المحادثة'", icon: "Trophy", engagement: "مشاركة عالية", sortOrder: 1 },
+      { title: "أخطاء شائعة", description: "'أخطاء العرب بالإنجليزي'، 'لا تقول كذا قول كذا'", icon: "Zap", engagement: "تفاعل عالي جداً", sortOrder: 2 },
+      { title: "قبل وبعد", description: "فيديوهات تحول مستوى الطلاب - قبل الدورة وبعدها", icon: "TrendingUp", engagement: "إقناع قوي", sortOrder: 3 },
+      { title: "مواقف يومية", description: "'بالمطعم'، 'بالمطار'، 'بمقابلة عمل' - محادثات واقعية", icon: "MessageCircle", engagement: "محتوى عملي", sortOrder: 4 },
+      { title: "ترجمة أغاني", description: "ترجمة أغاني إنجليزية مشهورة مع شرح المعاني والعبارات", icon: "Mic", engagement: "جذب شريحة الشباب", sortOrder: 5 },
+      { title: "مسابقات أسبوعية", description: "كويز أسبوعي بجائزة - خصم أو دورة مجانية للفائز", icon: "PartyPopper", engagement: "بناء مجتمع", sortOrder: 6 },
+    ]);
+
+    // Seed budgets
+    await db.insert(marketingBudgets).values([
+      { channel: "إعلانات فيسبوك/إنستغرام", budget: "$150-300", percent: "40%", sortOrder: 1 },
+      { channel: "إعلانات يوتيوب", budget: "$50-100", percent: "15%", sortOrder: 2 },
+      { channel: "إعلانات تيك توك", budget: "$50-100", percent: "15%", sortOrder: 3 },
+      { channel: "تعاون مع مؤثرين", budget: "$100-200", percent: "20%", sortOrder: 4 },
+      { channel: "أدوات تصميم ومونتاج", budget: "$30-50", percent: "10%", sortOrder: 5 },
+    ]);
+
+    // Seed KPIs
+    await db.insert(marketingKpis).values([
+      { metric: "إجمالي المتابعين (كل المنصات)", target: "50,000+", current: "0", sortOrder: 1 },
+      { metric: "معدل التفاعل (Engagement Rate)", target: "5-8%", current: "-", sortOrder: 2 },
+      { metric: "مشاهدات يوتيوب شهرياً", target: "100K+", current: "0", sortOrder: 3 },
+      { metric: "تحويل من محتوى مجاني لمدفوع", target: "3-5%", current: "-", sortOrder: 4 },
+      { metric: "تكلفة اكتساب عميل (CAC)", target: "أقل من $15", current: "-", sortOrder: 5 },
+    ]);
+
+    // Seed tips
+    await db.insert(marketingTips).values([
+      { tip: "80% محتوى مفيد مجاني + 20% ترويج", detail: "لا تسوّق طول الوقت. قدّم قيمة حقيقية والناس بتيجي لحالها", sortOrder: 1 },
+      { tip: "استخدم اللهجة المحلية مش الفصحى", detail: "الناس تتفاعل أكثر مع المحتوى اللي بيحكي بلهجتهم. خاطب كل بلد بلهجته", sortOrder: 2 },
+      { tip: "الاستمرارية أهم من الكمية", detail: "أفضل تنشر 3 محتويات ممتازة بالأسبوع من 10 محتويات عادية", sortOrder: 3 },
+      { tip: "تابع الأرقام وعدّل", detail: "كل أسبوع شوف شو اللي نجح وشو اللي ما نجح. عدّل الخطة بناءً على النتائج", sortOrder: 4 },
+    ]);
+
+    console.log("Marketing plan data seeded successfully!");
+  } catch (error) {
+    console.error("Error seeding marketing data:", error);
+  }
+}
+
 export async function seedAllData() {
   try {
     console.log("Checking and seeding data...");
@@ -907,6 +996,8 @@ export async function seedAllData() {
     }
 
     await migratePhoneNumbers();
+
+    await seedMarketingData();
 
     console.log("Data seeding complete!");
   } catch (error) {

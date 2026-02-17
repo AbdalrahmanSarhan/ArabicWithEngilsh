@@ -42,3 +42,6 @@ export * from "./models/contentProtection";
 
 // Trainer Application models
 export * from "./models/trainerApplication";
+
+// Marketing Plan models
+export * from "./models/marketingPlan";
