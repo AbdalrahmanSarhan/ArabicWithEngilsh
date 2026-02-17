@@ -45,3 +45,6 @@ export * from "./models/trainerApplication";
 
 // Marketing Plan models
 export * from "./models/marketingPlan";
+
+// CRM models
+export * from "./models/crm";
