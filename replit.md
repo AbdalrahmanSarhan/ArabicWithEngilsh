@@ -47,7 +47,10 @@ A database-driven content protection system allows administrators to toggle feat
 A public multi-step application form for trainers is available at `/trainers`, with step-level validation and detailed information capture. An admin panel at `/admin/trainers` allows managing applications, searching, filtering, and status changes.
 
 ### CRM System
-A built-in CRM system in the admin dashboard (`/admin/crm`) for managing student leads and relationships. Features include contact management with stages (lead, contacted, interested, trial, student, inactive), interaction logging (calls, WhatsApp, email, meetings, notes), reminder system with priorities, and a stats dashboard. Data stored in 3 tables: `crm_contacts`, `crm_interactions`, `crm_reminders`. Protected by admin `crm` permission.
+A built-in CRM system in the admin dashboard (`/admin/crm`) for managing student leads and relationships. Features include contact management with stages (lead, contacted, interested, trial, student, inactive), interaction logging (calls, WhatsApp, email, meetings, notes), reminder system with priorities, and a stats dashboard with pie chart for source distribution. Data stored in 3 tables: `crm_contacts`, `crm_interactions`, `crm_reminders`. Protected by admin `crm` permission. Auto-links all website forms (registration, contact, trainer applications) with duplicate prevention and UTM source tracking.
+
+### UTM Analytics
+A dedicated analytics page at `/admin/utm` for tracking visitor sources and marketing channel performance. Features include: source distribution pie chart, UTM tag detail breakdown, monthly growth area chart, stage-by-source stacked bar chart, and conversion rate table per source. Uses Recharts for data visualization. Data derived from CRM contacts with `utm:` prefixed tags. Protected by admin `crm` permission.
 
 ### Conversion Optimization
 Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration.
@@ -84,3 +87,6 @@ Smart floating UI components, such as a session-dismissible Floating WhatsApp bu
 
 ## Email Service
 - Resend
+
+## Data Visualization
+- Recharts
