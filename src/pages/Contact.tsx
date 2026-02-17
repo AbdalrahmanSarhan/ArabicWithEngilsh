@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getUtmSource } from '../utils/utm';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Send, Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle, Instagram, Facebook, Sparkles } from 'lucide-react';
@@ -27,7 +28,7 @@ const Contact: React.FC = () => {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, utmSource: getUtmSource() }),
       });
       
       if (!response.ok) {

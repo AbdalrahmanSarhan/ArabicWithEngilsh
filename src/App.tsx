@@ -25,6 +25,9 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
+import { captureUtmParams } from './utils/utm';
+
+captureUtmParams();
 
 const AppContent: React.FC = () => {
   const { dir } = useLanguage();

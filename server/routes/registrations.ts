@@ -4,6 +4,7 @@ import { registrations, type InsertRegistration } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
 import { sendWelcomeEmail } from "../utils/emailService";
+import { autoAddToCrm } from "../utils/crmAutoAdd";
 
 export function registerRegistrationRoutes(app: Express): void {
   // Get all registrations
@@ -41,11 +42,30 @@ export function registerRegistrationRoutes(app: Express): void {
       const data = validation.sanitizedData as InsertRegistration;
       const [newRegistration] = await db.insert(registrations).values(data).returning();
       
-      // Send welcome email asynchronously (don't block registration response)
       sendWelcomeEmail(newRegistration.email, newRegistration.fullName).catch(err => {
         console.error("Failed to send welcome email:", err);
       });
-      
+
+      const utmSource = req.body.utmSource;
+      const source = utmSource === "instagram" ? "social_media"
+        : utmSource === "facebook" ? "social_media"
+        : utmSource === "twitter" ? "social_media"
+        : utmSource === "google" ? "ad"
+        : utmSource === "whatsapp" ? "whatsapp"
+        : utmSource === "referral" ? "referral"
+        : utmSource === "ad" ? "ad"
+        : "website";
+
+      autoAddToCrm({
+        name: newRegistration.fullName,
+        email: newRegistration.email,
+        phone: newRegistration.phone || null,
+        whatsapp: newRegistration.whatsapp || null,
+        source,
+        notes: `تسجيل جديد من الموقع${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
+        tags: ["تسجيل من الموقع", ...(utmSource ? [`utm:${utmSource}`] : [])],
+      }).catch(err => console.error("CRM auto-add failed:", err));
+
       res.status(201).json(newRegistration);
     } catch (error) {
       console.error("Error creating registration:", error);

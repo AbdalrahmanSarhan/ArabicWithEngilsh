@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   User, GraduationCap, ChevronLeft, ChevronRight,
@@ -471,7 +472,7 @@ const Register: React.FC = () => {
       const response = await fetch('/api/registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(registrationData),
+        body: JSON.stringify({ ...registrationData, utmSource: getUtmSource() }),
       });
 
       if (!response.ok) {

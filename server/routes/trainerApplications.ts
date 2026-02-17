@@ -3,6 +3,7 @@ import { db } from "../db";
 import { trainerApplications } from "@shared/schema";
 import { desc, eq } from "drizzle-orm";
 import { requirePermission } from "./adminAuth";
+import { autoAddToCrm } from "../utils/crmAutoAdd";
 
 export function registerTrainerApplicationRoutes(app: Express): void {
   app.post("/api/trainer-apply", async (req, res) => {
@@ -49,6 +50,24 @@ export function registerTrainerApplicationRoutes(app: Express): void {
         heardAboutUs, linkedIn, portfolio, motivation,
         status: "pending",
       }).returning();
+
+      const utmSource = req.body.utmSource;
+      const source = utmSource === "instagram" || utmSource === "facebook" || utmSource === "twitter"
+        ? "social_media"
+        : utmSource === "google" || utmSource === "ad" ? "ad"
+        : utmSource === "whatsapp" ? "whatsapp"
+        : utmSource === "referral" ? "referral"
+        : "website";
+
+      autoAddToCrm({
+        name: fullName,
+        email,
+        phone,
+        whatsapp: whatsapp || null,
+        source,
+        notes: `طلب تسجيل مدرب - ${country}${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
+        tags: ["مدرب محتمل", ...(utmSource ? [`utm:${utmSource}`] : [])],
+      }).catch(err => console.error("CRM auto-add failed:", err));
 
       return res.json({ success: true, id: application.id, name: fullName });
     } catch (error) {

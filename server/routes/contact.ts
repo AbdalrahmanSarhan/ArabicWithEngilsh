@@ -1,15 +1,31 @@
 import type { Express } from "express";
+import { autoAddToCrm } from "../utils/crmAutoAdd";
 
 export function registerContactRoutes(app: Express): void {
   app.post("/api/contact", async (req, res) => {
     try {
-      const { name, email, message } = req.body;
+      const { name, email, message, utmSource } = req.body;
       
       if (!name || !email || !message) {
         return res.status(400).json({ message: "الاسم والبريد والرسالة مطلوبة" });
       }
 
       console.log(`Contact form submission from: ${name} (${email})`);
+
+      const source = utmSource === "instagram" || utmSource === "facebook" || utmSource === "twitter"
+        ? "social_media"
+        : utmSource === "google" || utmSource === "ad" ? "ad"
+        : utmSource === "whatsapp" ? "whatsapp"
+        : utmSource === "referral" ? "referral"
+        : "website";
+
+      autoAddToCrm({
+        name,
+        email,
+        source,
+        notes: `رسالة تواصل: ${message}${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
+        tags: ["نموذج اتصال", ...(utmSource ? [`utm:${utmSource}`] : [])],
+      }).catch(err => console.error("CRM auto-add failed:", err));
       
       res.json({ success: true, message: "تم إرسال رسالتك بنجاح" });
     } catch (error) {

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, GraduationCap, BookOpen, Users, CheckCircle, Check,
@@ -202,7 +203,7 @@ const TrainerRegistration: React.FC = () => {
       const response = await fetch('/api/trainer-apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, utmSource: getUtmSource() }),
       });
 
       if (!response.ok) {
