@@ -47,6 +47,11 @@ import {
   CircleDollarSign,
   BookOpen,
   PieChart,
+  Camera,
+  Monitor,
+  Clapperboard,
+  Trophy,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -1101,6 +1106,455 @@ export default function BusinessModel() {
                   <p className={`text-[11px] leading-relaxed ${c("text-gray-500", "text-gray-400")}`}>{item.text}</p>
                 </motion.div>
               ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className={`py-16 ${c("bg-white", "bg-gray-900")}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
+            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mb-4 ${c("bg-primary-100 text-primary-700", "bg-primary-900/30 text-primary-400")}`}>
+              <Calendar className="w-4 h-4" />
+              <span>2026 Launch Plan</span>
+            </div>
+            <h2 className={`text-2xl sm:text-3xl font-bold mb-4 ${c("text-gray-900", "text-white")}`}>خطة إطلاق المنصة 2026</h2>
+            <p className={`max-w-3xl mx-auto leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>
+              خطة عملية شهر بشهر لإطلاق المنصة والتوسع خلال سنة 2026. البداية مع المدربة راما كأول صانعة محتوى، ثم التوسع لمؤسسات تعليمية وصولاً لنهاية السنة. <strong className={c("text-primary-600", "text-primary-400")}>ملاحظة مهمة:</strong> لا يوجد حالياً فيديوهات مسجلة أو محتوى جاهز - فقط المنصة الكاملة جاهزة للاستخدام.
+            </p>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`p-5 rounded-2xl border-2 border-dashed mb-10 ${c("border-amber-300 bg-amber-50", "border-amber-600/40 bg-amber-900/10")}`}>
+            <div className="flex items-start gap-3">
+              <Lightbulb className={`w-6 h-6 shrink-0 mt-0.5 ${c("text-amber-600", "text-amber-400")}`} />
+              <div>
+                <h3 className={`font-bold mb-2 ${c("text-amber-800", "text-amber-300")}`}>الوضع الحالي - نقطة البداية</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    { label: "المنصة", status: "جاهزة 100%", color: isDark ? "text-green-400" : "text-green-600" },
+                    { label: "المحتوى التعليمي", status: "لم يبدأ بعد", color: isDark ? "text-red-400" : "text-red-500" },
+                    { label: "أول مدربة", status: "المدربة راما", color: isDark ? "text-primary-400" : "text-primary-600" },
+                  ].map((item, i) => (
+                    <div key={i} className={`p-3 rounded-lg ${c("bg-white", "bg-gray-800")}`}>
+                      <p className={`text-xs font-bold ${c("text-gray-500", "text-gray-400")}`}>{item.label}</p>
+                      <p className={`text-sm font-bold mt-1 ${item.color}`}>{item.status}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          <div className="space-y-6 mb-10">
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border overflow-hidden ${c("border-primary-200 bg-primary-50/30", "border-primary-800/30 bg-primary-900/10")}`}>
+              <div className={`p-4 flex items-center gap-3 ${c("bg-primary-100", "bg-primary-900/30")}`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-primary-500", "bg-primary-600")} text-white`}>
+                  <Clapperboard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className={`font-bold ${c("text-primary-800", "text-primary-300")}`}>المرحلة 1: التأسيس وبناء المحتوى</h3>
+                  <p className={`text-xs ${c("text-primary-600", "text-primary-400")}`}>يناير - مارس 2026 (3 أشهر)</p>
+                </div>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    {
+                      month: "يناير",
+                      title: "التحضير والتسجيل",
+                      icon: <Camera className="w-5 h-5" />,
+                      tasks: [
+                        "تجهيز استوديو تسجيل بسيط (إضاءة + كاميرا + مايك)",
+                        "المدربة راما تحضّر محتوى أول 3 دورات",
+                        "تسجيل 15-20 فيديو تعليمي (كل فيديو 10-20 دقيقة)",
+                        "تحضير ملفات PDF ومواد تدريبية مرافقة",
+                        "تسجيل نماذج مجانية للتسويق (3-5 فيديوهات قصيرة)",
+                      ],
+                    },
+                    {
+                      month: "فبراير",
+                      title: "المونتاج والتجهيز",
+                      icon: <Monitor className="w-5 h-5" />,
+                      tasks: [
+                        "مونتاج الفيديوهات وإضافة الغرافيك والترجمة",
+                        "رفع المحتوى على المنصة وتنظيم الدورات",
+                        "إنشاء اختبارات وتمارين تفاعلية لكل درس",
+                        "تصميم صور مصغرة جذابة لكل دورة",
+                        "اختبار تجربة المستخدم مع 10 أشخاص مجاناً",
+                      ],
+                    },
+                    {
+                      month: "مارس",
+                      title: "التسويق قبل الإطلاق",
+                      icon: <Megaphone className="w-5 h-5" />,
+                      tasks: [
+                        "نشر فيديوهات تشويقية على يوتيوب وإنستغرام",
+                        "فتح التسجيل المبكر بخصم 50% (Early Bird)",
+                        "جمع قائمة بريدية من المهتمين (هدف: 500 شخص)",
+                        "التواصل مع 5 مؤثرين عرب للتعاون",
+                        "تجهيز حملة واتساب للأصدقاء والمعارف",
+                      ],
+                    },
+                  ].map((month, i) => (
+                    <div key={i} className={`p-4 rounded-xl border ${c("border-primary-100 bg-white", "border-primary-800/20 bg-gray-800/50")}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className={c("text-primary-600", "text-primary-400")}>{month.icon}</span>
+                        <div>
+                          <p className={`text-xs font-bold ${c("text-primary-600", "text-primary-400")}`}>{month.month}</p>
+                          <p className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{month.title}</p>
+                        </div>
+                      </div>
+                      <ul className="space-y-2">
+                        {month.tasks.map((task, j) => (
+                          <li key={j} className="flex items-start gap-2">
+                            <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${c("text-primary-500", "text-primary-400")}`} />
+                            <span className={`text-[11px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{task}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className={`flex items-center gap-3 p-3 rounded-lg ${c("bg-primary-50 border border-primary-100", "bg-primary-900/20 border border-primary-800/30")}`}>
+                  <Target className={`w-5 h-5 shrink-0 ${c("text-primary-600", "text-primary-400")}`} />
+                  <p className={`text-xs font-bold ${c("text-primary-700", "text-primary-300")}`}>
+                    الهدف نهاية المرحلة: 3 دورات جاهزة + 50 فيديو + 500 مشترك بالقائمة البريدية + 50 طالب مسجل مبكراً
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border overflow-hidden ${c("border-green-200 bg-green-50/30", "border-green-800/30 bg-green-900/10")}`}>
+              <div className={`p-4 flex items-center gap-3 ${c("bg-green-100", "bg-green-900/30")}`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-green-500", "bg-green-600")} text-white`}>
+                  <Rocket className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className={`font-bold ${c("text-green-800", "text-green-300")}`}>المرحلة 2: الإطلاق الرسمي والنمو</h3>
+                  <p className={`text-xs ${c("text-green-600", "text-green-400")}`}>أبريل - يونيو 2026 (3 أشهر)</p>
+                </div>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    {
+                      month: "أبريل",
+                      title: "الإطلاق الرسمي 🚀",
+                      icon: <Sparkles className="w-5 h-5" />,
+                      tasks: [
+                        "إطلاق المنصة رسمياً مع حملة تسويقية كبيرة",
+                        "بث مباشر مع المدربة راما على يوتيوب وإنستغرام",
+                        "إطلاق أول 3 دورات مدفوعة + محتوى مجاني تشويقي",
+                        "تفعيل كوبونات الخصم للمسجلين المبكرين",
+                        "بدء حملات إعلانية مدفوعة على فيسبوك وإنستغرام",
+                      ],
+                    },
+                    {
+                      month: "مايو",
+                      title: "التوسع والتحسين",
+                      icon: <TrendingUp className="w-5 h-5" />,
+                      tasks: [
+                        "تسجيل دورتين جديدتين بناءً على طلبات الطلاب",
+                        "جمع تقييمات وشهادات من أوائل الطلاب",
+                        "التواصل مع أول مؤسسة تعليمية للشراكة",
+                        "إضافة محتوى تفاعلي: كويزات وتمارين محادثة",
+                        "تحسين المنصة بناءً على ملاحظات المستخدمين",
+                      ],
+                    },
+                    {
+                      month: "يونيو",
+                      title: "أول شراكة مؤسسية",
+                      icon: <Building2 className="w-5 h-5" />,
+                      tasks: [
+                        "توقيع اتفاقية مع أول مؤسسة تعليمية أو معهد",
+                        "تقديم عرض تجريبي مجاني لـ 20 موظف/طالب",
+                        "بدء التواصل مع جامعات أردنية (3-5 جامعات)",
+                        "إطلاق برنامج 'سفير المنصة' مع مؤثرين",
+                        "الوصول لأول 200 طالب مدفوع",
+                      ],
+                    },
+                  ].map((month, i) => (
+                    <div key={i} className={`p-4 rounded-xl border ${c("border-green-100 bg-white", "border-green-800/20 bg-gray-800/50")}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className={c("text-green-600", "text-green-400")}>{month.icon}</span>
+                        <div>
+                          <p className={`text-xs font-bold ${c("text-green-600", "text-green-400")}`}>{month.month}</p>
+                          <p className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{month.title}</p>
+                        </div>
+                      </div>
+                      <ul className="space-y-2">
+                        {month.tasks.map((task, j) => (
+                          <li key={j} className="flex items-start gap-2">
+                            <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${c("text-green-500", "text-green-400")}`} />
+                            <span className={`text-[11px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{task}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className={`flex items-center gap-3 p-3 rounded-lg ${c("bg-green-50 border border-green-100", "bg-green-900/20 border border-green-800/30")}`}>
+                  <Target className={`w-5 h-5 shrink-0 ${c("text-green-600", "text-green-400")}`} />
+                  <p className={`text-xs font-bold ${c("text-green-700", "text-green-300")}`}>
+                    الهدف نهاية المرحلة: 5 دورات + 200 طالب مدفوع + أول شراكة مؤسسية + إيرادات شهرية $3,000+
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border overflow-hidden ${c("border-purple-200 bg-purple-50/30", "border-purple-800/30 bg-purple-900/10")}`}>
+              <div className={`p-4 flex items-center gap-3 ${c("bg-purple-100", "bg-purple-900/30")}`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-purple-500", "bg-purple-600")} text-white`}>
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className={`font-bold ${c("text-purple-800", "text-purple-300")}`}>المرحلة 3: الشراكات والتوسع المؤسسي</h3>
+                  <p className={`text-xs ${c("text-purple-600", "text-purple-400")}`}>يوليو - سبتمبر 2026 (3 أشهر)</p>
+                </div>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    {
+                      month: "يوليو",
+                      title: "توسيع المحتوى",
+                      icon: <BookOpen className="w-5 h-5" />,
+                      tasks: [
+                        "ضم مدرب/مدربة ثانية للمنصة (محتوى أعمال أو أطفال)",
+                        "إنتاج 3 دورات جديدة متخصصة (IELTS، أعمال، سفر)",
+                        "إطلاق محتوى مجاني أسبوعي على يوتيوب (قناة المنصة)",
+                        "بدء بودكاست تعليمي قصير 'English in 5 Minutes'",
+                        "التقدم لـ 3 جامعات أردنية بعرض شراكة أكاديمية",
+                      ],
+                    },
+                    {
+                      month: "أغسطس",
+                      title: "الشراكات المؤسسية",
+                      icon: <Handshake className="w-5 h-5" />,
+                      tasks: [
+                        "توقيع شراكة مع جامعة أو معهد أردني",
+                        "عرض باقات تدريب للشركات (B2B) - هدف: 3 شركات",
+                        "إطلاق باقة 'إنجليزي الموظفين' المخصصة",
+                        "تطوير لوحة تحكم مؤسسية لمتابعة تقدم الموظفين",
+                        "التقدم لبرامج دعم ريادة الأعمال الأردنية",
+                      ],
+                    },
+                    {
+                      month: "سبتمبر",
+                      title: "موسم العودة للدراسة",
+                      icon: <GraduationCap className="w-5 h-5" />,
+                      tasks: [
+                        "حملة 'Back to School' مع خصومات للطلاب",
+                        "شراكات مع مدارس خاصة (3-5 مدارس أردنية)",
+                        "إطلاق دورة 'إنجليزي الأطفال' (6-12 سنة)",
+                        "مسابقة تحدي الإنجليزية بجوائز (بناء مجتمع)",
+                        "الوصول لـ 500+ طالب مدفوع",
+                      ],
+                    },
+                  ].map((month, i) => (
+                    <div key={i} className={`p-4 rounded-xl border ${c("border-purple-100 bg-white", "border-purple-800/20 bg-gray-800/50")}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className={c("text-purple-600", "text-purple-400")}>{month.icon}</span>
+                        <div>
+                          <p className={`text-xs font-bold ${c("text-purple-600", "text-purple-400")}`}>{month.month}</p>
+                          <p className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{month.title}</p>
+                        </div>
+                      </div>
+                      <ul className="space-y-2">
+                        {month.tasks.map((task, j) => (
+                          <li key={j} className="flex items-start gap-2">
+                            <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${c("text-purple-500", "text-purple-400")}`} />
+                            <span className={`text-[11px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{task}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className={`flex items-center gap-3 p-3 rounded-lg ${c("bg-purple-50 border border-purple-100", "bg-purple-900/20 border border-purple-800/30")}`}>
+                  <Target className={`w-5 h-5 shrink-0 ${c("text-purple-600", "text-purple-400")}`} />
+                  <p className={`text-xs font-bold ${c("text-purple-700", "text-purple-300")}`}>
+                    الهدف نهاية المرحلة: 8 دورات + 2 مدربين + 500 طالب + 3 شراكات مؤسسية + إيرادات $8,000+/شهر
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+              className={`rounded-2xl border overflow-hidden ${c("border-amber-200 bg-amber-50/30", "border-amber-800/30 bg-amber-900/10")}`}>
+              <div className={`p-4 flex items-center gap-3 ${c("bg-amber-100", "bg-amber-900/30")}`}>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c("bg-amber-500", "bg-amber-600")} text-white`}>
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className={`font-bold ${c("text-amber-800", "text-amber-300")}`}>المرحلة 4: التثبيت والاستعداد لـ 2027</h3>
+                  <p className={`text-xs ${c("text-amber-600", "text-amber-400")}`}>أكتوبر - ديسمبر 2026 (3 أشهر)</p>
+                </div>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    {
+                      month: "أكتوبر",
+                      title: "التوسع الإقليمي",
+                      icon: <Globe className="w-5 h-5" />,
+                      tasks: [
+                        "بدء التسويق في السعودية والإمارات (أكبر أسواق)",
+                        "إضافة محتوى يخاطب اللهجات المختلفة (خليجي، مصري)",
+                        "شراكة مع مؤثر سعودي أو إماراتي في تعليم الإنجليزية",
+                        "إطلاق عروض أسعار بالريال والدرهم",
+                        "ضم مدرب/ة ثالث/ة متخصص/ة في IELTS",
+                      ],
+                    },
+                    {
+                      month: "نوفمبر",
+                      title: "تنويع مصادر الدخل",
+                      icon: <CircleDollarSign className="w-5 h-5" />,
+                      tasks: [
+                        "إطلاق اشتراك شهري VIP ($29/شهر) لكل المحتوى",
+                        "بدء بيع كتب إلكترونية تعليمية (ebooks)",
+                        "إطلاق جلسات محادثة مباشرة مدفوعة (1-on-1)",
+                        "تطوير تطبيق موبايل (MVP) أو PWA",
+                        "حملة 'الجمعة البيضاء' بخصومات كبيرة",
+                      ],
+                    },
+                    {
+                      month: "ديسمبر",
+                      title: "تقييم وتخطيط 2027",
+                      icon: <LineChart className="w-5 h-5" />,
+                      tasks: [
+                        "تقييم شامل لأداء السنة (إيرادات، طلاب، رضا)",
+                        "تحليل أكثر الدورات مبيعاً والأقل - تعديل الاستراتيجية",
+                        "وضع خطة 2027: هدف 2000 طالب + 5 مدربين",
+                        "حملة 'رأس السنة' - عروض بداية سنة جديدة",
+                        "تقرير سنوي للمستثمرين المحتملين",
+                      ],
+                    },
+                  ].map((month, i) => (
+                    <div key={i} className={`p-4 rounded-xl border ${c("border-amber-100 bg-white", "border-amber-800/20 bg-gray-800/50")}`}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className={c("text-amber-600", "text-amber-400")}>{month.icon}</span>
+                        <div>
+                          <p className={`text-xs font-bold ${c("text-amber-600", "text-amber-400")}`}>{month.month}</p>
+                          <p className={`text-sm font-bold ${c("text-gray-900", "text-white")}`}>{month.title}</p>
+                        </div>
+                      </div>
+                      <ul className="space-y-2">
+                        {month.tasks.map((task, j) => (
+                          <li key={j} className="flex items-start gap-2">
+                            <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${c("text-amber-500", "text-amber-400")}`} />
+                            <span className={`text-[11px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{task}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className={`flex items-center gap-3 p-3 rounded-lg ${c("bg-amber-50 border border-amber-100", "bg-amber-900/20 border border-amber-800/30")}`}>
+                  <Target className={`w-5 h-5 shrink-0 ${c("text-amber-600", "text-amber-400")}`} />
+                  <p className={`text-xs font-bold ${c("text-amber-700", "text-amber-300")}`}>
+                    الهدف نهاية 2026: 12+ دورة + 3 مدربين + 1000 طالب + 5 شراكات + إيرادات $15,000+/شهر + حضور خليجي
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`rounded-2xl border overflow-hidden mb-10 ${c("border-gray-200", "border-gray-700")}`}>
+            <div className={`p-4 flex items-center gap-3 ${c("bg-gray-100", "bg-gray-800")}`}>
+              <Calendar className={`w-5 h-5 ${c("text-primary-600", "text-primary-400")}`} />
+              <h3 className={`font-bold ${c("text-gray-900", "text-white")}`}>ملخص الأهداف الرقمية - شهر بشهر</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[11px]">
+                <thead>
+                  <tr className={c("bg-primary-50", "bg-primary-900/20")}>
+                    <th className={`p-2.5 text-right font-bold ${c("text-primary-800", "text-primary-300")}`}>الشهر</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-primary-800", "text-primary-300")}`}>الطلاب</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-primary-800", "text-primary-300")}`}>الدورات</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-primary-800", "text-primary-300")}`}>المدربون</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-primary-800", "text-primary-300")}`}>الإيرادات</th>
+                    <th className={`p-2.5 text-center font-bold ${c("text-primary-800", "text-primary-300")}`}>المهمة الرئيسية</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { month: "يناير", students: "0", courses: "0→3", trainers: "1", revenue: "$0", task: "تسجيل المحتوى" },
+                    { month: "فبراير", students: "10", courses: "3", trainers: "1", revenue: "$0", task: "مونتاج + اختبار" },
+                    { month: "مارس", students: "50", courses: "3", trainers: "1", revenue: "$500", task: "تسجيل مبكر" },
+                    { month: "أبريل", students: "100", courses: "3", trainers: "1", revenue: "$2,000", task: "الإطلاق الرسمي" },
+                    { month: "مايو", students: "150", courses: "5", trainers: "1", revenue: "$3,000", task: "أول شراكة" },
+                    { month: "يونيو", students: "200", courses: "5", trainers: "1", revenue: "$4,000", task: "شراكة مؤسسية" },
+                    { month: "يوليو", students: "300", courses: "8", trainers: "2", revenue: "$6,000", task: "مدرب ثاني" },
+                    { month: "أغسطس", students: "400", courses: "8", trainers: "2", revenue: "$7,000", task: "B2B + جامعات" },
+                    { month: "سبتمبر", students: "500", courses: "10", trainers: "2", revenue: "$8,000", task: "العودة للمدارس" },
+                    { month: "أكتوبر", students: "650", courses: "10", trainers: "3", revenue: "$10,000", task: "توسع خليجي" },
+                    { month: "نوفمبر", students: "800", courses: "12", trainers: "3", revenue: "$12,000", task: "اشتراك VIP" },
+                    { month: "ديسمبر", students: "1000", courses: "12+", trainers: "3", revenue: "$15,000", task: "تقييم + تخطيط" },
+                  ].map((row, i) => (
+                    <tr key={i} className={`border-t ${c("border-gray-100", "border-gray-800")} ${i % 2 === 0 ? c("bg-white", "bg-gray-900/50") : c("bg-gray-50", "bg-gray-800/30")}`}>
+                      <td className={`p-2.5 font-bold ${c("text-gray-900", "text-white")}`}>{row.month}</td>
+                      <td className={`p-2.5 text-center font-bold ${c("text-primary-600", "text-primary-400")}`}>{row.students}</td>
+                      <td className={`p-2.5 text-center ${c("text-gray-600", "text-gray-400")}`}>{row.courses}</td>
+                      <td className={`p-2.5 text-center ${c("text-gray-600", "text-gray-400")}`}>{row.trainers}</td>
+                      <td className={`p-2.5 text-center font-bold ${c("text-green-600", "text-green-400")}`}>{row.revenue}</td>
+                      <td className={`p-2.5 text-center ${c("text-gray-500", "text-gray-400")}`}>{row.task}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`p-5 rounded-2xl border mb-6 ${c("border-red-200 bg-red-50/30", "border-red-800/30 bg-red-900/10")}`}>
+            <div className="flex items-start gap-3">
+              <Shield className={`w-6 h-6 shrink-0 mt-0.5 ${c("text-red-600", "text-red-400")}`} />
+              <div>
+                <h3 className={`font-bold mb-3 ${c("text-red-800", "text-red-300")}`}>التحديات المتوقعة وكيف نتعامل معها</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { challenge: "لا يوجد محتوى مسجل حالياً", solution: "التركيز 100% أول شهرين على التسجيل والإنتاج مع راما. البداية بـ 3 دورات فقط وليس 10" },
+                    { challenge: "المنافسة مع منصات كبيرة", solution: "التميز بالمحتوى العربي المخصص واللمسة الشخصية. أسعار تنافسية ومحتوى مجاني على يوتيوب" },
+                    { challenge: "صعوبة إقناع المؤسسات", solution: "البدء بعرض تجريبي مجاني. جمع شهادات من الطلاب الأوائل كإثبات جودة" },
+                    { challenge: "ميزانية تسويق محدودة", solution: "التركيز على التسويق المجاني: محتوى يوتيوب، واتساب، كلمة الفم. الإعلانات المدفوعة تدريجياً" },
+                  ].map((item, i) => (
+                    <div key={i} className={`p-3 rounded-lg ${c("bg-white", "bg-gray-800")}`}>
+                      <p className={`text-xs font-bold mb-1.5 ${c("text-red-700", "text-red-400")}`}>{item.challenge}</p>
+                      <p className={`text-[11px] leading-relaxed ${c("text-gray-600", "text-gray-400")}`}>{item.solution}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            className={`p-5 rounded-2xl border ${c("border-primary-200 bg-primary-50/30", "border-primary-800/30 bg-primary-900/10")}`}>
+            <div className="flex items-start gap-3">
+              <DollarSign className={`w-6 h-6 shrink-0 mt-0.5 ${c("text-primary-600", "text-primary-400")}`} />
+              <div>
+                <h3 className={`font-bold mb-3 ${c("text-primary-800", "text-primary-300")}`}>الميزانية التقديرية للسنة الأولى</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { item: "تجهيز الاستوديو", cost: "$500-1,000", note: "إضاءة + مايك + خلفية" },
+                    { item: "التسويق والإعلانات", cost: "$2,000-4,000", note: "تدريجياً على 9 أشهر" },
+                    { item: "أدوات وبرامج", cost: "$600-1,200", note: "مونتاج + تصميم + أدوات" },
+                    { item: "المجموع التقريبي", cost: "$3,100-6,200", note: "للسنة الأولى كاملة" },
+                  ].map((item, i) => (
+                    <div key={i} className={`p-3 rounded-lg text-center ${i === 3 ? c("bg-primary-100 border border-primary-200", "bg-primary-900/30 border border-primary-700") : c("bg-white", "bg-gray-800")}`}>
+                      <p className={`text-xs font-bold mb-1 ${c("text-gray-500", "text-gray-400")}`}>{item.item}</p>
+                      <p className={`text-sm font-bold ${i === 3 ? c("text-primary-700", "text-primary-300") : c("text-gray-900", "text-white")}`}>{item.cost}</p>
+                      <p className={`text-[10px] mt-1 ${c("text-gray-400", "text-gray-500")}`}>{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
