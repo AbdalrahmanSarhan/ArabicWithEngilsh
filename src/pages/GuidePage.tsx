@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, Clock, Eye, Star } from 'lucide-react';
+import { Search, BookOpen, Clock, Eye, Star, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
@@ -88,47 +88,59 @@ const GuidePage: React.FC = () => {
   };
 
   const ArticleCard = ({ item, featured = false }: { item: ArticleResult; featured?: boolean }) => (
-    <Link to={`/guide/${item.article.slug}`}>
-      <motion.div
-        whileHover={{ y: -4 }}
-        className={`group rounded-2xl overflow-hidden border-2 transition-all duration-300 ${
-          theme === 'dark'
-            ? 'bg-gray-800 border-gray-700 hover:border-blue-500'
-            : 'bg-white border-gray-200 hover:border-blue-400'
-        } shadow-md hover:shadow-xl ${featured ? 'h-full' : ''}`}
-      >
-        {item.article.coverImage && (
-          <div className={`relative overflow-hidden ${featured ? 'h-48' : 'h-40'}`}>
-            <img src={item.article.coverImage} alt={item.article.titleAr} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            {item.article.isFeatured && (
-              <div className="absolute top-3 right-3 bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1 font-bold">
-                <Star className="w-3 h-3" /> مميز
-              </div>
+    <Link to={`/guide/${item.article.slug}`} aria-label={`اقرأ مقال: ${item.article.titleAr}`}>
+      <article>
+        <motion.div
+          whileHover={{ y: -4 }}
+          className={`group rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)] bg-white dark:bg-dark-800 transition-all duration-300 hover:shadow-[6px_6px_0px_0px_rgba(52,152,219,0.2)] ${featured ? 'h-full' : ''}`}
+        >
+          {item.article.coverImage && (
+            <div className={`relative overflow-hidden ${featured ? 'h-48' : 'h-40'}`}>
+              <img
+                src={item.article.coverImage}
+                alt={`صورة غلاف مقال: ${item.article.titleAr}`}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              {item.article.isFeatured && (
+                <div className="absolute top-3 right-3 bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1 font-bold">
+                  <Star className="w-3 h-3" /> مميز
+                </div>
+              )}
+            </div>
+          )}
+          <div className="p-4 sm:p-5">
+            {item.category && (
+              <span
+                className="inline-block text-xs px-2.5 py-1 rounded-full font-bold mb-3"
+                style={{
+                  backgroundColor: (item.category.color || '#3498db') + '20',
+                  color: item.category.color || '#3498db',
+                }}
+              >
+                {item.category.nameAr}
+              </span>
             )}
+            <h3 className={`font-bold font-cairo mb-2 line-clamp-2 group-hover:text-primary-500 transition-colors ${featured ? 'text-lg' : 'text-base'} text-sketch-ink dark:text-white`}>
+              {item.article.titleAr}
+            </h3>
+            {item.article.excerptAr && (
+              <p className="text-sm line-clamp-2 mb-3 leading-relaxed text-sketch-pencil dark:text-gray-400">
+                {item.article.excerptAr}
+              </p>
+            )}
+            <div className="flex items-center gap-4 text-xs text-sketch-pencil dark:text-gray-400">
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" /> {item.article.readingTimeMinutes} دقيقة
+              </span>
+              <span className="flex items-center gap-1">
+                <Eye className="w-3.5 h-3.5" /> {item.article.views}
+              </span>
+              {item.article.publishedAt && <span>{formatDate(item.article.publishedAt)}</span>}
+            </div>
           </div>
-        )}
-        <div className="p-4 sm:p-5">
-          {item.category && (
-            <span className="inline-block text-xs px-2.5 py-1 rounded-full font-bold mb-3" style={{ backgroundColor: (item.category.color || '#3498db') + '20', color: item.category.color || '#3498db' }}>
-              {item.category.nameAr}
-            </span>
-          )}
-          <h3 className={`font-bold font-cairo mb-2 line-clamp-2 group-hover:text-blue-500 transition-colors ${featured ? 'text-lg' : 'text-base'} ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {item.article.titleAr}
-          </h3>
-          {item.article.excerptAr && (
-            <p className={`text-sm line-clamp-2 mb-3 leading-relaxed ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              {item.article.excerptAr}
-            </p>
-          )}
-          <div className={`flex items-center gap-4 text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {item.article.readingTimeMinutes} دقيقة</span>
-            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> {item.article.views}</span>
-            {item.article.publishedAt && <span>{formatDate(item.article.publishedAt)}</span>}
-          </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </article>
     </Link>
   );
 
@@ -136,34 +148,53 @@ const GuidePage: React.FC = () => {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className={`min-h-screen font-tajawal ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`} dir="rtl">
+      <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal relative" dir="rtl">
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <svg className="w-full h-full opacity-[0.07] dark:opacity-[0.04]">
+            <defs>
+              <pattern id="guide-dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="#3498db"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#guide-dots)"/>
+          </svg>
+        </div>
+
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:right-4 focus:z-50 sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2" aria-label="تخطي إلى المحتوى الرئيسي">
+          تخطي إلى المحتوى الرئيسي
+        </a>
+
         <PublicNavbar />
-        <main id="main-content">
-          <section className="relative pt-24 pb-16 bg-gradient-to-br from-blue-600 to-indigo-700 overflow-hidden">
+
+        <main id="main-content" className="relative z-10">
+          <section className="relative pt-24 pb-16 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="guide-hero-title">
             <div className="absolute inset-0">
               <div className="absolute top-10 right-10 text-white/[0.05] text-8xl font-black rotate-12 select-none">ABC</div>
               <div className="absolute bottom-10 left-10 text-white/[0.05] text-6xl font-black -rotate-6 select-none">Guide</div>
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
             </div>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
                 <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white text-sm px-4 py-2 rounded-full mb-6 border border-white/20">
                   <BookOpen className="w-4 h-4" /> دليل تعلم اللغة الإنجليزية
                 </div>
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 font-cairo leading-tight">
+                <h1 id="guide-hero-title" className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 font-cairo leading-tight">
                   دليلي الشامل لتعلم اللغة الإنجليزية
                 </h1>
                 <p className="text-white/80 text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
                   مقالات تعليمية شاملة تساعدك على إتقان اللغة الإنجليزية خطوة بخطوة
                 </p>
                 <div className="max-w-xl mx-auto relative">
-                  <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <label htmlFor="guide-search" className="sr-only">ابحث عن مقال في الدليل</label>
+                  <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
                   <input
+                    id="guide-search"
                     type="text"
                     placeholder="ابحث عن مقال..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pr-12 pl-4 py-4 rounded-2xl bg-white/95 backdrop-blur-sm text-gray-900 placeholder-gray-400 border-2 border-white/30 focus:border-white focus:outline-none text-base shadow-xl"
+                    aria-label="ابحث عن مقال في الدليل"
+                    className="w-full pr-12 pl-4 py-4 rounded-2xl bg-white/95 backdrop-blur-sm text-gray-900 placeholder-gray-400 border-2 border-white/30 focus:border-white focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 text-base shadow-xl"
                   />
                 </div>
               </motion.div>
@@ -171,32 +202,42 @@ const GuidePage: React.FC = () => {
           </section>
 
           {categories.length > 0 && !searchResults && (
-            <section className="py-6 border-b" style={{ borderColor: theme === 'dark' ? '#374151' : '#e5e7eb' }}>
-              <div className="max-w-6xl mx-auto px-4 sm:px-6">
-                <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-                  <Link to="/guide" className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border-2 ${theme === 'dark' ? 'bg-blue-600 text-white border-blue-500' : 'bg-blue-500 text-white border-blue-400'}`}>
+            <nav aria-label="أقسام المقالات" className="py-6 border-b-2 border-dark-800/10 dark:border-dark-600">
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-3 overflow-x-auto pb-2 scroll-snap-x scrollbar-hide lg:flex-wrap">
+                  <Link
+                    to="/guide"
+                    className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                    aria-label="عرض جميع المقالات"
+                  >
                     الكل
                   </Link>
                   {categories.map((cat) => (
-                    <Link key={cat.id} to={`/guide/category/${cat.slug}`} className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border-2 hover:scale-105 ${theme === 'dark' ? 'bg-gray-800 text-gray-300 border-gray-700 hover:border-blue-500' : 'bg-white text-gray-700 border-gray-200 hover:border-blue-400'}`} style={{ borderColor: cat.color || undefined }}>
+                    <Link
+                      key={cat.id}
+                      to={`/guide/category/${cat.slug}`}
+                      className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-400 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                      style={{ borderColor: cat.color || undefined }}
+                      aria-label={`عرض مقالات قسم ${cat.nameAr}`}
+                    >
                       {cat.icon && <span className="ml-1">{cat.icon}</span>}
                       {cat.nameAr}
                     </Link>
                   ))}
                 </div>
               </div>
-            </section>
+            </nav>
           )}
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className={`rounded-2xl p-6 animate-pulse ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'}`}>
-                    <div className={`h-40 rounded-xl mb-4 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
-                    <div className={`h-4 rounded w-1/4 mb-3 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
-                    <div className={`h-5 rounded w-3/4 mb-2 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
-                    <div className={`h-4 rounded w-full ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
+                  <div key={i} className="rounded-2xl p-4 sm:p-5 animate-pulse border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]" aria-hidden="true">
+                    <div className="h-40 rounded-xl mb-4 bg-gray-200 dark:bg-dark-700" />
+                    <div className="h-4 rounded w-1/4 mb-3 bg-gray-200 dark:bg-dark-700" />
+                    <div className="h-5 rounded w-3/4 mb-2 bg-gray-200 dark:bg-dark-700" />
+                    <div className="h-4 rounded w-full bg-gray-200 dark:bg-dark-700" />
                   </div>
                 ))}
               </div>
@@ -204,23 +245,23 @@ const GuidePage: React.FC = () => {
               <>
                 {searchResults !== null && (
                   <div className="mb-6">
-                    <h2 className={`text-xl font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">
                       نتائج البحث عن "{searchQuery}" ({searchResults.length} نتيجة)
                     </h2>
                   </div>
                 )}
 
                 {!searchResults && featuredArticles.length > 0 && (
-                  <section className="mb-12">
+                  <section className="mb-12" aria-labelledby="featured-articles-title">
                     <div className="flex items-center gap-3 mb-6">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(245,158,11,0.2)]">
                         <Star className="w-5 h-5 text-white" />
                       </div>
-                      <h2 className={`text-2xl font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <h2 id="featured-articles-title" className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white">
                         مقالات مميزة
                       </h2>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                       {featuredArticles.map((item) => (
                         <ArticleCard key={item.article.id} item={item} featured />
                       ))}
@@ -229,18 +270,18 @@ const GuidePage: React.FC = () => {
                 )}
 
                 {displayArticles.length > 0 ? (
-                  <section>
+                  <section aria-labelledby="all-articles-title">
                     {!searchResults && (
                       <div className="flex items-center gap-3 mb-6">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(52,152,219,0.2)]">
                           <BookOpen className="w-5 h-5 text-white" />
                         </div>
-                        <h2 className={`text-2xl font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        <h2 id="all-articles-title" className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white">
                           جميع المقالات
                         </h2>
                       </div>
                     )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                       {displayArticles.map((item) => (
                         <ArticleCard key={item.article.id} item={item} />
                       ))}
@@ -248,15 +289,25 @@ const GuidePage: React.FC = () => {
                   </section>
                 ) : (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20">
-                    <div className={`w-24 h-24 mx-auto mb-6 rounded-2xl flex items-center justify-center ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-100'}`}>
-                      <BookOpen className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`} />
+                    <div className="w-24 h-24 mx-auto mb-6 rounded-2xl flex items-center justify-center border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
+                      <BookOpen className="w-12 h-12 text-sketch-pencil dark:text-gray-400" />
                     </div>
-                    <h3 className={`text-xl font-bold font-cairo mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <h3 className="text-xl font-bold font-cairo mb-2 text-sketch-ink dark:text-white">
                       {searchResults !== null ? 'لا توجد نتائج' : 'لا توجد مقالات حالياً'}
                     </h3>
-                    <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className="text-sketch-pencil dark:text-gray-400 mb-6">
                       {searchResults !== null ? 'جرب البحث بكلمات مختلفة' : 'سيتم إضافة مقالات جديدة قريباً'}
                     </p>
+                    <Link to="/" aria-label="العودة إلى الصفحة الرئيسية">
+                      <motion.button
+                        whileHover={{ x: -2, y: -2 }}
+                        whileTap={{ x: 1, y: 1 }}
+                        className="sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                      >
+                        <ArrowRight className="w-5 h-5" />
+                        <span>العودة للرئيسية</span>
+                      </motion.button>
+                    </Link>
                   </motion.div>
                 )}
               </>

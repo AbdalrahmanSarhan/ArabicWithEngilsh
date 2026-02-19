@@ -167,7 +167,7 @@ const GuideArticlePage: React.FC = () => {
     const flushList = () => {
       if (listItems.length > 0) {
         elements.push(
-          <ul key={`${blockKey}-ul-${key++}`} className={`list-disc list-inside space-y-1.5 my-3 pr-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <ul key={`${blockKey}-ul-${key++}`} className="list-disc list-inside space-y-1.5 my-3 pr-4 text-sketch-pencil dark:text-gray-300">
             {listItems.map((li, i) => <li key={i} className="leading-relaxed">{renderInlineMarkdown(li)}</li>)}
           </ul>
         );
@@ -181,18 +181,18 @@ const GuideArticlePage: React.FC = () => {
 
       if (trimmed.startsWith('# ')) {
         flushList();
-        elements.push(<h2 key={`${blockKey}-h2-${key++}`} className={`text-2xl font-bold font-cairo mt-8 mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{renderInlineMarkdown(trimmed.slice(2))}</h2>);
+        elements.push(<h2 key={`${blockKey}-h2-${key++}`} className="text-2xl font-bold font-cairo mt-8 mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(2))}</h2>);
       } else if (trimmed.startsWith('## ')) {
         flushList();
-        elements.push(<h3 key={`${blockKey}-h3-${key++}`} className={`text-xl font-bold font-cairo mt-6 mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{renderInlineMarkdown(trimmed.slice(3))}</h3>);
+        elements.push(<h3 key={`${blockKey}-h3-${key++}`} className="text-xl font-bold font-cairo mt-6 mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(3))}</h3>);
       } else if (trimmed.startsWith('### ')) {
         flushList();
-        elements.push(<h4 key={`${blockKey}-h4-${key++}`} className={`text-lg font-bold font-cairo mt-5 mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{renderInlineMarkdown(trimmed.slice(4))}</h4>);
+        elements.push(<h4 key={`${blockKey}-h4-${key++}`} className="text-lg font-bold font-cairo mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
       } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         listItems.push(trimmed.slice(2));
       } else {
         flushList();
-        elements.push(<p key={`${blockKey}-p-${key++}`} className={`leading-relaxed my-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{renderInlineMarkdown(trimmed)}</p>);
+        elements.push(<p key={`${blockKey}-p-${key++}`} className="leading-relaxed my-2 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
       }
     }
     flushList();
@@ -201,7 +201,7 @@ const GuideArticlePage: React.FC = () => {
 
   const renderTable = (content: string) => {
     const lines = content.trim().split('\n').filter(l => l.trim());
-    if (lines.length < 2) return <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>{content}</p>;
+    if (lines.length < 2) return <p className="text-sketch-pencil dark:text-gray-300">{content}</p>;
 
     const parseRow = (line: string) => line.split('|').map(c => c.trim()).filter(Boolean);
     const headers = parseRow(lines[0]);
@@ -209,20 +209,20 @@ const GuideArticlePage: React.FC = () => {
     const rows = lines.slice(startIdx).map(parseRow);
 
     return (
-      <div className="overflow-x-auto my-4 rounded-xl border-2" style={{ borderColor: theme === 'dark' ? '#374151' : '#e5e7eb' }}>
+      <div className="overflow-x-auto my-4 rounded-xl border-2 border-dark-800/15 dark:border-dark-600" role="table" aria-label="جدول بيانات">
         <table className="w-full text-sm">
           <thead>
-            <tr className={theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'}>
+            <tr className="bg-gray-50 dark:bg-dark-700">
               {headers.map((h, i) => (
-                <th key={i} className={`px-4 py-3 text-right font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{h}</th>
+                <th key={i} scope="col" className="px-4 py-3 text-right font-bold font-cairo text-sketch-ink dark:text-white">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <tr key={i} className={`border-t ${theme === 'dark' ? 'border-gray-700 hover:bg-gray-800' : 'border-gray-200 hover:bg-gray-50'}`}>
+              <tr key={i} className="border-t border-dark-800/10 dark:border-dark-600 hover:bg-gray-50/50 dark:hover:bg-dark-700/50 transition-colors">
                 {row.map((cell, j) => (
-                  <td key={j} className={`px-4 py-3 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{renderInlineMarkdown(cell)}</td>
+                  <td key={j} className="px-4 py-3 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(cell)}</td>
                 ))}
               </tr>
             ))}
@@ -239,14 +239,14 @@ const GuideArticlePage: React.FC = () => {
     const selected = quizAnswers[quizId];
 
     return (
-      <div className={`my-6 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? 'border-indigo-800 bg-indigo-900/20' : 'border-indigo-200 bg-indigo-50/50'}`}>
-        <div className={`px-5 py-3 flex items-center gap-2 ${theme === 'dark' ? 'bg-indigo-900/40' : 'bg-indigo-100'}`}>
-          <span className="text-xl">🧠</span>
-          <span className={`font-bold font-cairo ${theme === 'dark' ? 'text-indigo-300' : 'text-indigo-700'}`}>اختبر نفسك</span>
+      <div className="my-6 rounded-2xl border-2 overflow-hidden border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-900/10" role="group" aria-label="اختبار تفاعلي">
+        <div className="px-5 py-3 flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30">
+          <span className="text-xl" aria-hidden="true">🧠</span>
+          <span className="font-bold font-cairo text-primary-700 dark:text-primary-300">اختبر نفسك</span>
         </div>
         <div className="p-5">
-          {questionLine && <p className={`font-bold mb-4 text-base ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{renderInlineMarkdown(questionLine)}</p>}
-          <div className="space-y-2">
+          {questionLine && <p className="font-bold mb-4 text-base text-sketch-ink dark:text-white">{renderInlineMarkdown(questionLine)}</p>}
+          <div className="space-y-2" role="radiogroup" aria-label="خيارات الإجابة">
             {options.map((opt, i) => {
               const isCorrect = opt.startsWith('*');
               const text = opt.slice(1).trim();
@@ -254,15 +254,15 @@ const GuideArticlePage: React.FC = () => {
               const isSelected = selected === optId;
               const showResult = !!selected;
 
-              let optClass = `w-full text-right px-4 py-3 rounded-xl border-2 transition-all font-medium `;
+              let optClass = `w-full text-right px-4 py-3 rounded-xl border-2 transition-all font-medium focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 `;
               if (showResult && isSelected && isCorrect) {
-                optClass += theme === 'dark' ? 'border-green-500 bg-green-900/30 text-green-300' : 'border-green-500 bg-green-50 text-green-700';
+                optClass += 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300';
               } else if (showResult && isSelected && !isCorrect) {
-                optClass += theme === 'dark' ? 'border-red-500 bg-red-900/30 text-red-300' : 'border-red-500 bg-red-50 text-red-700';
+                optClass += 'border-red-500 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300';
               } else if (showResult && isCorrect) {
-                optClass += theme === 'dark' ? 'border-green-500/50 bg-green-900/10 text-green-400' : 'border-green-300 bg-green-50/50 text-green-600';
+                optClass += 'border-green-300 dark:border-green-500/50 bg-green-50/50 dark:bg-green-900/10 text-green-600 dark:text-green-400';
               } else {
-                optClass += theme === 'dark' ? 'border-gray-700 bg-gray-800 text-gray-300 hover:border-indigo-500' : 'border-gray-200 bg-white text-gray-700 hover:border-indigo-400';
+                optClass += 'border-dark-800/15 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-300 hover:border-primary-400 dark:hover:border-primary-500';
               }
 
               return (
@@ -271,13 +271,15 @@ const GuideArticlePage: React.FC = () => {
                   onClick={() => !selected && setQuizAnswers(prev => ({ ...prev, [quizId]: optId }))}
                   disabled={!!selected}
                   className={optClass}
+                  aria-pressed={isSelected}
+                  aria-label={`الخيار ${String.fromCharCode(1571 + i)}: ${text}`}
                 >
                   <span className="flex items-center gap-2">
                     <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs flex-shrink-0 ${
                       showResult && isCorrect ? 'border-green-500 bg-green-500 text-white' :
                       showResult && isSelected && !isCorrect ? 'border-red-500 bg-red-500 text-white' :
-                      theme === 'dark' ? 'border-gray-600' : 'border-gray-300'
-                    }`}>
+                      'border-dark-800/20 dark:border-dark-600'
+                    }`} aria-hidden="true">
                       {showResult && isCorrect ? '✓' : showResult && isSelected ? '✗' : String.fromCharCode(1571 + i)}
                     </span>
                     {renderInlineMarkdown(text)}
@@ -290,7 +292,8 @@ const GuideArticlePage: React.FC = () => {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
               <button
                 onClick={() => setQuizAnswers(prev => { const n = { ...prev }; delete n[quizId]; return n; })}
-                className={`text-sm px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                className="text-sm px-4 py-2 rounded-xl border-2 border-dark-800/15 dark:border-dark-600 bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-300 hover:border-primary-400 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                aria-label="إعادة محاولة الاختبار"
               >
                 إعادة المحاولة
               </button>
@@ -304,15 +307,15 @@ const GuideArticlePage: React.FC = () => {
   const renderAudio = (content: string, audioId: string) => {
     const lines = content.trim().split('\n').filter(l => l.trim());
     return (
-      <div className={`my-4 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? 'border-teal-800 bg-teal-900/20' : 'border-teal-200 bg-teal-50/50'}`}>
-        <div className={`px-5 py-3 flex items-center gap-2 ${theme === 'dark' ? 'bg-teal-900/40' : 'bg-teal-100'}`}>
-          <span className="text-xl">🔊</span>
-          <span className={`font-bold font-cairo ${theme === 'dark' ? 'text-teal-300' : 'text-teal-700'}`}>استمع وتعلم</span>
+      <div className="my-4 rounded-2xl border-2 overflow-hidden border-teal-200 dark:border-teal-800 bg-teal-50/30 dark:bg-teal-900/10" aria-label="قسم استماع وتعلم">
+        <div className="px-5 py-3 flex items-center gap-2 bg-teal-100 dark:bg-teal-900/30">
+          <span className="text-xl" aria-hidden="true">🔊</span>
+          <span className="font-bold font-cairo text-teal-700 dark:text-teal-300">استمع وتعلم</span>
         </div>
         <div className="p-5 space-y-3">
           {lines.map((line, i) => (
-            <div key={i} className={`flex items-center justify-between gap-3 p-3 rounded-xl ${theme === 'dark' ? 'bg-gray-800/50' : 'bg-white'} border ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
-              <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{renderInlineMarkdown(line)}</span>
+            <div key={i} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-dark-800 border-2 border-dark-800/10 dark:border-dark-600">
+              <span className="font-medium text-sketch-ink dark:text-white">{renderInlineMarkdown(line)}</span>
               <SpeakButton
                 text={line.replace(/\*\*/g, '')}
                 speaking={speaking}
@@ -328,11 +331,11 @@ const GuideArticlePage: React.FC = () => {
   };
 
   const blockStyles: Record<string, { emoji: string; title: string; border: string; bg: string; header: string; darkBorder: string; darkBg: string; darkHeader: string }> = {
-    example: { emoji: '📦', title: 'مثال', border: 'border-blue-200', bg: 'bg-blue-50/50', header: 'bg-blue-100', darkBorder: 'border-blue-800', darkBg: 'bg-blue-900/20', darkHeader: 'bg-blue-900/40' },
-    rule: { emoji: '📏', title: 'قاعدة نحوية', border: 'border-purple-200', bg: 'bg-purple-50/50', header: 'bg-purple-100', darkBorder: 'border-purple-800', darkBg: 'bg-purple-900/20', darkHeader: 'bg-purple-900/40' },
-    tip: { emoji: '💡', title: 'نصيحة', border: 'border-green-200', bg: 'bg-green-50/50', header: 'bg-green-100', darkBorder: 'border-green-800', darkBg: 'bg-green-900/20', darkHeader: 'bg-green-900/40' },
-    warning: { emoji: '⚠️', title: 'تحذير', border: 'border-amber-200', bg: 'bg-amber-50/50', header: 'bg-amber-100', darkBorder: 'border-amber-800', darkBg: 'bg-amber-900/20', darkHeader: 'bg-amber-900/40' },
-    exercise: { emoji: '🎯', title: 'تمرين', border: 'border-orange-200', bg: 'bg-orange-50/50', header: 'bg-orange-100', darkBorder: 'border-orange-800', darkBg: 'bg-orange-900/20', darkHeader: 'bg-orange-900/40' },
+    example: { emoji: '📦', title: 'مثال', border: 'border-primary-200', bg: 'bg-primary-50/30', header: 'bg-primary-100', darkBorder: 'border-primary-800', darkBg: 'bg-primary-900/10', darkHeader: 'bg-primary-900/30' },
+    rule: { emoji: '📏', title: 'قاعدة نحوية', border: 'border-purple-200', bg: 'bg-purple-50/30', header: 'bg-purple-100', darkBorder: 'border-purple-800', darkBg: 'bg-purple-900/10', darkHeader: 'bg-purple-900/30' },
+    tip: { emoji: '💡', title: 'نصيحة', border: 'border-green-200', bg: 'bg-green-50/30', header: 'bg-green-100', darkBorder: 'border-green-800', darkBg: 'bg-green-900/10', darkHeader: 'bg-green-900/30' },
+    warning: { emoji: '⚠️', title: 'تحذير', border: 'border-amber-200', bg: 'bg-amber-50/30', header: 'bg-amber-100', darkBorder: 'border-amber-800', darkBg: 'bg-amber-900/10', darkHeader: 'bg-amber-900/30' },
+    exercise: { emoji: '🎯', title: 'تمرين', border: 'border-orange-200', bg: 'bg-orange-50/30', header: 'bg-orange-100', darkBorder: 'border-orange-800', darkBg: 'bg-orange-900/10', darkHeader: 'bg-orange-900/30' },
   };
 
   const renderContent = (content: string) => {
@@ -366,8 +369,8 @@ const GuideArticlePage: React.FC = () => {
               className={`my-6 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? `${style.darkBorder} ${style.darkBg}` : `${style.border} ${style.bg}`}`}
             >
               <div className={`px-5 py-3 flex items-center gap-2 ${theme === 'dark' ? style.darkHeader : style.header}`}>
-                <span className="text-xl">{style.emoji}</span>
-                <span className={`font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{style.title}</span>
+                <span className="text-xl" aria-hidden="true">{style.emoji}</span>
+                <span className="font-bold font-cairo text-sketch-ink dark:text-white">{style.title}</span>
               </div>
               <div className="p-5">{renderTextBlock(blockContent, blockId)}</div>
             </motion.div>
@@ -390,15 +393,15 @@ const GuideArticlePage: React.FC = () => {
   if (loading) {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
-        <div className={`min-h-screen font-tajawal ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`} dir="rtl">
+        <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
           <PublicNavbar />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4">
-              <div className={`rounded-2xl p-8 animate-pulse ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'}`}>
-                <div className={`h-8 rounded w-3/4 mb-4 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
-                <div className={`h-4 rounded w-1/2 mb-6 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
+              <div className="rounded-2xl p-8 animate-pulse bg-white dark:bg-dark-800 border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]" aria-hidden="true">
+                <div className="h-8 rounded w-3/4 mb-4 bg-gray-200 dark:bg-dark-700" />
+                <div className="h-4 rounded w-1/2 mb-6 bg-gray-200 dark:bg-dark-700" />
                 <div className="space-y-3">
-                  {[1,2,3,4,5].map(i => <div key={i} className={`h-4 rounded ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />)}
+                  {[1,2,3,4,5].map(i => <div key={i} className="h-4 rounded bg-gray-200 dark:bg-dark-700" />)}
                 </div>
               </div>
             </div>
@@ -411,17 +414,17 @@ const GuideArticlePage: React.FC = () => {
   if (error || !data) {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
-        <div className={`min-h-screen font-tajawal ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`} dir="rtl">
+        <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
           <PublicNavbar />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-20">
-                <div className={`w-24 h-24 mx-auto mb-6 rounded-2xl flex items-center justify-center ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-100'}`}>
-                  <BookOpen className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-300'}`} />
+                <div className="w-24 h-24 mx-auto mb-6 rounded-2xl flex items-center justify-center border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
+                  <BookOpen className="w-12 h-12 text-sketch-pencil dark:text-gray-400" />
                 </div>
-                <h1 className={`text-2xl font-bold font-cairo mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>المقال غير موجود</h1>
-                <p className={`mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>لم يتم العثور على المقال المطلوب</p>
-                <Link to="/guide" className="inline-flex items-center gap-2 bg-blue-500 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-600 transition-colors">
+                <h1 className="text-2xl font-bold font-cairo mb-3 text-sketch-ink dark:text-white">المقال غير موجود</h1>
+                <p className="mb-6 text-sketch-pencil dark:text-gray-400">لم يتم العثور على المقال المطلوب</p>
+                <Link to="/guide" className="sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2" aria-label="العودة إلى صفحة الدليل">
                   <ArrowRight className="w-4 h-4" /> العودة للدليل
                 </Link>
               </motion.div>
@@ -436,130 +439,194 @@ const GuideArticlePage: React.FC = () => {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className={`min-h-screen font-tajawal ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`} dir="rtl">
+      <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal relative" dir="rtl">
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <svg className="w-full h-full opacity-[0.07] dark:opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="article-dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="#3498db"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#article-dots)"/>
+          </svg>
+        </div>
+
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:right-4 focus:z-50 sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2" aria-label="تخطي إلى المحتوى الرئيسي">
+          تخطي إلى المحتوى الرئيسي
+        </a>
+
         <PublicNavbar />
-        <main id="main-content">
-          <section className="relative pt-24 pb-12 bg-gradient-to-br from-blue-600 to-indigo-700 overflow-hidden">
-            <div className="absolute inset-0">
+        <main id="main-content" className="relative z-10">
+          <section className="relative pt-24 pb-12 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="article-hero-title">
+            <div className="absolute inset-0 pointer-events-none">
+              <svg className="w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="hero-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <circle cx="3" cy="3" r="1.5" fill="white"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#hero-dots)"/>
+              </svg>
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
             </div>
             <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 text-sm text-white/70 mb-6 flex-wrap">
-                <Link to="/" className="hover:text-white transition-colors">الرئيسية</Link>
-                <span>/</span>
-                <Link to="/guide" className="hover:text-white transition-colors">الدليل الشامل</Link>
+              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} role="navigation" aria-label="مسار التنقل" className="flex items-center gap-2 text-sm text-white/70 mb-6 flex-wrap">
+                <Link to="/" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى الصفحة الرئيسية">الرئيسية</Link>
+                <span aria-hidden="true">/</span>
+                <Link to="/guide" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى صفحة الدليل الشامل">الدليل الشامل</Link>
                 {category && (
                   <>
-                    <span>/</span>
-                    <Link to={`/guide/category/${category.slug}`} className="hover:text-white transition-colors">{category.nameAr}</Link>
+                    <span aria-hidden="true">/</span>
+                    <Link to={`/guide/category/${category.slug}`} className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label={`الذهاب إلى قسم ${category.nameAr}`}>{category.nameAr}</Link>
                   </>
                 )}
-                <span>/</span>
-                <span className="text-white font-medium truncate max-w-[200px]">{article.titleAr}</span>
+                <span aria-hidden="true">/</span>
+                <span className="text-white font-medium truncate max-w-[200px]" aria-current="page">{article.titleAr}</span>
               </motion.nav>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   {category && (
-                    <Link to={`/guide/category/${category.slug}`} className="inline-block text-xs px-3 py-1.5 rounded-full font-bold bg-white/20 backdrop-blur-sm text-white border border-white/20 hover:bg-white/30 transition-colors">
+                    <Link to={`/guide/category/${category.slug}`} className="inline-block text-xs px-3 py-1.5 rounded-full font-bold bg-white/20 backdrop-blur-sm text-white border border-white/20 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700" aria-label={`عرض مقالات قسم ${category.nameAr}`}>
                       {category.nameAr}
                     </Link>
                   )}
                   {article.isFeatured && (
                     <span className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-bold bg-amber-500/80 text-white">
-                      <Star className="w-3 h-3" /> مميز
+                      <Star className="w-3 h-3" aria-hidden="true" /> مميز
                     </span>
                   )}
                 </div>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 font-cairo leading-tight">
+                <h1 id="article-hero-title" className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 font-cairo leading-tight">
                   {article.titleAr}
                 </h1>
                 {article.titleEn && (
                   <p className="text-white/60 text-sm mb-4 font-inter" dir="ltr">{article.titleEn}</p>
                 )}
                 <div className="flex flex-wrap items-center gap-4 text-white/70 text-sm">
-                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {article.readingTimeMinutes} دقيقة قراءة</span>
-                  <span className="flex items-center gap-1.5"><Eye className="w-4 h-4" /> {article.views} مشاهدة</span>
+                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" aria-hidden="true" /> {article.readingTimeMinutes} دقيقة قراءة</span>
+                  <span className="flex items-center gap-1.5"><Eye className="w-4 h-4" aria-hidden="true" /> {article.views} مشاهدة</span>
                   {article.publishedAt && (
-                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {formatDate(article.publishedAt)}</span>
+                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" aria-hidden="true" /> {formatDate(article.publishedAt)}</span>
                   )}
                 </div>
               </motion.div>
             </div>
           </section>
 
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             {article.coverImage && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 -mt-16 relative z-10">
-                <img src={article.coverImage} alt={article.titleAr} className="w-full rounded-2xl shadow-2xl border-4 border-white dark:border-gray-800 object-cover max-h-[400px]" />
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
+                <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} className="w-full h-64 sm:h-80 object-cover" />
               </motion.div>
             )}
 
-            <motion.article initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-              className={`rounded-2xl border-2 p-6 sm:p-8 md:p-10 mb-8 ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-lg`}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
             >
-              {article.contentAr ? (
-                <div className="article-content">{renderContent(article.contentAr)}</div>
-              ) : (
-                <p className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}>لا يوجد محتوى لهذا المقال حالياً</p>
-              )}
-            </motion.article>
+              <div className="p-5 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
+                {article.contentAr ? (
+                  <div className="article-content leading-relaxed text-base">
+                    {renderContent(article.contentAr)}
+                  </div>
+                ) : (
+                  <p className="text-sketch-pencil dark:text-gray-400 text-center py-10">لا يوجد محتوى لهذا المقال بعد</p>
+                )}
+              </div>
+            </motion.div>
 
             {tags.length > 0 && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Tag className={`w-4 h-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`} />
-                  {tags.map((tag) => (
-                    <span key={tag.id} className={`text-xs px-3 py-1.5 rounded-full font-medium ${theme === 'dark' ? 'bg-gray-800 text-gray-400 border border-gray-700' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mt-8"
+                aria-label="وسوم المقال"
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Tag className="w-4 h-4 text-sketch-pencil dark:text-gray-400" aria-hidden="true" />
+                  <span className="text-sm font-bold font-cairo text-sketch-ink dark:text-white">الوسوم</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {tags.map(tag => (
+                    <Link
+                      key={tag.id}
+                      to={`/guide?tag=${tag.slug}`}
+                      className="inline-block text-xs px-3 py-1.5 rounded-full font-bold border-2 border-dark-800/15 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                      aria-label={`عرض مقالات بوسم ${tag.nameAr}`}
+                    >
                       {tag.nameAr}
-                    </span>
+                    </Link>
                   ))}
                 </div>
               </motion.div>
             )}
 
-            <div className="mb-8">
-              <Link to="/guide" className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition-colors ${theme === 'dark' ? 'bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'}`}>
-                <ArrowRight className="w-4 h-4" /> العودة للدليل الشامل
-              </Link>
-            </div>
-
             {relatedArticles.length > 0 && (
-              <section>
+              <section className="mt-12" aria-labelledby="related-articles-title">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center">
-                    <BookOpen className="w-5 h-5 text-white" />
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(52,152,219,0.2)]">
+                    <BookOpen className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
-                  <h2 className={`text-xl font-bold font-cairo ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>مقالات ذات صلة</h2>
+                  <h2 id="related-articles-title" className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">مقالات ذات صلة</h2>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {relatedArticles.map((item, idx) => (
-                    <Link key={item.article.id} to={`/guide/${item.article.slug}`}>
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: idx * 0.1 }}
-                        whileHover={{ y: -4 }}
-                        className={`group rounded-xl overflow-hidden border-2 transition-all duration-300 shadow-md hover:shadow-xl ${
-                          theme === 'dark' ? 'bg-gray-800 border-gray-700 hover:border-blue-500' : 'bg-white border-gray-200 hover:border-blue-400'
-                        }`}
-                      >
-                        {item.article.coverImage && (
-                          <div className="h-32 overflow-hidden">
-                            <img src={item.article.coverImage} alt={item.article.titleAr} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                  {relatedArticles.map(rel => (
+                    <Link key={rel.article.id} to={`/guide/${rel.article.slug}`} aria-label={`اقرأ مقال: ${rel.article.titleAr}`}>
+                      <article>
+                        <motion.div
+                          whileHover={{ y: -4 }}
+                          className="group rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)] bg-white dark:bg-dark-800 transition-all duration-300 hover:shadow-[6px_6px_0px_0px_rgba(52,152,219,0.2)] h-full"
+                        >
+                          {rel.article.coverImage && (
+                            <div className="relative overflow-hidden h-40">
+                              <img
+                                src={rel.article.coverImage}
+                                alt={`صورة غلاف مقال: ${rel.article.titleAr}`}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                              {rel.article.isFeatured && (
+                                <div className="absolute top-3 right-3 bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1 font-bold">
+                                  <Star className="w-3 h-3" aria-hidden="true" /> مميز
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          <div className="p-4 sm:p-5">
+                            {rel.category && (
+                              <span
+                                className="inline-block text-xs px-2.5 py-1 rounded-full font-bold mb-3"
+                                style={{
+                                  backgroundColor: (rel.category.color || '#3498db') + '20',
+                                  color: rel.category.color || '#3498db',
+                                }}
+                              >
+                                {rel.category.nameAr}
+                              </span>
+                            )}
+                            <h3 className="font-bold font-cairo mb-2 line-clamp-2 group-hover:text-primary-500 transition-colors text-base text-sketch-ink dark:text-white">
+                              {rel.article.titleAr}
+                            </h3>
+                            {rel.article.excerptAr && (
+                              <p className="text-sm line-clamp-2 mb-3 leading-relaxed text-sketch-pencil dark:text-gray-400">
+                                {rel.article.excerptAr}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-4 text-xs text-sketch-pencil dark:text-gray-400">
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {rel.article.readingTimeMinutes} دقيقة
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Eye className="w-3.5 h-3.5" aria-hidden="true" /> {rel.article.views}
+                              </span>
+                            </div>
                           </div>
-                        )}
-                        <div className="p-4">
-                          <h3 className={`font-bold font-cairo text-sm line-clamp-2 group-hover:text-blue-500 transition-colors ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                            {item.article.titleAr}
-                          </h3>
-                          <div className={`flex items-center gap-3 mt-2 text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {item.article.readingTimeMinutes} د</span>
-                            <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {item.article.views}</span>
-                          </div>
-                        </div>
-                      </motion.div>
+                        </motion.div>
+                      </article>
                     </Link>
                   ))}
                 </div>
