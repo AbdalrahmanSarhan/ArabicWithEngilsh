@@ -52,6 +52,14 @@ A built-in CRM system in the admin dashboard (`/admin/crm`) for managing student
 ### UTM Analytics
 A dedicated analytics page at `/admin/utm` for tracking visitor sources and marketing channel performance. Features include: source distribution pie chart, UTM tag detail breakdown, monthly growth area chart, stage-by-source stacked bar chart, and conversion rate table per source. Uses Recharts for data visualization. Data derived from CRM contacts with `utm:` prefixed tags. Protected by admin `crm` permission.
 
+### Educational Guide System (الدليل الشامل)
+A comprehensive educational articles/guide system at `/guide` for teaching English to Arabic speakers. Features include:
+- **Public pages**: `/guide` (main listing with hero, categories bar, search, featured/all articles grid), `/guide/:slug` (individual article with smart content rendering), `/guide/category/:slug` (category filtered view)
+- **Smart Content Renderer**: Parses special markdown markers (`:::type\n...\n:::`) to render interactive educational elements: example boxes, grammar rules, tips, warnings, styled tables, audio pronunciation (with Web Speech API), interactive quizzes with feedback, and exercises
+- **Admin management**: `/admin/articles` (CRUD with smart editor toolbar for inserting educational elements), `/admin/article-categories` (category CRUD with icons and colors)
+- **SEO**: Full meta tags, Open Graph, Schema.org JSON-LD structured data per article
+- Database: 4 tables (`articles`, `article_categories`, `article_tags`, `article_tag_links`). Protected by admin `articles` permission.
+
 ### Conversion Optimization
 Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration.
 

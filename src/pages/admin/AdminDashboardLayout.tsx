@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -30,6 +30,7 @@ interface AdminPermissions {
   trainers: boolean;
   marketing: boolean;
   crm: boolean;
+  articles: boolean;
 }
 
 interface AdminUser {
@@ -123,6 +124,8 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'marketing', path: '/admin/marketing', label: 'الخطة التسويقية', icon: Megaphone, permission: 'marketing' as keyof AdminPermissions },
     { id: 'crm', path: '/admin/crm', label: 'إدارة العملاء', icon: Contact, permission: 'crm' as keyof AdminPermissions },
     { id: 'utm', path: '/admin/utm', label: 'تحليلات المصادر', icon: Target, permission: 'crm' as keyof AdminPermissions },
+    { id: 'articles', path: '/admin/articles', label: 'الدليل الشامل', icon: Newspaper, permission: 'articles' as keyof AdminPermissions },
+    { id: 'article-categories', path: '/admin/article-categories', label: 'تصنيفات المقالات', icon: FolderOpen, permission: 'articles' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

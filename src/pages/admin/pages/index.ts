@@ -16,3 +16,5 @@ export { default as TrainerApplications } from './TrainerApplications';
 export { default as Marketing } from './Marketing';
 export { default as CRM } from './CRM';
 export { default as UTMAnalytics } from './UTMAnalytics';
+export { default as Articles } from './Articles';
+export { default as ArticleCategories } from './ArticleCategories';
