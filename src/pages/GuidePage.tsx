@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, Clock, Eye, Star, ArrowRight } from 'lucide-react';
+import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
@@ -31,6 +31,44 @@ interface ArticleResult {
   };
   category: ArticleCategory | null;
 }
+
+function useCountUp(target: number, duration = 1200) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (target === 0) { setCount(0); return; }
+    let start = 0;
+    const startTime = performance.now();
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      start = Math.round(eased * target);
+      setCount(start);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [target, duration]);
+  return count;
+}
+
+const AnimatedStat = ({ icon: Icon, value, label, index }: { icon: React.ElementType; value: number; label: string; index: number }) => {
+  const animatedValue = useCountUp(value);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.12, duration: 0.5 }}
+      className="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
+      aria-label={`${animatedValue} ${label}`}
+    >
+      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(52,152,219,0.2)]">
+        <Icon className="w-5 h-5 text-white" />
+      </div>
+      <span className="text-2xl sm:text-3xl font-bold font-cairo text-sketch-ink dark:text-white">{animatedValue.toLocaleString('ar-EG')}</span>
+      <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 font-bold">{label}</span>
+    </motion.div>
+  );
+};
 
 const GuidePage: React.FC = () => {
   const { theme } = useTheme();
@@ -87,6 +125,13 @@ const GuidePage: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
+  const stats = [
+    { icon: BookOpen, value: allArticles.length, label: 'مقال تعليمي' },
+    { icon: Tag, value: categories.length, label: 'تصنيف' },
+    { icon: Clock, value: allArticles.length > 0 ? Math.round(allArticles.reduce((acc, a) => acc + a.article.readingTimeMinutes, 0) / allArticles.length) : 0, label: 'دقيقة متوسط القراءة' },
+    { icon: Eye, value: allArticles.reduce((acc, a) => acc + a.article.views, 0), label: 'مشاهدة' },
+  ];
+
   const ArticleCard = ({ item, featured = false }: { item: ArticleResult; featured?: boolean }) => (
     <Link to={`/guide/${item.article.slug}`} aria-label={`اقرأ مقال: ${item.article.titleAr}`}>
       <article>
@@ -94,7 +139,7 @@ const GuidePage: React.FC = () => {
           whileHover={{ y: -4 }}
           className={`group rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)] bg-white dark:bg-dark-800 transition-all duration-300 hover:shadow-[6px_6px_0px_0px_rgba(52,152,219,0.2)] ${featured ? 'h-full' : ''}`}
         >
-          {item.article.coverImage && (
+          {item.article.coverImage ? (
             <div className={`relative overflow-hidden ${featured ? 'h-48' : 'h-40'}`}>
               <img
                 src={item.article.coverImage}
@@ -108,6 +153,8 @@ const GuidePage: React.FC = () => {
                 </div>
               )}
             </div>
+          ) : (
+            <div className="h-3 bg-gradient-to-l from-primary-400 to-primary-600 rounded-t-2xl" />
           )}
           <div className="p-4 sm:p-5">
             {item.category && (
@@ -137,6 +184,11 @@ const GuidePage: React.FC = () => {
                 <Eye className="w-3.5 h-3.5" /> {item.article.views}
               </span>
               {item.article.publishedAt && <span>{formatDate(item.article.publishedAt)}</span>}
+            </div>
+            <div className="mt-3 pt-3 border-t border-dark-800/10 dark:border-dark-600">
+              <span className="text-primary-500 text-sm font-bold group-hover:underline flex items-center gap-1">
+                اقرأ المزيد <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
+              </span>
             </div>
           </div>
         </motion.div>
@@ -201,6 +253,18 @@ const GuidePage: React.FC = () => {
             </div>
           </section>
 
+          {!loading && !searchResults && (allArticles.length > 0 || categories.length > 0) && (
+            <section className="py-8 border-b-2 border-dark-800/10 dark:border-dark-600" aria-label="إحصائيات الدليل">
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {stats.map((stat, index) => (
+                    <AnimatedStat key={stat.label} icon={stat.icon} value={stat.value} label={stat.label} index={index} />
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
           {categories.length > 0 && !searchResults && (
             <nav aria-label="أقسام المقالات" className="py-6 border-b-2 border-dark-800/10 dark:border-dark-600">
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -219,6 +283,7 @@ const GuidePage: React.FC = () => {
                       className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-400 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
                       style={{ borderColor: cat.color || undefined }}
                       aria-label={`عرض مقالات قسم ${cat.nameAr}`}
+                      title={cat.descriptionAr || cat.nameAr}
                     >
                       {cat.icon && <span className="ml-1">{cat.icon}</span>}
                       {cat.nameAr}
@@ -296,7 +361,9 @@ const GuidePage: React.FC = () => {
                       {searchResults !== null ? 'لا توجد نتائج' : 'لا توجد مقالات حالياً'}
                     </h3>
                     <p className="text-sketch-pencil dark:text-gray-400 mb-6">
-                      {searchResults !== null ? 'جرب البحث بكلمات مختلفة' : 'سيتم إضافة مقالات جديدة قريباً'}
+                      {searchResults !== null
+                        ? 'جرب البحث بكلمات مختلفة'
+                        : 'سيتم إضافة مقالات تعليمية جديدة قريباً، تابعنا للحصول على أحدث المحتويات!'}
                     </p>
                     <Link to="/" aria-label="العودة إلى الصفحة الرئيسية">
                       <motion.button
@@ -309,6 +376,43 @@ const GuidePage: React.FC = () => {
                       </motion.button>
                     </Link>
                   </motion.div>
+                )}
+
+                {!searchResults && (
+                  <section className="mt-16 mb-8" aria-label="دعوة للتسجيل">
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      className="bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl border-2 border-primary-500/20 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] p-8 sm:p-10 text-center text-white relative overflow-hidden"
+                    >
+                      <div className="absolute inset-0 opacity-10">
+                        <svg className="w-full h-full" aria-hidden="true">
+                          <defs>
+                            <pattern id="cta-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                              <circle cx="2" cy="2" r="1.5" fill="white"/>
+                            </pattern>
+                          </defs>
+                          <rect width="100%" height="100%" fill="url(#cta-dots)"/>
+                        </svg>
+                      </div>
+                      <div className="relative z-10">
+                        <h2 className="text-2xl sm:text-3xl font-bold font-cairo mb-4">ابدأ رحلة تعلم الإنجليزية اليوم</h2>
+                        <p className="text-white/80 max-w-xl mx-auto mb-6 leading-relaxed">
+                          سجّل الآن واحصل على محتوى تعليمي حصري ومتابعة شخصية لتحقيق أهدافك
+                        </p>
+                        <Link to="/register" aria-label="سجّل مجاناً في المنصة">
+                          <motion.button
+                            whileHover={{ scale: 1.05, y: -2 }}
+                            whileTap={{ scale: 0.97 }}
+                            className="bg-white text-primary-700 px-8 py-3 rounded-xl font-bold font-cairo hover:bg-gray-50 transition-colors shadow-lg"
+                          >
+                            سجّل مجاناً
+                          </motion.button>
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </section>
                 )}
               </>
             )}

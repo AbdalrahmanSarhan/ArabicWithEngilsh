@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import SpeakButton from '../components/SpeakButton';
@@ -63,6 +63,18 @@ const GuideArticlePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
+  const [readProgress, setReadProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      setReadProgress(Math.min(progress, 100));
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -158,6 +170,34 @@ const GuideArticlePage: React.FC = () => {
     return parts.length > 0 ? parts : [<span key={0}>{text}</span>];
   };
 
+  const makeHeadingId = (text: string, index: number) => {
+    const clean = text.replace(/\*\*/g, '').trim();
+    const slug = clean.replace(/[^\w\u0600-\u06FF\s-]/g, '').replace(/\s+/g, '-').slice(0, 50);
+    return `h-${index}-${slug}`;
+  };
+
+  const extractHeadings = (content: string): { id: string; text: string; level: number }[] => {
+    const headings: { id: string; text: string; level: number }[] = [];
+    const textOnly = content.replace(/:::\w+\n[\s\S]*?:::/g, '');
+    const lines = textOnly.split('\n');
+    let idx = 0;
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('# ')) {
+        const text = trimmed.slice(2);
+        headings.push({ id: makeHeadingId(text, idx), text: text.replace(/\*\*/g, ''), level: 2 });
+        idx++;
+      } else if (trimmed.startsWith('## ')) {
+        const text = trimmed.slice(3);
+        headings.push({ id: makeHeadingId(text, idx), text: text.replace(/\*\*/g, ''), level: 3 });
+        idx++;
+      }
+    });
+    return headings;
+  };
+
+  const headingCounterRef = React.useRef(0);
+
   const renderTextBlock = (text: string, blockKey: string) => {
     const lines = text.split('\n');
     const elements: React.ReactNode[] = [];
@@ -175,16 +215,21 @@ const GuideArticlePage: React.FC = () => {
       }
     };
 
-    for (const line of lines) {
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+      const line = lines[lineIdx];
       const trimmed = line.trim();
       if (!trimmed) { flushList(); continue; }
 
       if (trimmed.startsWith('# ')) {
         flushList();
-        elements.push(<h2 key={`${blockKey}-h2-${key++}`} className="text-2xl font-bold font-cairo mt-8 mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(2))}</h2>);
+        const hText = trimmed.slice(2);
+        const hId = makeHeadingId(hText, headingCounterRef.current++);
+        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} className="text-2xl font-bold font-cairo mt-8 mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
       } else if (trimmed.startsWith('## ')) {
         flushList();
-        elements.push(<h3 key={`${blockKey}-h3-${key++}`} className="text-xl font-bold font-cairo mt-6 mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(3))}</h3>);
+        const hText = trimmed.slice(3);
+        const hId = makeHeadingId(hText, headingCounterRef.current++);
+        elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} className="text-xl font-bold font-cairo mt-6 mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
       } else if (trimmed.startsWith('### ')) {
         flushList();
         elements.push(<h4 key={`${blockKey}-h4-${key++}`} className="text-lg font-bold font-cairo mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
@@ -339,6 +384,7 @@ const GuideArticlePage: React.FC = () => {
   };
 
   const renderContent = (content: string) => {
+    headingCounterRef.current = 0;
     const elements: React.ReactNode[] = [];
     const blockRegex = /:::(example|rule|tip|warning|table|audio|quiz|exercise)\n([\s\S]*?):::/g;
     let lastIndex = 0;
@@ -440,6 +486,17 @@ const GuideArticlePage: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal relative" dir="rtl">
+        <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-gray-200/30 dark:bg-dark-700/30">
+          <div
+            className="h-full bg-gradient-to-l from-primary-400 to-primary-600 transition-all duration-150"
+            style={{ width: `${readProgress}%` }}
+            role="progressbar"
+            aria-valuenow={Math.round(readProgress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="تقدم القراءة"
+          />
+        </div>
         <div className="fixed inset-0 pointer-events-none z-0">
           <svg className="w-full h-full opacity-[0.07] dark:opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -510,33 +567,67 @@ const GuideArticlePage: React.FC = () => {
                     <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" aria-hidden="true" /> {formatDate(article.publishedAt)}</span>
                   )}
                 </div>
+                <div className="flex items-center gap-3 mt-4">
+                  <span className="text-white/60 text-sm">شارك المقال:</span>
+                  <button onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.titleAr)}&url=${encodeURIComponent(window.location.href)}`, '_blank')} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على تويتر">
+                    <span className="text-white text-xs font-bold">X</span>
+                  </button>
+                  <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(article.titleAr + ' ' + window.location.href)}`, '_blank')} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على واتساب">
+                    <span className="text-white text-xs">💬</span>
+                  </button>
+                  <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="نسخ رابط المقال">
+                    <span className="text-white text-xs">🔗</span>
+                  </button>
+                </div>
               </motion.div>
             </div>
           </section>
 
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             {article.coverImage && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
                 <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} className="w-full h-64 sm:h-80 object-cover" />
               </motion.div>
             )}
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
-            >
-              <div className="p-5 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
-                {article.contentAr ? (
-                  <div className="article-content leading-relaxed text-base">
-                    {renderContent(article.contentAr)}
+            <div className="flex flex-col lg:flex-row gap-6">
+              <div className="lg:flex-1">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
+                >
+                  <div className="p-5 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
+                    {article.contentAr ? (
+                      <div className="article-content leading-relaxed text-base">
+                        {renderContent(article.contentAr)}
+                      </div>
+                    ) : (
+                      <p className="text-sketch-pencil dark:text-gray-400 text-center py-10">لا يوجد محتوى لهذا المقال بعد</p>
+                    )}
                   </div>
-                ) : (
-                  <p className="text-sketch-pencil dark:text-gray-400 text-center py-10">لا يوجد محتوى لهذا المقال بعد</p>
-                )}
+                </motion.div>
               </div>
-            </motion.div>
+
+              {article.contentAr && extractHeadings(article.contentAr).length > 0 && (
+                <aside className="hidden lg:block lg:w-64 lg:flex-shrink-0" aria-label="فهرس المقال">
+                  <div className="sticky top-24 bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] p-4">
+                    <h3 className="font-bold font-cairo text-sketch-ink dark:text-white mb-3 text-sm flex items-center gap-2">
+                      <List className="w-4 h-4" /> فهرس المقال
+                    </h3>
+                    <nav className="space-y-1.5">
+                      {extractHeadings(article.contentAr).map(h => (
+                        <a key={h.id} href={`#${h.id}`}
+                           className={`block text-xs py-1 px-2 rounded transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 text-sketch-pencil dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400 ${h.level === 3 ? 'pr-4' : ''}`}>
+                          {h.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                </aside>
+              )}
+            </div>
 
             {tags.length > 0 && (
               <motion.div
@@ -564,6 +655,21 @@ const GuideArticlePage: React.FC = () => {
                 </div>
               </motion.div>
             )}
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mt-10 bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-blue-900/20 rounded-2xl border-2 border-primary-200 dark:border-primary-800 p-6 sm:p-8 text-center"
+            >
+              <h3 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">هل استفدت من هذا المقال؟</h3>
+              <p className="text-sketch-pencil dark:text-gray-400 mb-4">سجّل الآن للحصول على دروس تفاعلية ومتابعة شخصية</p>
+              <Link to="/register">
+                <motion.button whileHover={{ x: -2, y: -2 }} whileTap={{ x: 1, y: 1 }} className="sketch-button">
+                  ابدأ التعلم مجاناً
+                </motion.button>
+              </Link>
+            </motion.div>
 
             {relatedArticles.length > 0 && (
               <section className="mt-12" aria-labelledby="related-articles-title">
