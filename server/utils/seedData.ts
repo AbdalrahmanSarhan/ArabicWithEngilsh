@@ -2,6 +2,7 @@ import { db } from "../db";
 import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql, eq } from "drizzle-orm";
+import { seedArticlesData } from "./seedArticles";
 
 const courseTypeToSlug: Record<string, string> = {
   ielts: 'ielts',
@@ -998,6 +999,8 @@ export async function seedAllData() {
     await migratePhoneNumbers();
 
     await seedMarketingData();
+
+    await seedArticlesData();
 
     console.log("Data seeding complete!");
   } catch (error) {

@@ -1,0 +1,109 @@
+import { db } from "../db";
+import { articles, articleCategories } from "@shared/models/article";
+import { readFileSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+interface CategoryData {
+  name_ar: string;
+  name_en: string;
+  slug: string;
+  description_ar: string;
+  description_en: string;
+  icon: string;
+  color: string;
+  sort_order: number;
+}
+
+interface ArticleData {
+  title_ar: string;
+  title_en: string | null;
+  slug: string;
+  excerpt_ar: string | null;
+  excerpt_en: string | null;
+  content_ar: string;
+  content_en: string | null;
+  category_slug: string;
+  views: number;
+  reading_time_minutes: number;
+  is_featured: boolean;
+  status: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  seo_keywords: string[] | null;
+  published_at: string | null;
+}
+
+export async function seedArticlesData() {
+  try {
+    const existingCategories = await db.select().from(articleCategories);
+    if (existingCategories.length === 0) {
+      console.log("Seeding article categories...");
+      const categoriesPath = join(__dirname, "../data/articleCategories.json");
+      const categoriesData: CategoryData[] = JSON.parse(readFileSync(categoriesPath, "utf8"));
+      await db.insert(articleCategories).values(
+        categoriesData.map(c => ({
+          nameAr: c.name_ar,
+          nameEn: c.name_en,
+          slug: c.slug,
+          descriptionAr: c.description_ar,
+          descriptionEn: c.description_en,
+          icon: c.icon,
+          color: c.color,
+          sortOrder: c.sort_order,
+        }))
+      );
+      console.log("Article categories seeded successfully");
+    }
+
+    const existingArticles = await db.select().from(articles);
+    if (existingArticles.length === 0) {
+      console.log("Seeding articles...");
+      const articlesPath = join(__dirname, "../data/articles.json");
+      const articlesData: ArticleData[] = JSON.parse(readFileSync(articlesPath, "utf8"));
+
+      const allCategories = await db.select().from(articleCategories);
+      const catIdMap: Record<string, string> = {};
+      allCategories.forEach(c => { catIdMap[c.slug] = c.id; });
+
+      if (Object.keys(catIdMap).length === 0) {
+        console.error("No article categories found, cannot seed articles");
+        return;
+      }
+
+      for (const a of articlesData) {
+        const categoryId = catIdMap[a.category_slug];
+        if (!categoryId) {
+          console.warn(`Skipping article "${a.slug}": category "${a.category_slug}" not found`);
+          continue;
+        }
+        await db.insert(articles).values({
+          titleAr: a.title_ar,
+          titleEn: a.title_en,
+          slug: a.slug,
+          excerptAr: a.excerpt_ar,
+          excerptEn: a.excerpt_en,
+          contentAr: a.content_ar,
+          contentEn: a.content_en,
+          categoryId,
+          views: a.views,
+          readingTimeMinutes: a.reading_time_minutes,
+          isFeatured: a.is_featured,
+          status: a.status,
+          seoTitle: a.seo_title,
+          seoDescription: a.seo_description,
+          seoKeywords: a.seo_keywords,
+          publishedAt: a.published_at ? new Date(a.published_at) : new Date(),
+        });
+      }
+      console.log(`${articlesData.length} articles seeded successfully`);
+    } else {
+      console.log(`Articles already exist (${existingArticles.length}), skipping seed`);
+    }
+  } catch (error) {
+    console.error("Error seeding articles data:", error);
+  }
+}
