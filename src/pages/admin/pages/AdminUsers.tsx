@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Plus, Edit, Trash2, X, Eye, EyeOff, Shield, Save, UserCheck, UserX, LayoutDashboard, BookOpen, CreditCard, Settings, UserCog } from 'lucide-react';
+import { Users, Plus, Edit, Trash2, X, Eye, EyeOff, Shield, Save, UserCheck, UserX, LayoutDashboard, BookOpen, CreditCard, Settings, UserCog, Megaphone } from 'lucide-react';
 
 interface AdminPermissions {
   dashboard: boolean;
@@ -21,6 +21,9 @@ interface AdminPermissions {
   designSystem: boolean;
   contentProtection: boolean;
   trainers: boolean;
+  marketing: boolean;
+  crm: boolean;
+  articles: boolean;
 }
 
 interface AdminUser {
@@ -60,6 +63,9 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
   designSystem: 'الهوية البصرية',
   contentProtection: 'حماية الملكية',
   trainers: 'طلبات المدربين',
+  marketing: 'الخطة التسويقية',
+  crm: 'إدارة العملاء',
+  articles: 'الدليل الشامل',
 };
 
 const permissionGroups = [
@@ -88,6 +94,12 @@ const permissionGroups = [
     permissions: ['payments', 'paymentSettings'] as (keyof AdminPermissions)[],
   },
   {
+    title: 'التسويق والعملاء',
+    icon: Megaphone,
+    color: 'text-primary-500',
+    permissions: ['marketing', 'crm', 'articles'] as (keyof AdminPermissions)[],
+  },
+  {
     title: 'التواصل والإعدادات',
     icon: Settings,
     color: 'text-accent-500',
@@ -96,10 +108,10 @@ const permissionGroups = [
 ];
 
 const defaultPermissions: Record<string, AdminPermissions> = {
-  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: true, trainers: true },
-  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: false, trainers: true },
-  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false, trainers: false },
-  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false, trainers: false },
+  super_admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: true, reports: true, settings: true, adminUsers: true, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: true, trainers: true, marketing: true, crm: true, articles: true },
+  admin: { dashboard: true, registrations: true, users: true, courses: true, services: true, coupons: true, payments: true, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: true, previews: true, discounts: true, ebooks: true, designSystem: true, contentProtection: false, trainers: true, marketing: true, crm: true, articles: true },
+  moderator: { dashboard: true, registrations: true, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: false, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false, trainers: false, marketing: false, crm: false, articles: false },
+  viewer: { dashboard: true, registrations: false, users: false, courses: false, services: false, coupons: false, payments: false, paymentSettings: false, reports: true, settings: false, adminUsers: false, emails: false, previews: false, discounts: false, ebooks: false, designSystem: false, contentProtection: false, trainers: false, marketing: false, crm: false, articles: false },
 };
 
 export default function AdminUsers() {
