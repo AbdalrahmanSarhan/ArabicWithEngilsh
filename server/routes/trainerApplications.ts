@@ -35,6 +35,19 @@ export function registerTrainerApplicationRoutes(app: Express): void {
         return res.status(400).json({ message: "يرجى إدخال بريد إلكتروني صحيح" });
       }
 
+      const existingApplications = await db.select().from(trainerApplications)
+        .where(eq(trainerApplications.email, email));
+      
+      const pendingOrApproved = existingApplications.filter(
+        a => a.status === "pending" || a.status === "approved"
+      );
+      
+      if (pendingOrApproved.length > 0) {
+        return res.status(400).json({ 
+          message: "يوجد طلب مسجل بهذا البريد الإلكتروني بالفعل. إذا كنت بحاجة لتحديث طلبك، يرجى التواصل معنا." 
+        });
+      }
+
       const [application] = await db.insert(trainerApplications).values({
         fullName, email, phone, whatsapp, gender, country, city, nationality,
         yearsExperience, currentJob, teachingMethod,
@@ -108,7 +121,7 @@ export function registerTrainerApplicationRoutes(app: Express): void {
   app.get("/api/admin/trainer-applications/:id", requirePermission("trainers"), async (req, res) => {
     try {
       const [application] = await db.select().from(trainerApplications)
-        .where(eq(trainerApplications.id, req.params.id));
+        .where(eq(trainerApplications.id, req.params.id as string));
 
       if (!application) {
         return res.status(404).json({ message: "Application not found" });
@@ -131,7 +144,7 @@ export function registerTrainerApplicationRoutes(app: Express): void {
 
       const [updated] = await db.update(trainerApplications)
         .set(updateData)
-        .where(eq(trainerApplications.id, req.params.id))
+        .where(eq(trainerApplications.id, req.params.id as string))
         .returning();
 
       if (!updated) {
@@ -148,7 +161,7 @@ export function registerTrainerApplicationRoutes(app: Express): void {
   app.delete("/api/admin/trainer-applications/:id", requirePermission("trainers"), async (req, res) => {
     try {
       const [deleted] = await db.delete(trainerApplications)
-        .where(eq(trainerApplications.id, req.params.id))
+        .where(eq(trainerApplications.id, req.params.id as string))
         .returning();
 
       if (!deleted) {

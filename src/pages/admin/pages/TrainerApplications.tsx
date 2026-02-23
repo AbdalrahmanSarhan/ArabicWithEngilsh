@@ -51,6 +51,7 @@ const teachingMethodMap: Record<string, string> = {
 };
 
 const yearsExperienceMap: Record<string, string> = {
+  'none': 'مبتدئ',
   '0': 'مبتدئ',
   '1-2': '1-2 سنوات',
   '3-5': '3-5 سنوات',
@@ -63,11 +64,21 @@ const hasStudentsMap: Record<string, string> = {
   no: 'لا',
 };
 
+const canBringStudentsMap: Record<string, string> = {
+  yes: 'نعم، بالتأكيد',
+  some: 'ربما بعضهم',
+  no: 'لا أعتقد',
+};
+
 const preferredContactMap: Record<string, string> = {
   whatsapp: 'واتساب',
   email: 'بريد إلكتروني',
   phone: 'اتصال هاتفي',
   any: 'أي طريقة',
+  'واتساب': 'واتساب',
+  'بريد إلكتروني': 'بريد إلكتروني',
+  'اتصال هاتفي': 'اتصال هاتفي',
+  'أي طريقة': 'أي طريقة',
 };
 
 const specializationMap: Record<string, string> = {
@@ -437,7 +448,7 @@ export default function TrainerApplications() {
                   <div className="grid grid-cols-2 gap-3">
                     <DetailField label="لديه طلاب حاليون" value={hasStudentsMap[selectedApp.hasStudents] || selectedApp.hasStudents} />
                     <DetailField label="عدد الطلاب الحاليين" value={selectedApp.currentStudentsCount} />
-                    <DetailField label="يمكنه إحضار طلاب" value={selectedApp.canBringStudents ? (hasStudentsMap[selectedApp.canBringStudents] || selectedApp.canBringStudents) : undefined} />
+                    <DetailField label="يمكنه إحضار طلاب" value={selectedApp.canBringStudents ? (canBringStudentsMap[selectedApp.canBringStudents] || selectedApp.canBringStudents) : undefined} />
                     <DetailField label="ساعات التوفر" value={selectedApp.availableHours} />
                     <DetailField label="الجدول المفضل" value={selectedApp.preferredSchedule?.join('، ')} />
                     <DetailField label="طريقة التواصل المفضلة" value={preferredContactMap[selectedApp.preferredContact] || selectedApp.preferredContact} />

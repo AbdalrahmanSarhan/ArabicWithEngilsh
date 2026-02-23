@@ -185,14 +185,24 @@ const TrainerRegistration: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const scrollToFormTop = () => {
+    document.getElementById('registration-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const nextStep = () => {
     if (validateStep(currentStep)) {
-      if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
+      if (currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+        setTimeout(scrollToFormTop, 100);
+      }
     }
   };
 
   const prevStep = () => {
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      setTimeout(scrollToFormTop, 100);
+    }
   };
 
   const handleSubmit = async () => {
@@ -259,7 +269,7 @@ const TrainerRegistration: React.FC = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-primary-500 mt-1 flex-shrink-0" />
-                    <span>سنتواصل معك خلال 48 ساعة عبر {formData.preferredContact || 'البريد الإلكتروني'}</span>
+                    <span>سنتواصل معك خلال 48 ساعة عبر {{ whatsapp: 'واتساب', email: 'البريد الإلكتروني', phone: 'الاتصال الهاتفي', any: 'أي طريقة متاحة' }[formData.preferredContact] || formData.preferredContact || 'البريد الإلكتروني'}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-primary-500 mt-1 flex-shrink-0" />
@@ -645,10 +655,10 @@ const TrainerRegistration: React.FC = () => {
           className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.preferredContact ? 'border-red-500' : ''}`}
         >
           <option value="">اختر...</option>
-          <option value="واتساب">واتساب</option>
-          <option value="بريد إلكتروني">بريد إلكتروني</option>
-          <option value="اتصال هاتفي">اتصال هاتفي</option>
-          <option value="أي طريقة">أي طريقة</option>
+          <option value="whatsapp">واتساب</option>
+          <option value="email">بريد إلكتروني</option>
+          <option value="phone">اتصال هاتفي</option>
+          <option value="any">أي طريقة</option>
         </select>
         {errors.preferredContact && <p className="text-red-500 text-xs mt-1">{errors.preferredContact}</p>}
       </div>
@@ -789,7 +799,7 @@ const TrainerRegistration: React.FC = () => {
             <div><span className="text-sketch-pencil">إحضار طلاب:</span> <span className="font-bold text-sketch-ink dark:text-white">{bringStudentsLabels[formData.canBringStudents] || formData.canBringStudents}</span></div>
           )}
           <div><span className="text-sketch-pencil">الساعات المتاحة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.availableHours} ساعات/أسبوع</span></div>
-          <div><span className="text-sketch-pencil">طريقة التواصل:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.preferredContact}</span></div>
+          <div><span className="text-sketch-pencil">طريقة التواصل:</span> <span className="font-bold text-sketch-ink dark:text-white">{{ whatsapp: 'واتساب', email: 'بريد إلكتروني', phone: 'اتصال هاتفي', any: 'أي طريقة' }[formData.preferredContact] || formData.preferredContact}</span></div>
           {formData.preferredSchedule.length > 0 && (
             <div className="col-span-2"><span className="text-sketch-pencil">الأوقات المفضلة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.preferredSchedule.join('، ')}</span></div>
           )}
