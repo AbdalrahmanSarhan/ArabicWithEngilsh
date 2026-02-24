@@ -32,8 +32,6 @@ import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
-import FloatingWhatsApp from "../components/FloatingWhatsApp";
-import ScrollTriggeredCTA from "../components/ScrollTriggeredCTA";
 
 interface PricingPackage {
   planType: string;
@@ -1266,8 +1264,6 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <FloatingWhatsApp />
-        <ScrollTriggeredCTA />
 
         <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-8 sm:py-12 px-4">
           <div className="max-w-7xl mx-auto">

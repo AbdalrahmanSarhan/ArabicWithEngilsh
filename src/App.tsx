@@ -28,6 +28,8 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
+import ScrollTriggeredCTA from './components/ScrollTriggeredCTA';
 import { captureUtmParams } from './utils/utm';
 
 captureUtmParams();
@@ -99,6 +101,8 @@ const AppContent: React.FC = () => {
           <Route path="/guide/:slug" element={<GuideArticlePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <FloatingWhatsApp />
+        <ScrollTriggeredCTA />
       </ContentProtection>
     </div>
   );

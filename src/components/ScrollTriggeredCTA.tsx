@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ChevronLeft, X } from "lucide-react";
 
 interface SectionConfig {
@@ -8,11 +8,7 @@ interface SectionConfig {
   ctaText: string;
 }
 
-interface ScrollTriggeredCTAProps {
-  sections?: SectionConfig[];
-}
-
-const DEFAULT_SECTIONS: SectionConfig[] = [
+const WELCOME_SECTIONS: SectionConfig[] = [
   { id: "hero", ctaText: "" },
   { id: "features", ctaText: "اكتشف المزيد عن تجربتنا" },
   { id: "previews", ctaText: "جرّب بنفسك — مجاناً" },
@@ -26,32 +22,47 @@ const DEFAULT_SECTIONS: SectionConfig[] = [
   { id: "final-cta", ctaText: "مكانك محجوز — انضم إلينا" },
 ];
 
-const DEFAULT_CTA = "انضم إلينا مجاناً";
+const PAGE_CTA_MESSAGES: Record<string, string> = {
+  "/guide": "ابدأ رحلتك في تعلم الإنجليزية — سجّل الآن!",
+  "/services": "تعرّف على خدماتنا وانضم إلينا",
+  "/about": "انضم إلى مجتمعنا التعليمي",
+  "/contact": "سجّل الآن وابدأ التعلم",
+  "/trainers": "كن جزءاً من فريقنا التعليمي",
+};
 
-const ScrollTriggeredCTA: React.FC<ScrollTriggeredCTAProps> = ({
-  sections = DEFAULT_SECTIONS,
-}) => {
+const DEFAULT_CTA = "انضم إلينا مجاناً — ابدأ تعلم الإنجليزية";
+
+const ScrollTriggeredCTA: React.FC = () => {
+  const location = useLocation();
   const [dismissed, setDismissed] = useState(() => {
     return sessionStorage.getItem("cta-bar-dismissed") === "true";
   });
   const [visible, setVisible] = useState(false);
   const [currentSection, setCurrentSection] = useState<string>("");
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const isWelcomePage = location.pathname === "/";
+
+  useEffect(() => {
+    setVisible(false);
+    setCurrentSection("");
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPercent =
-        window.scrollY /
-        (document.documentElement.scrollHeight - window.innerHeight);
-      setVisible(scrollPercent > 0.4);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) return;
+      const scrollPercent = window.scrollY / docHeight;
+      setVisible(isWelcomePage ? scrollPercent > 0.4 : scrollPercent > 0.15);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isWelcomePage, location.pathname]);
 
   useEffect(() => {
+    if (!isWelcomePage) return;
+
     const sectionElements = document.querySelectorAll("[data-section]");
     if (sectionElements.length === 0) return;
 
@@ -75,17 +86,29 @@ const ScrollTriggeredCTA: React.FC<ScrollTriggeredCTAProps> = ({
     return () => {
       observerRef.current?.disconnect();
     };
-  }, []);
+  }, [isWelcomePage, location.pathname]);
 
   const handleDismiss = () => {
     sessionStorage.setItem("cta-bar-dismissed", "true");
     setDismissed(true);
   };
 
-  const sectionConfig = sections.find((s) => s.id === currentSection);
-  const isHeroSection = currentSection === "hero";
-  const ctaText = sectionConfig?.ctaText || DEFAULT_CTA;
-  const shouldShow = visible && !dismissed && !isHeroSection && ctaText !== "";
+  let ctaText = DEFAULT_CTA;
+  let shouldShow = visible && !dismissed;
+
+  if (isWelcomePage) {
+    const sectionConfig = WELCOME_SECTIONS.find((s) => s.id === currentSection);
+    const isHeroSection = currentSection === "hero";
+    ctaText = sectionConfig?.ctaText || DEFAULT_CTA;
+    shouldShow = visible && !dismissed && !isHeroSection && ctaText !== "";
+  } else {
+    const matchedPath = Object.keys(PAGE_CTA_MESSAGES).find(
+      (p) => location.pathname === p || location.pathname.startsWith(p + "/")
+    );
+    ctaText = matchedPath ? PAGE_CTA_MESSAGES[matchedPath] : DEFAULT_CTA;
+  }
+
+  if (location.pathname === "/register") return null;
 
   return (
     <AnimatePresence>
