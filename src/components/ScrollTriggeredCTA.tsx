@@ -109,7 +109,7 @@ const ScrollTriggeredCTA: React.FC = () => {
     ctaText = sectionConfig?.ctaText || DEFAULT_CTA;
     shouldShow = visible && !dismissed && !isHeroSection && ctaText !== "";
   } else if (isGuidePage) {
-    ctaText = "سجّل الآن واحصل على دروس تفاعلية مجاناً";
+    ctaText = "تعلّم الإنجليزية بطريقة تفاعلية وممتعة";
   } else {
     const matchedPath = Object.keys(PAGE_CTA_MESSAGES).find(
       (p) => location.pathname === p || location.pathname.startsWith(p + "/")
@@ -164,7 +164,7 @@ const ScrollTriggeredCTA: React.FC = () => {
                     whileTap={{ scale: 0.97 }}
                     className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-white bg-primary-500 hover:bg-primary-600 px-3 sm:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                   >
-                    سجّل الآن
+                    انضم إلينا
                     <ChevronLeft className="w-3 h-3" />
                   </motion.span>
                 </Link>
