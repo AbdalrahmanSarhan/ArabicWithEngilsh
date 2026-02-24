@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag } from 'lucide-react';
+import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+
+const ICON_MAP: Record<string, React.ElementType> = {
+  BookOpen, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic, Tag, Star, Search, Clock, Eye,
+};
 
 interface ArticleCategory {
   id: string;
@@ -58,14 +62,14 @@ const AnimatedStat = ({ icon: Icon, value, label, index }: { icon: React.Element
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.12, duration: 0.5 }}
-      className="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
+      className="flex flex-col items-center gap-1 sm:gap-2 p-3 sm:p-5 rounded-xl sm:rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
       aria-label={`${animatedValue} ${label}`}
     >
-      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(52,152,219,0.2)]">
-        <Icon className="w-5 h-5 text-white" />
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(52,152,219,0.2)]">
+        <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
       </div>
-      <span className="text-2xl sm:text-3xl font-bold font-cairo text-sketch-ink dark:text-white">{animatedValue.toLocaleString('ar-EG')}</span>
-      <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 font-bold">{label}</span>
+      <span className="text-lg sm:text-2xl md:text-3xl font-bold font-cairo text-sketch-ink dark:text-white">{animatedValue.toLocaleString('ar-EG')}</span>
+      <span className="text-[10px] sm:text-xs md:text-sm text-sketch-pencil dark:text-gray-400 font-bold text-center leading-tight">{label}</span>
     </motion.div>
   );
 };
@@ -219,26 +223,26 @@ const GuidePage: React.FC = () => {
         <PublicNavbar />
 
         <main id="main-content" className="relative z-10">
-          <section className="relative pt-24 pb-16 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="guide-hero-title">
+          <section className="relative pt-20 sm:pt-24 pb-10 sm:pb-16 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="guide-hero-title">
             <div className="absolute inset-0">
-              <div className="absolute top-10 right-10 text-white/[0.05] text-8xl font-black rotate-12 select-none">ABC</div>
-              <div className="absolute bottom-10 left-10 text-white/[0.05] text-6xl font-black -rotate-6 select-none">Guide</div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
+              <div className="absolute top-10 right-10 text-white/[0.05] text-6xl sm:text-8xl font-black rotate-12 select-none hidden sm:block">ABC</div>
+              <div className="absolute bottom-10 left-10 text-white/[0.05] text-4xl sm:text-6xl font-black -rotate-6 select-none hidden sm:block">Guide</div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 sm:w-96 h-64 sm:h-96 bg-white/5 rounded-full blur-3xl" />
             </div>
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-                <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white text-sm px-4 py-2 rounded-full mb-6 border border-white/20">
-                  <BookOpen className="w-4 h-4" /> دليل تعلم اللغة الإنجليزية
+                <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full mb-4 sm:mb-6 border border-white/20">
+                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> دليل تعلم اللغة الإنجليزية
                 </div>
-                <h1 id="guide-hero-title" className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 font-cairo leading-tight">
+                <h1 id="guide-hero-title" className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4 font-cairo leading-tight px-2 sm:px-0">
                   دليلي الشامل لتعلم اللغة الإنجليزية
                 </h1>
-                <p className="text-white/80 text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
+                <p className="text-white/80 text-sm sm:text-lg md:text-xl max-w-2xl mx-auto mb-6 sm:mb-8 leading-relaxed px-4 sm:px-0">
                   مقالات تعليمية شاملة تساعدك على إتقان اللغة الإنجليزية خطوة بخطوة
                 </p>
-                <div className="max-w-xl mx-auto relative">
+                <div className="max-w-xl mx-auto relative px-2 sm:px-0">
                   <label htmlFor="guide-search" className="sr-only">ابحث عن مقال في الدليل</label>
-                  <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                  <Search className="absolute right-6 sm:right-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400 pointer-events-none" />
                   <input
                     id="guide-search"
                     type="text"
@@ -246,7 +250,7 @@ const GuidePage: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     aria-label="ابحث عن مقال في الدليل"
-                    className="w-full pr-12 pl-4 py-4 rounded-2xl bg-white/95 backdrop-blur-sm text-gray-900 placeholder-gray-400 border-2 border-white/30 focus:border-white focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 text-base shadow-xl"
+                    className="w-full pr-10 sm:pr-12 pl-4 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-sm text-gray-900 placeholder-gray-400 border-2 border-white/30 focus:border-white focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 text-sm sm:text-base shadow-xl"
                   />
                 </div>
               </motion.div>
@@ -254,9 +258,9 @@ const GuidePage: React.FC = () => {
           </section>
 
           {!loading && !searchResults && (allArticles.length > 0 || categories.length > 0) && (
-            <section className="py-8 border-b-2 border-dark-800/10 dark:border-dark-600" aria-label="إحصائيات الدليل">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <section className="py-5 sm:py-8 border-b-2 border-dark-800/10 dark:border-dark-600" aria-label="إحصائيات الدليل">
+              <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
                   {stats.map((stat, index) => (
                     <AnimatedStat key={stat.label} icon={stat.icon} value={stat.value} label={stat.label} index={index} />
                   ))}
@@ -266,9 +270,9 @@ const GuidePage: React.FC = () => {
           )}
 
           {categories.length > 0 && !searchResults && (
-            <nav aria-label="أقسام المقالات" className="py-6 border-b-2 border-dark-800/10 dark:border-dark-600">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center gap-3 overflow-x-auto pb-2 scroll-snap-x scrollbar-hide lg:flex-wrap">
+            <nav aria-label="أقسام المقالات" className="py-4 sm:py-6 border-b-2 border-dark-800/10 dark:border-dark-600">
+              <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-2 scroll-snap-x scrollbar-hide lg:flex-wrap">
                   <Link
                     to="/guide"
                     className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
@@ -276,25 +280,28 @@ const GuidePage: React.FC = () => {
                   >
                     الكل
                   </Link>
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      to={`/guide/category/${cat.slug}`}
-                      className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-400 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
-                      style={{ borderColor: cat.color || undefined }}
-                      aria-label={`عرض مقالات قسم ${cat.nameAr}`}
-                      title={cat.descriptionAr || cat.nameAr}
-                    >
-                      {cat.icon && <span className="ml-1">{cat.icon}</span>}
-                      {cat.nameAr}
-                    </Link>
-                  ))}
+                  {categories.map((cat) => {
+                    const IconComp = cat.icon ? ICON_MAP[cat.icon] : null;
+                    return (
+                      <Link
+                        key={cat.id}
+                        to={`/guide/category/${cat.slug}`}
+                        className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white hover:border-primary-400 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                        style={{ borderColor: cat.color || undefined }}
+                        aria-label={`عرض مقالات قسم ${cat.nameAr}`}
+                        title={cat.descriptionAr || cat.nameAr}
+                      >
+                        {IconComp && <IconComp className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" style={{ color: cat.color || undefined }} />}
+                        {cat.nameAr}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </nav>
           )}
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (

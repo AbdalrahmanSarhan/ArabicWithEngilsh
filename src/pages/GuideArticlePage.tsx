@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import SpeakButton from '../components/SpeakButton';
@@ -53,6 +53,45 @@ interface RelatedArticle {
   article: Article;
   category: ArticleCategory | null;
 }
+
+const MobileTOC: React.FC<{ headings: { id: string; text: string; level: number }[] }> = ({ headings }) => {
+  const [open, setOpen] = useState(false);
+  if (headings.length === 0) return null;
+  return (
+    <div className="lg:hidden mb-4">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-2 bg-white dark:bg-dark-800 rounded-xl border-2 border-dark-800/20 dark:border-dark-600 px-4 py-3 text-sm font-bold font-cairo text-sketch-ink dark:text-white shadow-sm"
+        aria-expanded={open}
+        aria-controls="mobile-toc-list"
+      >
+        <span className="flex items-center gap-2">
+          <List className="w-4 h-4" /> فهرس المقال
+        </span>
+        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <motion.nav
+          id="mobile-toc-list"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          className="mt-1 bg-white dark:bg-dark-800 rounded-xl border-2 border-dark-800/20 dark:border-dark-600 px-4 py-3 space-y-1.5"
+        >
+          {headings.map(h => (
+            <a
+              key={h.id}
+              href={`#${h.id}`}
+              onClick={() => setOpen(false)}
+              className={`block text-xs py-1 px-2 rounded transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 text-sketch-pencil dark:text-gray-400 ${h.level === 3 ? 'pr-6' : ''}`}
+            >
+              {h.text}
+            </a>
+          ))}
+        </motion.nav>
+      )}
+    </div>
+  );
+};
 
 const GuideArticlePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -224,15 +263,15 @@ const GuideArticlePage: React.FC = () => {
         flushList();
         const hText = trimmed.slice(2);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
-        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} className="text-2xl font-bold font-cairo mt-8 mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
+        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} className="text-xl sm:text-2xl font-bold font-cairo mt-6 sm:mt-8 mb-3 sm:mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
       } else if (trimmed.startsWith('## ')) {
         flushList();
         const hText = trimmed.slice(3);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
-        elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} className="text-xl font-bold font-cairo mt-6 mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
+        elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} className="text-lg sm:text-xl font-bold font-cairo mt-5 sm:mt-6 mb-2 sm:mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
       } else if (trimmed.startsWith('### ')) {
         flushList();
-        elements.push(<h4 key={`${blockKey}-h4-${key++}`} className="text-lg font-bold font-cairo mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
+        elements.push(<h4 key={`${blockKey}-h4-${key++}`} className="text-base sm:text-lg font-bold font-cairo mt-4 sm:mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
       } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         listItems.push(trimmed.slice(2));
       } else {
@@ -577,7 +616,7 @@ const GuideArticlePage: React.FC = () => {
 
         <PublicNavbar />
         <main id="main-content" className="relative z-10">
-          <section className="relative pt-24 pb-12 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="article-hero-title">
+          <section className="relative pt-20 sm:pt-24 pb-8 sm:pb-12 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="article-hero-title">
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -587,10 +626,10 @@ const GuideArticlePage: React.FC = () => {
                 </defs>
                 <rect width="100%" height="100%" fill="url(#hero-dots)"/>
               </svg>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 sm:w-96 h-64 sm:h-96 bg-white/5 rounded-full blur-3xl" />
             </div>
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} role="navigation" aria-label="مسار التنقل" className="flex items-center gap-2 text-sm text-white/70 mb-6 flex-wrap">
+            <div className="max-w-4xl mx-auto px-3 sm:px-6 relative z-10">
+              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} role="navigation" aria-label="مسار التنقل" className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm text-white/70 mb-4 sm:mb-6 flex-wrap">
                 <Link to="/" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى الصفحة الرئيسية">الرئيسية</Link>
                 <span aria-hidden="true">/</span>
                 <Link to="/guide" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى صفحة الدليل الشامل">الدليل الشامل</Link>
@@ -601,69 +640,73 @@ const GuideArticlePage: React.FC = () => {
                   </>
                 )}
                 <span aria-hidden="true">/</span>
-                <span className="text-white font-medium truncate max-w-[200px]" aria-current="page">{article.titleAr}</span>
+                <span className="text-white font-medium truncate max-w-[120px] sm:max-w-[200px]" aria-current="page">{article.titleAr}</span>
               </motion.nav>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="flex flex-wrap items-center gap-2 mb-4">
+                <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
                   {category && (
-                    <Link to={`/guide/category/${category.slug}`} className="inline-block text-xs px-3 py-1.5 rounded-full font-bold bg-white/20 backdrop-blur-sm text-white border border-white/20 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700" aria-label={`عرض مقالات قسم ${category.nameAr}`}>
+                    <Link to={`/guide/category/${category.slug}`} className="inline-block text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold bg-white/20 backdrop-blur-sm text-white border border-white/20 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700" aria-label={`عرض مقالات قسم ${category.nameAr}`}>
                       {category.nameAr}
                     </Link>
                   )}
                   {article.isFeatured && (
-                    <span className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-bold bg-amber-500/80 text-white">
-                      <Star className="w-3 h-3" aria-hidden="true" /> مميز
+                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold bg-amber-500/80 text-white">
+                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3" aria-hidden="true" /> مميز
                     </span>
                   )}
                 </div>
-                <h1 id="article-hero-title" className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 font-cairo leading-tight">
+                <h1 id="article-hero-title" className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-4 font-cairo leading-tight">
                   {article.titleAr}
                 </h1>
                 {article.titleEn && (
-                  <p className="text-white/60 text-sm mb-4 font-inter" dir="ltr">{article.titleEn}</p>
+                  <p className="text-white/60 text-xs sm:text-sm mb-3 sm:mb-4 font-inter" dir="ltr">{article.titleEn}</p>
                 )}
-                <div className="flex flex-wrap items-center gap-4 text-white/70 text-sm">
-                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" aria-hidden="true" /> {article.readingTimeMinutes} دقيقة قراءة</span>
-                  <span className="flex items-center gap-1.5"><Eye className="w-4 h-4" aria-hidden="true" /> {article.views} مشاهدة</span>
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 text-white/70 text-[11px] sm:text-sm">
+                  <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" /> {article.readingTimeMinutes} دقيقة قراءة</span>
+                  <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" /> {article.views} مشاهدة</span>
                   {article.publishedAt && (
-                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" aria-hidden="true" /> {formatDate(article.publishedAt)}</span>
+                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" /> {formatDate(article.publishedAt)}</span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 mt-4">
-                  <span className="text-white/60 text-sm">شارك المقال:</span>
-                  <button onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.titleAr)}&url=${encodeURIComponent(window.location.href)}`, '_blank')} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على تويتر">
-                    <span className="text-white text-xs font-bold">X</span>
+                <div className="flex items-center gap-2 sm:gap-3 mt-3 sm:mt-4">
+                  <span className="text-white/60 text-[11px] sm:text-sm">شارك المقال:</span>
+                  <button onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.titleAr)}&url=${encodeURIComponent(window.location.href)}`, '_blank')} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على تويتر">
+                    <span className="text-white text-[10px] sm:text-xs font-bold">X</span>
                   </button>
-                  <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(article.titleAr + ' ' + window.location.href)}`, '_blank')} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على واتساب">
-                    <span className="text-white text-xs">💬</span>
+                  <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(article.titleAr + ' ' + window.location.href)}`, '_blank')} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على واتساب">
+                    <span className="text-white text-[10px] sm:text-xs">💬</span>
                   </button>
-                  <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }} className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="نسخ رابط المقال">
-                    <span className="text-white text-xs">🔗</span>
+                  <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="نسخ رابط المقال">
+                    <span className="text-white text-[10px] sm:text-xs">🔗</span>
                   </button>
                 </div>
               </motion.div>
             </div>
           </section>
 
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-10">
             {article.coverImage && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
-                <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} className="w-full h-64 sm:h-80 object-cover" />
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-5 sm:mb-8 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
+                <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} className="w-full h-48 sm:h-64 md:h-80 object-cover" />
               </motion.div>
             )}
 
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="lg:flex-1">
+            {article.contentAr && extractHeadings(article.contentAr).length > 0 && (
+              <MobileTOC headings={extractHeadings(article.contentAr)} />
+            )}
+
+            <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+              <div className="lg:flex-1 min-w-0">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
+                  className="bg-white dark:bg-dark-800 rounded-xl sm:rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]"
                 >
-                  <div className="p-5 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
+                  <div className="p-4 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
                     {article.contentAr ? (
-                      <div className="article-content leading-relaxed text-base">
+                      <div className="article-content leading-relaxed text-sm sm:text-base">
                         {renderContent(article.contentAr)}
                       </div>
                     ) : (
@@ -697,19 +740,19 @@ const GuideArticlePage: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="mt-8"
+                className="mt-5 sm:mt-8"
                 aria-label="وسوم المقال"
               >
-                <div className="flex items-center gap-2 mb-3">
-                  <Tag className="w-4 h-4 text-sketch-pencil dark:text-gray-400" aria-hidden="true" />
-                  <span className="text-sm font-bold font-cairo text-sketch-ink dark:text-white">الوسوم</span>
+                <div className="flex items-center gap-2 mb-2 sm:mb-3">
+                  <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" aria-hidden="true" />
+                  <span className="text-xs sm:text-sm font-bold font-cairo text-sketch-ink dark:text-white">الوسوم</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {tags.map(tag => (
                     <Link
                       key={tag.id}
                       to={`/guide?tag=${tag.slug}`}
-                      className="inline-block text-xs px-3 py-1.5 rounded-full font-bold border-2 border-dark-800/15 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+                      className="inline-block text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-bold border-2 border-dark-800/15 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
                       aria-label={`عرض مقالات بوسم ${tag.nameAr}`}
                     >
                       {tag.nameAr}
@@ -723,24 +766,24 @@ const GuideArticlePage: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="mt-10 bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-blue-900/20 rounded-2xl border-2 border-primary-200 dark:border-primary-800 p-6 sm:p-8 text-center"
+              className="mt-6 sm:mt-10 bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-blue-900/20 rounded-xl sm:rounded-2xl border-2 border-primary-200 dark:border-primary-800 p-5 sm:p-8 text-center"
             >
-              <h3 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">هل استفدت من هذا المقال؟</h3>
-              <p className="text-sketch-pencil dark:text-gray-400 mb-4">سجّل الآن للحصول على دروس تفاعلية ومتابعة شخصية</p>
+              <h3 className="text-base sm:text-xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">هل استفدت من هذا المقال؟</h3>
+              <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4">سجّل الآن للحصول على دروس تفاعلية ومتابعة شخصية</p>
               <Link to="/register">
-                <motion.button whileHover={{ x: -2, y: -2 }} whileTap={{ x: 1, y: 1 }} className="sketch-button">
+                <motion.button whileHover={{ x: -2, y: -2 }} whileTap={{ x: 1, y: 1 }} className="sketch-button text-sm sm:text-base">
                   ابدأ التعلم مجاناً
                 </motion.button>
               </Link>
             </motion.div>
 
             {relatedArticles.length > 0 && (
-              <section className="mt-12" aria-labelledby="related-articles-title">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(52,152,219,0.2)]">
-                    <BookOpen className="w-5 h-5 text-white" aria-hidden="true" />
+              <section className="mt-8 sm:mt-12" aria-labelledby="related-articles-title">
+                <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(52,152,219,0.2)]">
+                    <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" aria-hidden="true" />
                   </div>
-                  <h2 id="related-articles-title" className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">مقالات ذات صلة</h2>
+                  <h2 id="related-articles-title" className="text-base sm:text-xl font-bold font-cairo text-sketch-ink dark:text-white">مقالات ذات صلة</h2>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                   {relatedArticles.map(rel => (
