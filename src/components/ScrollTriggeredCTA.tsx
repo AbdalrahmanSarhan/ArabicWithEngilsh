@@ -41,6 +41,7 @@ const ScrollTriggeredCTA: React.FC = () => {
   const [currentSection, setCurrentSection] = useState<string>("");
   const observerRef = useRef<IntersectionObserver | null>(null);
   const isWelcomePage = location.pathname === "/";
+  const isGuidePage = location.pathname.startsWith("/guide");
 
   useEffect(() => {
     setVisible(false);
@@ -52,13 +53,19 @@ const ScrollTriggeredCTA: React.FC = () => {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight <= 0) return;
       const scrollPercent = window.scrollY / docHeight;
-      setVisible(isWelcomePage ? scrollPercent > 0.4 : scrollPercent > 0.15);
+      if (isWelcomePage) {
+        setVisible(scrollPercent > 0.4);
+      } else if (isGuidePage) {
+        setVisible(scrollPercent > 0.85);
+      } else {
+        setVisible(scrollPercent > 0.15);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isWelcomePage, location.pathname]);
+  }, [isWelcomePage, isGuidePage, location.pathname]);
 
   useEffect(() => {
     if (!isWelcomePage) return;
@@ -101,6 +108,8 @@ const ScrollTriggeredCTA: React.FC = () => {
     const isHeroSection = currentSection === "hero";
     ctaText = sectionConfig?.ctaText || DEFAULT_CTA;
     shouldShow = visible && !dismissed && !isHeroSection && ctaText !== "";
+  } else if (isGuidePage) {
+    ctaText = "أعجبك المحتوى؟ سجّل لتحصل على دروس مخصصة ومتابعة شخصية";
   } else {
     const matchedPath = Object.keys(PAGE_CTA_MESSAGES).find(
       (p) => location.pathname === p || location.pathname.startsWith(p + "/")
