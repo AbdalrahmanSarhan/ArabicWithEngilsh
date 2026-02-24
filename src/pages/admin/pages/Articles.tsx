@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
   Newspaper, Star, Clock, BarChart3, FileText,
-  Loader2
+  Loader2, Type, Hash, BookOpen, Copy, Check
 } from 'lucide-react';
 
 interface ArticleCategory {
@@ -73,6 +73,10 @@ const toolbarItems = [
   { label: '❓ سؤال تفاعلي', text: ':::quiz\nالسؤال هنا\n- الإجابة 1\n- الإجابة 2\n* الإجابة الصحيحة\n:::' },
   { label: '🎯 تمرين', text: ':::exercise\nالتمرين هنا\n:::' },
   { label: '⚠️ تحذير', text: ':::warning\nالتحذير هنا\n:::' },
+  { label: '💬 محادثة', text: ':::dialogue\nAhmad: Hello, how are you?\nSara: I am fine, thank you!\nAhmad: Nice to meet you.\nSara: Nice to meet you too!\n:::' },
+  { label: '# عنوان رئيسي', text: '\n# العنوان هنا\n' },
+  { label: '## عنوان فرعي', text: '\n## العنوان الفرعي هنا\n' },
+  { label: '**نص عريض**', text: '**النص هنا**' },
 ];
 
 const formatDate = (d: string | null | undefined) => {
@@ -94,6 +98,18 @@ const Articles: React.FC = () => {
   const [newKeyword, setNewKeyword] = useState('');
   const contentArRef = useRef<HTMLTextAreaElement>(null);
   const contentEnRef = useRef<HTMLTextAreaElement>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const contentStats = useMemo(() => {
+    if (!editingArticle) return null;
+    const content = editingArticle.contentAr || '';
+    const words = content.split(/\s+/).filter(w => w.length > 0).length;
+    const chars = content.length;
+    const blocks = (content.match(/:::\w+/g) || []).length;
+    const readTime = Math.max(1, Math.ceil(words / 200));
+    return { words, chars, blocks, readTime };
+  }, [editingArticle?.contentAr]);
 
   useEffect(() => {
     fetchData();
@@ -406,6 +422,48 @@ const Articles: React.FC = () => {
 
           {activeTab === 'content' && (
             <div className="space-y-6">
+              {contentStats && (
+                <div className="flex flex-wrap items-center gap-3 p-3 bg-gray-50 dark:bg-dark-700 rounded-xl border border-gray-200 dark:border-dark-600">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
+                    <Type className="w-3.5 h-3.5" /> {contentStats.words} كلمة
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
+                    <Hash className="w-3.5 h-3.5" /> {contentStats.chars} حرف
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
+                    <BookOpen className="w-3.5 h-3.5" /> {contentStats.blocks} عنصر تفاعلي
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400">
+                    <Clock className="w-3.5 h-3.5" /> ~{contentStats.readTime} دقيقة قراءة
+                  </span>
+                  <div className="mr-auto flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(editingArticle.contentAr || '');
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-white dark:bg-dark-800 border border-gray-300 dark:border-dark-500 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-600 transition-colors text-gray-600 dark:text-gray-400"
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copied ? 'تم النسخ' : 'نسخ'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview(!showPreview)}
+                      className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium border rounded-lg transition-colors ${
+                        showPreview
+                          ? 'bg-primary-500 text-white border-primary-700'
+                          : 'bg-white dark:bg-dark-800 border-gray-300 dark:border-dark-500 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                      }`}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      {showPreview ? 'إخفاء المعاينة' : 'معاينة'}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">المحتوى بالعربية</label>
                 <div className="flex flex-wrap gap-1.5 mb-2 p-2 bg-gray-50 dark:bg-dark-700 rounded-xl border border-gray-200 dark:border-dark-600">
@@ -425,12 +483,47 @@ const Articles: React.FC = () => {
                   ref={contentArRef}
                   value={editingArticle.contentAr || ''}
                   onChange={(e) => setEditingArticle({ ...editingArticle, contentAr: e.target.value })}
-                  rows={20}
+                  rows={showPreview ? 12 : 20}
                   className="w-full px-4 py-3 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm font-mono leading-relaxed"
                   dir="rtl"
                   placeholder="اكتب محتوى المقال هنا..."
                 />
               </div>
+              {showPreview && editingArticle.contentAr && (
+                <div className="border-2 border-dashed border-primary-300 dark:border-primary-700 rounded-xl p-5 bg-white dark:bg-dark-800">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200 dark:border-dark-600">
+                    <Eye className="w-4 h-4 text-primary-500" />
+                    <span className="text-sm font-bold text-primary-600 dark:text-primary-400">معاينة المحتوى</span>
+                  </div>
+                  <div className="prose prose-sm max-w-none" dir="rtl">
+                    {editingArticle.contentAr.split('\n').map((line, i) => {
+                      const trimmed = line.trim();
+                      if (trimmed.startsWith(':::')) {
+                        const blockType = trimmed.replace(':::', '');
+                        if (blockType) {
+                          const blockLabels: Record<string, string> = {
+                            example: '📦 صندوق مثال',
+                            rule: '📏 قاعدة نحوية',
+                            tip: '💡 نصيحة',
+                            warning: '⚠️ تحذير',
+                            exercise: '🎯 تمرين',
+                            table: '📊 جدول',
+                            audio: '🔊 نطق صوتي',
+                            quiz: '❓ سؤال تفاعلي',
+                            dialogue: '💬 محادثة',
+                          };
+                          return <div key={i} className="inline-block px-2 py-1 my-1 rounded bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 text-xs font-bold border border-primary-200 dark:border-primary-800">{blockLabels[blockType] || `[${blockType}]`}</div>;
+                        }
+                        return <div key={i} className="inline-block px-2 py-1 my-1 rounded bg-gray-100 dark:bg-dark-700 text-gray-400 text-xs">نهاية العنصر</div>;
+                      }
+                      if (trimmed.startsWith('# ')) return <h2 key={i} className="text-lg font-bold mt-4 mb-2 text-sketch-ink dark:text-white font-cairo">{trimmed.slice(2)}</h2>;
+                      if (trimmed.startsWith('## ')) return <h3 key={i} className="text-base font-bold mt-3 mb-1 text-sketch-ink dark:text-white font-cairo">{trimmed.slice(3)}</h3>;
+                      if (!trimmed) return <div key={i} className="h-2" />;
+                      return <p key={i} className="text-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">{trimmed}</p>;
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">المحتوى بالإنجليزية</label>

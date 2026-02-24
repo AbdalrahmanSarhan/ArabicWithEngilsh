@@ -375,6 +375,67 @@ const GuideArticlePage: React.FC = () => {
     );
   };
 
+  const renderDialogue = (content: string, dialogueId: string) => {
+    const lines = content.trim().split('\n').filter(l => l.trim());
+    const speakers: Record<string, { color: string; bgLight: string; bgDark: string }> = {};
+    const speakerColors = [
+      { color: 'text-primary-700 dark:text-primary-300', bgLight: 'bg-primary-50 border-primary-200', bgDark: 'dark:bg-primary-900/20 dark:border-primary-700' },
+      { color: 'text-emerald-700 dark:text-emerald-300', bgLight: 'bg-emerald-50 border-emerald-200', bgDark: 'dark:bg-emerald-900/20 dark:border-emerald-700' },
+      { color: 'text-violet-700 dark:text-violet-300', bgLight: 'bg-violet-50 border-violet-200', bgDark: 'dark:bg-violet-900/20 dark:border-violet-700' },
+      { color: 'text-rose-700 dark:text-rose-300', bgLight: 'bg-rose-50 border-rose-200', bgDark: 'dark:bg-rose-900/20 dark:border-rose-700' },
+    ];
+    let colorIdx = 0;
+
+    const parsedLines = lines.map(line => {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 30) {
+        const speaker = line.slice(0, colonIdx).trim();
+        const text = line.slice(colonIdx + 1).trim();
+        if (!speakers[speaker]) {
+          speakers[speaker] = speakerColors[colorIdx % speakerColors.length];
+          colorIdx++;
+        }
+        return { speaker, text };
+      }
+      return { speaker: '', text: line };
+    });
+
+    return (
+      <div className="my-6 rounded-2xl border-2 overflow-hidden border-indigo-200 dark:border-indigo-800 bg-indigo-50/20 dark:bg-indigo-900/10" aria-label="محادثة تفاعلية">
+        <div className="px-5 py-3 flex items-center gap-2 bg-indigo-100 dark:bg-indigo-900/30">
+          <span className="text-xl" aria-hidden="true">💬</span>
+          <span className="font-bold font-cairo text-indigo-700 dark:text-indigo-300">محادثة</span>
+        </div>
+        <div className="p-4 space-y-2.5">
+          {parsedLines.map((line, i) => {
+            const s = speakers[line.speaker];
+            if (!line.speaker) {
+              return <p key={i} className="text-sm text-center text-sketch-pencil dark:text-gray-400 italic my-2">{line.text}</p>;
+            }
+            const isEven = Object.keys(speakers).indexOf(line.speaker) % 2 === 0;
+            return (
+              <div key={i} className={`flex ${isEven ? 'justify-start' : 'justify-end'}`}>
+                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 border ${s?.bgLight} ${s?.bgDark} ${isEven ? 'rounded-tr-sm' : 'rounded-tl-sm'}`}>
+                  <span className={`text-xs font-bold block mb-1 ${s?.color}`}>{line.speaker}</span>
+                  <p className="text-sm text-sketch-ink dark:text-white leading-relaxed">{renderInlineMarkdown(line.text)}</p>
+                  <div className="mt-1 flex justify-end">
+                    <SpeakButton
+                      text={line.text.replace(/\*\*/g, '')}
+                      speaking={speaking}
+                      onSpeak={speak}
+                      id={`${dialogueId}-${i}`}
+                      size="sm"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   const blockStyles: Record<string, { emoji: string; title: string; border: string; bg: string; header: string; darkBorder: string; darkBg: string; darkHeader: string }> = {
     example: { emoji: '📦', title: 'مثال', border: 'border-primary-200', bg: 'bg-primary-50/30', header: 'bg-primary-100', darkBorder: 'border-primary-800', darkBg: 'bg-primary-900/10', darkHeader: 'bg-primary-900/30' },
     rule: { emoji: '📏', title: 'قاعدة نحوية', border: 'border-purple-200', bg: 'bg-purple-50/30', header: 'bg-purple-100', darkBorder: 'border-purple-800', darkBg: 'bg-purple-900/10', darkHeader: 'bg-purple-900/30' },
@@ -386,7 +447,7 @@ const GuideArticlePage: React.FC = () => {
   const renderContent = (content: string) => {
     headingCounterRef.current = 0;
     const elements: React.ReactNode[] = [];
-    const blockRegex = /:::(example|rule|tip|warning|table|audio|quiz|exercise)\n([\s\S]*?):::/g;
+    const blockRegex = /:::(example|rule|tip|warning|table|audio|quiz|exercise|dialogue)\n([\s\S]*?):::/g;
     let lastIndex = 0;
     let match;
     let blockCount = 0;
@@ -407,6 +468,8 @@ const GuideArticlePage: React.FC = () => {
         elements.push(<div key={blockId}>{renderQuiz(blockContent, blockId)}</div>);
       } else if (type === 'audio') {
         elements.push(<div key={blockId}>{renderAudio(blockContent, blockId)}</div>);
+      } else if (type === 'dialogue') {
+        elements.push(<div key={blockId}>{renderDialogue(blockContent, blockId)}</div>);
       } else {
         const style = blockStyles[type];
         if (style) {
