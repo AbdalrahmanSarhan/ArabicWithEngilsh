@@ -5,16 +5,16 @@
 @tailwind utilities;
 
 .cta-bar-visible .whatsapp-float {
-  bottom: 72px !important;
+  bottom: 80px !important;
 }
 @media (min-width: 640px) {
   .cta-bar-visible .whatsapp-float {
-    bottom: 78px !important;
+    bottom: 84px !important;
   }
 }
 @media (min-width: 768px) {
   .cta-bar-visible .whatsapp-float {
-    bottom: 78px !important;
+    bottom: 84px !important;
   }
 }
 
