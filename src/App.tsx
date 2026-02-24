@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Register from './pages/Register';
 import Terms from './pages/Terms';
@@ -33,6 +33,14 @@ import ScrollTriggeredCTA from './components/ScrollTriggeredCTA';
 import { captureUtmParams } from './utils/utm';
 
 captureUtmParams();
+
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
 
 const AppContent: React.FC = () => {
   const { dir } = useLanguage();
@@ -114,6 +122,7 @@ const App: React.FC = () => {
       <LanguageProvider>
         <ToastProvider>
           <Router>
+            <ScrollToTop />
             <AppContent />
           </Router>
         </ToastProvider>
