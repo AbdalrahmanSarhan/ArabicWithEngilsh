@@ -60,21 +60,24 @@ export async function seedArticlesData() {
     }
 
     const existingArticles = await db.select().from(articles);
-    if (existingArticles.length === 0) {
-      console.log("Seeding articles...");
-      const articlesPath = join(__dirname, "../data/articles.json");
-      const articlesData: ArticleData[] = JSON.parse(readFileSync(articlesPath, "utf8"));
+    const articlesPath = join(__dirname, "../data/articles.json");
+    const articlesData: ArticleData[] = JSON.parse(readFileSync(articlesPath, "utf8"));
 
-      const allCategories = await db.select().from(articleCategories);
-      const catIdMap: Record<string, string> = {};
-      allCategories.forEach(c => { catIdMap[c.slug] = c.id; });
+    const allCategories = await db.select().from(articleCategories);
+    const catIdMap: Record<string, string> = {};
+    allCategories.forEach(c => { catIdMap[c.slug] = c.id; });
 
-      if (Object.keys(catIdMap).length === 0) {
-        console.error("No article categories found, cannot seed articles");
-        return;
-      }
+    if (Object.keys(catIdMap).length === 0) {
+      console.error("No article categories found, cannot seed articles");
+      return;
+    }
 
-      for (const a of articlesData) {
+    const existingSlugs = new Set(existingArticles.map(a => a.slug));
+    const missingArticles = articlesData.filter(a => !existingSlugs.has(a.slug));
+
+    if (missingArticles.length > 0) {
+      console.log(`Syncing ${missingArticles.length} new article(s)...`);
+      for (const a of missingArticles) {
         const categoryId = catIdMap[a.category_slug];
         if (!categoryId) {
           console.warn(`Skipping article "${a.slug}": category "${a.category_slug}" not found`);
@@ -98,10 +101,10 @@ export async function seedArticlesData() {
           seoKeywords: a.seo_keywords,
           publishedAt: a.published_at ? new Date(a.published_at) : new Date(),
         });
+        console.log(`  Added article: ${a.slug}`);
       }
-      console.log(`${articlesData.length} articles seeded successfully`);
     } else {
-      console.log(`Articles already exist (${existingArticles.length}), skipping seed`);
+      console.log(`All ${existingArticles.length} articles are up to date`);
     }
   } catch (error) {
     console.error("Error seeding articles data:", error);
