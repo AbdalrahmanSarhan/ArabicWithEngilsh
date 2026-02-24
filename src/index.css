@@ -4,6 +4,20 @@
 @tailwind components;
 @tailwind utilities;
 
+.cta-bar-visible .whatsapp-float {
+  bottom: 52px !important;
+}
+@media (min-width: 640px) {
+  .cta-bar-visible .whatsapp-float {
+    bottom: 60px !important;
+  }
+}
+@media (min-width: 768px) {
+  .cta-bar-visible .whatsapp-float {
+    bottom: 20px !important;
+  }
+}
+
 :root {
   --shadow-sketch: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
   --font-family-arabic: 'Tajawal', 'Cairo', sans-serif;

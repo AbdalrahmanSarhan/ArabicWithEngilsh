@@ -117,7 +117,19 @@ const ScrollTriggeredCTA: React.FC = () => {
     ctaText = matchedPath ? PAGE_CTA_MESSAGES[matchedPath] : DEFAULT_CTA;
   }
 
-  if (location.pathname === "/register") return null;
+  const isRegisterPage = location.pathname === "/register";
+  const finalVisible = shouldShow && !isRegisterPage;
+
+  useEffect(() => {
+    if (finalVisible) {
+      document.documentElement.classList.add('cta-bar-visible');
+    } else {
+      document.documentElement.classList.remove('cta-bar-visible');
+    }
+    return () => document.documentElement.classList.remove('cta-bar-visible');
+  }, [finalVisible]);
+
+  if (isRegisterPage) return null;
 
   return (
     <AnimatePresence>
@@ -130,8 +142,8 @@ const ScrollTriggeredCTA: React.FC = () => {
           className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none"
           dir="rtl"
         >
-          <div className="pointer-events-auto mx-auto w-full max-w-3xl px-0 sm:px-3 md:px-4 pb-[52px] sm:pb-[68px] md:pb-[76px]">
-            <div className="bg-white/90 dark:bg-dark-800/90 backdrop-blur-md border-t sm:border border-gray-200/70 dark:border-dark-600/70 sm:rounded-2xl sm:shadow-lg px-3 sm:px-4 md:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="pointer-events-auto mx-auto w-full max-w-3xl px-0 sm:px-3 md:px-4">
+            <div className="bg-white/95 dark:bg-dark-800/95 backdrop-blur-md border-t sm:border border-gray-200/70 dark:border-dark-600/70 sm:rounded-2xl sm:shadow-lg sm:mb-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={ctaText}
