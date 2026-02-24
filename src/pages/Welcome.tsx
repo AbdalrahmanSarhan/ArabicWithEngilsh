@@ -310,7 +310,7 @@ const Welcome: React.FC = () => {
         <PublicNavbar />
 
         <main id="main-content">
-        <section data-section="hero" className="pt-24 sm:pt-32 pb-16 sm:pb-20 px-4 relative z-10 overflow-hidden">
+        <section data-section="hero" className="pt-20 sm:pt-32 pb-10 sm:pb-20 px-3 sm:px-4 relative z-10 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
             <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
@@ -328,7 +328,7 @@ const Welcome: React.FC = () => {
                   initial={{ opacity: 0, y: -20, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.2, type: "spring" }}
-                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-5 py-2.5 mb-8"
+                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 mb-5 sm:mb-8"
                 >
                   <Gift className="w-4 h-4" />
                   <span className="font-semibold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
@@ -338,7 +338,7 @@ const Welcome: React.FC = () => {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.15] mb-5 sm:mb-7 font-cairo"
+                  className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.15] mb-4 sm:mb-7 font-cairo"
                 >
                   <span className="sketch-highlight">تعلم الانجليزية</span>
                   <br />
@@ -349,14 +349,14 @@ const Welcome: React.FC = () => {
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ delay: 0.5, duration: 0.6 }}
-                  className="w-20 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-5 sm:mb-7 rounded-full mr-0"
+                  className="w-16 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-4 sm:mb-7 rounded-full mr-0"
                 />
 
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 mb-8 sm:mb-10 leading-relaxed max-w-xl"
+                  className="text-sm sm:text-xl text-sketch-pencil dark:text-gray-300 mb-5 sm:mb-10 leading-relaxed max-w-xl"
                 >
                   نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
                   <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
@@ -366,7 +366,7 @@ const Welcome: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="flex flex-wrap gap-3 sm:gap-4 mb-8 sm:mb-10"
+                  className="flex flex-wrap gap-3 sm:gap-4 mb-5 sm:mb-10"
                 >
                   <Link to="/register" className="w-full sm:w-auto">
                     <motion.button
@@ -409,13 +409,13 @@ const Welcome: React.FC = () => {
                 className="relative order-1 lg:order-2"
               >
                 <div className="relative z-10">
-                  <div className="sketch-card p-6 sm:p-8 lg:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
-                    <div className="text-center mb-6 sm:mb-8">
+                  <div className="sketch-card p-4 sm:p-8 lg:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+                    <div className="text-center mb-4 sm:mb-8">
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.4, type: "spring" }}
-                        className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center"
+                        className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center"
                       >
                         <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10 text-primary-500" />
                       </motion.div>
@@ -424,7 +424,7 @@ const Welcome: React.FC = () => {
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                       {learningGoals.map((goal, i) => (
                         <Link key={i} to={goal.link}>
                           <motion.div
@@ -454,7 +454,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section data-section="features" className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="features" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -522,7 +522,7 @@ const Welcome: React.FC = () => {
         {services.length > 0 && (
           <section
             data-section="courses"
-            className="py-14 sm:py-20 px-4 relative z-10"
+            className="py-10 sm:py-20 px-3 sm:px-4 relative z-10"
             aria-labelledby="services-heading"
           >
             <div className="max-w-7xl mx-auto">
@@ -702,7 +702,7 @@ const Welcome: React.FC = () => {
 
         {/* Dynamic Services Section */}
         {dynamicServices.length > 0 && (
-          <section data-section="services" className="py-10 sm:py-14 px-4 relative z-10 bg-gradient-to-b from-transparent via-primary-50/30 to-transparent dark:via-primary-900/10">
+          <section data-section="services" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10 bg-gradient-to-b from-transparent via-primary-50/30 to-transparent dark:via-primary-900/10">
             <div className="max-w-7xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -835,9 +835,9 @@ const Welcome: React.FC = () => {
         )}
 
         {/* 
-      <section className="py-10 sm:py-14 px-4 relative z-10">
+      <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <div className="sketch-card bg-primary-500 border-sketch-ink p-5 sm:p-8 lg:p-10 text-white">
+          <div className="sketch-card bg-primary-500 border-sketch-ink p-4 sm:p-8 lg:p-10 text-white">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -886,7 +886,7 @@ const Welcome: React.FC = () => {
           <FreeEbooks />
         </div>
 
-        <section data-section="pricing" className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="pricing" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -907,7 +907,7 @@ const Welcome: React.FC = () => {
               </p>
             </motion.div>
 
-            <div className="sketch-card p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800 border-primary-200 dark:border-primary-700">
+            <div className="sketch-card p-3 sm:p-6 lg:p-8 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800 border-primary-200 dark:border-primary-700">
               <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                 {earlyBirdBenefits.map((benefit, index) => (
                   <motion.div
@@ -951,7 +951,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section data-section="howto" className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="howto" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1002,7 +1002,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section data-section="stats" className="py-12 sm:py-16 px-4 relative z-10">
+        <section data-section="stats" className="py-8 sm:py-16 px-3 sm:px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1168,7 +1168,7 @@ const Welcome: React.FC = () => {
           </div>
         </section> */}
 
-        <section data-section="faq" className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="faq" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-3xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1223,13 +1223,13 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section data-section="final-cta" className="py-10 sm:py-14 px-4 relative z-10">
+        <section data-section="final-cta" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="sketch-frame bg-sketch-ink p-5 sm:p-8 lg:p-10 text-center text-white"
+              className="sketch-frame bg-sketch-ink p-4 sm:p-8 lg:p-10 text-center text-white"
             >
               <div className="sketch-badge-danger inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 mb-4 sm:mb-6">
                 <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -1265,7 +1265,7 @@ const Welcome: React.FC = () => {
         </section>
 
 
-        <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-8 sm:py-12 px-4">
+        <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-6 sm:py-12 px-3 sm:px-4">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col items-center gap-6 sm:gap-8 text-center">
               <div className="flex items-center gap-3">
