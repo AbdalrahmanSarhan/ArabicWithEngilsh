@@ -142,39 +142,39 @@ const ScrollTriggeredCTA: React.FC = () => {
           className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none"
           dir="rtl"
         >
-          <div className="pointer-events-auto mx-auto w-full max-w-3xl px-0 sm:px-3 md:px-4">
-            <div className="bg-white/95 dark:bg-dark-800/95 backdrop-blur-md border-t sm:border border-gray-200/70 dark:border-dark-600/70 sm:rounded-2xl sm:shadow-lg sm:mb-2 px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="pointer-events-auto mx-auto w-full max-w-2xl px-2 sm:px-3 md:px-4 pb-2 sm:pb-2.5">
+            <div className="bg-white/90 dark:bg-dark-800/90 backdrop-blur-lg border border-gray-200/60 dark:border-dark-600/60 rounded-xl shadow-[0_-2px_12px_rgba(0,0,0,0.06)] px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-3">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={ctaText}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-[11px] sm:text-xs md:text-sm font-medium text-sketch-pencil dark:text-gray-300 flex-1 min-w-0 leading-snug line-clamp-2 sm:line-clamp-1"
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  className="text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 flex-1 min-w-0 leading-snug line-clamp-1"
                 >
                   {ctaText}
                 </motion.p>
               </AnimatePresence>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <Link to="/register">
                   <motion.span
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs md:text-sm font-bold text-white bg-primary-500 hover:bg-primary-600 px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-white bg-primary-500 hover:bg-primary-600 px-3 sm:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                   >
-                    انضم إلينا
-                    <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    سجّل الآن
+                    <ChevronLeft className="w-3 h-3" />
                   </motion.span>
                 </Link>
 
                 <button
                   onClick={handleDismiss}
-                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-gray-100 dark:hover:bg-dark-600 flex items-center justify-center transition-colors flex-shrink-0"
+                  className="w-5 h-5 sm:w-6 sm:h-6 rounded-full hover:bg-gray-100 dark:hover:bg-dark-700 flex items-center justify-center transition-colors flex-shrink-0"
                   aria-label="إغلاق"
                 >
-                  <X className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-400 dark:text-gray-500" />
+                  <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-400" />
                 </button>
               </div>
             </div>
