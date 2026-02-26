@@ -27,6 +27,13 @@ import {
   TrendingUp,
   Compass,
   Baby,
+  X,
+  Check,
+  Plane,
+  UtensilsCrossed,
+  ShoppingCart,
+  Stethoscope,
+  Hotel,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
@@ -266,6 +273,24 @@ const Welcome: React.FC = () => {
       q: "هل أحصل على شهادة؟",
       a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".',
     },
+  ];
+
+  const comparisonItems = [
+    { ours: "محادثات حقيقية مع مدربين محترفين", theirs: "حفظ قواعد مملة من الكتب" },
+    { ours: "متابعة شخصية ومدرب مخصص لك", theirs: "فصول مزدحمة بدون اهتمام فردي" },
+    { ours: "تعلم من مواقف حياتية واقعية", theirs: "دروس نظرية بعيدة عن الواقع" },
+    { ours: "مرونة كاملة في اختيار المواعيد", theirs: "مواعيد ثابتة لا تناسب الجميع" },
+    { ours: "نتائج ملموسة خلال أسابيع", theirs: "شهور طويلة بدون تقدم حقيقي" },
+    { ours: "تقييم مستمر وشهادات معتمدة", theirs: "اختبار نهائي واحد فقط" },
+  ];
+
+  const realLifeSituations = [
+    { icon: Plane, emoji: "🛫", title: "في المطار", phrase: "\"Excuse me, where is Gate 5?\"", desc: "تعلم كيف تتنقل وتتواصل بثقة في المطارات", link: "/courses/conversation-course", color: "from-sky-400 to-sky-600" },
+    { icon: Briefcase, emoji: "💼", title: "في مقابلة عمل", phrase: "\"I have 5 years of experience...\"", desc: "اجتز مقابلات العمل بالإنجليزية باحترافية", link: "/services/career-development", color: "from-indigo-400 to-indigo-600" },
+    { icon: UtensilsCrossed, emoji: "🍽️", title: "في المطعم", phrase: "\"Can I see the menu, please?\"", desc: "اطلب طعامك وتحدث مع النادل بسهولة", link: "/courses/conversation-course", color: "from-amber-400 to-amber-600" },
+    { icon: ShoppingCart, emoji: "🛒", title: "في السوبرماركت", phrase: "\"Where can I find the dairy section?\"", desc: "تسوّق واسأل عن المنتجات بدون حرج", link: "/courses/conversation-course", color: "from-emerald-400 to-emerald-600" },
+    { icon: Stethoscope, emoji: "🏥", title: "عند الطبيب", phrase: "\"I have had a headache for 3 days\"", desc: "صِف أعراضك وافهم تعليمات الطبيب", link: "/courses/conversation-course", color: "from-rose-400 to-rose-600" },
+    { icon: Hotel, emoji: "🏨", title: "في الفندق", phrase: "\"I'd like to check in, please\"", desc: "احجز غرفتك وتعامل مع موظفي الفندق", link: "/services/travel-immigration", color: "from-violet-400 to-violet-600" },
   ];
 
   const howToStart = [
@@ -508,6 +533,88 @@ const Welcome: React.FC = () => {
                 >
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span> تعرف علينا </span>
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </motion.button>
+              </Link>
+            </motion.div>
+          </div>
+        </section>
+
+        <section data-section="comparison" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-8 sm:mb-10"
+            >
+              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-2 mb-4">
+                <Zap className="w-4 h-4" />
+                <span className="font-bold">ما الفرق؟</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                طريقتنا vs الطريقة التقليدية
+              </h2>
+              <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+                اكتشف لماذا يختار طلابنا التعلم معنا بدلاً من الطرق التقليدية
+              </p>
+            </motion.div>
+
+            <div className="sketch-card overflow-hidden">
+              <div className="grid grid-cols-2">
+                <div className="bg-green-50 dark:bg-green-900/20 px-4 sm:px-6 py-3 sm:py-4 border-b-2 border-l-2 border-dark-800/15 dark:border-dark-600">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                      <Check className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <span className="font-bold text-sm sm:text-lg text-green-700 dark:text-green-400 font-cairo">طريقتنا</span>
+                  </div>
+                </div>
+                <div className="bg-red-50 dark:bg-red-900/20 px-4 sm:px-6 py-3 sm:py-4 border-b-2 border-dark-800/15 dark:border-dark-600">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 bg-red-500 rounded-lg flex items-center justify-center">
+                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <span className="font-bold text-sm sm:text-lg text-red-700 dark:text-red-400 font-cairo">الطريقة التقليدية</span>
+                  </div>
+                </div>
+              </div>
+
+              {comparisonItems.map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: 10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.08 }}
+                  className="grid grid-cols-2"
+                >
+                  <div className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-4 border-b-2 border-l-2 border-dark-800/10 dark:border-dark-600 bg-green-50/50 dark:bg-green-900/10 ${index === comparisonItems.length - 1 ? 'border-b-0' : ''}`}>
+                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 flex-shrink-0" />
+                    <span className="text-xs sm:text-sm font-medium text-green-800 dark:text-green-300">{item.ours}</span>
+                  </div>
+                  <div className={`flex items-center gap-2 sm:gap-3 px-3 sm:px-6 py-3 sm:py-4 border-b-2 border-dark-800/10 dark:border-dark-600 bg-red-50/30 dark:bg-red-900/5 ${index === comparisonItems.length - 1 ? 'border-b-0' : ''}`}>
+                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0" />
+                    <span className="text-xs sm:text-sm text-red-700/80 dark:text-red-400/80 line-through decoration-red-300/50">{item.theirs}</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mt-6 sm:mt-8"
+            >
+              <Link to="/register">
+                <motion.button
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="sketch-button text-sm sm:text-base py-3 px-6 sm:px-8"
+                >
+                  <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>ابدأ بالطريقة الصحيحة</span>
                   <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                 </motion.button>
               </Link>
@@ -833,6 +940,61 @@ const Welcome: React.FC = () => {
             </div>
           </section>
         )}
+
+        <section data-section="situations" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-8 sm:mb-10"
+            >
+              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-2 mb-4">
+                <MessageCircle className="w-4 h-4" />
+                <span className="font-bold">مواقف حقيقية</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
+                تعلم من <span className="sketch-highlight">مواقف حياتية</span> واقعية
+                <Compass className="w-8 h-8 text-primary-500" />
+              </h2>
+              <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+                اختر الموقف الذي تحتاجه وابدأ التعلم فوراً — لأن الإنجليزية الحقيقية في الشارع وليس في الكتب
+              </p>
+            </motion.div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+              {realLifeSituations.map((situation, index) => (
+                <Link key={index} to={situation.link}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.08 }}
+                    whileHover={{ y: -6, scale: 1.02 }}
+                    className="sketch-card group h-full cursor-pointer overflow-hidden"
+                  >
+                    <div className={`bg-gradient-to-br ${situation.color} px-4 py-3 sm:py-4 flex items-center gap-2 sm:gap-3`}>
+                      <span className="text-xl sm:text-2xl">{situation.emoji}</span>
+                      <h3 className="font-bold text-sm sm:text-lg text-white font-cairo">{situation.title}</h3>
+                    </div>
+                    <div className="p-3 sm:p-5">
+                      <p dir="ltr" className="font-inter text-xs sm:text-sm text-primary-600 dark:text-primary-400 font-medium bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2 mb-3 text-center">
+                        {situation.phrase}
+                      </p>
+                      <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed mb-3">
+                        {situation.desc}
+                      </p>
+                      <div className="flex items-center gap-1.5 text-xs text-primary-500 dark:text-primary-400 font-medium group-hover:gap-2.5 transition-all">
+                        <span>ابدأ التعلم</span>
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* 
       <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
