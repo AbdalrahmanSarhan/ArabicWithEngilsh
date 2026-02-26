@@ -61,7 +61,7 @@ A comprehensive educational articles/guide system at `/guide` for teaching Engli
 - Database: 4 tables (`articles`, `article_categories`, `article_tags`, `article_tag_links`). Protected by admin `articles` permission.
 
 ### Conversion Optimization
-Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration. The Welcome page includes a "Our Method vs Traditional" visual comparison section and a "Real-Life Situations" section with 6 interactive scenario cards (airport, job interview, restaurant, supermarket, doctor, hotel) linking to relevant courses/services.
+Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration. The Welcome page includes a "Our Method vs Traditional" visual comparison section and a "Real-Life Situations" section with 6 interactive scenario cards (airport, job interview, restaurant, supermarket, doctor, hotel) linking to relevant courses/services. Both sections are database-driven with admin management at `/admin/welcome-content`, stored in `welcome_comparisons` and `welcome_situations` tables. Protected by `services` permission.
 
 ### Smart RTL/LTR Text Direction
 An `isEnglishText()` helper in `GuideArticlePage.tsx` detects English vs Arabic text and applies `dir="ltr"` to English inline segments. All content block renderers (paragraphs, headings, list items, tables, audio, quiz, dialogue) use `dir="auto"` for proper bidirectional text rendering.

@@ -15,7 +15,7 @@ import DesignSystemMarketingPage from './pages/DesignSystemMarketingPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM, UTMAnalytics as AdminUTM, Articles as AdminArticles, ArticleCategories as AdminArticleCategories } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM, UTMAnalytics as AdminUTM, Articles as AdminArticles, ArticleCategories as AdminArticleCategories, WelcomeContent as AdminWelcomeContent } from './pages/admin/pages';
 import GuidePage from './pages/GuidePage';
 import GuideArticlePage from './pages/GuideArticlePage';
 import GuideCategoryPage from './pages/GuideCategoryPage';
@@ -78,6 +78,7 @@ const AppContent: React.FC = () => {
               <Route path="utm" element={<AdminUTM />} />
               <Route path="articles" element={<AdminArticles />} />
               <Route path="article-categories" element={<AdminArticleCategories />} />
+              <Route path="welcome-content" element={<AdminWelcomeContent />} />
             </Route>
           </Routes>
         </AdminProvider>

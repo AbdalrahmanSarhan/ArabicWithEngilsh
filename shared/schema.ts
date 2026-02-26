@@ -51,3 +51,6 @@ export * from "./models/crm";
 
 // Article/Guide models
 export * from "./models/article";
+
+// Welcome Page Content models
+export * from "./models/welcomeContent";

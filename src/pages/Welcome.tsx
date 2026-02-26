@@ -102,6 +102,16 @@ const Welcome: React.FC = () => {
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
   const [showAllCourses, setShowAllCourses] = useState(false);
+  const [comparisonItems, setComparisonItems] = useState<{id: string; ours: string; theirs: string; sortOrder: number}[]>([]);
+  const [realLifeSituations, setRealLifeSituations] = useState<{id: string; emoji: string; icon: string; title: string; phrase: string; desc: string; link: string; color: string; sortOrder: number}[]>([]);
+
+  const situationIconMap: Record<string, any> = {
+    Plane, Briefcase, UtensilsCrossed, ShoppingCart, Stethoscope, Hotel,
+    BookOpen, GraduationCap, Target, Star, Heart, MessageCircle, Zap, Sparkles, Compass, Baby, Building,
+    Globe: BookOpen, MapPin: Target, Coffee: BookOpen, Car: BookOpen,
+    HomeIcon: BookOpen, Phone: MessageCircle, Music: BookOpen, Camera: BookOpen,
+    Headphones, Laptop: BookOpen, Mic: MessageCircle,
+  };
 
   const serviceIconMap: Record<string, any> = {
     MessageCircle,
@@ -187,9 +197,11 @@ const Welcome: React.FC = () => {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [coursesRes, servicesRes] = await Promise.all([
+        const [coursesRes, servicesRes, comparisonsRes, situationsRes] = await Promise.all([
           fetch("/api/courses/with-discounts"),
-          fetch("/api/services")
+          fetch("/api/services"),
+          fetch("/api/welcome/comparisons"),
+          fetch("/api/welcome/situations"),
         ]);
         
         if (coursesRes.ok) {
@@ -200,6 +212,14 @@ const Welcome: React.FC = () => {
         if (servicesRes.ok) {
           const data = await servicesRes.json();
           setDynamicServices(data.slice(0, 3));
+        }
+
+        if (comparisonsRes.ok) {
+          setComparisonItems(await comparisonsRes.json());
+        }
+
+        if (situationsRes.ok) {
+          setRealLifeSituations(await situationsRes.json());
         }
       } catch (error) {
         console.error("Error fetching services:", error);
@@ -273,24 +293,6 @@ const Welcome: React.FC = () => {
       q: "هل أحصل على شهادة؟",
       a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".',
     },
-  ];
-
-  const comparisonItems = [
-    { ours: "محادثات حقيقية مع مدربين محترفين", theirs: "حفظ قواعد مملة من الكتب" },
-    { ours: "متابعة شخصية ومدرب مخصص لك", theirs: "فصول مزدحمة بدون اهتمام فردي" },
-    { ours: "تعلم من مواقف حياتية واقعية", theirs: "دروس نظرية بعيدة عن الواقع" },
-    { ours: "مرونة كاملة في اختيار المواعيد", theirs: "مواعيد ثابتة لا تناسب الجميع" },
-    { ours: "نتائج ملموسة خلال أسابيع", theirs: "شهور طويلة بدون تقدم حقيقي" },
-    { ours: "تقييم مستمر وشهادات معتمدة", theirs: "اختبار نهائي واحد فقط" },
-  ];
-
-  const realLifeSituations = [
-    { icon: Plane, emoji: "🛫", title: "في المطار", phrase: "\"Excuse me, where is Gate 5?\"", desc: "تعلم كيف تتنقل وتتواصل بثقة في المطارات", link: "/courses/conversation-course", color: "from-sky-400 to-sky-600" },
-    { icon: Briefcase, emoji: "💼", title: "في مقابلة عمل", phrase: "\"I have 5 years of experience...\"", desc: "اجتز مقابلات العمل بالإنجليزية باحترافية", link: "/services/career-development", color: "from-indigo-400 to-indigo-600" },
-    { icon: UtensilsCrossed, emoji: "🍽️", title: "في المطعم", phrase: "\"Can I see the menu, please?\"", desc: "اطلب طعامك وتحدث مع النادل بسهولة", link: "/courses/conversation-course", color: "from-amber-400 to-amber-600" },
-    { icon: ShoppingCart, emoji: "🛒", title: "في السوبرماركت", phrase: "\"Where can I find the dairy section?\"", desc: "تسوّق واسأل عن المنتجات بدون حرج", link: "/courses/conversation-course", color: "from-emerald-400 to-emerald-600" },
-    { icon: Stethoscope, emoji: "🏥", title: "عند الطبيب", phrase: "\"I have had a headache for 3 days\"", desc: "صِف أعراضك وافهم تعليمات الطبيب", link: "/courses/conversation-course", color: "from-rose-400 to-rose-600" },
-    { icon: Hotel, emoji: "🏨", title: "في الفندق", phrase: "\"I'd like to check in, please\"", desc: "احجز غرفتك وتعامل مع موظفي الفندق", link: "/services/travel-immigration", color: "from-violet-400 to-violet-600" },
   ];
 
   const howToStart = [
@@ -540,7 +542,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
-        <section data-section="comparison" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+        {comparisonItems.length > 0 && <section data-section="comparison" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -620,7 +622,7 @@ const Welcome: React.FC = () => {
               </Link>
             </motion.div>
           </div>
-        </section>
+        </section>}
 
         <div data-section="previews">
           <InteractivePreviews />
@@ -941,7 +943,7 @@ const Welcome: React.FC = () => {
           </section>
         )}
 
-        <section data-section="situations" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+        {realLifeSituations.length > 0 && <section data-section="situations" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -994,7 +996,7 @@ const Welcome: React.FC = () => {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* 
       <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
