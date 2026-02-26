@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql, eq } from "drizzle-orm";
 import { seedArticlesData } from "./seedArticles";
@@ -1001,6 +1001,38 @@ export async function seedAllData() {
     await seedMarketingData();
 
     await seedArticlesData();
+
+    const existingComparisons = await db.select().from(welcomeComparisons);
+    if (existingComparisons.length === 0) {
+      console.log("Seeding welcome comparisons...");
+      await db.insert(welcomeComparisons).values([
+        { ours: "محادثات حقيقية مع مدربين محترفين", theirs: "حفظ قواعد مملة من الكتب", sortOrder: 1 },
+        { ours: "متابعة شخصية ومدرب مخصص لك", theirs: "فصول مزدحمة بدون اهتمام فردي", sortOrder: 2 },
+        { ours: "تعلم من مواقف حياتية واقعية", theirs: "دروس نظرية بعيدة عن الواقع", sortOrder: 3 },
+        { ours: "مرونة كاملة في اختيار المواعيد", theirs: "مواعيد ثابتة لا تناسب الجميع", sortOrder: 4 },
+        { ours: "نتائج ملموسة خلال أسابيع", theirs: "شهور طويلة بدون تقدم حقيقي", sortOrder: 5 },
+        { ours: "تقييم مستمر وشهادات معتمدة", theirs: "اختبار نهائي واحد فقط", sortOrder: 6 },
+      ]);
+      console.log("Welcome comparisons seeded");
+    } else {
+      console.log(`Found ${existingComparisons.length} welcome comparison(s)`);
+    }
+
+    const existingSituations = await db.select().from(welcomeSituations);
+    if (existingSituations.length === 0) {
+      console.log("Seeding welcome situations...");
+      await db.insert(welcomeSituations).values([
+        { emoji: "🛫", icon: "Plane", title: "في المطار", phrase: "\"Excuse me, where is Gate 5?\"", desc: "تعلم كيف تتنقل وتتواصل بثقة في المطارات", link: "/courses/conversation-course", color: "from-sky-400 to-sky-600", sortOrder: 1 },
+        { emoji: "💼", icon: "Briefcase", title: "في مقابلة عمل", phrase: "\"I have 5 years of experience...\"", desc: "اجتز مقابلات العمل بالإنجليزية باحترافية", link: "/services/career-development", color: "from-indigo-400 to-indigo-600", sortOrder: 2 },
+        { emoji: "🍽️", icon: "UtensilsCrossed", title: "في المطعم", phrase: "\"Can I see the menu, please?\"", desc: "اطلب طعامك وتحدث مع النادل بسهولة", link: "/courses/conversation-course", color: "from-amber-400 to-amber-600", sortOrder: 3 },
+        { emoji: "🛒", icon: "ShoppingCart", title: "في السوبرماركت", phrase: "\"Where can I find the dairy section?\"", desc: "تسوّق واسأل عن المنتجات بدون حرج", link: "/courses/conversation-course", color: "from-emerald-400 to-emerald-600", sortOrder: 4 },
+        { emoji: "🏥", icon: "Stethoscope", title: "عند الطبيب", phrase: "\"I have had a headache for 3 days\"", desc: "صِف أعراضك وافهم تعليمات الطبيب", link: "/courses/conversation-course", color: "from-rose-400 to-rose-600", sortOrder: 5 },
+        { emoji: "🏨", icon: "Hotel", title: "في الفندق", phrase: "\"I'd like to check in, please\"", desc: "احجز غرفتك وتعامل مع موظفي الفندق", link: "/services/travel-immigration", color: "from-violet-400 to-violet-600", sortOrder: 6 },
+      ]);
+      console.log("Welcome situations seeded");
+    } else {
+      console.log(`Found ${existingSituations.length} welcome situation(s)`);
+    }
 
     console.log("Data seeding complete!");
   } catch (error) {
