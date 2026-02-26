@@ -247,7 +247,7 @@ const GuideArticlePage: React.FC = () => {
       if (listItems.length > 0) {
         elements.push(
           <ul key={`${blockKey}-ul-${key++}`} className="list-disc list-inside space-y-1.5 my-3 pr-4 text-sketch-pencil dark:text-gray-300">
-            {listItems.map((li, i) => <li key={i} className="leading-relaxed">{renderInlineMarkdown(li)}</li>)}
+            {listItems.map((li, i) => <li key={i} dir="auto" className="leading-relaxed">{renderInlineMarkdown(li)}</li>)}
           </ul>
         );
         listItems = [];
@@ -276,7 +276,7 @@ const GuideArticlePage: React.FC = () => {
         listItems.push(trimmed.slice(2));
       } else {
         flushList();
-        elements.push(<p key={`${blockKey}-p-${key++}`} className="leading-relaxed my-2 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
+        elements.push(<p key={`${blockKey}-p-${key++}`} dir="auto" className="leading-relaxed my-2 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
       }
     }
     flushList();
@@ -306,7 +306,7 @@ const GuideArticlePage: React.FC = () => {
             {rows.map((row, i) => (
               <tr key={i} className="border-t border-dark-800/10 dark:border-dark-600 hover:bg-gray-50/50 dark:hover:bg-dark-700/50 transition-colors">
                 {row.map((cell, j) => (
-                  <td key={j} className="px-4 py-3 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(cell)}</td>
+                  <td key={j} dir="auto" className="px-4 py-3 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(cell)}</td>
                 ))}
               </tr>
             ))}
@@ -329,7 +329,7 @@ const GuideArticlePage: React.FC = () => {
           <span className="font-bold font-cairo text-primary-700 dark:text-primary-300">اختبر نفسك</span>
         </div>
         <div className="p-5">
-          {questionLine && <p className="font-bold mb-4 text-base text-sketch-ink dark:text-white">{renderInlineMarkdown(questionLine)}</p>}
+          {questionLine && <p dir="auto" className="font-bold mb-4 text-base text-sketch-ink dark:text-white">{renderInlineMarkdown(questionLine)}</p>}
           <div className="space-y-2" role="radiogroup" aria-label="خيارات الإجابة">
             {options.map((opt, i) => {
               const isCorrect = opt.startsWith('*');
@@ -399,7 +399,7 @@ const GuideArticlePage: React.FC = () => {
         <div className="p-5 space-y-3">
           {lines.map((line, i) => (
             <div key={i} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-dark-800 border-2 border-dark-800/10 dark:border-dark-600">
-              <span className="font-medium text-sketch-ink dark:text-white">{renderInlineMarkdown(line)}</span>
+              <span dir="auto" className="font-medium text-sketch-ink dark:text-white">{renderInlineMarkdown(line)}</span>
               <SpeakButton
                 text={line.replace(/\*\*/g, '')}
                 speaking={speaking}
@@ -456,7 +456,7 @@ const GuideArticlePage: React.FC = () => {
               <div key={i} className={`flex ${isEven ? 'justify-start' : 'justify-end'}`}>
                 <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 border ${s?.bgLight} ${s?.bgDark} ${isEven ? 'rounded-tr-sm' : 'rounded-tl-sm'}`}>
                   <span className={`text-xs font-bold block mb-1 ${s?.color}`}>{line.speaker}</span>
-                  <p className="text-sm text-sketch-ink dark:text-white leading-relaxed">{renderInlineMarkdown(line.text)}</p>
+                  <p dir="auto" className="text-sm text-sketch-ink dark:text-white leading-relaxed">{renderInlineMarkdown(line.text)}</p>
                   <div className="mt-1 flex justify-end">
                     <SpeakButton
                       text={line.text.replace(/\*\*/g, '')}
