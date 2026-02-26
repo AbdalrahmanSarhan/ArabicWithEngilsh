@@ -194,6 +194,13 @@ const GuideArticlePage: React.FC = () => {
     return new Date(dateStr).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
+  const isEnglishText = (text: string): boolean => {
+    const clean = text.replace(/[^a-zA-Z\u0600-\u06FF]/g, '');
+    if (clean.length === 0) return false;
+    const latin = (clean.match(/[a-zA-Z]/g) || []).length;
+    return latin / clean.length > 0.5;
+  };
+
   const renderInlineMarkdown = (text: string): React.ReactNode[] => {
     const parts: React.ReactNode[] = [];
     const regex = /\*\*(.+?)\*\*/g;
@@ -201,12 +208,18 @@ const GuideArticlePage: React.FC = () => {
     let match;
     let key = 0;
     while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) parts.push(<span key={key++}>{text.slice(lastIndex, match.index)}</span>);
-      parts.push(<strong key={key++} className="font-bold">{match[1]}</strong>);
+      if (match.index > lastIndex) {
+        const seg = text.slice(lastIndex, match.index);
+        parts.push(<span key={key++} dir={isEnglishText(seg) ? 'ltr' : undefined}>{seg}</span>);
+      }
+      parts.push(<strong key={key++} className="font-bold" dir={isEnglishText(match[1]) ? 'ltr' : undefined}>{match[1]}</strong>);
       lastIndex = regex.lastIndex;
     }
-    if (lastIndex < text.length) parts.push(<span key={key++}>{text.slice(lastIndex)}</span>);
-    return parts.length > 0 ? parts : [<span key={0}>{text}</span>];
+    if (lastIndex < text.length) {
+      const seg = text.slice(lastIndex);
+      parts.push(<span key={key++} dir={isEnglishText(seg) ? 'ltr' : undefined}>{seg}</span>);
+    }
+    return parts.length > 0 ? parts : [<span key={0} dir={isEnglishText(text) ? 'ltr' : undefined}>{text}</span>];
   };
 
   const makeHeadingId = (text: string, index: number) => {
@@ -263,15 +276,15 @@ const GuideArticlePage: React.FC = () => {
         flushList();
         const hText = trimmed.slice(2);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
-        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} className="text-xl sm:text-2xl font-bold font-cairo mt-6 sm:mt-8 mb-3 sm:mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
+        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} dir="auto" className="text-xl sm:text-2xl font-bold font-cairo mt-6 sm:mt-8 mb-3 sm:mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
       } else if (trimmed.startsWith('## ')) {
         flushList();
         const hText = trimmed.slice(3);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
-        elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} className="text-lg sm:text-xl font-bold font-cairo mt-5 sm:mt-6 mb-2 sm:mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
+        elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} dir="auto" className="text-lg sm:text-xl font-bold font-cairo mt-5 sm:mt-6 mb-2 sm:mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
       } else if (trimmed.startsWith('### ')) {
         flushList();
-        elements.push(<h4 key={`${blockKey}-h4-${key++}`} className="text-base sm:text-lg font-bold font-cairo mt-4 sm:mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
+        elements.push(<h4 key={`${blockKey}-h4-${key++}`} dir="auto" className="text-base sm:text-lg font-bold font-cairo mt-4 sm:mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
       } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         listItems.push(trimmed.slice(2));
       } else {
@@ -298,7 +311,7 @@ const GuideArticlePage: React.FC = () => {
           <thead>
             <tr className="bg-gray-50 dark:bg-dark-700">
               {headers.map((h, i) => (
-                <th key={i} scope="col" className="px-4 py-3 text-right font-bold font-cairo text-sketch-ink dark:text-white">{h}</th>
+                <th key={i} scope="col" dir="auto" className="px-4 py-3 text-right font-bold font-cairo text-sketch-ink dark:text-white">{h}</th>
               ))}
             </tr>
           </thead>
@@ -366,7 +379,7 @@ const GuideArticlePage: React.FC = () => {
                     }`} aria-hidden="true">
                       {showResult && isCorrect ? '✓' : showResult && isSelected ? '✗' : String.fromCharCode(1571 + i)}
                     </span>
-                    {renderInlineMarkdown(text)}
+                    <span dir="auto">{renderInlineMarkdown(text)}</span>
                   </span>
                 </button>
               );
@@ -396,19 +409,23 @@ const GuideArticlePage: React.FC = () => {
           <span className="text-xl" aria-hidden="true">🔊</span>
           <span className="font-bold font-cairo text-teal-700 dark:text-teal-300">استمع وتعلم</span>
         </div>
-        <div className="p-5 space-y-3">
-          {lines.map((line, i) => (
-            <div key={i} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-dark-800 border-2 border-dark-800/10 dark:border-dark-600">
-              <span dir="auto" className="font-medium text-sketch-ink dark:text-white">{renderInlineMarkdown(line)}</span>
-              <SpeakButton
-                text={line.replace(/\*\*/g, '')}
-                speaking={speaking}
-                onSpeak={speak}
-                id={`${audioId}-${i}`}
-                size="sm"
-              />
-            </div>
-          ))}
+        <div className="p-4 sm:p-5 space-y-2.5">
+          {lines.map((line, i) => {
+            const cleanLine = line.replace(/\*\*/g, '');
+            const lineIsEnglish = isEnglishText(cleanLine);
+            return (
+              <div key={i} className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-xl bg-white dark:bg-dark-800 border-2 border-dark-800/10 dark:border-dark-600 hover:border-teal-300 dark:hover:border-teal-600 transition-colors">
+                <span dir={lineIsEnglish ? 'ltr' : 'auto'} className={`font-medium text-sketch-ink dark:text-white ${lineIsEnglish ? 'font-inter text-base sm:text-lg tracking-wide' : ''}`}>{renderInlineMarkdown(line)}</span>
+                <SpeakButton
+                  text={cleanLine}
+                  speaking={speaking}
+                  onSpeak={speak}
+                  id={`${audioId}-${i}`}
+                  size="sm"
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     );
