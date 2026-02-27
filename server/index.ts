@@ -24,6 +24,7 @@ import { registerCrmRoutes } from "./routes/crm";
 import { registerArticleRoutes } from "./routes/articles";
 import { registerWelcomeContentRoutes } from "./routes/welcomeContent";
 import { registerAnalyticsRoutes } from "./routes/analytics";
+import { registerAIAssistantRoutes } from "./routes/aiAssistant";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -69,6 +70,7 @@ async function setupRoutes() {
   registerArticleRoutes(app);
   registerWelcomeContentRoutes(app);
   registerAnalyticsRoutes(app);
+  registerAIAssistantRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

@@ -76,6 +76,16 @@ A comprehensive built-in analytics system (like Google Analytics, no external se
 - **UA parsing**: Extracts device type (mobile/tablet/desktop), browser, and OS from user agent string
 - Database: `page_views` table with session_id, path, referrer, user_agent, device_type, browser, os, language, screen_width, UTM params, duration, is_new_visitor. Protected by admin `reports` permission.
 
+### AI Admin Assistant
+An AI-powered assistant at `/admin/ai-assistant` helps platform administrators with data analysis, marketing ideas, student reply suggestions, and platform insights. Features include:
+- **Chat interface**: Full conversation UI with streaming responses, markdown rendering, message history
+- **Quick actions**: Pre-built prompts for daily summary, registration analysis, sales analysis, marketing ideas, CRM status, growth tips
+- **Context-aware**: Automatically gathers platform stats (registrations, payments, visitors, CRM data) and sends to AI for informed responses
+- **Specialized endpoints**: `/api/admin/ai/chat` (streaming chat), `/api/admin/ai/suggest-reply` (student reply suggestions), `/api/admin/ai/analyze` (data analysis), `/api/admin/ai/quick-insights` (quick platform insights)
+- **Floating button**: Sparkles icon in bottom-left corner on all admin pages links to AI assistant
+- **Model**: Uses OpenAI gpt-5-mini via Replit AI Integrations (no API key needed, billed to credits)
+- Protected by admin authentication (dashboard permission)
+
 ### Smart RTL/LTR Text Direction
 An `isEnglishText()` helper in `GuideArticlePage.tsx` detects English vs Arabic text and applies `dir="ltr"` to English inline segments. All content block renderers (paragraphs, headings, list items, tables, audio, quiz, dialogue) use `dir="auto"` for proper bidirectional text rendering.
 
@@ -111,6 +121,9 @@ An `isEnglishText()` helper in `GuideArticlePage.tsx` detects English vs Arabic 
 
 ## Email Service
 - Resend
+
+## AI/LLM
+- OpenAI (via Replit AI Integrations)
 
 ## Data Visualization
 - Recharts

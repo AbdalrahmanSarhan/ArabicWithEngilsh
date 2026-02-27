@@ -128,6 +128,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'article-categories', path: '/admin/article-categories', label: 'تصنيفات المقالات', icon: FolderOpen, permission: 'articles' as keyof AdminPermissions },
     { id: 'welcome-content', path: '/admin/welcome-content', label: 'محتوى الرئيسية', icon: LayoutDashboard, permission: 'services' as keyof AdminPermissions },
     { id: 'analytics', path: '/admin/analytics', label: 'تحليلات الموقع', icon: BarChart3, permission: 'reports' as keyof AdminPermissions },
+    { id: 'ai-assistant', path: '/admin/ai-assistant', label: 'المساعد الذكي', icon: Sparkles, permission: 'dashboard' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 
@@ -236,6 +237,19 @@ const AdminDashboardLayout: React.FC = () => {
             <Outlet />
           </div>
         </main>
+
+        {location.pathname !== '/admin/ai-assistant' && (
+          <Link
+            to="/admin/ai-assistant"
+            className="fixed bottom-6 left-6 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-purple-600 shadow-lg hover:shadow-xl flex items-center justify-center transition-all hover:scale-110 group"
+            title="المساعد الذكي"
+          >
+            <Sparkles className="w-5 h-5 text-white" />
+            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-[10px] font-bold text-white bg-gray-800 dark:bg-gray-700 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              المساعد الذكي
+            </span>
+          </Link>
+        )}
       </div>
     </div>
   );

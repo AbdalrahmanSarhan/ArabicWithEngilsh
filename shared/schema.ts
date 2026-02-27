@@ -57,3 +57,6 @@ export * from "./models/welcomeContent";
 
 // Analytics models
 export * from "./models/analytics";
+
+// Chat models (AI Assistant)
+export * from "./models/chat";
