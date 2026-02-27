@@ -982,10 +982,9 @@ const Welcome: React.FC = () => {
                           <SituationIcon className="w-5 h-5 sm:w-7 sm:h-7 text-primary-500" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white font-cairo leading-tight mb-0.5">
+                          <h3 className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white font-cairo leading-tight">
                             {situation.title}
                           </h3>
-                          <span className="text-lg sm:text-xl leading-none">{situation.emoji}</span>
                         </div>
                       </div>
 
