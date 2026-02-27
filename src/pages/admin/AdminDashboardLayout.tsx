@@ -127,6 +127,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'articles', path: '/admin/articles', label: 'الدليل الشامل', icon: Newspaper, permission: 'articles' as keyof AdminPermissions },
     { id: 'article-categories', path: '/admin/article-categories', label: 'تصنيفات المقالات', icon: FolderOpen, permission: 'articles' as keyof AdminPermissions },
     { id: 'welcome-content', path: '/admin/welcome-content', label: 'محتوى الرئيسية', icon: LayoutDashboard, permission: 'services' as keyof AdminPermissions },
+    { id: 'analytics', path: '/admin/analytics', label: 'تحليلات الموقع', icon: BarChart3, permission: 'reports' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 

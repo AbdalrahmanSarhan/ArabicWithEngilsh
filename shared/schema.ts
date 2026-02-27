@@ -54,3 +54,6 @@ export * from "./models/article";
 
 // Welcome Page Content models
 export * from "./models/welcomeContent";
+
+// Analytics models
+export * from "./models/analytics";

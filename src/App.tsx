@@ -15,7 +15,7 @@ import DesignSystemMarketingPage from './pages/DesignSystemMarketingPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardLayout from './pages/admin/AdminDashboardLayout';
 import { AdminProvider } from './pages/admin/AdminContext';
-import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM, UTMAnalytics as AdminUTM, Articles as AdminArticles, ArticleCategories as AdminArticleCategories, WelcomeContent as AdminWelcomeContent } from './pages/admin/pages';
+import { Overview, Registrations, Courses as AdminCourses, Payments as AdminPayments, Coupons, Users, Reports, Settings as AdminSettings, Services as AdminServices, Previews as AdminPreviews, GlobalDiscounts as AdminDiscounts, Ebooks as AdminEbooks, DesignSystem as AdminDesignSystem, ContentProtection as AdminContentProtection, TrainerApplications as AdminTrainers, Marketing as AdminMarketing, CRM as AdminCRM, UTMAnalytics as AdminUTM, Articles as AdminArticles, ArticleCategories as AdminArticleCategories, WelcomeContent as AdminWelcomeContent, Analytics as AdminAnalytics } from './pages/admin/pages';
 import GuidePage from './pages/GuidePage';
 import GuideArticlePage from './pages/GuideArticlePage';
 import GuideCategoryPage from './pages/GuideCategoryPage';
@@ -31,6 +31,7 @@ import ContentProtection from './components/ContentProtection';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import ScrollTriggeredCTA from './components/ScrollTriggeredCTA';
 import { captureUtmParams } from './utils/utm';
+import { trackPageView } from './utils/analytics';
 
 captureUtmParams();
 
@@ -38,6 +39,14 @@ const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
+const PageTracker: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    trackPageView(pathname);
   }, [pathname]);
   return null;
 };
@@ -79,6 +88,7 @@ const AppContent: React.FC = () => {
               <Route path="articles" element={<AdminArticles />} />
               <Route path="article-categories" element={<AdminArticleCategories />} />
               <Route path="welcome-content" element={<AdminWelcomeContent />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
             </Route>
           </Routes>
         </AdminProvider>
@@ -124,6 +134,7 @@ const App: React.FC = () => {
         <ToastProvider>
           <Router>
             <ScrollToTop />
+            <PageTracker />
             <AppContent />
           </Router>
         </ToastProvider>

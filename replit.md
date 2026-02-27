@@ -66,6 +66,16 @@ A comprehensive educational articles/guide system at `/guide` for teaching Engli
 ### Conversion Optimization
 Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration. The Welcome page includes a "Our Method vs Traditional" visual comparison section and a "Real-Life Situations" section with 6 interactive scenario cards (airport, job interview, restaurant, supermarket, doctor, hotel) linking to relevant courses/services. Both sections are database-driven with admin management at `/admin/welcome-content`, stored in `welcome_comparisons` and `welcome_situations` tables. Protected by `services` permission.
 
+### Built-in Analytics System
+A comprehensive built-in analytics system (like Google Analytics, no external services) at `/admin/analytics` for tracking website visits and visitor behavior. Features include:
+- **Automatic tracking**: `src/utils/analytics.ts` tracks every public page view on route change (skips `/admin/*`), sends session duration on page leave via `navigator.sendBeacon`
+- **Session management**: Session ID in `sessionStorage`, new/returning visitor detection via `localStorage`
+- **Dashboard**: Total views, unique visitors, avg session duration, bounce rate, real-time active visitors (last 5 min), daily views area chart, top pages bar, device/browser/OS pie charts, referrer sources, hourly activity heatmap
+- **Time filters**: Today, this week, this month, last 3 months, all
+- **Backend**: `POST /api/analytics/track` (public), `POST /api/analytics/duration` (public), `GET /api/analytics/dashboard` (admin, `reports` permission), `GET /api/analytics/realtime` (admin, `reports` permission)
+- **UA parsing**: Extracts device type (mobile/tablet/desktop), browser, and OS from user agent string
+- Database: `page_views` table with session_id, path, referrer, user_agent, device_type, browser, os, language, screen_width, UTM params, duration, is_new_visitor. Protected by admin `reports` permission.
+
 ### Smart RTL/LTR Text Direction
 An `isEnglishText()` helper in `GuideArticlePage.tsx` detects English vs Arabic text and applies `dir="ltr"` to English inline segments. All content block renderers (paragraphs, headings, list items, tables, audio, quiz, dialogue) use `dir="auto"` for proper bidirectional text rendering.
 

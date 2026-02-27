@@ -19,3 +19,4 @@ export { default as UTMAnalytics } from './UTMAnalytics';
 export { default as Articles } from './Articles';
 export { default as ArticleCategories } from './ArticleCategories';
 export { default as WelcomeContent } from './WelcomeContent';
+export { default as Analytics } from './Analytics';
