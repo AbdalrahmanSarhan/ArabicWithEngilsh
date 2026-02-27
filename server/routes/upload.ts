@@ -90,6 +90,35 @@ const uploadEbookPdf = multer({
   },
 });
 
+const MARKETING_DIR = path.join(process.cwd(), "uploads", "marketing");
+
+if (!fs.existsSync(MARKETING_DIR)) {
+  fs.mkdirSync(MARKETING_DIR, { recursive: true });
+}
+
+const marketingStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, MARKETING_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, `mkt_${uniqueSuffix}${path.extname(file.originalname)}`);
+  },
+});
+
+const uploadMarketing = multer({
+  storage: marketingStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif|webp|svg|pdf/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    if (extname) {
+      return cb(null, true);
+    }
+    cb(new Error("Only images (jpeg, png, gif, webp, svg) and PDFs are allowed"));
+  },
+});
+
 export function registerUploadRoutes(app: Express): void {
   app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
@@ -175,6 +204,31 @@ export function registerUploadRoutes(app: Express): void {
     } catch (error) {
       console.error("Error uploading ebook PDF:", error);
       res.status(500).json({ message: "Failed to upload ebook PDF" });
+    }
+  });
+
+  app.post("/api/upload/marketing", requireAdminAuth as any, requirePermission('marketing') as any, uploadMarketing.array("files", 10), async (req, res) => {
+    try {
+      const files = req.files as Express.Multer.File[];
+      if (!files || files.length === 0) {
+        return res.status(400).json({ message: "No files uploaded" });
+      }
+
+      const uploadedFiles = files.map(file => ({
+        url: `/uploads/marketing/${file.filename}`,
+        fileName: file.filename,
+        originalName: file.originalname,
+        size: file.size,
+        mimeType: file.mimetype,
+      }));
+
+      res.json({
+        success: true,
+        files: uploadedFiles,
+      });
+    } catch (error) {
+      console.error("Error uploading marketing files:", error);
+      res.status(500).json({ message: "Failed to upload marketing files" });
     }
   });
 }

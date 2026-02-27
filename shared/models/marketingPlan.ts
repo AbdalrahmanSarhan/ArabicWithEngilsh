@@ -122,6 +122,7 @@ export const marketingContent = pgTable("marketing_content", {
   month: varchar("month", { length: 50 }), // الشهر المرتبط
   dueDate: varchar("due_date", { length: 50 }), // تاريخ التسليم
   deliveredAt: varchar("delivered_at", { length: 50 }), // تاريخ التسليم الفعلي
+  fileUrls: text("file_urls"), // JSON array of uploaded file URLs
   notes: text("notes"),
   campaignId: varchar("campaign_id", { length: 255 }), // ربط بالحملة التسويقية
   isActive: boolean("is_active").default(true),
@@ -144,7 +145,8 @@ export const marketingDesigns = pgTable("marketing_designs", {
   month: varchar("month", { length: 50 }),
   dueDate: varchar("due_date", { length: 50 }),
   deliveredAt: varchar("delivered_at", { length: 50 }),
-  fileUrl: varchar("file_url", { length: 500 }), // رابط الملف
+  fileUrl: varchar("file_url", { length: 500 }), // رابط الملف (legacy)
+  fileUrls: text("file_urls"), // JSON array of uploaded file URLs
   notes: text("notes"),
   campaignId: varchar("campaign_id", { length: 255 }),
   contentId: varchar("content_id", { length: 255 }), // ربط بمهمة المحتوى

@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Megaphone, Plus, Trash2, X, Save, Loader2, Edit2,
   Calendar, Share2, Moon, Flame, DollarSign, Target, Lightbulb,
   ToggleLeft, ToggleRight, RefreshCw,
-  FileText, Palette, ClipboardCheck, Filter
+  FileText, Palette, ClipboardCheck, Filter,
+  Upload, Image as ImageIcon, File, ExternalLink
 } from 'lucide-react';
 
 type TabKey = 'campaigns' | 'platforms' | 'islamic-events' | 'viral-ideas' | 'budgets' | 'kpis' | 'tips' | 'content' | 'designs' | 'deliveries';
@@ -137,6 +138,108 @@ export default function MarketingAdmin() {
   const [filterType, setFilterType] = useState('all');
   const [filterAssignee, setFilterAssignee] = useState('all');
 
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const parseFileUrls = (val: string | null | undefined): string[] => {
+    if (!val) return [];
+    try { return JSON.parse(val); } catch { return []; }
+  };
+
+  const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
+
+  const handleFileUpload = async (files: FileList) => {
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach(f => formData.append('files', f));
+      const res = await fetch('/api/upload/marketing', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const newUrls = data.files.map((f: any) => f.url);
+        const existing = parseFileUrls(editingItem?.fileUrls);
+        const combined = [...existing, ...newUrls];
+        setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(combined) }));
+      }
+    } catch (err) {
+      console.error('Upload error:', err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeFileUrl = (urlToRemove: string) => {
+    const existing = parseFileUrls(editingItem?.fileUrls);
+    const updated = existing.filter(u => u !== urlToRemove);
+    setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(updated) }));
+  };
+
+  const renderFileUploader = () => {
+    const currentFiles = parseFileUrls(editingItem?.fileUrls);
+    return (
+      <div className="sm:col-span-2">
+        <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الملفات والصور</label>
+        <div
+          className="sketch-border-sm rounded-xl p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500 transition-colors cursor-pointer text-center"
+          onDragOver={e => { e.preventDefault(); e.currentTarget.classList.add('border-primary-500', 'bg-primary-50/50', 'dark:bg-primary-900/10'); }}
+          onDragLeave={e => { e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50/50', 'dark:bg-primary-900/10'); }}
+          onDrop={e => { e.preventDefault(); e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50/50', 'dark:bg-primary-900/10'); if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files); }}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*,.pdf"
+            className="hidden"
+            onChange={e => { if (e.target.files?.length) handleFileUpload(e.target.files); e.target.value = ''; }}
+          />
+          {uploading ? (
+            <div className="flex items-center justify-center gap-2 py-2">
+              <Loader2 className="w-5 h-5 animate-spin text-primary-500" />
+              <span className="text-sm text-primary-600 dark:text-primary-400 font-bold">جارٍ الرفع...</span>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-1.5 py-2">
+              <Upload className="w-6 h-6 text-gray-400 dark:text-gray-500" />
+              <span className="text-xs text-gray-500 dark:text-gray-400">اسحب الملفات هنا أو اضغط للاختيار</span>
+              <span className="text-[10px] text-gray-400 dark:text-gray-500">صور (JPG, PNG, GIF, WebP, SVG) أو PDF — حتى 10 ملفات، 10MB لكل ملف</span>
+            </div>
+          )}
+        </div>
+        {currentFiles.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            {currentFiles.map((url, i) => (
+              <div key={i} className="relative group">
+                {isImageUrl(url) ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    <img src={url} alt="" className="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
+                  </a>
+                ) : (
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="w-20 h-20 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-1 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                    <File className="w-6 h-6 text-red-500" />
+                    <span className="text-[9px] text-gray-500 dark:text-gray-400">PDF</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={e => { e.stopPropagation(); removeFileUrl(url); }}
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   useEffect(() => { fetchAll(); }, []);
 
   useEffect(() => {
@@ -251,8 +354,8 @@ export default function MarketingAdmin() {
       case 'budgets': return { channel: '', budget: '', percent: '', isActive: true, sortOrder: 0 };
       case 'kpis': return { metric: '', target: '', current: '-', isActive: true, sortOrder: 0 };
       case 'tips': return { tip: '', detail: '', isActive: true, sortOrder: 0 };
-      case 'content': return { title: '', contentType: 'post', platform: 'instagram', body: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', notes: '', isActive: true, sortOrder: 0 };
-      case 'designs': return { title: '', designType: 'post_design', platform: 'instagram', dimensions: '', description: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', fileUrl: '', notes: '', isActive: true, sortOrder: 0 };
+      case 'content': return { title: '', contentType: 'post', platform: 'instagram', body: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', fileUrls: '', notes: '', isActive: true, sortOrder: 0 };
+      case 'designs': return { title: '', designType: 'post_design', platform: 'instagram', dimensions: '', description: '', assignee: '', status: 'pending', priority: 'medium', month: '', dueDate: '', fileUrl: '', fileUrls: '', notes: '', isActive: true, sortOrder: 0 };
       default: return {};
     }
   };
@@ -544,6 +647,7 @@ export default function MarketingAdmin() {
               <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">تاريخ التسليم</label>
               <input className="sketch-input w-full py-2" value={editingItem.dueDate || ''} onChange={e => updateField('dueDate', e.target.value)} placeholder="2026-03-15" />
             </div>
+            {renderFileUploader()}
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">ملاحظات</label>
               <textarea className="sketch-input w-full py-2" rows={2} value={editingItem.notes || ''} onChange={e => updateField('notes', e.target.value)} placeholder="ملاحظات إضافية..." />
@@ -601,10 +705,7 @@ export default function MarketingAdmin() {
               <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">تاريخ التسليم</label>
               <input className="sketch-input w-full py-2" value={editingItem.dueDate || ''} onChange={e => updateField('dueDate', e.target.value)} placeholder="2026-03-15" />
             </div>
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">رابط الملف</label>
-              <input className="sketch-input w-full py-2" value={editingItem.fileUrl || ''} onChange={e => updateField('fileUrl', e.target.value)} placeholder="https://..." />
-            </div>
+            {renderFileUploader()}
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">ملاحظات</label>
               <textarea className="sketch-input w-full py-2" rows={2} value={editingItem.notes || ''} onChange={e => updateField('notes', e.target.value)} placeholder="ملاحظات إضافية..." />
@@ -697,6 +798,8 @@ export default function MarketingAdmin() {
       }
     };
 
+    const itemFiles = parseFileUrls(item.fileUrls);
+
     return (
       <motion.div key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
         className={`sketch-card p-4 transition-all ${!item.isActive ? 'opacity-50' : ''}`}>
@@ -714,6 +817,28 @@ export default function MarketingAdmin() {
                 )}
               </div>
             ))}
+            {itemFiles.length > 0 && (
+              <div className="flex items-center gap-1.5 pt-1">
+                <ImageIcon className="w-3 h-3 text-gray-400" />
+                <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500">{itemFiles.length} ملف</span>
+                <div className="flex gap-1">
+                  {itemFiles.slice(0, 4).map((url, i) => (
+                    isImageUrl(url) ? (
+                      <a key={i} href={url} target="_blank" rel="noopener noreferrer">
+                        <img src={url} alt="" className="w-8 h-8 object-cover rounded border border-gray-200 dark:border-gray-700 hover:opacity-80" />
+                      </a>
+                    ) : (
+                      <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <File className="w-3.5 h-3.5 text-red-500" />
+                      </a>
+                    )
+                  ))}
+                  {itemFiles.length > 4 && (
+                    <span className="w-8 h-8 rounded border border-gray-200 dark:border-gray-700 flex items-center justify-center text-[9px] font-bold text-gray-500">+{itemFiles.length - 4}</span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button onClick={() => handleToggle(item.id)} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title={item.isActive ? 'تعطيل' : 'تفعيل'}>
@@ -875,6 +1000,33 @@ export default function MarketingAdmin() {
                     </select>
                   </div>
                 </div>
+                {(() => {
+                  const taskFiles = parseFileUrls(task.fileUrls);
+                  if (taskFiles.length === 0) return null;
+                  return (
+                    <div className="flex items-center gap-2 pt-1 border-t border-gray-100 dark:border-gray-800 mt-2">
+                      <ImageIcon className="w-3 h-3 text-gray-400" />
+                      <span className="text-[10px] font-bold text-gray-400">{taskFiles.length} ملف مرفق</span>
+                      <div className="flex gap-1.5">
+                        {taskFiles.slice(0, 5).map((url: string, fi: number) => (
+                          isImageUrl(url) ? (
+                            <a key={fi} href={url} target="_blank" rel="noopener noreferrer">
+                              <img src={url} alt="" className="w-10 h-10 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
+                            </a>
+                          ) : (
+                            <a key={fi} href={url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-0.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                              <File className="w-4 h-4 text-red-500" />
+                              <span className="text-[8px] text-gray-400">PDF</span>
+                            </a>
+                          )
+                        ))}
+                        {taskFiles.length > 5 && (
+                          <span className="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center justify-center text-[10px] font-bold text-gray-500">+{taskFiles.length - 5}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </motion.div>
             );
           })}

@@ -31,6 +31,9 @@ The platform supports course browsing, lesson progression (video, audio, text, q
 ### User Engagement
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications.
 
+### Marketing Management
+A comprehensive marketing plan system at `/admin/marketing` with tabs for campaigns, platforms, Islamic events, viral ideas, budgets, KPIs, and tips. Includes content management, design management, and deliverables dashboard. Features multi-file upload (images + PDFs, up to 10 files per task) with drag-and-drop, thumbnail previews in task cards and deliverables. Files stored in `uploads/marketing/` via `POST /api/upload/marketing`. Data stored in `marketing_content` and `marketing_designs` tables with `fileUrls` (JSON text) columns. Protected by admin `marketing` permission.
+
 ### Email Management
 A comprehensive email system allows creating customizable templates with dynamic variables, filtering recipients, configuring social links, including meeting/assessment links, and tracking email logs. It uses Resend for delivery.
 
