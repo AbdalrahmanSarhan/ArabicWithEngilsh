@@ -949,51 +949,67 @@ const Welcome: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center mb-8 sm:mb-10"
+              className="text-center mb-8 sm:mb-12"
             >
               <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-2 mb-4">
-                <MessageCircle className="w-4 h-4" />
+                <Compass className="w-4 h-4" />
                 <span className="font-bold">مواقف حقيقية</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3 flex-wrap">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
                 تعلم من <span className="sketch-highlight">مواقف حياتية</span> واقعية
-                <Compass className="w-8 h-8 text-primary-500" />
               </h2>
               <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
                 اختر الموقف الذي تحتاجه وابدأ التعلم فوراً — لأن الإنجليزية الحقيقية في الشارع وليس في الكتب
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-              {realLifeSituations.map((situation, index) => (
-                <Link key={index} to={situation.link}>
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {realLifeSituations.map((situation, index) => {
+                const SituationIcon = situationIconMap[situation.icon] || BookOpen;
+                return (
+                <Link key={situation.id || index} to={situation.link}>
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.08 }}
-                    whileHover={{ y: -6, scale: 1.02 }}
-                    className="sketch-card group h-full cursor-pointer overflow-hidden"
+                    whileHover={{ y: -5 }}
+                    className="sketch-card-primary group h-full cursor-pointer overflow-hidden relative"
                   >
-                    <div className={`bg-gradient-to-br ${situation.color} px-4 py-3 sm:py-4 flex items-center gap-2 sm:gap-3`}>
-                      <span className="text-xl sm:text-2xl">{situation.emoji}</span>
-                      <h3 className="font-bold text-sm sm:text-lg text-white font-cairo">{situation.title}</h3>
-                    </div>
-                    <div className="p-3 sm:p-5">
-                      <p dir="ltr" className="font-inter text-xs sm:text-sm text-primary-600 dark:text-primary-400 font-medium bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2 mb-3 text-center">
-                        {situation.phrase}
-                      </p>
-                      <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed mb-3">
+                    <div className="p-4 sm:p-6">
+                      <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+                        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800/50 flex items-center justify-center flex-shrink-0">
+                          <SituationIcon className="w-5 h-5 sm:w-7 sm:h-7 text-primary-500" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white font-cairo leading-tight mb-0.5">
+                            {situation.title}
+                          </h3>
+                          <span className="text-lg sm:text-xl leading-none">{situation.emoji}</span>
+                        </div>
+                      </div>
+
+                      <div dir="ltr" className="bg-primary-50/80 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800/30 rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4">
+                        <p className="font-inter text-xs sm:text-sm text-primary-700 dark:text-primary-300 font-semibold text-left leading-relaxed">
+                          {situation.phrase}
+                        </p>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed mb-3 sm:mb-4 line-clamp-2">
                         {situation.desc}
                       </p>
-                      <div className="flex items-center gap-1.5 text-xs text-primary-500 dark:text-primary-400 font-medium group-hover:gap-2.5 transition-all">
+
+                      <div className="flex items-center gap-1.5 text-xs sm:text-sm text-primary-500 dark:text-primary-400 font-bold group-hover:gap-2.5 transition-all">
                         <span>ابدأ التعلم</span>
-                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:-translate-x-1" />
                       </div>
                     </div>
+
+                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary-400 to-primary-600 rounded-l-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
                   </motion.div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>}
