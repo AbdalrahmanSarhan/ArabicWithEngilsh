@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { registrations, payments, courses } from "@shared/schema";
-import { desc, sql, gte, count, eq } from "drizzle-orm";
+import { registrations, payments, courses, conversations, messages } from "@shared/schema";
+import { desc, sql, gte, count, eq, and, asc } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
 import { streamChatWithAI, chatWithAI } from "../utils/aiService";
 
@@ -176,9 +176,99 @@ async function gatherContextForPage(page: string) {
 }
 
 export function registerAIAssistantRoutes(app: Express): void {
-  app.post("/api/admin/ai/chat", requireAdminAuth as any, async (req, res) => {
+
+  app.get("/api/admin/ai/conversations", requireAdminAuth as any, async (req: any, res) => {
     try {
-      const { message, history = [], currentPage = "" } = req.body;
+      const adminUserId = req.session?.adminUserId;
+      if (!adminUserId) return res.status(401).json({ message: "غير مصرح" });
+
+      const convos = await db.select({
+        id: conversations.id,
+        title: conversations.title,
+        createdAt: conversations.createdAt,
+        updatedAt: conversations.updatedAt,
+      }).from(conversations)
+        .where(eq(conversations.adminUserId, adminUserId))
+        .orderBy(desc(conversations.updatedAt));
+
+      res.json(convos);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+      res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.get("/api/admin/ai/conversations/:id", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const adminUserId = req.session?.adminUserId;
+      const convoId = parseInt(req.params.id);
+      if (isNaN(convoId)) return res.status(400).json({ message: "معرف غير صالح" });
+
+      const [convo] = await db.select().from(conversations)
+        .where(and(eq(conversations.id, convoId), eq(conversations.adminUserId, adminUserId)));
+
+      if (!convo) return res.status(404).json({ message: "المحادثة غير موجودة" });
+
+      const msgs = await db.select().from(messages)
+        .where(eq(messages.conversationId, convoId))
+        .orderBy(asc(messages.createdAt));
+
+      res.json({ ...convo, messages: msgs });
+    } catch (error) {
+      console.error("Error fetching conversation:", error);
+      res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.delete("/api/admin/ai/conversations/:id", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const adminUserId = req.session?.adminUserId;
+      const convoId = parseInt(req.params.id);
+      if (isNaN(convoId)) return res.status(400).json({ message: "معرف غير صالح" });
+
+      const [convo] = await db.select().from(conversations)
+        .where(and(eq(conversations.id, convoId), eq(conversations.adminUserId, adminUserId)));
+
+      if (!convo) return res.status(404).json({ message: "المحادثة غير موجودة" });
+
+      await db.delete(conversations).where(eq(conversations.id, convoId));
+      res.json({ message: "تم حذف المحادثة" });
+    } catch (error) {
+      console.error("Error deleting conversation:", error);
+      res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.patch("/api/admin/ai/conversations/:id", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const adminUserId = req.session?.adminUserId;
+      const convoId = parseInt(req.params.id);
+      const { title } = req.body;
+
+      if (isNaN(convoId)) return res.status(400).json({ message: "معرف غير صالح" });
+      if (!title || typeof title !== "string") return res.status(400).json({ message: "العنوان مطلوب" });
+
+      const [convo] = await db.select().from(conversations)
+        .where(and(eq(conversations.id, convoId), eq(conversations.adminUserId, adminUserId)));
+
+      if (!convo) return res.status(404).json({ message: "المحادثة غير موجودة" });
+
+      const [updated] = await db.update(conversations)
+        .set({ title: title.slice(0, 100), updatedAt: new Date() })
+        .where(eq(conversations.id, convoId))
+        .returning();
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating conversation:", error);
+      res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.post("/api/admin/ai/chat", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const { message, history = [], currentPage = "", conversationId } = req.body;
+      const adminUserId = req.session?.adminUserId;
 
       if (!message || typeof message !== "string") {
         return res.status(400).json({ message: "الرسالة مطلوبة" });
@@ -189,6 +279,33 @@ export function registerAIAssistantRoutes(app: Express): void {
         .slice(-10)
         .filter((m: any) => m && typeof m.role === "string" && typeof m.content === "string")
         .map((m: any) => ({ role: m.role as string, content: (m.content as string).slice(0, 2000) }));
+
+      let activeConvoId = conversationId ? parseInt(conversationId) : null;
+
+      if (activeConvoId) {
+        const [convo] = await db.select().from(conversations)
+          .where(and(eq(conversations.id, activeConvoId), eq(conversations.adminUserId, adminUserId)));
+        if (!convo) activeConvoId = null;
+      }
+
+      if (!activeConvoId) {
+        const autoTitle = trimmedMessage.slice(0, 50) + (trimmedMessage.length > 50 ? "..." : "");
+        const [newConvo] = await db.insert(conversations).values({
+          adminUserId,
+          title: autoTitle,
+        }).returning();
+        activeConvoId = newConvo.id;
+      }
+
+      await db.insert(messages).values({
+        conversationId: activeConvoId,
+        role: "user",
+        content: trimmedMessage,
+      });
+
+      await db.update(conversations)
+        .set({ updatedAt: new Date() })
+        .where(eq(conversations.id, activeConvoId));
 
       const platformStats = await gatherPlatformStats();
       const pageContext = currentPage ? await gatherContextForPage(String(currentPage).slice(0, 200)) : "";
@@ -205,6 +322,8 @@ export function registerAIAssistantRoutes(app: Express): void {
       let clientDisconnected = false;
       req.on("close", () => { clientDisconnected = true; });
 
+      res.write(`data: ${JSON.stringify({ conversationId: activeConvoId })}\n\n`);
+
       const stream = await streamChatWithAI(trimmedMessage, contextData, safeHistory);
 
       let fullResponse = "";
@@ -218,8 +337,19 @@ export function registerAIAssistantRoutes(app: Express): void {
         }
       }
 
+      if (fullResponse && activeConvoId) {
+        await db.insert(messages).values({
+          conversationId: activeConvoId,
+          role: "assistant",
+          content: fullResponse,
+        });
+        await db.update(conversations)
+          .set({ updatedAt: new Date() })
+          .where(eq(conversations.id, activeConvoId));
+      }
+
       if (!clientDisconnected) {
-        res.write(`data: ${JSON.stringify({ done: true, fullResponse })}\n\n`);
+        res.write(`data: ${JSON.stringify({ done: true, fullResponse, conversationId: activeConvoId })}\n\n`);
       }
       res.end();
     } catch (error) {
@@ -260,7 +390,7 @@ ${safeInfo ? `\nمعلومات الطالب: ${safeInfo}` : ""}
     }
   });
 
-  app.post("/api/admin/ai/analyze", requireAdminAuth as any, async (req, res) => {
+  app.post("/api/admin/ai/analyze", requireAdminAuth as any, async (req: any, res) => {
     try {
       const { type = "general" } = req.body;
       const safeType = typeof type === "string" ? type.slice(0, 50) : "general";

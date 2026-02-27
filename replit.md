@@ -79,12 +79,14 @@ A comprehensive built-in analytics system (like Google Analytics, no external se
 ### AI Admin Assistant
 An AI-powered assistant at `/admin/ai-assistant` helps platform administrators with data analysis, marketing ideas, student reply suggestions, and platform insights. Features include:
 - **Chat interface**: Full conversation UI with streaming responses, markdown rendering, message history
+- **Conversation persistence**: Conversations are saved to DB automatically, with sidebar listing all saved conversations. Users can resume, rename, or delete past conversations.
 - **Quick actions**: Pre-built prompts for daily summary, registration analysis, sales analysis, marketing ideas, CRM status, growth tips
 - **Context-aware**: Automatically gathers platform stats (registrations, payments, visitors, CRM data) and sends to AI for informed responses
-- **Specialized endpoints**: `/api/admin/ai/chat` (streaming chat), `/api/admin/ai/suggest-reply` (student reply suggestions), `/api/admin/ai/analyze` (data analysis), `/api/admin/ai/quick-insights` (quick platform insights)
+- **Specialized endpoints**: `/api/admin/ai/chat` (streaming chat with auto-save), `/api/admin/ai/suggest-reply` (student reply suggestions), `/api/admin/ai/analyze` (data analysis), `/api/admin/ai/quick-insights` (quick platform insights)
+- **Conversation management endpoints**: `GET/DELETE/PATCH /api/admin/ai/conversations/:id`, `GET /api/admin/ai/conversations`
 - **Floating button**: Sparkles icon in bottom-left corner on all admin pages links to AI assistant
 - **Model**: Uses OpenAI gpt-5-mini via Replit AI Integrations (no API key needed, billed to credits)
-- Protected by admin authentication (dashboard permission)
+- Database: `conversations` table (with `admin_user_id`, `updated_at`) and `messages` table (with cascade delete). Protected by admin authentication (dashboard permission).
 
 ### Smart RTL/LTR Text Direction
 An `isEnglishText()` helper in `GuideArticlePage.tsx` detects English vs Arabic text and applies `dir="ltr"` to English inline segments. All content block renderers (paragraphs, headings, list items, tables, audio, quiz, dialogue) use `dir="auto"` for proper bidirectional text rendering.
