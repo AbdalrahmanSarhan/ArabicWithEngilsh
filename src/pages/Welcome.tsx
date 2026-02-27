@@ -977,15 +977,13 @@ const Welcome: React.FC = () => {
                     className="sketch-card-primary group h-full cursor-pointer overflow-hidden relative"
                   >
                     <div className="p-4 sm:p-6">
-                      <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
-                        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800/50 flex items-center justify-center flex-shrink-0">
-                          <SituationIcon className="w-5 h-5 sm:w-7 sm:h-7 text-primary-500" />
+                      <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-50 dark:bg-primary-900/30 border border-primary-100 dark:border-primary-800/50 flex items-center justify-center flex-shrink-0">
+                          <SituationIcon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" />
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white font-cairo leading-tight">
-                            {situation.title}
-                          </h3>
-                        </div>
+                        <h3 className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo">
+                          {situation.title}
+                        </h3>
                       </div>
 
                       <div dir="ltr" className="bg-primary-50/80 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800/30 rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 mb-3 sm:mb-4">
