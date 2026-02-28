@@ -160,36 +160,36 @@ const AdminDashboardLayout: React.FC = () => {
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen doodle-bg" dir="rtl">
         <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1.5">
+          <div className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1 sm:p-1.5 shrink-0">
                 <Logo size="md" className="w-full h-full" />
               </div>
-              <div>
-                <span className="font-bold text-lg text-sketch-ink dark:text-white font-cairo">لوحة التحكم</span>
-                <span className="text-xs text-sketch-pencil dark:text-gray-400 block">{adminUser.name}</span>
+              <div className="min-w-0">
+                <span className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo block truncate">لوحة التحكم</span>
+                <span className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 block truncate">{adminUser.name}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Link to="/" className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
-                <Home className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Link to="/" className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
+                <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" />
               </Link>
-              <button onClick={() => window.location.reload()} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
-                <RefreshCw className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+              <button onClick={() => window.location.reload()} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors hidden xs:flex">
+                <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" />
               </button>
               <div className="relative">
-                <button onClick={() => setShowNotifications(!showNotifications)} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors relative">
-                  <Bell className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+                <button onClick={() => setShowNotifications(!showNotifications)} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors relative">
+                  <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" />
                   {unreadNotifications > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-accent-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-accent-500 text-white text-[10px] sm:text-xs font-bold rounded-full flex items-center justify-center">
                       {unreadNotifications}
                     </span>
                   )}
                 </button>
                 <AnimatePresence>
                   {showNotifications && (
-                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="absolute left-0 top-full mt-2 w-80 bg-white dark:bg-dark-800 sketch-border shadow-sketch z-50">
+                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="absolute left-0 top-full mt-2 w-72 sm:w-80 bg-white dark:bg-dark-800 sketch-border shadow-sketch z-50">
                       <div className="p-3 border-b-2 border-dashed border-sketch-border dark:border-dark-600">
                         <span className="font-bold text-sketch-ink dark:text-white">الإشعارات</span>
                       </div>
@@ -205,31 +205,32 @@ const AdminDashboardLayout: React.FC = () => {
                   )}
                 </AnimatePresence>
               </div>
-              <button onClick={toggleTheme} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
-                {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-500" /> : <Moon className="w-4 h-4 text-sketch-pencil" />}
+              <button onClick={toggleTheme} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-500" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil" />}
               </button>
-              <button onClick={handleLogout} className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-accent-100 dark:hover:bg-accent-900/30 transition-colors" title="تسجيل الخروج">
-                <LogOut className="w-4 h-4 text-accent-500" />
+              <button onClick={handleLogout} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-accent-100 dark:hover:bg-accent-900/30 transition-colors" title="تسجيل الخروج">
+                <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-accent-500" />
               </button>
             </div>
           </div>
         </header>
 
-        <main className="pt-20 pb-8 px-2 sm:px-4">
+        <main className="pt-16 sm:pt-20 pb-8 px-2 sm:px-4">
           <div className="max-w-7xl mx-auto">
-            <nav className="flex gap-2 mb-6 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-x-auto scrollbar-hide">
+            <nav className="flex gap-1 xs:gap-1.5 sm:gap-2 mb-4 sm:mb-6 p-1.5 sm:p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-x-auto scrollbar-hide">
               {tabs.map(tab => (
                 <Link
                   key={tab.id}
                   to={tab.path}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-sm font-medium transition-all sketch-border-sm shrink-0 ${
+                  title={tab.label}
+                  className={`flex items-center justify-center xs:justify-start gap-1 sm:gap-2 w-8 h-8 xs:w-auto xs:h-auto xs:px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all sketch-border-sm shrink-0 ${
                     isActive(tab.path)
                       ? 'bg-primary-500 text-white border-primary-600'
                       : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
                   }`}
                 >
-                  <tab.icon className="w-4 h-4" />
-                  <span className="hidden sm:inline text-xs sm:text-sm">{tab.label}</span>
+                  <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span className="hidden xs:inline text-[10px] sm:text-xs md:text-sm">{tab.label}</span>
                 </Link>
               ))}
             </nav>
