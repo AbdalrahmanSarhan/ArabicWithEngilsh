@@ -70,11 +70,16 @@ Smart floating UI components, such as a session-dismissible Floating WhatsApp bu
 A comprehensive built-in analytics system (like Google Analytics, no external services) at `/admin/analytics` for tracking website visits and visitor behavior. Features include:
 - **Automatic tracking**: `src/utils/analytics.ts` tracks every public page view on route change (skips `/admin/*`), sends session duration on page leave via `navigator.sendBeacon`
 - **Session management**: Session ID in `sessionStorage`, new/returning visitor detection via `localStorage`
-- **Dashboard**: Total views, unique visitors, avg session duration, bounce rate, real-time active visitors (last 5 min), daily views area chart, top pages bar, device/browser/OS pie charts, referrer sources, hourly activity heatmap
+- **Dashboard tabs**: 5 tabs in one page — Overview, Conversion Funnel, Page Flow, Period Comparison, Visitor Behavior
+- **Overview tab**: Total views, unique visitors, avg session duration, bounce rate, real-time active visitors (last 5 min), daily views area chart, top pages bar, device/browser/OS pie charts, referrer sources, hourly activity heatmap
+- **Conversion Funnel tab**: 5-stage funnel (Visitors → Course Views → Registration Page → Actual Registration → Payment) with colored bars, conversion rates between stages, and overall conversion indicator
+- **Page Flow tab**: Entry pages, exit pages, common page transitions (from → to with counts), avg pages per session
+- **Period Comparison tab**: Current vs previous period metrics (views, visitors, duration, bounce rate, new/returning) with percentage change arrows, overlaid area chart comparing both periods
+- **Visitor Behavior tab**: New vs returning visitor pie chart, behavior comparison (session duration, pages/session, bounce rate), top pages per visitor type, daily trend area chart
 - **Time filters**: Today, this week, this month, last 3 months, all
-- **Backend**: `POST /api/analytics/track` (public), `POST /api/analytics/duration` (public), `GET /api/analytics/dashboard` (admin, `reports` permission), `GET /api/analytics/realtime` (admin, `reports` permission)
+- **Backend**: `POST /api/analytics/track` (public), `POST /api/analytics/duration` (public), `GET /api/analytics/dashboard` (admin), `GET /api/analytics/realtime` (admin), `GET /api/analytics/funnel` (admin), `GET /api/analytics/flow` (admin), `GET /api/analytics/compare` (admin), `GET /api/analytics/visitors` (admin) — all admin endpoints require `reports` permission
 - **UA parsing**: Extracts device type (mobile/tablet/desktop), browser, and OS from user agent string
-- Database: `page_views` table with session_id, path, referrer, user_agent, device_type, browser, os, language, screen_width, UTM params, duration, is_new_visitor. Protected by admin `reports` permission.
+- Database: `page_views` table with session_id, path, referrer, user_agent, device_type, browser, os, language, screen_width, UTM params, duration, is_new_visitor. Funnel also queries `registrations` and `payments` tables. Protected by admin `reports` permission.
 
 ### AI Admin Assistant
 An AI-powered assistant at `/admin/ai-assistant` helps platform administrators with data analysis, marketing ideas, student reply suggestions, and platform insights. Features include:
