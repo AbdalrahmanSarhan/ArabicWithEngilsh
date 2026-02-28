@@ -10,14 +10,12 @@ interface SectionConfig {
 
 const WELCOME_SECTIONS: SectionConfig[] = [
   { id: "hero", ctaText: "" },
-  { id: "features", ctaText: "اكتشف المزيد عن تجربتنا" },
+  { id: "why-us", ctaText: "اكتشف المزيد عن تجربتنا" },
   { id: "previews", ctaText: "جرّب بنفسك — مجاناً" },
-  { id: "courses", ctaText: "ابدأ رحلتك في تعلم الإنجليزية" },
   { id: "services", ctaText: "تعرّف على خدماتنا التعليمية" },
-  { id: "ebooks", ctaText: "احصل على كتبك المجانية" },
-  { id: "pricing", ctaText: "استفد من العرض الحصري" },
-  { id: "howto", ctaText: "ابدأ خطوتك الأولى" },
-  { id: "stats", ctaText: "انضم لمجتمع المتعلمين" },
+  { id: "situations", ctaText: "تعلم من مواقف حياتية واقعية" },
+  { id: "free-learning", ctaText: "احصل على كتبك المجانية" },
+  { id: "start-journey", ctaText: "ابدأ خطوتك الأولى" },
   { id: "faq", ctaText: "عندك سؤال؟ نحن هنا" },
   { id: "final-cta", ctaText: "مكانك محجوز — انضم إلينا" },
 ];

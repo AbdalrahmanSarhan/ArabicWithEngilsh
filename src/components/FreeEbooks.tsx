@@ -102,26 +102,7 @@ const FreeEbooks: React.FC = () => {
 
   return (
     <>
-      <section className="py-12 sm:py-16 px-4 relative z-10">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-10 sm:mb-12"
-          >
-            <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 py-1.5 mb-4">
-              <Gift className="w-4 h-4" />
-              <span className="font-bold">هدية مجانية للجميع</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
-              <span className="sketch-highlight">كتب مجانية لتعلم الإنجليزية</span>
-            </h2>
-            <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
-              استعرض الصفحة الأولى من كل كتاب — سجّل معنا للحصول على الكتاب كاملاً مجاناً!
-            </p>
-          </motion.div>
-
+      <div className="relative z-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {ebooksData.map((book, index) => {
               const IconComp = (book.icon && iconMap[book.icon]) || BookOpen;
@@ -140,7 +121,7 @@ const FreeEbooks: React.FC = () => {
                   aria-label={`استعرض كتاب ${book.titleAr}`}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedBook(book); } }}
                 >
-                  <div className={`bg-gradient-to-br ${book.bgGradient || 'from-blue-500 to-indigo-600'} p-4 sm:p-6 lg:p-8 text-center relative overflow-hidden`}>
+                  <div className={`bg-gradient-to-br ${book.bgGradient || 'from-blue-500 to-indigo-600'} p-3 sm:p-6 lg:p-8 text-center relative overflow-hidden`}>
                     <div className="absolute inset-0">
                       <div className="absolute top-1 right-1 sm:top-2 sm:right-2 text-white/10 text-3xl sm:text-5xl lg:text-6xl font-bold rotate-12 select-none">ABC</div>
                       <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 text-white/10 text-2xl sm:text-3xl lg:text-4xl font-bold -rotate-6 select-none">123</div>
@@ -157,10 +138,10 @@ const FreeEbooks: React.FC = () => {
                   </div>
 
                   <div className="p-3 sm:p-4 lg:p-5 flex flex-col flex-grow">
-                    <h3 className="font-bold text-sm sm:text-base lg:text-lg text-sketch-ink dark:text-white font-cairo mb-0.5 sm:mb-1 group-hover:text-primary-500 transition-colors leading-tight">
+                    <h3 className="font-bold text-sm sm:text-base lg:text-lg text-sketch-ink dark:text-white font-cairo mb-0.5 sm:mb-1 group-hover:text-primary-500 transition-colors leading-tight line-clamp-2">
                       {book.titleAr}
                     </h3>
-                    <p className="text-[10px] sm:text-xs text-primary-500 dark:text-primary-400 font-medium mb-1 sm:mb-2">
+                    <p className="text-[10px] sm:text-xs text-primary-500 dark:text-primary-400 font-medium mb-1 sm:mb-2 hidden xs:block">
                       {book.titleEn}
                     </p>
                     <p className="text-sketch-pencil dark:text-gray-400 text-[10px] sm:text-xs lg:text-sm mb-3 sm:mb-4 line-clamp-2 flex-grow hidden sm:block">
@@ -178,10 +159,10 @@ const FreeEbooks: React.FC = () => {
                       </span>
                     </div>
 
-                    <Link to={`/ebooks/${book.slug}`} onClick={(e) => e.stopPropagation()}>
+                    <Link to={`/ebooks/${book.slug}`} onClick={(e) => e.stopPropagation()} className="mt-auto">
                       <motion.div
                         whileHover={{ scale: 1.03 }}
-                        className="sketch-button text-[10px] sm:text-xs lg:text-sm py-2 sm:py-2.5 px-3 sm:px-4 w-full justify-center inline-flex items-center gap-1.5 sm:gap-2 mt-auto"
+                        className="sketch-button text-[10px] sm:text-xs lg:text-sm py-2 sm:py-2.5 px-3 sm:px-4 w-full justify-center inline-flex items-center gap-1.5 sm:gap-2"
                       >
                         <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
                         <span>استعرض الكتاب</span>
@@ -192,8 +173,7 @@ const FreeEbooks: React.FC = () => {
               );
             })}
           </div>
-        </div>
-      </section>
+      </div>
 
       <AnimatePresence>
         {selectedBook && (

@@ -1215,7 +1215,7 @@ const Welcome: React.FC = () => {
         </section>
 
 
-        <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-6 sm:py-12 px-3 sm:px-4">
+        <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-6 sm:py-12 pb-20 sm:pb-12 px-3 sm:px-4">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col items-center gap-6 sm:gap-8 text-center">
               <div className="flex items-center gap-3">

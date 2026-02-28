@@ -45,7 +45,7 @@ const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
   if (dismissed) return null;
 
   return (
-    <div className="fixed left-4 bottom-4 sm:left-5 sm:bottom-5 md:left-6 md:bottom-6 z-50 flex items-end gap-2 transition-[bottom] duration-300 ease-in-out whatsapp-float" dir="rtl">
+    <div className="fixed left-4 bottom-16 sm:left-5 sm:bottom-5 md:left-6 md:bottom-6 z-50 flex items-end gap-2 transition-[bottom] duration-300 ease-in-out whatsapp-float" dir="rtl">
       <AnimatePresence>
         {(showTooltip || hovered) && (
           <motion.div
