@@ -215,21 +215,21 @@ const AdminDashboardLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="pt-20 pb-8 px-4">
+        <main className="pt-20 pb-8 px-2 sm:px-4">
           <div className="max-w-7xl mx-auto">
-            <nav className="flex flex-wrap gap-2 mb-6 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch">
+            <nav className="flex gap-2 mb-6 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-x-auto scrollbar-hide">
               {tabs.map(tab => (
                 <Link
                   key={tab.id}
                   to={tab.path}
-                  className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-all sketch-border-sm ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-sm font-medium transition-all sketch-border-sm shrink-0 ${
                     isActive(tab.path)
                       ? 'bg-primary-500 text-white border-primary-600'
                       : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
                   }`}
                 >
                   <tab.icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="hidden sm:inline text-xs sm:text-sm">{tab.label}</span>
                 </Link>
               ))}
             </nav>

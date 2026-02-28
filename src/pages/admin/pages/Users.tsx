@@ -24,7 +24,7 @@ const Users: React.FC = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div className="sketch-card p-3 text-center">
           <div className="text-2xl font-bold text-primary-600">{stats.total}</div>
           <div className="text-xs text-sketch-pencil dark:text-gray-400">إجمالي</div>

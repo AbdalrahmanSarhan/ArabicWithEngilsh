@@ -155,7 +155,7 @@ function VocabEditor({ content, onChange }: { content: Record<string, any>; onCh
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="text-xs text-sketch-pencil dark:text-gray-400 block mb-0.5">الكلمة بالإنجليزي</label>
               <input type="text" value={card.en} onChange={(e) => updateCard(i, 'en', e.target.value)}
@@ -167,7 +167,7 @@ function VocabEditor({ content, onChange }: { content: Record<string, any>; onCh
                 className="w-full px-2 py-1.5 text-sm sketch-border bg-white dark:bg-dark-600 text-sketch-ink dark:text-white" placeholder="مغامرة" />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="text-xs text-sketch-pencil dark:text-gray-400 block mb-0.5">جملة بالإنجليزي</label>
               <input type="text" value={card.sentence} onChange={(e) => updateCard(i, 'sentence', e.target.value)}
@@ -269,7 +269,7 @@ function ConvoEditor({ content, onChange }: { content: Record<string, any>; onCh
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className="text-xs text-sketch-pencil dark:text-gray-400 block mb-0.5">النص بالإنجليزي</label>
                 <input type="text" value={msg.text} onChange={(e) => updateMessage(i, 'text', e.target.value)}
@@ -364,7 +364,7 @@ function GameEditor({ content, onChange }: { content: Record<string, any>; onCha
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label className="text-xs text-sketch-pencil dark:text-gray-400 block mb-0.5">الكلمة (مع إيموجي)</label>
               <input type="text" value={q.word} onChange={(e) => updateQuestion(i, 'word', e.target.value)}
@@ -1146,7 +1146,7 @@ export default function AdminPreviews() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ترتيب العرض</label>
                         <input

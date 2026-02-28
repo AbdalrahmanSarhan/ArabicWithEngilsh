@@ -467,7 +467,7 @@ const Courses: React.FC = () => {
                   عرض على الموقع
                 </a>
               )}
-              <div className="grid grid-cols-3 gap-2 mb-3 text-center">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-3 text-center">
                 <div className="p-2 sketch-border-sm bg-gray-50 dark:bg-dark-700">
                   <Clock className="w-4 h-4 mx-auto text-primary-500 mb-1" />
                   <div className="text-xs text-sketch-pencil dark:text-gray-400">{course.sessions} جلسة</div>
@@ -629,7 +629,7 @@ const Courses: React.FC = () => {
                     <DollarSign className="w-4 h-4 text-success-500" />
                     <h4 className="font-bold text-sm text-sketch-ink dark:text-white">الجلسات والتسعير</h4>
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
                         عدد الجلسات <span className="text-accent-500">*</span>
@@ -698,7 +698,7 @@ const Courses: React.FC = () => {
                   {newCourse.basePrice && newCourse.basePrice > 0 && (
                     <div className="p-3 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
                       <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">معاينة الأسعار:</p>
-                      <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
                         <div>
                           <p className="text-xs text-sketch-pencil">فردي</p>
                           <p className="font-bold text-success-600">${newCourse.basePrice}</p>
@@ -756,7 +756,7 @@ const Courses: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">أنواع المشاركة المتاحة</label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {PLAN_OPTIONS.map(plan => {
                       const isChecked = newCourse.allowedPlans?.includes(plan.id) || false;
                       return (

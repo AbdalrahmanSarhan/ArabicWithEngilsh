@@ -889,7 +889,7 @@ export default function MarketingAdmin() {
 
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           <div className="sketch-card p-3 text-center">
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{contentStats.total}</div>
             <div className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">إجمالي المحتوى</div>

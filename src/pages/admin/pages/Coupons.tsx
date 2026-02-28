@@ -152,7 +152,7 @@ const Coupons: React.FC = () => {
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">كود الكوبون</label>
                   <input type="text" value={newCoupon.code} onChange={e => setNewCoupon({...newCoupon, code: e.target.value.toUpperCase()})} placeholder="مثال: WELCOME20" className="sketch-input w-full py-2 font-mono uppercase" />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">قيمة الخصم</label>
                     <input type="number" value={newCoupon.discount} onChange={e => setNewCoupon({...newCoupon, discount: Number(e.target.value)})} className="sketch-input w-full py-2" />
@@ -165,7 +165,7 @@ const Coupons: React.FC = () => {
                     </select>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">حد الاستخدام</label>
                     <input type="number" value={newCoupon.usageLimit} onChange={e => setNewCoupon({...newCoupon, usageLimit: Number(e.target.value)})} className="sketch-input w-full py-2" />

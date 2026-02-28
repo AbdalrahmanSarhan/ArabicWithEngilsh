@@ -140,16 +140,16 @@ export default function AnalyticsPage() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BarChart3 className="w-5 h-5 text-primary-500" />
           <h2 className="text-lg font-bold text-gray-800 dark:text-white">تحليلات الموقع</h2>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1.5">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 flex-1 sm:flex-none scrollbar-hide">
             {PERIOD_OPTIONS.map(opt => (
               <button key={opt.value} onClick={() => setPeriod(opt.value)}
-                className={`px-3 py-1.5 text-xs font-bold sketch-border-sm transition-all ${
+                className={`px-3 py-1.5 text-xs font-bold sketch-border-sm transition-all whitespace-nowrap shrink-0 ${
                   period === opt.value
                     ? 'bg-primary-500 text-white border-primary-600'
                     : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
@@ -158,18 +158,18 @@ export default function AnalyticsPage() {
               </button>
             ))}
           </div>
-          <button onClick={() => { fetchData(); fetchRealtime(); if (activeTab !== 'overview') fetchTabData(activeTab); }} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title="تحديث">
+          <button onClick={() => { fetchData(); fetchRealtime(); if (activeTab !== 'overview') fetchTabData(activeTab); }} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 shrink-0" title="تحديث">
             <RefreshCw className="w-4 h-4 text-gray-500" />
           </button>
         </div>
       </div>
 
-      <div className="flex gap-1.5 flex-wrap">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
         {TAB_OPTIONS.map(tab => {
           const Icon = tab.icon;
           return (
             <button key={tab.value} onClick={() => setActiveTab(tab.value)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-bold sketch-border-sm transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-bold sketch-border-sm transition-all whitespace-nowrap shrink-0 ${
                 activeTab === tab.value
                   ? 'bg-primary-500 text-white border-primary-600'
                   : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
@@ -431,8 +431,8 @@ function FunnelTab({ data }: { data: any }) {
             const widthPct = maxCount > 0 ? Math.max((stage.count / maxCount) * 100, 8) : 8;
             return (
               <div key={i}>
-                <div className="flex items-center gap-3">
-                  <div className="w-28 shrink-0 text-left">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                  <div className="sm:w-28 shrink-0 text-right sm:text-left">
                     <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{stage.name}</span>
                   </div>
                   <div className="flex-1 relative">
@@ -450,7 +450,7 @@ function FunnelTab({ data }: { data: any }) {
                   </div>
                 </div>
                 {i < funnel.length - 1 && (
-                  <div className="flex items-center gap-3 mr-28 pr-3 py-1">
+                  <div className="flex items-center gap-3 sm:mr-28 pr-3 py-1">
                     <div className="flex items-center gap-1 text-[10px]">
                       <ArrowDown className="w-3 h-3 text-gray-400" />
                       <span className={`font-bold ${stage.conversionFromPrev !== undefined ? (funnel[i + 1].conversionFromPrev >= 50 ? 'text-green-600' : funnel[i + 1].conversionFromPrev >= 20 ? 'text-amber-600' : 'text-red-600') : 'text-gray-500'}`}>
@@ -465,7 +465,7 @@ function FunnelTab({ data }: { data: any }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {funnel.length >= 2 && (
           <div className="sketch-card p-3 text-center">
             <div className="text-lg font-bold text-blue-600 dark:text-blue-400">{funnel[1].conversionFromPrev}%</div>
@@ -650,7 +650,7 @@ function CompareTab({ data, period }: { data: any; period: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {metrics.map(m => {
           const currVal = current[m.key] ?? 0;
           const prevVal = previous[m.key] ?? 0;

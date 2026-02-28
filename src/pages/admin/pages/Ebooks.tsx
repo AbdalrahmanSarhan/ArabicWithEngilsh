@@ -692,7 +692,7 @@ const AdminEbooks: React.FC = () => {
                                   className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-dark-700 border-2 border-gray-300 dark:border-dark-500 rounded-xl shadow-xl z-50 p-3 max-h-48 overflow-y-auto"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
+                                  <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
                                     {iconOptions.map((name) => {
                                       const IC = iconMap[name];
                                       const isSelected = editingEbook.icon === name;
@@ -726,7 +726,7 @@ const AdminEbooks: React.FC = () => {
                           <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
                             تدرج الخلفية
                           </label>
-                          <div className="grid grid-cols-5 gap-1.5 mb-2">
+                          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 mb-2">
                             {gradientPresets.map((preset) => (
                               <button
                                 key={preset.value}

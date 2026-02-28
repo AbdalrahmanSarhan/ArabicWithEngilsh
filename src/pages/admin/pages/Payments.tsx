@@ -73,7 +73,7 @@ const Payments: React.FC = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
         <div className="sketch-card p-4 bg-success-50 dark:bg-success-900/20">
           <div className="text-2xl font-bold text-success-600">${totalCompleted}</div>
           <div className="text-sm text-sketch-pencil dark:text-gray-400">مكتمل</div>
