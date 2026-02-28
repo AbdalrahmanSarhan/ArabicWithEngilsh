@@ -64,7 +64,19 @@ A comprehensive educational articles/guide system at `/guide` for teaching Engli
 - Database: 4 tables (`articles`, `article_categories`, `article_tags`, `article_tag_links`). Protected by admin `articles` permission.
 
 ### Conversion Optimization
-Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration. The Welcome page includes a "Our Method vs Traditional" visual comparison section and a "Real-Life Situations" section with 6 interactive scenario cards (airport, job interview, restaurant, supermarket, doctor, hotel) linking to relevant courses/services. Both sections are database-driven with admin management at `/admin/welcome-content`, stored in `welcome_comparisons` and `welcome_situations` tables. Protected by `services` permission.
+Smart floating UI components, such as a session-dismissible Floating WhatsApp button and a scroll-triggered CTA bar with dynamic messaging, are implemented to optimize user engagement and registration. Both comparison and situations sections are database-driven with admin management at `/admin/welcome-content`, stored in `welcome_comparisons` and `welcome_situations` tables. Protected by `services` permission.
+
+### Welcome Page Structure (9 sections)
+The Welcome page (`src/pages/Welcome.tsx`) is organized into 9 consolidated sections:
+1. **Hero** — Goals grid + CTA + promo banner
+2. **لماذا نحن مختلفون (Why Us)** — Feature badge pills + comparison table (ours vs traditional)
+3. **المقتطفات التفاعلية (Previews)** — InteractivePreviews component
+4. **خدماتنا التعليمية (Services)** — Tabbed section (courses tab + dynamic services tab) with AnimatePresence transitions
+5. **مواقف حياتية (Situations)** — Horizontal scroll carousel with scroll-snap, 280px-wide cards
+6. **تعلم مجاناً (Free Learning)** — FreeEbooks component + 3 featured articles from `/api/articles/featured` linking to `/guide`
+7. **ابدأ رحلتك (Start Journey)** — 3-step timeline + early bird benefits + trust signals row
+8. **FAQ** — Accordion Q&A
+9. **CTA النهائي + Footer**
 
 ### Built-in Analytics System
 A comprehensive built-in analytics system (like Google Analytics, no external services) at `/admin/analytics` for tracking website visits and visitor behavior. Features include:
