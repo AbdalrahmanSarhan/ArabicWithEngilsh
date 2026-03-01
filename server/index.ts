@@ -25,6 +25,7 @@ import { registerArticleRoutes } from "./routes/articles";
 import { registerWelcomeContentRoutes } from "./routes/welcomeContent";
 import { registerAnalyticsRoutes } from "./routes/analytics";
 import { registerAIAssistantRoutes } from "./routes/aiAssistant";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -71,6 +72,7 @@ async function setupRoutes() {
   registerWelcomeContentRoutes(app);
   registerAnalyticsRoutes(app);
   registerAIAssistantRoutes(app);
+  registerObjectStorageRoutes(app);
 
   // Serve static files in production
   if (isProduction) {

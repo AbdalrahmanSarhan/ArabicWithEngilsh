@@ -7,116 +7,105 @@ import path from "path";
 import fs from "fs";
 import express from "express";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
+import { objectStorageClient } from "../replit_integrations/object_storage/objectStorage";
+import { randomUUID } from "crypto";
 
-const PAYMENT_PROOFS_DIR = path.join(process.cwd(), "uploads", "payment-proofs");
-const COURSE_PDF_DIR = path.join(process.cwd(), "uploads", "course-pdfs");
-const EBOOK_PDF_DIR = path.join(process.cwd(), "uploads", "ebook-pdfs");
-
-if (!fs.existsSync(PAYMENT_PROOFS_DIR)) {
-  fs.mkdirSync(PAYMENT_PROOFS_DIR, { recursive: true });
-}
-if (!fs.existsSync(COURSE_PDF_DIR)) {
-  fs.mkdirSync(COURSE_PDF_DIR, { recursive: true });
-}
-if (!fs.existsSync(EBOOK_PDF_DIR)) {
-  fs.mkdirSync(EBOOK_PDF_DIR, { recursive: true });
+function getBucketName(): string {
+  const privateDir = process.env.PRIVATE_OBJECT_DIR || "";
+  if (!privateDir) {
+    throw new Error("PRIVATE_OBJECT_DIR not set");
+  }
+  const parts = privateDir.startsWith("/") ? privateDir.slice(1).split("/") : privateDir.split("/");
+  return parts[0];
 }
 
-const paymentStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, PAYMENT_PROOFS_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, `proof_${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
+function getObjectPrefix(): string {
+  const privateDir = process.env.PRIVATE_OBJECT_DIR || "";
+  if (!privateDir) return "";
+  const parts = privateDir.startsWith("/") ? privateDir.slice(1).split("/") : privateDir.split("/");
+  return parts.slice(1).join("/");
+}
+
+async function uploadToObjectStorage(
+  buffer: Buffer,
+  originalName: string,
+  mimeType: string,
+  category: string
+): Promise<string> {
+  const bucketName = getBucketName();
+  const prefix = getObjectPrefix();
+  const ext = path.extname(originalName).toLowerCase();
+  const objectId = `${category}_${Date.now()}-${randomUUID()}${ext}`;
+  const objectName = prefix ? `${prefix}/uploads/${objectId}` : `uploads/${objectId}`;
+
+  const bucket = objectStorageClient.bucket(bucketName);
+  const file = bucket.file(objectName);
+
+  await file.save(buffer, {
+    contentType: mimeType,
+    metadata: {
+      originalName: originalName,
+      category: category,
+    },
+  });
+
+  return `/objects/uploads/${objectId}`;
+}
+
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 },
 });
 
-const pdfStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, COURSE_PDF_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, `course_${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
-});
+const paymentProofFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  const allowedTypes = /jpeg|jpg|png|gif|pdf|webp/;
+  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+  const mimetype = allowedTypes.test(file.mimetype);
+  if (extname && mimetype) {
+    return cb(null, true);
+  }
+  cb(new Error("Only images and PDFs are allowed"));
+};
+
+const pdfFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (ext === ".pdf") {
+    return cb(null, true);
+  }
+  cb(new Error("Only PDF files are allowed"));
+};
+
+const marketingFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  const allowedTypes = /jpeg|jpg|png|gif|webp|svg|pdf/;
+  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+  if (extname) {
+    return cb(null, true);
+  }
+  cb(new Error("Only images (jpeg, png, gif, webp, svg) and PDFs are allowed"));
+};
 
 const uploadPaymentProof = multer({
-  storage: paymentStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|pdf|webp/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-    if (extname && mimetype) {
-      return cb(null, true);
-    }
-    cb(new Error("Only images and PDFs are allowed"));
-  },
+  fileFilter: paymentProofFilter,
 });
 
 const uploadCoursePdf = multer({
-  storage: pdfStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (ext === ".pdf") {
-      return cb(null, true);
-    }
-    cb(new Error("Only PDF files are allowed"));
-  },
-});
-
-const ebookPdfStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, EBOOK_PDF_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, `ebook_${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
+  fileFilter: pdfFilter,
 });
 
 const uploadEbookPdf = multer({
-  storage: ebookPdfStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (ext === ".pdf") {
-      return cb(null, true);
-    }
-    cb(new Error("Only PDF files are allowed"));
-  },
-});
-
-const MARKETING_DIR = path.join(process.cwd(), "uploads", "marketing");
-
-if (!fs.existsSync(MARKETING_DIR)) {
-  fs.mkdirSync(MARKETING_DIR, { recursive: true });
-}
-
-const marketingStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, MARKETING_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(null, `mkt_${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
+  fileFilter: pdfFilter,
 });
 
 const uploadMarketing = multer({
-  storage: marketingStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp|svg|pdf/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    if (extname) {
-      return cb(null, true);
-    }
-    cb(new Error("Only images (jpeg, png, gif, webp, svg) and PDFs are allowed"));
-  },
+  fileFilter: marketingFilter,
 });
 
 export function registerUploadRoutes(app: Express): void {
@@ -128,7 +117,12 @@ export function registerUploadRoutes(app: Express): void {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const fileUrl = `/uploads/payment-proofs/${req.file.filename}`;
+      const fileUrl = await uploadToObjectStorage(
+        req.file.buffer,
+        req.file.originalname,
+        req.file.mimetype,
+        "proof"
+      );
       const paymentId = req.body.paymentId;
 
       if (paymentId) {
@@ -141,7 +135,7 @@ export function registerUploadRoutes(app: Express): void {
       res.json({
         success: true,
         url: fileUrl,
-        fileName: req.file.filename,
+        fileName: req.file.originalname,
       });
     } catch (error) {
       console.error("Error uploading file:", error);
@@ -173,12 +167,17 @@ export function registerUploadRoutes(app: Express): void {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const fileUrl = `/uploads/course-pdfs/${req.file.filename}`;
+      const fileUrl = await uploadToObjectStorage(
+        req.file.buffer,
+        req.file.originalname,
+        req.file.mimetype,
+        "course"
+      );
 
       res.json({
         success: true,
         url: fileUrl,
-        fileName: req.file.filename,
+        fileName: req.file.originalname,
       });
     } catch (error) {
       console.error("Error uploading PDF:", error);
@@ -192,12 +191,17 @@ export function registerUploadRoutes(app: Express): void {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const fileUrl = `/uploads/ebook-pdfs/${req.file.filename}`;
+      const fileUrl = await uploadToObjectStorage(
+        req.file.buffer,
+        req.file.originalname,
+        req.file.mimetype,
+        "ebook"
+      );
 
       res.json({
         success: true,
         url: fileUrl,
-        fileName: req.file.filename,
+        fileName: req.file.originalname,
         originalName: req.file.originalname,
         size: req.file.size,
       });
@@ -214,13 +218,23 @@ export function registerUploadRoutes(app: Express): void {
         return res.status(400).json({ message: "No files uploaded" });
       }
 
-      const uploadedFiles = files.map(file => ({
-        url: `/uploads/marketing/${file.filename}`,
-        fileName: file.filename,
-        originalName: file.originalname,
-        size: file.size,
-        mimeType: file.mimetype,
-      }));
+      const uploadedFiles = await Promise.all(
+        files.map(async (file) => {
+          const url = await uploadToObjectStorage(
+            file.buffer,
+            file.originalname,
+            file.mimetype,
+            "mkt"
+          );
+          return {
+            url,
+            fileName: file.originalname,
+            originalName: file.originalname,
+            size: file.size,
+            mimeType: file.mimetype,
+          };
+        })
+      );
 
       res.json({
         success: true,

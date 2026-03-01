@@ -32,7 +32,10 @@ The platform supports course browsing, lesson progression (video, audio, text, q
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications.
 
 ### Marketing Management
-A comprehensive marketing plan system at `/admin/marketing` with tabs for campaigns, platforms, Islamic events, viral ideas, budgets, KPIs, and tips. Includes content management, design management, and deliverables dashboard. Features multi-file upload (images + PDFs, up to 10 files per task) with drag-and-drop, thumbnail previews in task cards and deliverables. Files stored in `uploads/marketing/` via `POST /api/upload/marketing`. Data stored in `marketing_content` and `marketing_designs` tables with `fileUrls` (JSON text) columns. Protected by admin `marketing` permission.
+A comprehensive marketing plan system at `/admin/marketing` with tabs for campaigns, platforms, Islamic events, viral ideas, budgets, KPIs, and tips. Includes content management, design management, and deliverables dashboard. Features multi-file upload (images + PDFs, up to 10 files per task) with drag-and-drop, thumbnail previews in task cards and deliverables. Data stored in `marketing_content` and `marketing_designs` tables with `fileUrls` (JSON text) columns. Protected by admin `marketing` permission.
+
+### File Storage (Persistent Object Storage)
+All file uploads (marketing files, payment proofs, course PDFs, ebook PDFs) use Replit's persistent Object Storage instead of local disk. Files are uploaded via multer memory storage, then saved to Object Storage using the GCS client. URLs are in the format `/objects/uploads/<category>_<timestamp>-<uuid>.<ext>` and served via `GET /objects/:path1/:path2`. Old `/uploads/` URLs still work via static file serving for backward compatibility. Integration files in `server/replit_integrations/object_storage/`.
 
 ### Email Management
 A comprehensive email system allows creating customizable templates with dynamic variables, filtering recipients, configuring social links, including meeting/assessment links, and tracking email logs. It uses Resend for delivery.
