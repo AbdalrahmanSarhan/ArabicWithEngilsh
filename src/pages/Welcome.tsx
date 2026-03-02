@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -238,30 +238,30 @@ const Welcome: React.FC = () => {
     fetchAll();
   }, []);
 
-  const features = [
+  const features = useMemo(() => [
     { icon: BookOpen, title: "دروس مركزة وفعّالة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
     { icon: MessageCircle, title: "محادثات حقيقية", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
     { icon: Trophy, title: "شهادات معترف بها", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
     { icon: Zap, title: "نتائج مضمونة", color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-  ];
+  ], []);
 
-  const learningGoals = [
+  const learningGoals = useMemo(() => [
     { title: "التطور الوظيفي", desc: "اجتاز المقابلات بثقة", icon: Briefcase, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/career-development" },
     { title: "الدراسة في الخارج", desc: "حقق حلم القبول الجامعي", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/study-abroad-goal" },
     { title: "التطوير الشخصي", desc: "طور مهاراتك وثقتك", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/personal-development" },
     { title: "السفر والهجرة", desc: "تواصل بثقة حول العالم", icon: TrendingUp, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30", link: "/services/travel-immigration" },
-  ];
+  ], []);
 
-  const earlyBirdBenefits = [
+  const earlyBirdBenefits = useMemo(() => [
     "عضوية مميزة لمدة سنة كاملة",
     "خصومات حصرية تصل إلى 40% على الباقات",
     "أولوية الحجز مع أفضل المدربين",
     "جلسة تعارف مع المدرب",
     'شارة "رائد" المميزة على ملفك الشخصي',
     "دعم فني أولوي على مدار الساعة",
-  ];
+  ], []);
 
-  const trustSignals = [
+  const trustSignals = useMemo(() => [
     { 
       icon: Gift, 
       title: "ضمان استرداد الأموال",
@@ -280,9 +280,9 @@ const Welcome: React.FC = () => {
       desc: "بياناتك آمنة ومشفرة",
       color: "primary"
     },
-  ];
+  ], []);
 
-  const faqs = [
+  const faqs = useMemo(() => [
     {
       q: "هل المنصة الرقمية متاحة الآن؟",
       a: "نحن حالياً في مرحلة ما قبل الإطلاق الرسمي للمنصة. في هذه الأثناء، نقدم جميع خدماتنا التعليمية بشكل مباشر وتفاعلي عبر الإنترنت مع مدربينا المحترفين. المشتركون الأوائل سيحصلون على وصول حصري ومميزات خاصة عند إطلاق المنصة.",
@@ -303,9 +303,9 @@ const Welcome: React.FC = () => {
       q: "هل أحصل على شهادة؟",
       a: 'نعم، بعد إكمال كل مستوى بنجاح، ستحصل على شهادة معتمدة من أكاديمية "عربي مع إنجليزي".',
     },
-  ];
+  ], []);
 
-  const howToStart = [
+  const howToStart = useMemo(() => [
     {
       num: 1,
       title: "تواصل معنا وحدد أهدافك",
@@ -336,7 +336,11 @@ const Welcome: React.FC = () => {
       bgColor: "bg-primary-100 dark:bg-primary-900/30",
       numBg: "bg-primary-500",
     },
-  ];
+  ], []);
+
+  const handleFaqToggle = useCallback((i: number) => {
+    setOpenFaq((prev) => (prev === i ? null : i));
+  }, []);
 
   return (
     <div className={theme === "dark" ? "dark" : ""}>
@@ -1144,7 +1148,7 @@ const Welcome: React.FC = () => {
                   className="sketch-card overflow-hidden"
                 >
                   <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                    onClick={() => handleFaqToggle(i)}
                     className="w-full p-4 sm:p-5 flex items-center justify-between text-right hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors"
                   >
                     <span className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white">

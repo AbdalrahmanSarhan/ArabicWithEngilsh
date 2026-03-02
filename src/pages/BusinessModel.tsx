@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock,
@@ -84,7 +84,7 @@ export default function BusinessModel() {
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     if (password === "123") {
       setIsAuthenticated(true);
@@ -93,13 +93,13 @@ export default function BusinessModel() {
     } else {
       setError("كلمة المرور غير صحيحة");
     }
-  };
+  }, [password]);
 
-  const scrollToCanvas = () => {
+  const scrollToCanvas = useCallback(() => {
     canvasRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, []);
 
-  const canvasBlocks: CanvasBlock[] = [
+  const canvasBlocks: CanvasBlock[] = useMemo(() => [
     {
       id: "partners",
       title: "الشراكات الرئيسية",
@@ -282,16 +282,16 @@ export default function BusinessModel() {
         { text: "عمولات شراكات المدربين", detail: "نسبة من إيرادات المدربين المستقلين الذين يقدمون دوراتهم عبر المنصة" },
       ],
     },
-  ];
+  ], []);
 
-  const importancePoints = [
+  const importancePoints = useMemo(() => [
     { icon: <Target className="w-6 h-6" />, title: "توجيه الاستراتيجية", text: "يساعد نموذج العمل في بناء استراتيجية شاملة توجه المنصة نحو النجاح من خلال تحديد جميع العناصر الأساسية من عملاء وإيرادات وتكاليف." },
     { icon: <BarChart3 className="w-6 h-6" />, title: "التخطيط المالي", text: "من خلال فهم هيكل التكاليف ومصادر الإيرادات، نستطيع إدارة مواردنا المالية بشكل أفضل وتجنب المخاطر المالية." },
     { icon: <Award className="w-6 h-6" />, title: "التميز التنافسي", text: "التركيز على القيمة المقدمة والشراكات يساعدنا في بناء ميزات تنافسية تجعل المنصة متميزة في سوق التعليم." },
     { icon: <Zap className="w-6 h-6" />, title: "التكيف السريع", text: "يمكننا تعديل استراتيجيتنا بسرعة لمواكبة التغيرات في السوق وتفضيلات الطلاب من خلال التقييم المستمر." },
-  ];
+  ], []);
 
-  const c = (light: string, dark: string) => isDark ? dark : light;
+  const c = useCallback((light: string, dark: string) => isDark ? dark : light, [isDark]);
 
   if (!isAuthenticated) {
     return (

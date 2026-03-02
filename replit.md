@@ -11,6 +11,12 @@ Preferred communication style: Simple, everyday language.
 ## Frontend Architecture
 The frontend is a React + TypeScript Single Page Application built with Vite. It uses React Router DOM for routing, Framer Motion for animations, and Tailwind CSS for styling, with full RTL/LTR support. The application employs a component-based structure, uses React's Context API for state management, and implements a custom internationalization solution.
 
+### Performance Optimizations
+- **Code Splitting**: All pages except the Welcome landing page are lazy-loaded via `React.lazy()` with `Suspense` fallbacks, including all 22+ admin pages loaded from individual files (not barrel exports).
+- **Vendor Chunking**: Vite build configured with `manualChunks` to split large vendor libraries (react, framer-motion, recharts, pdfjs-dist, @tanstack/react-query) into separate cacheable chunks.
+- **Lazy PDF Loading**: `pdfjs-dist` is dynamically imported only when a PDF preview component mounts, keeping it out of the main bundle.
+- **Memoization**: Heavy components (`Welcome.tsx`, `BusinessModel.tsx`) use `useMemo` for static data arrays and `useCallback` for event handlers to prevent unnecessary re-renders.
+
 ## Styling & Theming
 The platform features a dual design identity, allowing users to switch between a "Premium" glassmorphism style and a "Sketch" hand-drawn style, both preserving the core brand color. It uses a defined color palette, Arabic and English typography, and supports dark/light mode. A mobile-first responsive design approach is utilized with Tailwind CSS breakpoints. A public `/design-system` page showcases the brand's visual identity, including logos, color palettes, typography, components, and contrast checker, with an admin editor for management. A dedicated `/design-system/marketing` page provides social media guidelines and content strategy.
 

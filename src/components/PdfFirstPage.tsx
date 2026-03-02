@@ -1,10 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import * as pdfjsLib from "pdfjs-dist";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
+type PdfjsLib = typeof import("pdfjs-dist");
+
+let pdfjsPromise: Promise<PdfjsLib> | null = null;
+
+function loadPdfjs(): Promise<PdfjsLib> {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("pdfjs-dist").then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = new URL(
+        "pdfjs-dist/build/pdf.worker.min.mjs",
+        import.meta.url
+      ).toString();
+      return lib;
+    });
+  }
+  return pdfjsPromise;
+}
 
 interface PdfFirstPageProps {
   pdfUrl: string;
@@ -26,6 +37,9 @@ const PdfFirstPage: React.FC<PdfFirstPageProps> = ({ pdfUrl, className = "" }) =
       setError(false);
 
       try {
+        const pdfjsLib = await loadPdfjs();
+        if (cancelled) return;
+
         loadingTask = pdfjsLib.getDocument(pdfUrl);
         const pdf = await loadingTask.promise;
         if (cancelled) return;
