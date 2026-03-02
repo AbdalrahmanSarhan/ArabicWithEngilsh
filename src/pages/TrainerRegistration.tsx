@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, GraduationCap, BookOpen, Users, CheckCircle, Check,
   ChevronLeft, ChevronRight, DollarSign, Clock, Zap, TrendingUp,
   Shield, ArrowLeft, Sparkles, Globe, Monitor,
-  FileText, Send, Loader2
+  FileText, Send, Loader2, Mail, Phone, MapPin, Heart
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -299,102 +299,135 @@ const TrainerRegistration: React.FC = () => {
     );
   }
 
+  const inputClass = useCallback((hasError?: boolean) =>
+    `w-full px-4 py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
+
+  const labelClass = "block text-sm font-bold text-sketch-ink dark:text-white mb-2";
+  const errorClass = "text-red-500 text-xs mt-1.5 flex items-center gap-1";
+  const optionalClass = "text-sketch-pencil dark:text-gray-500 font-normal text-xs mr-1";
+
   const renderStep1 = () => (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الاسم الكامل <span className="text-red-500">*</span></label>
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <User className="w-3.5 h-3.5 text-primary-500" />
+            الاسم الكامل <span className="text-red-500">*</span>
+          </span>
+        </label>
         <input
           type="text"
           value={formData.fullName}
           onChange={e => updateField('fullName', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.fullName ? 'border-red-500' : ''}`}
+          className={inputClass(!!errors.fullName)}
           placeholder="أدخل اسمك الكامل"
         />
-        {errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>}
+        {errors.fullName && <p className={errorClass}>{errors.fullName}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">البريد الإلكتروني <span className="text-red-500">*</span></label>
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <Mail className="w-3.5 h-3.5 text-primary-500" />
+            البريد الإلكتروني <span className="text-red-500">*</span>
+          </span>
+        </label>
         <input
           type="email"
           dir="ltr"
           value={formData.email}
           onChange={e => updateField('email', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none text-left ${errors.email ? 'border-red-500' : ''}`}
+          className={`${inputClass(!!errors.email)} text-left`}
           placeholder="example@email.com"
         />
-        {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+        {errors.email && <p className={errorClass}>{errors.email}</p>}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">رقم الهاتف <span className="text-red-500">*</span></label>
+          <label className={labelClass}>
+            <span className="flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-primary-500" />
+              رقم الهاتف <span className="text-red-500">*</span>
+            </span>
+          </label>
           <input
             type="tel"
             dir="ltr"
             value={formData.phone}
             onChange={e => updateField('phone', e.target.value)}
-            className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none text-left ${errors.phone ? 'border-red-500' : ''}`}
+            className={`${inputClass(!!errors.phone)} text-left`}
             placeholder="+962 7XX XXX XXX"
           />
-          {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+          {errors.phone && <p className={errorClass}>{errors.phone}</p>}
         </div>
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">واتساب (اختياري)</label>
+          <label className={labelClass}>واتساب <span className={optionalClass}>(اختياري)</span></label>
           <input
             type="tel"
             dir="ltr"
             value={formData.whatsapp}
             onChange={e => updateField('whatsapp', e.target.value)}
-            className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none text-left"
+            className={`${inputClass()} text-left`}
             placeholder="+962 7XX XXX XXX"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الجنس</label>
-        <select
-          value={formData.gender}
-          onChange={e => updateField('gender', e.target.value)}
-          className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
-        >
-          <option value="">اختر...</option>
-          <option value="male">ذكر</option>
-          <option value="female">أنثى</option>
-        </select>
+        <label className={labelClass}>الجنس <span className={optionalClass}>(اختياري)</span></label>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { id: 'male', label: 'ذكر' },
+            { id: 'female', label: 'أنثى' },
+          ].map(opt => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => updateField('gender', opt.id)}
+              className={`py-3 px-4 rounded-xl border-2 text-sm font-bold transition-all ${formData.gender === opt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:border-gray-300'}`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الدولة <span className="text-red-500">*</span></label>
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-primary-500" />
+            الدولة <span className="text-red-500">*</span>
+          </span>
+        </label>
         <input
           type="text"
           value={formData.country}
           onChange={e => updateField('country', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.country ? 'border-red-500' : ''}`}
+          className={inputClass(!!errors.country)}
           placeholder="مثال: الأردن"
         />
-        {errors.country && <p className="text-red-500 text-xs mt-1">{errors.country}</p>}
+        {errors.country && <p className={errorClass}>{errors.country}</p>}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">المدينة (اختياري)</label>
+          <label className={labelClass}>المدينة <span className={optionalClass}>(اختياري)</span></label>
           <input
             type="text"
             value={formData.city}
             onChange={e => updateField('city', e.target.value)}
-            className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+            className={inputClass()}
             placeholder="مثال: عمان"
           />
         </div>
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الجنسية (اختياري)</label>
+          <label className={labelClass}>الجنسية <span className={optionalClass}>(اختياري)</span></label>
           <input
             type="text"
             value={formData.nationality}
             onChange={e => updateField('nationality', e.target.value)}
-            className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+            className={inputClass()}
             placeholder="مثال: أردني"
           />
         </div>
@@ -402,70 +435,82 @@ const TrainerRegistration: React.FC = () => {
     </div>
   );
 
+  const selectClass = useCallback((hasError?: boolean) =>
+    `w-full px-4 py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 appearance-none cursor-pointer ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
+
   const renderStep2 = () => (
     <div className="space-y-5">
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">سنوات الخبرة في التدريس <span className="text-red-500">*</span></label>
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-primary-500" />
+            سنوات الخبرة في التدريس <span className="text-red-500">*</span>
+          </span>
+        </label>
         <select
           value={formData.yearsExperience}
           onChange={e => updateField('yearsExperience', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.yearsExperience ? 'border-red-500' : ''}`}
+          className={selectClass(!!errors.yearsExperience)}
         >
-          <option value="">اختر...</option>
+          <option value="">اختر سنوات الخبرة...</option>
           <option value="none">لا يوجد خبرة (مبتدئ)</option>
           <option value="1-2">1-2 سنوات</option>
           <option value="3-5">3-5 سنوات</option>
           <option value="5-10">5-10 سنوات</option>
           <option value="10+">أكثر من 10 سنوات</option>
         </select>
-        {errors.yearsExperience && <p className="text-red-500 text-xs mt-1">{errors.yearsExperience}</p>}
+        {errors.yearsExperience && <p className={errorClass}>{errors.yearsExperience}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الوظيفة الحالية (اختياري)</label>
+        <label className={labelClass}>الوظيفة الحالية <span className={optionalClass}>(اختياري)</span></label>
         <input
           type="text"
           value={formData.currentJob}
           onChange={e => updateField('currentJob', e.target.value)}
-          className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+          className={inputClass()}
           placeholder="مثال: مدرس لغة إنجليزية"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">طريقة التدريس المفضلة <span className="text-red-500">*</span></label>
-        {errors.teachingMethod && <p className="text-red-500 text-xs mb-2">{errors.teachingMethod}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <Monitor className="w-3.5 h-3.5 text-primary-500" />
+            طريقة التدريس المفضلة <span className="text-red-500">*</span>
+          </span>
+        </label>
+        {errors.teachingMethod && <p className={errorClass}>{errors.teachingMethod}</p>}
+        <div className="grid grid-cols-3 gap-3 mt-1">
           {[
-            { id: 'online', label: 'تدريس أونلاين', icon: Monitor },
-            { id: 'offline', label: 'تدريس حضوري', icon: Users },
+            { id: 'online', label: 'أونلاين', icon: Monitor },
+            { id: 'offline', label: 'حضوري', icon: Users },
             { id: 'both', label: 'كلاهما', icon: Globe },
           ].map(method => (
-            <motion.button
+            <button
               key={method.id}
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
               onClick={() => updateField('teachingMethod', method.id)}
-              className={`sketch-card p-4 text-center cursor-pointer transition-all ${formData.teachingMethod === method.id ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50 dark:bg-primary-900/20' : ''}`}
+              className={`rounded-xl border-2 p-4 text-center transition-all ${formData.teachingMethod === method.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
             >
-              <method.icon className={`w-6 h-6 mx-auto mb-2 ${formData.teachingMethod === method.id ? 'text-primary-500' : 'text-sketch-pencil'}`} />
-              <span className={`text-sm font-bold ${formData.teachingMethod === method.id ? 'text-primary-500' : 'text-sketch-ink dark:text-white'}`}>{method.label}</span>
-            </motion.button>
+              <method.icon className={`w-6 h-6 mx-auto mb-2 ${formData.teachingMethod === method.id ? 'text-primary-500' : 'text-sketch-pencil dark:text-gray-400'}`} />
+              <span className={`text-sm font-bold ${formData.teachingMethod === method.id ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{method.label}</span>
+            </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">الشهادات والتأهيلات (اختياري)</label>
+        <label className={labelClass}>الشهادات والتأهيلات <span className={optionalClass}>(اختياري)</span></label>
         <div className="flex flex-wrap gap-2">
           {certificationOptions.map(cert => (
             <button
               key={cert}
               type="button"
               onClick={() => toggleArrayField('certifications', cert)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium sketch-border transition-all ${formData.certifications.includes(cert) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.certifications.includes(cert) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
+              {formData.certifications.includes(cert) && <Check className="w-3 h-3 inline-block ml-1" />}
               {cert}
             </button>
           ))}
@@ -473,12 +518,12 @@ const TrainerRegistration: React.FC = () => {
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">نبذة عنك (اختياري)</label>
+        <label className={labelClass}>نبذة عنك <span className={optionalClass}>(اختياري)</span></label>
         <textarea
           value={formData.bio}
           onChange={e => updateField('bio', e.target.value)}
           rows={3}
-          className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none resize-none"
+          className={`${inputClass()} resize-none`}
           placeholder="أخبرنا عن خبرتك في التدريس وما يميزك..."
         />
       </div>
@@ -486,38 +531,43 @@ const TrainerRegistration: React.FC = () => {
   );
 
   const renderStep3 = () => (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">التخصصات والمجالات <span className="text-red-500">*</span> (اختر واحداً على الأقل)</label>
-        {errors.specializations && <p className="text-red-500 text-xs mb-2">{errors.specializations}</p>}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {specializationOptions.map(spec => (
-            <motion.button
-              key={spec.id}
-              type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => toggleArrayField('specializations', spec.id)}
-              className={`sketch-card p-3 text-center cursor-pointer transition-all ${formData.specializations.includes(spec.id) ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50 dark:bg-primary-900/20' : ''}`}
-            >
-              <span className={`text-sm font-bold ${formData.specializations.includes(spec.id) ? 'text-primary-500' : 'text-sketch-ink dark:text-white'}`}>{spec.label}</span>
-              {formData.specializations.includes(spec.id) && (
-                <Check className="w-4 h-4 text-primary-500 mx-auto mt-1" />
-              )}
-            </motion.button>
-          ))}
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-primary-500" />
+            التخصصات والمجالات <span className="text-red-500">*</span>
+          </span>
+        </label>
+        <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-3">اختر تخصصاً واحداً على الأقل</p>
+        {errors.specializations && <p className={errorClass}>{errors.specializations}</p>}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {specializationOptions.map(spec => {
+            const selected = formData.specializations.includes(spec.id);
+            return (
+              <button
+                key={spec.id}
+                type="button"
+                onClick={() => toggleArrayField('specializations', spec.id)}
+                className={`rounded-xl border-2 p-3 sm:p-3.5 text-center transition-all ${selected ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
+              >
+                <span className={`text-xs sm:text-sm font-bold ${selected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{spec.label}</span>
+                {selected && <Check className="w-4 h-4 text-primary-500 mx-auto mt-1" />}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">الفئة العمرية المستهدفة (اختياري)</label>
+        <label className={labelClass}>الفئة العمرية المستهدفة <span className={optionalClass}>(اختياري)</span></label>
         <div className="flex flex-wrap gap-2">
           {targetAudienceOptions.map(audience => (
             <button
               key={audience}
               type="button"
               onClick={() => toggleArrayField('targetAudience', audience)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium sketch-border transition-all ${formData.targetAudience.includes(audience) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.targetAudience.includes(audience) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {audience}
             </button>
@@ -526,14 +576,14 @@ const TrainerRegistration: React.FC = () => {
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">مستويات التدريس (اختياري)</label>
+        <label className={labelClass}>مستويات التدريس <span className={optionalClass}>(اختياري)</span></label>
         <div className="flex flex-wrap gap-2">
           {teachingLevelOptions.map(level => (
             <button
               key={level}
               type="button"
               onClick={() => toggleArrayField('teachingLevels', level)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium sketch-border transition-all ${formData.teachingLevels.includes(level) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.teachingLevels.includes(level) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {level}
             </button>
@@ -544,25 +594,28 @@ const TrainerRegistration: React.FC = () => {
   );
 
   const renderStep4 = () => (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">هل لديك طلاب حالياً؟ <span className="text-red-500">*</span></label>
-        {errors.hasStudents && <p className="text-red-500 text-xs mb-2">{errors.hasStudents}</p>}
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-primary-500" />
+            هل لديك طلاب حالياً؟ <span className="text-red-500">*</span>
+          </span>
+        </label>
+        {errors.hasStudents && <p className={errorClass}>{errors.hasStudents}</p>}
         <div className="grid grid-cols-2 gap-3">
           {[
             { id: 'yes', label: 'نعم، لدي طلاب' },
-            { id: 'no', label: 'لا، ليس لدي طلاب حالياً' },
+            { id: 'no', label: 'لا، ليس لدي حالياً' },
           ].map(opt => (
-            <motion.button
+            <button
               key={opt.id}
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
               onClick={() => updateField('hasStudents', opt.id)}
-              className={`sketch-card p-4 text-center cursor-pointer transition-all ${formData.hasStudents === opt.id ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50 dark:bg-primary-900/20' : ''}`}
+              className={`rounded-xl border-2 p-4 text-center transition-all ${formData.hasStudents === opt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
             >
-              <span className={`text-sm font-bold ${formData.hasStudents === opt.id ? 'text-primary-500' : 'text-sketch-ink dark:text-white'}`}>{opt.label}</span>
-            </motion.button>
+              <span className={`text-sm font-bold ${formData.hasStudents === opt.id ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{opt.label}</span>
+            </button>
           ))}
         </div>
       </div>
@@ -573,16 +626,16 @@ const TrainerRegistration: React.FC = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="space-y-4 overflow-hidden"
+            className="space-y-5 overflow-hidden rounded-xl border-2 border-primary-100 dark:border-primary-900/30 bg-primary-50/30 dark:bg-primary-900/10 p-4"
           >
             <div>
-              <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">كم عدد طلابك الحاليين؟</label>
+              <label className={labelClass}>كم عدد طلابك الحاليين؟</label>
               <select
                 value={formData.currentStudentsCount}
                 onChange={e => updateField('currentStudentsCount', e.target.value)}
-                className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+                className={selectClass()}
               >
-                <option value="">اختر...</option>
+                <option value="">اختر عدد الطلاب...</option>
                 <option value="1-5">1-5</option>
                 <option value="6-15">6-15</option>
                 <option value="16-30">16-30</option>
@@ -591,23 +644,21 @@ const TrainerRegistration: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">هل يمكنك إحضار طلابك للمنصة؟</label>
-              <div className="grid grid-cols-3 gap-3">
+              <label className={labelClass}>هل يمكنك إحضار طلابك للمنصة؟</label>
+              <div className="grid grid-cols-3 gap-2.5">
                 {[
-                  { id: 'yes', label: 'نعم، بالتأكيد' },
+                  { id: 'yes', label: 'نعم' },
                   { id: 'some', label: 'ربما بعضهم' },
                   { id: 'no', label: 'لا أعتقد' },
                 ].map(opt => (
-                  <motion.button
+                  <button
                     key={opt.id}
                     type="button"
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.98 }}
                     onClick={() => updateField('canBringStudents', opt.id)}
-                    className={`sketch-card p-3 text-center cursor-pointer transition-all text-xs sm:text-sm ${formData.canBringStudents === opt.id ? 'ring-2 ring-primary-500 border-primary-500 bg-primary-50 dark:bg-primary-900/20' : ''}`}
+                    className={`rounded-xl border-2 p-3 text-center transition-all text-xs sm:text-sm ${formData.canBringStudents === opt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
                   >
-                    <span className={`font-bold ${formData.canBringStudents === opt.id ? 'text-primary-500' : 'text-sketch-ink dark:text-white'}`}>{opt.label}</span>
-                  </motion.button>
+                    <span className={`font-bold ${formData.canBringStudents === opt.id ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{opt.label}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -615,31 +666,59 @@ const TrainerRegistration: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">عدد الساعات المتاحة أسبوعياً <span className="text-red-500">*</span></label>
-        <select
-          value={formData.availableHours}
-          onChange={e => updateField('availableHours', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.availableHours ? 'border-red-500' : ''}`}
-        >
-          <option value="">اختر...</option>
-          <option value="1-5">1-5 ساعات</option>
-          <option value="6-10">6-10 ساعات</option>
-          <option value="11-20">11-20 ساعة</option>
-          <option value="20+">أكثر من 20 ساعة</option>
-        </select>
-        {errors.availableHours && <p className="text-red-500 text-xs mt-1">{errors.availableHours}</p>}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className={labelClass}>
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-primary-500" />
+              ساعات متاحة أسبوعياً <span className="text-red-500">*</span>
+            </span>
+          </label>
+          <select
+            value={formData.availableHours}
+            onChange={e => updateField('availableHours', e.target.value)}
+            className={selectClass(!!errors.availableHours)}
+          >
+            <option value="">اختر...</option>
+            <option value="1-5">1-5 ساعات</option>
+            <option value="6-10">6-10 ساعات</option>
+            <option value="11-20">11-20 ساعة</option>
+            <option value="20+">أكثر من 20 ساعة</option>
+          </select>
+          {errors.availableHours && <p className={errorClass}>{errors.availableHours}</p>}
+        </div>
+
+        <div>
+          <label className={labelClass}>
+            <span className="flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-primary-500" />
+              طريقة التواصل <span className="text-red-500">*</span>
+            </span>
+          </label>
+          <select
+            value={formData.preferredContact}
+            onChange={e => updateField('preferredContact', e.target.value)}
+            className={selectClass(!!errors.preferredContact)}
+          >
+            <option value="">اختر...</option>
+            <option value="whatsapp">واتساب</option>
+            <option value="email">بريد إلكتروني</option>
+            <option value="phone">اتصال هاتفي</option>
+            <option value="any">أي طريقة</option>
+          </select>
+          {errors.preferredContact && <p className={errorClass}>{errors.preferredContact}</p>}
+        </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">الأوقات المفضلة (اختياري)</label>
+        <label className={labelClass}>الأوقات المفضلة <span className={optionalClass}>(اختياري)</span></label>
         <div className="flex flex-wrap gap-2">
           {scheduleOptions.map(schedule => (
             <button
               key={schedule}
               type="button"
               onClick={() => toggleArrayField('preferredSchedule', schedule)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium sketch-border transition-all ${formData.preferredSchedule.includes(schedule) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.preferredSchedule.includes(schedule) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {schedule}
             </button>
@@ -648,27 +727,11 @@ const TrainerRegistration: React.FC = () => {
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">طريقة التواصل المفضلة <span className="text-red-500">*</span></label>
-        <select
-          value={formData.preferredContact}
-          onChange={e => updateField('preferredContact', e.target.value)}
-          className={`w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none ${errors.preferredContact ? 'border-red-500' : ''}`}
-        >
-          <option value="">اختر...</option>
-          <option value="whatsapp">واتساب</option>
-          <option value="email">بريد إلكتروني</option>
-          <option value="phone">اتصال هاتفي</option>
-          <option value="any">أي طريقة</option>
-        </select>
-        {errors.preferredContact && <p className="text-red-500 text-xs mt-1">{errors.preferredContact}</p>}
-      </div>
-
-      <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">كيف سمعت عنا؟ (اختياري)</label>
+        <label className={labelClass}>كيف سمعت عنا؟ <span className={optionalClass}>(اختياري)</span></label>
         <select
           value={formData.heardAboutUs}
           onChange={e => updateField('heardAboutUs', e.target.value)}
-          className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+          className={selectClass()}
         >
           <option value="">اختر...</option>
           <option value="وسائل التواصل الاجتماعي">وسائل التواصل الاجتماعي</option>
@@ -681,36 +744,41 @@ const TrainerRegistration: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">LinkedIn (اختياري)</label>
+          <label className={labelClass}>LinkedIn <span className={optionalClass}>(اختياري)</span></label>
           <input
             type="url"
             dir="ltr"
             value={formData.linkedIn}
             onChange={e => updateField('linkedIn', e.target.value)}
-            className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none text-left"
+            className={`${inputClass()} text-left`}
             placeholder="https://linkedin.com/in/..."
           />
         </div>
         <div>
-          <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">الموقع / Portfolio (اختياري)</label>
+          <label className={labelClass}>Portfolio <span className={optionalClass}>(اختياري)</span></label>
           <input
             type="url"
             dir="ltr"
             value={formData.portfolio}
             onChange={e => updateField('portfolio', e.target.value)}
-            className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none text-left"
+            className={`${inputClass()} text-left`}
             placeholder="https://..."
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-1">لماذا تريد الانضمام لفريقنا؟ (اختياري)</label>
+        <label className={labelClass}>
+          <span className="flex items-center gap-1.5">
+            <Heart className="w-3.5 h-3.5 text-primary-500" />
+            لماذا تريد الانضمام لفريقنا؟ <span className={optionalClass}>(اختياري)</span>
+          </span>
+        </label>
         <textarea
           value={formData.motivation}
           onChange={e => updateField('motivation', e.target.value)}
           rows={3}
-          className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 outline-none resize-none"
+          className={`${inputClass()} resize-none`}
           placeholder="أخبرنا عن دوافعك للانضمام..."
         />
       </div>
@@ -742,78 +810,78 @@ const TrainerRegistration: React.FC = () => {
     'no': 'لا أعتقد',
   };
 
+  const ReviewRow = ({ label, value }: { label: string; value: string | undefined }) => {
+    if (!value) return null;
+    return (
+      <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2 py-1.5">
+        <span className="text-xs text-sketch-pencil dark:text-gray-400 flex-shrink-0">{label}</span>
+        <span className="font-bold text-sm text-sketch-ink dark:text-white">{value}</span>
+      </div>
+    );
+  };
+
   const renderStep5 = () => (
-    <div className="space-y-5">
-      <div className="sketch-card p-4">
-        <h4 className="font-bold text-primary-500 mb-3 flex items-center gap-2"><User className="w-4 h-4" /> البيانات الشخصية</h4>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div><span className="text-sketch-pencil">الاسم:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.fullName}</span></div>
-          <div><span className="text-sketch-pencil">البريد:</span> <span className="font-bold text-sketch-ink dark:text-white" dir="ltr">{formData.email}</span></div>
-          <div><span className="text-sketch-pencil">الهاتف:</span> <span className="font-bold text-sketch-ink dark:text-white" dir="ltr">{formData.phone}</span></div>
-          {formData.whatsapp && <div><span className="text-sketch-pencil">واتساب:</span> <span className="font-bold text-sketch-ink dark:text-white" dir="ltr">{formData.whatsapp}</span></div>}
-          {formData.gender && <div><span className="text-sketch-pencil">الجنس:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.gender === 'male' ? 'ذكر' : 'أنثى'}</span></div>}
-          <div><span className="text-sketch-pencil">الدولة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.country}</span></div>
-          {formData.city && <div><span className="text-sketch-pencil">المدينة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.city}</span></div>}
-          {formData.nationality && <div><span className="text-sketch-pencil">الجنسية:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.nationality}</span></div>}
+    <div className="space-y-4">
+      <div className="rounded-xl border-2 border-gray-100 dark:border-dark-600 p-4 sm:p-5">
+        <h4 className="font-bold text-primary-600 dark:text-primary-400 mb-2 flex items-center gap-2 text-sm">
+          <User className="w-4 h-4" /> البيانات الشخصية
+        </h4>
+        <div className="divide-y divide-gray-100 dark:divide-dark-600">
+          <ReviewRow label="الاسم" value={formData.fullName} />
+          <ReviewRow label="البريد" value={formData.email} />
+          <ReviewRow label="الهاتف" value={formData.phone} />
+          <ReviewRow label="واتساب" value={formData.whatsapp} />
+          <ReviewRow label="الجنس" value={formData.gender ? (formData.gender === 'male' ? 'ذكر' : 'أنثى') : undefined} />
+          <ReviewRow label="الدولة" value={formData.country} />
+          <ReviewRow label="المدينة" value={formData.city} />
         </div>
       </div>
 
-      <div className="sketch-card p-4">
-        <h4 className="font-bold text-primary-500 mb-3 flex items-center gap-2"><GraduationCap className="w-4 h-4" /> الخبرة التدريسية</h4>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div><span className="text-sketch-pencil">سنوات الخبرة:</span> <span className="font-bold text-sketch-ink dark:text-white">{experienceLabels[formData.yearsExperience] || formData.yearsExperience}</span></div>
-          {formData.currentJob && <div><span className="text-sketch-pencil">الوظيفة الحالية:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.currentJob}</span></div>}
-          <div><span className="text-sketch-pencil">طريقة التدريس:</span> <span className="font-bold text-sketch-ink dark:text-white">{methodLabels[formData.teachingMethod] || formData.teachingMethod}</span></div>
-          {formData.certifications.length > 0 && (
-            <div className="col-span-2"><span className="text-sketch-pencil">الشهادات:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.certifications.join('، ')}</span></div>
-          )}
+      <div className="rounded-xl border-2 border-gray-100 dark:border-dark-600 p-4 sm:p-5">
+        <h4 className="font-bold text-primary-600 dark:text-primary-400 mb-2 flex items-center gap-2 text-sm">
+          <GraduationCap className="w-4 h-4" /> الخبرة التدريسية
+        </h4>
+        <div className="divide-y divide-gray-100 dark:divide-dark-600">
+          <ReviewRow label="سنوات الخبرة" value={experienceLabels[formData.yearsExperience]} />
+          <ReviewRow label="الوظيفة الحالية" value={formData.currentJob} />
+          <ReviewRow label="طريقة التدريس" value={methodLabels[formData.teachingMethod]} />
+          <ReviewRow label="الشهادات" value={formData.certifications.length > 0 ? formData.certifications.join('، ') : undefined} />
         </div>
       </div>
 
-      <div className="sketch-card p-4">
-        <h4 className="font-bold text-primary-500 mb-3 flex items-center gap-2"><BookOpen className="w-4 h-4" /> التخصصات</h4>
-        <div className="text-sm">
-          <div className="mb-2">
-            <span className="text-sketch-pencil">التخصصات:</span>{' '}
-            <span className="font-bold text-sketch-ink dark:text-white">
-              {formData.specializations.map(s => specializationOptions.find(o => o.id === s)?.label || s).join('، ')}
-            </span>
-          </div>
-          {formData.targetAudience.length > 0 && (
-            <div className="mb-2"><span className="text-sketch-pencil">الفئة المستهدفة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.targetAudience.join('، ')}</span></div>
-          )}
-          {formData.teachingLevels.length > 0 && (
-            <div><span className="text-sketch-pencil">مستويات التدريس:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.teachingLevels.join('، ')}</span></div>
-          )}
+      <div className="rounded-xl border-2 border-gray-100 dark:border-dark-600 p-4 sm:p-5">
+        <h4 className="font-bold text-primary-600 dark:text-primary-400 mb-2 flex items-center gap-2 text-sm">
+          <BookOpen className="w-4 h-4" /> التخصصات
+        </h4>
+        <div className="divide-y divide-gray-100 dark:divide-dark-600">
+          <ReviewRow label="التخصصات" value={formData.specializations.map(s => specializationOptions.find(o => o.id === s)?.label || s).join('، ')} />
+          <ReviewRow label="الفئة المستهدفة" value={formData.targetAudience.length > 0 ? formData.targetAudience.join('، ') : undefined} />
+          <ReviewRow label="مستويات التدريس" value={formData.teachingLevels.length > 0 ? formData.teachingLevels.join('، ') : undefined} />
         </div>
       </div>
 
-      <div className="sketch-card p-4">
-        <h4 className="font-bold text-primary-500 mb-3 flex items-center gap-2"><Users className="w-4 h-4" /> الطلاب والتوفر</h4>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div><span className="text-sketch-pencil">طلاب حالياً:</span> <span className="font-bold text-sketch-ink dark:text-white">{hasStudentsLabels[formData.hasStudents] || formData.hasStudents}</span></div>
-          {formData.hasStudents === 'yes' && formData.currentStudentsCount && (
-            <div><span className="text-sketch-pencil">عدد الطلاب:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.currentStudentsCount}</span></div>
-          )}
-          {formData.hasStudents === 'yes' && formData.canBringStudents && (
-            <div><span className="text-sketch-pencil">إحضار طلاب:</span> <span className="font-bold text-sketch-ink dark:text-white">{bringStudentsLabels[formData.canBringStudents] || formData.canBringStudents}</span></div>
-          )}
-          <div><span className="text-sketch-pencil">الساعات المتاحة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.availableHours} ساعات/أسبوع</span></div>
-          <div><span className="text-sketch-pencil">طريقة التواصل:</span> <span className="font-bold text-sketch-ink dark:text-white">{{ whatsapp: 'واتساب', email: 'بريد إلكتروني', phone: 'اتصال هاتفي', any: 'أي طريقة' }[formData.preferredContact] || formData.preferredContact}</span></div>
-          {formData.preferredSchedule.length > 0 && (
-            <div className="col-span-2"><span className="text-sketch-pencil">الأوقات المفضلة:</span> <span className="font-bold text-sketch-ink dark:text-white">{formData.preferredSchedule.join('، ')}</span></div>
-          )}
+      <div className="rounded-xl border-2 border-gray-100 dark:border-dark-600 p-4 sm:p-5">
+        <h4 className="font-bold text-primary-600 dark:text-primary-400 mb-2 flex items-center gap-2 text-sm">
+          <Users className="w-4 h-4" /> الطلاب والتوفر
+        </h4>
+        <div className="divide-y divide-gray-100 dark:divide-dark-600">
+          <ReviewRow label="طلاب حالياً" value={hasStudentsLabels[formData.hasStudents]} />
+          {formData.hasStudents === 'yes' && <ReviewRow label="عدد الطلاب" value={formData.currentStudentsCount} />}
+          {formData.hasStudents === 'yes' && <ReviewRow label="إحضار طلاب" value={bringStudentsLabels[formData.canBringStudents]} />}
+          <ReviewRow label="الساعات المتاحة" value={formData.availableHours ? `${formData.availableHours} ساعات/أسبوع` : undefined} />
+          <ReviewRow label="طريقة التواصل" value={{ whatsapp: 'واتساب', email: 'بريد إلكتروني', phone: 'اتصال هاتفي', any: 'أي طريقة' }[formData.preferredContact]} />
+          <ReviewRow label="الأوقات المفضلة" value={formData.preferredSchedule.length > 0 ? formData.preferredSchedule.join('، ') : undefined} />
         </div>
       </div>
 
-      <div className="sketch-card p-4 bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800">
+      <div className="rounded-xl border-2 border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/15 p-4">
         <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-300 leading-relaxed">
           بالضغط على "إرسال الطلب"، أنت توافق على مشاركة هذه البيانات مع فريق عربي مع إنجليزي للتواصل معك بخصوص فرص التدريس.
         </p>
       </div>
 
       {submitError && (
-        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm">
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium">
           {submitError}
         </div>
       )}
@@ -1112,16 +1180,29 @@ const TrainerRegistration: React.FC = () => {
                 </p>
               </motion.div>
 
-              {/* Progress Bar */}
               <div className="mb-8">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-1 sm:mb-2 px-1">
+                  <span className="text-xs font-bold text-primary-500">الخطوة {currentStep} من {totalSteps}</span>
+                  <span className="text-xs font-bold text-primary-500">{Math.round(((currentStep - 1) / (totalSteps - 1)) * 100)}%</span>
+                </div>
+                <div className="relative h-2 bg-gray-200 dark:bg-dark-600 rounded-full mb-4">
+                  <motion.div
+                    className="absolute top-0 right-0 h-full bg-gradient-to-l from-primary-400 to-primary-600 rounded-full"
+                    initial={{ width: '0%' }}
+                    animate={{ width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` }}
+                    transition={{ duration: 0.4 }}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
                   {steps.map((step, i) => (
                     <div key={i} className="flex flex-col items-center flex-1">
                       <div
-                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${
-                          i + 1 <= currentStep
-                            ? 'bg-primary-500 text-white'
-                            : 'bg-gray-200 dark:bg-dark-600 text-sketch-pencil'
+                        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all border-2 ${
+                          i + 1 < currentStep
+                            ? 'bg-primary-500 text-white border-primary-500'
+                            : i + 1 === currentStep
+                            ? 'bg-primary-500 text-white border-primary-500 ring-4 ring-primary-500/20'
+                            : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 border-gray-200 dark:border-dark-600'
                         }`}
                       >
                         {i + 1 < currentStep ? (
@@ -1130,19 +1211,14 @@ const TrainerRegistration: React.FC = () => {
                           <step.icon className="w-4 h-4" />
                         )}
                       </div>
-                      <span className={`text-[10px] sm:text-xs mt-1 text-center hidden sm:block ${i + 1 <= currentStep ? 'text-primary-500 font-bold' : 'text-sketch-pencil'}`}>
+                      <span className={`text-[10px] sm:text-xs mt-1.5 text-center leading-tight ${i + 1 <= currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'text-sketch-pencil dark:text-gray-500'} hidden sm:block`}>
+                        {step.label}
+                      </span>
+                      <span className={`text-[10px] mt-1 sm:hidden ${i + 1 === currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'hidden'}`}>
                         {step.label}
                       </span>
                     </div>
                   ))}
-                </div>
-                <div className="relative h-1.5 bg-gray-200 dark:bg-dark-600 rounded-full">
-                  <motion.div
-                    className="absolute top-0 right-0 h-full bg-primary-500 rounded-full"
-                    initial={{ width: '0%' }}
-                    animate={{ width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` }}
-                    transition={{ duration: 0.3 }}
-                  />
                 </div>
               </div>
 
@@ -1169,14 +1245,13 @@ const TrainerRegistration: React.FC = () => {
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Navigation */}
-                <div className="flex justify-between mt-8 pt-5 border-t border-gray-200 dark:border-dark-600">
+                <div className="flex items-center justify-between mt-8 pt-6 border-t-2 border-gray-100 dark:border-dark-600">
                   {currentStep > 1 ? (
                     <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={prevStep}
-                      className="sketch-button-secondary py-2.5 px-6 inline-flex items-center gap-2 text-sm"
+                      className="py-3 px-5 sm:px-7 rounded-xl border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:border-gray-300 dark:hover:border-dark-500 inline-flex items-center gap-2 text-sm font-bold transition-all"
                     >
                       <ChevronRight className="w-4 h-4" />
                       <span>السابق</span>
@@ -1185,21 +1260,21 @@ const TrainerRegistration: React.FC = () => {
 
                   {currentStep < totalSteps ? (
                     <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={nextStep}
-                      className="sketch-button py-2.5 px-6 inline-flex items-center gap-2 text-sm"
+                      className="sketch-button py-3 px-7 sm:px-10 inline-flex items-center gap-2 text-sm sm:text-base"
                     >
                       <span>التالي</span>
                       <ChevronLeft className="w-4 h-4" />
                     </motion.button>
                   ) : (
                     <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.97 }}
                       onClick={handleSubmit}
                       disabled={isLoading}
-                      className="sketch-button-success py-2.5 px-8 inline-flex items-center gap-2 text-sm disabled:opacity-50"
+                      className="sketch-button py-3 px-8 sm:px-10 inline-flex items-center gap-2 text-sm sm:text-base bg-green-500 hover:bg-green-600 border-green-600 disabled:opacity-50"
                     >
                       {isLoading ? (
                         <>
