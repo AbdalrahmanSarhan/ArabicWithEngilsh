@@ -173,7 +173,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             {showMobileSettings && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowMobileSettings(false)} aria-hidden="true" />
-                <div role="dialog" aria-label="إعدادات العرض" className={`absolute left-0 top-11 bg-white dark:bg-dark-800 border p-3 min-w-[200px] z-50 transition-all duration-300 ${
+                <div role="dialog" aria-label="إعدادات العرض" className={`fixed left-3 right-3 sm:absolute sm:left-0 sm:right-auto top-14 sm:top-11 bg-white dark:bg-dark-800 border p-3 sm:min-w-[200px] z-50 transition-all duration-300 ${
                   isSketch
                     ? 'rounded border-[2.5px] border-gray-300 dark:border-dark-600 shadow-[4px_4px_0_rgba(44,62,80,0.12)]'
                     : 'rounded-2xl border-gray-200/60 dark:border-dark-600 shadow-lg'
