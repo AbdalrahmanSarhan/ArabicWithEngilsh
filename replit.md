@@ -102,3 +102,24 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 
 ## Data Visualization
 - Recharts
+
+# Performance Optimizations
+
+## Frontend
+- Route-based code splitting with React.lazy for all 20+ pages (Welcome is eager-loaded as entry point)
+- Vite manualChunks for vendor libraries (react, framer-motion, recharts, pdfjs-dist, @tanstack/react-query)
+- Dynamic import for pdfjs-dist in PdfFirstPage.tsx (only loads when PDF preview mounts)
+- useMemo/useCallback in heavy components (Welcome.tsx, BusinessModel.tsx)
+- Marketing image compressed from 7.4MB PNG to 260KB JPG
+
+## Backend
+- Admin stats queries parallelized with Promise.all (7 concurrent queries)
+- Admin activity endpoint parallelized (registrations + payments concurrent)
+- Startup tasks: seedDefaultAdmin runs first, then seedAllData + updateEmailTemplatesDesign in parallel
+- Static assets served with 1-year cache headers; HTML with no-cache
+
+## Hero Section Design
+- Centered layout with badge, headline, description, CTA, and waitlist info
+- Goals card section below as a separate centered block (max-w-3xl)
+- 4-column grid on sm+ for learning goals, 2-column on mobile
+- Spacious padding and vertical rhythm for comfortable reading

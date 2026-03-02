@@ -192,7 +192,7 @@ const FreeEbooks: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 30 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-5xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
+              className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-5xl max-h-[90vh] sm:max-h-[92vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
               onClick={(e) => e.stopPropagation()}
             >
               <div className={`bg-gradient-to-br ${selectedBook.bgGradient || 'from-blue-500 to-indigo-600'} px-4 sm:px-6 py-3 sm:py-4 text-white relative flex-shrink-0`}>
@@ -209,20 +209,20 @@ const FreeEbooks: React.FC = () => {
                     {(() => { const IC = (selectedBook.icon && iconMap[selectedBook.icon]) || BookOpen; return <IC className="w-5 h-5 sm:w-6 sm:h-6 text-white" />; })()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-base sm:text-xl font-cairo truncate">{selectedBook.titleAr}</h3>
+                    <h3 className="font-bold text-base sm:text-xl font-cairo line-clamp-1">{selectedBook.titleAr}</h3>
                     <div className="flex items-center gap-2 sm:gap-3">
-                      <p className="text-white/80 text-xs sm:text-sm">{selectedBook.titleEn}</p>
-                      <span className="text-[10px] sm:text-xs bg-white/20 rounded-full px-2 py-0.5">{selectedBook.pageCount}</span>
+                      <p className="text-white/80 text-xs sm:text-sm line-clamp-1">{selectedBook.titleEn}</p>
+                      <span className="text-[10px] sm:text-xs bg-white/20 rounded-full px-2 py-0.5 flex-shrink-0">{selectedBook.pageCount}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 overflow-y-auto overscroll-contain">
                 <div className="flex flex-col lg:flex-row min-h-0">
                   {selectedBook.pdfPath && (
-                    <div className="lg:w-[48%] xl:w-[45%] p-3 sm:p-5 flex-shrink-0 bg-gray-50/50 dark:bg-dark-900/30 border-b-2 lg:border-b-0 lg:border-l-2 border-gray-100 dark:border-dark-700">
-                      <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                    <div className="lg:w-[48%] xl:w-[45%] p-4 sm:p-5 flex-shrink-0 bg-gray-50/50 dark:bg-dark-900/30 border-b-2 lg:border-b-0 lg:border-l-2 border-gray-100 dark:border-dark-700">
+                      <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
                           <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-500" />
                         </div>
@@ -231,13 +231,13 @@ const FreeEbooks: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700">
+                      <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 max-h-[40vh] sm:max-h-none">
                         <PdfFirstPage
                           pdfUrl={selectedBook.pdfPath}
                           className="w-full"
                         />
-                        <div className="absolute bottom-0 left-0 right-0 h-24 sm:h-32 bg-gradient-to-t from-white dark:from-dark-700 via-white/80 dark:via-dark-700/80 to-transparent pointer-events-none" />
-                        <div className="absolute bottom-3 sm:bottom-4 left-0 right-0 flex justify-center pointer-events-none">
+                        <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-32 bg-gradient-to-t from-white dark:from-dark-700 via-white/80 dark:via-dark-700/80 to-transparent pointer-events-none" />
+                        <div className="absolute bottom-2 sm:bottom-4 left-0 right-0 flex justify-center pointer-events-none">
                           <div className="bg-white/90 dark:bg-dark-700/90 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-gray-200 dark:border-dark-600 flex items-center gap-1.5 sm:gap-2">
                             <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary-500" />
                             <span className="text-[10px] sm:text-xs font-bold text-sketch-ink dark:text-white font-cairo">
@@ -249,10 +249,10 @@ const FreeEbooks: React.FC = () => {
                     </div>
                   )}
 
-                  <div className={`${selectedBook.pdfPath ? 'lg:w-[52%] xl:w-[55%]' : 'w-full'} p-3 sm:p-5 flex flex-col`}>
+                  <div className={`${selectedBook.pdfPath ? 'lg:w-[52%] xl:w-[55%]' : 'w-full'} p-4 sm:p-5 flex flex-col`}>
                     {selectedBook.previewContent && selectedBook.previewContent.length > 0 && (
                       <>
-                        <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                        <div className="flex items-center gap-2 mb-3">
                           <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
                             <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-500" />
                           </div>
@@ -261,32 +261,32 @@ const FreeEbooks: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-5 flex-1">
+                        <div className="space-y-2 sm:space-y-2.5 mb-4 sm:mb-5 flex-1">
                           {selectedBook.previewContent.map((item, idx) => (
                             <motion.div
                               key={idx}
                               initial={{ opacity: 0, x: 15 }}
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: 0.15 + idx * 0.06 }}
-                              className="rounded-xl border-2 border-gray-100 dark:border-dark-600 bg-white dark:bg-dark-700 p-2 sm:p-3 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow-sm transition-all"
+                              className="rounded-xl border-2 border-gray-100 dark:border-dark-600 bg-white dark:bg-dark-700 p-2.5 sm:p-3 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow-sm transition-all"
                             >
-                              <div className="flex items-center justify-between gap-2 sm:gap-3">
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                                 <div className="flex-1 min-w-0 flex items-center gap-2 sm:gap-2.5">
                                   <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
                                     <CheckCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-500" />
                                   </div>
-                                  <div className="min-w-0">
-                                    <p className="font-cairo font-bold text-sketch-ink dark:text-white text-xs sm:text-sm leading-snug truncate">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="font-cairo font-bold text-sketch-ink dark:text-white text-xs sm:text-sm leading-snug">
                                       {item.ar}
                                     </p>
                                     {item.tip && (
-                                      <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-500 leading-tight truncate">
+                                      <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-500 leading-tight mt-0.5">
                                         {item.tip}
                                       </p>
                                     )}
                                   </div>
                                 </div>
-                                <div className="flex items-center gap-1 flex-shrink-0 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-1.5 sm:px-2.5 py-1 sm:py-1.5">
+                                <div className="flex items-center gap-1.5 flex-shrink-0 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2 sm:px-2.5 py-1.5 mr-7 sm:mr-0">
                                   <SpeakButton
                                     text={item.en}
                                     speaking={speaking}
@@ -295,7 +295,7 @@ const FreeEbooks: React.FC = () => {
                                     size="xs"
                                     className="!w-5 !h-5 sm:!w-6 sm:!h-6"
                                   />
-                                  <span className="text-primary-700 dark:text-primary-300 font-semibold text-[10px] sm:text-xs whitespace-nowrap" dir="ltr">
+                                  <span className="text-primary-700 dark:text-primary-300 font-semibold text-[10px] sm:text-xs" dir="ltr">
                                     {item.en}
                                   </span>
                                 </div>
@@ -312,8 +312,8 @@ const FreeEbooks: React.FC = () => {
                       transition={{ delay: 0.6 }}
                       className="rounded-2xl bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-dark-700 border-2 border-primary-200 dark:border-primary-800 p-4 sm:p-5 text-center"
                     >
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-2.5 sm:mb-3 bg-white dark:bg-dark-700 rounded-full flex items-center justify-center shadow-md border-2 border-primary-200 dark:border-primary-700">
-                        <BookOpen className="w-6 h-6 sm:w-7 sm:h-7 text-primary-500" />
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto mb-2 sm:mb-3 bg-white dark:bg-dark-700 rounded-full flex items-center justify-center shadow-md border-2 border-primary-200 dark:border-primary-700">
+                        <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-primary-500" />
                       </div>
                       <h4 className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo mb-1 sm:mb-1.5">
                         سجّل معنا لتحصل عليه مجاناً!

@@ -102,10 +102,11 @@ async function setupRoutes() {
 
 async function runStartupTasks() {
   try {
-    // Run startup tasks in background after server is listening
     await seedDefaultAdmin();
-    await seedAllData();
-    await updateEmailTemplatesDesign();
+    await Promise.all([
+      seedAllData(),
+      updateEmailTemplatesDesign(),
+    ]);
     console.log("Startup tasks completed");
   } catch (error) {
     console.error("Error in startup tasks:", error);

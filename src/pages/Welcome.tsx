@@ -351,147 +351,141 @@ const Welcome: React.FC = () => {
         <PublicNavbar />
 
         <main id="main-content">
-        <section data-section="hero" className="pt-20 sm:pt-32 pb-10 sm:pb-20 px-3 sm:px-4 relative z-10 overflow-hidden">
+        <section data-section="hero" className="pt-24 sm:pt-36 pb-12 sm:pb-24 px-4 sm:px-6 relative z-10 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
+            <div className="absolute top-20 right-[10%] w-80 h-80 bg-primary-400/5 rounded-full blur-3xl" />
             <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary-200/3 rounded-full blur-3xl" />
           </div>
           <div className="max-w-7xl mx-auto relative">
 
-            <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center mb-10 sm:mb-16"
+            >
               <motion.div
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-                className="text-right order-2 lg:order-1"
+                initial={{ opacity: 0, y: -15, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.15, type: "spring" }}
+                className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 mb-6 sm:mb-8"
               >
-                <motion.div
-                  initial={{ opacity: 0, y: -20, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring" }}
-                  className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 mb-5 sm:mb-8"
-                >
-                  <Gift className="w-4 h-4" />
-                  <span className="font-semibold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
-                </motion.div>
+                <Gift className="w-4 h-4" />
+                <span className="font-semibold">عضوية مميزة + خصومات تصل الى 40% + هدايا قيمة</span>
+              </motion.div>
 
-                <motion.h1
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.15] mb-4 sm:mb-7 font-cairo"
-                >
-                  <span className="sketch-highlight">تعلم الانجليزية</span>
-                  <br />
-                  <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">مع منصتنا التعليمية المتكاملة</span>
-                </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 25 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.2] mb-5 sm:mb-7 font-cairo max-w-4xl mx-auto"
+              >
+                <span className="sketch-highlight">تعلم الانجليزية</span>
+                <br />
+                <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">مع منصتنا التعليمية المتكاملة</span>
+              </motion.h1>
 
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: 0.5, duration: 0.6 }}
-                  className="w-16 sm:w-28 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-4 sm:mb-7 rounded-full mr-0"
-                />
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.4, duration: 0.6 }}
+                className="w-16 sm:w-24 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-5 sm:mb-7 rounded-full mx-auto"
+              />
 
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="text-sm sm:text-xl text-sketch-pencil dark:text-gray-300 mb-5 sm:mb-10 leading-relaxed max-w-xl"
-                >
-                  نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
-                  <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
-                </motion.p>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.45 }}
+                className="text-base sm:text-xl text-sketch-pencil dark:text-gray-300 leading-relaxed max-w-2xl mx-auto mb-8 sm:mb-10"
+              >
+                نعلّمك كيف تتحدث الإنجليزية للعمل، السفر، والمواقف اليومية،
+                <span className="font-bold text-primary-500"> بدون ترجمة حرفية، وبدون خوف من الخطأ.</span>
+              </motion.p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="flex flex-wrap gap-3 sm:gap-4 mb-5 sm:mb-10"
-                >
-                  <Link to="/register" className="w-full sm:w-auto">
-                    <motion.button
-                      whileHover={{ y: -2, scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-6 sm:px-10 w-full sm:w-auto justify-center"
-                    >
-                      <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
-                      <span>ابدأ من مستواك</span>
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </motion.button>
-                  </Link>
-                </motion.div>
-
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.55 }}
+                className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5"
+              >
+                <Link to="/register">
+                  <motion.button
+                    whileHover={{ y: -2, scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
+                  >
+                    <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>ابدأ من مستواك</span>
+                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </motion.button>
+                </Link>
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.7 }}
-                  className="sketch-card p-4 sm:p-5 inline-flex items-center gap-4"
+                  transition={{ delay: 0.65 }}
+                  className="flex items-center gap-3 text-sketch-pencil dark:text-gray-400"
                 >
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 dark:text-primary-400" />
+                  <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Users className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-sketch-ink dark:text-white text-sm sm:text-base flex items-center gap-2">
+                    <p className="font-bold text-sketch-ink dark:text-white text-sm flex items-center gap-1.5">
                       قائمة الانتظار مفتوحة
-                      <ClipboardList className="w-4 h-4 text-primary-500" />
+                      <ClipboardList className="w-3.5 h-3.5 text-primary-500" />
                     </p>
-                    <p className="text-sketch-pencil dark:text-gray-400 text-xs sm:text-sm">
-                      المقاعد محدودة — سجل الآن!
-                    </p>
+                    <p className="text-xs">المقاعد محدودة — سجل الآن!</p>
                   </div>
                 </motion.div>
               </motion.div>
+            </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="relative order-1 lg:order-2"
-              >
-                <div className="relative z-10">
-                  <div className="sketch-card p-4 sm:p-8 lg:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
-                    <div className="text-center mb-4 sm:mb-8">
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.4, type: "spring" }}
-                        className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center"
-                      >
-                        <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10 text-primary-500" />
-                      </motion.div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-sketch-ink dark:text-white">
-                        هدفك من التعلم؟
-                      </h3>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-                      {learningGoals.map((goal, i) => (
-                        <Link key={i} to={goal.link}>
-                          <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5 + i * 0.1 }}
-                            whileHover={{ y: -3, scale: 1.02 }}
-                            className="sketch-card p-4 sm:p-6 text-center cursor-pointer group h-full border-transparent hover:border-primary-200 dark:hover:border-primary-800"
-                          >
-                            <div className={`w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 ${goal.bgColor} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                              <goal.icon className={`w-6 h-6 sm:w-7 sm:h-7 ${goal.color}`} />
-                            </div>
-                            <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white mb-1">
-                              {goal.title}
-                            </p>
-                            <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">
-                              {goal.desc}
-                            </p>
-                          </motion.div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="max-w-3xl mx-auto"
+            >
+              <div className="sketch-card p-5 sm:p-8 lg:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+                <div className="text-center mb-5 sm:mb-8">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.5, type: "spring" }}
+                    className="w-14 h-14 sm:w-18 sm:h-18 mx-auto mb-3 sm:mb-4 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center"
+                  >
+                    <GraduationCap className="w-7 h-7 sm:w-9 sm:h-9 text-primary-500" />
+                  </motion.div>
+                  <h3 className="text-lg sm:text-2xl font-bold text-sketch-ink dark:text-white">
+                    هدفك من التعلم؟
+                  </h3>
                 </div>
-              </motion.div>
-            </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                  {learningGoals.map((goal, i) => (
+                    <Link key={i} to={goal.link}>
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.55 + i * 0.08 }}
+                        whileHover={{ y: -4, scale: 1.03 }}
+                        className="sketch-card p-4 sm:p-5 text-center cursor-pointer group h-full border-transparent hover:border-primary-200 dark:hover:border-primary-800"
+                      >
+                        <div className={`w-11 h-11 sm:w-13 sm:h-13 mx-auto mb-2.5 sm:mb-3 ${goal.bgColor} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                          <goal.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${goal.color}`} />
+                        </div>
+                        <p className="font-bold text-xs sm:text-sm text-sketch-ink dark:text-white mb-0.5 sm:mb-1">
+                          {goal.title}
+                        </p>
+                        <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 leading-snug">
+                          {goal.desc}
+                        </p>
+                      </motion.div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
           </div>
         </section>
 
