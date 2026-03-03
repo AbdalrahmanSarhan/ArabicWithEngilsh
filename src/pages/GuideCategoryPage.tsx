@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { BookOpen, Clock, Eye, Star, ArrowRight, Tag } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface ArticleCategory {
   id: string;
@@ -68,9 +69,24 @@ const GuideCategoryPage: React.FC = () => {
 
   useEffect(() => {
     if (category) {
-      document.title = `${category.nameAr} | الدليل الشامل | عربي مع إنجليزي`;
+      const base = getBaseUrl();
+      setPageSEO({
+        title: `${category.nameAr} | الدليل الشامل | عربي مع إنجليزي`,
+        description: category.descriptionAr || `مقالات ودروس في ${category.nameAr} — دليل شامل لتعلم الإنجليزية من عربي مع إنجليزي`,
+        canonical: `${base}/guide/category/${category.slug}`,
+        keywords: [category.nameAr, category.nameEn, 'تعلم إنجليزي', 'دليل تعلم الإنجليزية'],
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: category.nameAr,
+          description: category.descriptionAr || `مقالات في ${category.nameAr}`,
+          url: `${base}/guide/category/${category.slug}`,
+          inLanguage: 'ar',
+          isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
+        },
+      });
     }
-    return () => { document.title = 'عربي مع إنجليزي'; };
+    return () => cleanupSEO();
   }, [category]);
 
   const formatDate = (dateStr?: string) => {

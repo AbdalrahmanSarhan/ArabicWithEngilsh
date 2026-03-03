@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -236,6 +237,39 @@ const Welcome: React.FC = () => {
       }
     };
     fetchAll();
+
+    const base = getBaseUrl();
+    setPageSEO({
+      title: 'عربي مع إنجليزي | تعلم الإنجليزية بطريقة عربية',
+      description: 'منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين. دورات محادثة، تأسيس، IELTS، وأكثر. ابدأ رحلتك الآن!',
+      canonical: `${base}/`,
+      keywords: ['تعلم إنجليزي', 'دورات إنجليزي أونلاين', 'تعلم الإنجليزية للمبتدئين', 'كورسات إنجليزي', 'محادثة إنجليزية', 'IELTS', 'تعلم إنجليزي بالعربي'],
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'EducationalOrganization',
+          name: 'عربي مع إنجليزي',
+          url: base,
+          logo: `${base}/ازرق.svg`,
+          description: 'منصة تعليمية متكاملة لتعلم الإنجليزية للعرب',
+          sameAs: [],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'عربي مع إنجليزي',
+          url: base,
+          inLanguage: 'ar',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${base}/guide?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+        },
+      ],
+    });
+
+    return () => cleanupSEO();
   }, []);
 
   const features = useMemo(() => [

@@ -126,6 +126,17 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - Register page: level selection (4-col) and course grid (3-col) start at `md:`
 - Contact page: 2-column layout starts at `md:`
 
+## SEO
+- `src/utils/seo.ts` provides reusable SEO helpers: `setPageSEO()`, `cleanupSEO()`, `setMetaTag()`, `setJsonLd()`, `setCanonical()`
+- All dynamic SEO tags are marked with `data-dynamic-seo` attribute for clean unmount cleanup
+- `index.html` has default meta description, OG tags, Twitter Cards, and canonical link
+- `public/robots.txt` allows all crawlers, disallows `/admin/` and `/api/`
+- Sitemap (`/sitemap.xml`) includes: static pages, services, ebooks, courses, guide categories, and published articles
+- Welcome page: EducationalOrganization + WebSite JSON-LD schemas
+- GuidePage: CollectionPage JSON-LD schema
+- GuideCategoryPage: dynamic CollectionPage JSON-LD with category metadata
+- GuideArticlePage: Article + BreadcrumbList JSON-LD schemas with dateModified, inLanguage, canonical URL
+
 ## Hero Section Design
 - Centered layout with badge, headline, description, CTA, and waitlist info
 - Goals card section below as a separate centered block (max-w-3xl)

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 const ICON_MAP: Record<string, React.ElementType> = {
   BookOpen, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic, Tag, Star, Search, Clock, Eye,
@@ -102,7 +103,25 @@ const GuidePage: React.FC = () => {
       }
     };
     fetchData();
-    return () => { document.title = 'عربي مع إنجليزي'; };
+
+    const base = getBaseUrl();
+    setPageSEO({
+      title: 'الدليل الشامل لتعلم الإنجليزية | عربي مع إنجليزي',
+      description: 'دليلك الشامل لتعلم اللغة الإنجليزية — مقالات تعليمية، نصائح عملية، قواعد، محادثة، ومفردات. محتوى عربي متخصص لكل المستويات.',
+      canonical: `${base}/guide`,
+      keywords: ['دليل تعلم الإنجليزية', 'مقالات إنجليزي', 'نصائح تعلم الإنجليزية', 'قواعد إنجليزي', 'محادثة إنجليزية', 'مفردات إنجليزية'],
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'الدليل الشامل لتعلم الإنجليزية',
+        description: 'مجموعة مقالات ودروس تعليمية لتعلم اللغة الإنجليزية للعرب',
+        url: `${base}/guide`,
+        inLanguage: 'ar',
+        isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
+      },
+    });
+
+    return () => cleanupSEO();
   }, []);
 
   const handleSearch = useCallback(async (q: string) => {

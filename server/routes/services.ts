@@ -235,7 +235,7 @@ export function registerServiceRoutes(app: Express): void {
         .from(services)
         .where(eq(services.isActive, true));
 
-      const { ebooks, courses } = await import("@shared/schema");
+      const { ebooks, courses, articles, articleCategories } = await import("@shared/schema");
       const activeEbooks = await db.select({
         slug: ebooks.slug,
         updatedAt: ebooks.updatedAt,
@@ -249,6 +249,19 @@ export function registerServiceRoutes(app: Express): void {
       })
         .from(courses)
         .where(eq(courses.isActive, true));
+
+      const publishedArticles = await db.select({
+        slug: articles.slug,
+        updatedAt: articles.updatedAt,
+        publishedAt: articles.publishedAt,
+      })
+        .from(articles)
+        .where(eq(articles.status, 'published'));
+
+      const allCategories = await db.select({
+        slug: articleCategories.slug,
+      })
+        .from(articleCategories);
       
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       
@@ -256,9 +269,11 @@ export function registerServiceRoutes(app: Express): void {
         { loc: '/', priority: '1.0', changefreq: 'weekly' },
         { loc: '/services', priority: '0.9', changefreq: 'weekly' },
         { loc: '/ebooks', priority: '0.9', changefreq: 'weekly' },
+        { loc: '/guide', priority: '0.8', changefreq: 'weekly' },
         { loc: '/about', priority: '0.7', changefreq: 'monthly' },
         { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
         { loc: '/register', priority: '0.8', changefreq: 'weekly' },
+        { loc: '/trainers', priority: '0.7', changefreq: 'monthly' },
       ];
       
       let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -296,6 +311,24 @@ export function registerServiceRoutes(app: Express): void {
         xml += `    <lastmod>${course.updatedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]}</lastmod>\n`;
         xml += `    <changefreq>weekly</changefreq>\n`;
         xml += `    <priority>0.9</priority>\n`;
+        xml += `  </url>\n`;
+      }
+
+      for (const cat of allCategories) {
+        xml += `  <url>\n`;
+        xml += `    <loc>${baseUrl}/guide/category/${cat.slug}</loc>\n`;
+        xml += `    <changefreq>weekly</changefreq>\n`;
+        xml += `    <priority>0.7</priority>\n`;
+        xml += `  </url>\n`;
+      }
+
+      for (const article of publishedArticles) {
+        const lastmod = article.updatedAt?.toISOString().split('T')[0] || article.publishedAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0];
+        xml += `  <url>\n`;
+        xml += `    <loc>${baseUrl}/guide/${article.slug}</loc>\n`;
+        xml += `    <lastmod>${lastmod}</lastmod>\n`;
+        xml += `    <changefreq>monthly</changefreq>\n`;
+        xml += `    <priority>0.7</priority>\n`;
         xml += `  </url>\n`;
       }
       

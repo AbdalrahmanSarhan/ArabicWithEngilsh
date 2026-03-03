@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import SpeakButton from '../components/SpeakButton';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface ArticleCategory {
   id: string;
@@ -41,6 +42,7 @@ interface Article {
   seoDescription?: string;
   seoKeywords?: string[];
   ogImage?: string;
+  updatedAt?: string;
 }
 
 interface ArticleData {
@@ -124,40 +126,46 @@ const GuideArticlePage: React.FC = () => {
           const articleData: ArticleData = await res.json();
           setData(articleData);
 
-          document.title = articleData.article.seoTitle || articleData.article.titleAr || 'عربي مع إنجليزي';
+          const base = getBaseUrl();
+          const title = articleData.article.seoTitle || articleData.article.titleAr || 'عربي مع إنجليزي';
+          const description = articleData.article.seoDescription || articleData.article.excerptAr || '';
+          const articleUrl = `${base}/guide/${articleData.article.slug}`;
+          const image = articleData.article.ogImage || articleData.article.coverImage || '';
 
-          const setMeta = (name: string, content: string, property = false) => {
-            const attr = property ? 'property' : 'name';
-            let el = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement;
-            if (!el) { el = document.createElement('meta'); el.setAttribute(attr, name); document.head.appendChild(el); }
-            el.content = content;
+          const breadcrumbLd = {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: base },
+              { '@type': 'ListItem', position: 2, name: 'الدليل الشامل', item: `${base}/guide` },
+              ...(articleData.category ? [{ '@type': 'ListItem', position: 3, name: articleData.category.nameAr, item: `${base}/guide/category/${articleData.category.slug}` }] : []),
+              { '@type': 'ListItem', position: articleData.category ? 4 : 3, name: articleData.article.titleAr, item: articleUrl },
+            ],
           };
 
-          setMeta('description', articleData.article.seoDescription || articleData.article.excerptAr || '');
-          setMeta('og:title', articleData.article.seoTitle || articleData.article.titleAr || '', true);
-          setMeta('og:description', articleData.article.seoDescription || articleData.article.excerptAr || '', true);
-          setMeta('og:type', 'article', true);
-          setMeta('og:url', window.location.href, true);
-          if (articleData.article.ogImage || articleData.article.coverImage) {
-            setMeta('og:image', articleData.article.ogImage || articleData.article.coverImage || '', true);
-          }
-          if (articleData.article.seoKeywords?.length) {
-            setMeta('keywords', articleData.article.seoKeywords.join(', '));
-          }
-
-          const jsonLd = {
+          const articleLd = {
             '@context': 'https://schema.org',
             '@type': 'Article',
             headline: articleData.article.titleAr,
-            description: articleData.article.seoDescription || articleData.article.excerptAr || '',
-            image: articleData.article.ogImage || articleData.article.coverImage || '',
+            description,
+            image,
             datePublished: articleData.article.publishedAt || '',
-            url: window.location.href,
-            publisher: { '@type': 'Organization', name: 'عربي مع إنجليزي' },
+            dateModified: articleData.article.updatedAt || articleData.article.publishedAt || '',
+            url: articleUrl,
+            inLanguage: 'ar',
+            publisher: { '@type': 'Organization', name: 'عربي مع إنجليزي', url: base, logo: { '@type': 'ImageObject', url: `${base}/ازرق.svg` } },
+            isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
           };
-          let scriptEl = document.querySelector('script[type="application/ld+json"]');
-          if (!scriptEl) { scriptEl = document.createElement('script'); scriptEl.setAttribute('type', 'application/ld+json'); document.head.appendChild(scriptEl); }
-          scriptEl.textContent = JSON.stringify(jsonLd);
+
+          setPageSEO({
+            title,
+            description,
+            canonical: articleUrl,
+            ogImage: image || undefined,
+            ogType: 'article',
+            keywords: articleData.article.seoKeywords || undefined,
+            jsonLd: [articleLd, breadcrumbLd],
+          });
 
           if (articleData.category) {
             try {
@@ -181,11 +189,7 @@ const GuideArticlePage: React.FC = () => {
     fetchArticle();
     return () => {
       stop();
-      document.title = 'عربي مع إنجليزي';
-      const jsonLdScript = document.querySelector('script[type="application/ld+json"]');
-      if (jsonLdScript) jsonLdScript.remove();
-      ['description', 'keywords'].forEach(n => { const el = document.querySelector(`meta[name="${n}"]`); if (el) el.remove(); });
-      ['og:title', 'og:description', 'og:type', 'og:url', 'og:image'].forEach(n => { const el = document.querySelector(`meta[property="${n}"]`); if (el) el.remove(); });
+      cleanupSEO();
     };
   }, [slug]);
 
