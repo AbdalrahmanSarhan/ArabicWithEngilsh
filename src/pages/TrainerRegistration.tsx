@@ -913,7 +913,7 @@ const TrainerRegistration: React.FC = () => {
               <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
             </div>
             <div className="max-w-7xl mx-auto relative">
-              <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+              <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
                 <motion.div
                   initial={{ opacity: 0, x: 30 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -1092,7 +1092,7 @@ const TrainerRegistration: React.FC = () => {
           {/* Remote Teaching Section */}
           <section className="py-12 sm:py-16 px-4">
             <div className="max-w-7xl mx-auto">
-              <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+              <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
                 <motion.div
                   initial={{ opacity: 0, x: 30 }}
                   whileInView={{ opacity: 1, x: 0 }}

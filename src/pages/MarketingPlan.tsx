@@ -333,7 +333,7 @@ export default function MarketingPlan() {
               </div>
             </div>
             <div className="p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {viralIdeas.map((item, i) => (
                   <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}
                     className={`p-4 rounded-xl border ${c("border-rose-100 bg-white", "border-rose-800/20 bg-gray-800/50")}`}>
@@ -438,7 +438,7 @@ export default function MarketingPlan() {
               </div>
             </div>
             <div className="p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {contentTasks.map((task, i) => (
                   <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
                     className={`p-3 rounded-xl border ${c("border-gray-100 bg-white", "border-gray-700 bg-gray-800/50")}`}>
@@ -521,7 +521,7 @@ export default function MarketingPlan() {
               </div>
             </div>
             <div className="p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {designTasks.map((task, i) => (
                   <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.03 }}
                     className={`p-3 rounded-xl border ${c("border-gray-100 bg-white", "border-gray-700 bg-gray-800/50")}`}>

@@ -756,7 +756,7 @@ const Register: React.FC = () => {
                           <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
                           <span className="text-[10px] sm:text-xs font-normal text-success-600 bg-success-50 px-2 py-0.5 sketch-border-sm border-success-300">لا توجد إجابة خاطئة!</span>
                         </label>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                           {levels.map((level, i) => (
                             <motion.button
                               key={level.id}
@@ -910,7 +910,7 @@ const Register: React.FC = () => {
                         <legend className="block text-sm sm:text-base font-bold text-sketch-ink mb-3 sm:mb-4">
                           <span className="sketch-highlight">ماذا تريد أن تتعلم؟</span>
                         </legend>
-                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4" role="radiogroup" aria-label="اختر الدورة التي تريد تعلمها">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4" role="radiogroup" aria-label="اختر الدورة التي تريد تعلمها">
                           {courseTypes.map((course, i) => {
                             const isSelected = formData.courseType === course.id;
 

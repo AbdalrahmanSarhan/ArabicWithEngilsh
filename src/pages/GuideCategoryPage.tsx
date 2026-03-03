@@ -173,7 +173,7 @@ const GuideCategoryPage: React.FC = () => {
           <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-10" aria-labelledby="articles-section-title">
             <h2 id="articles-section-title" className="sr-only">مقالات {category?.nameAr || 'التصنيف'}</h2>
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6" aria-label="جاري التحميل" role="status">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6" aria-label="جاري التحميل" role="status">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
@@ -208,7 +208,7 @@ const GuideCategoryPage: React.FC = () => {
                 </div>
               </motion.div>
             ) : articles.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                 {articles.map((item, idx) => (
                   <Link
                     key={item.article.id}

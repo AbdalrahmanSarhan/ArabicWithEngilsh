@@ -390,7 +390,7 @@ export default function BusinessModel() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {importancePoints.map((point, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                 className={`p-6 rounded-2xl border ${c("bg-white border-gray-100 shadow-sm hover:shadow-md", "bg-gray-800 border-gray-700 hover:border-gray-600")} transition-all`}>
@@ -608,7 +608,7 @@ export default function BusinessModel() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
               className={`rounded-2xl border-2 p-6 ${c("bg-white border-blue-100", "bg-gray-800 border-blue-800/50")}`}>
               <div className="flex items-center gap-3 mb-5">
@@ -668,7 +668,7 @@ export default function BusinessModel() {
               </div>
               <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>الفرص والميزة التنافسية</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {[
                 { title: "فجوة المحتوى العربي", text: "معظم منصات تعليم الإنجليزية مصممة للغرب. لا توجد منصة عربية شاملة تفهم تحديات المتعلم العربي", icon: <Lightbulb className="w-5 h-5" /> },
                 { title: "الطلب المتزايد", text: "الإنجليزية شرط أساسي للتوظيف في الخليج والشركات متعددة الجنسيات. الطلب يتزايد سنوياً", icon: <TrendingUp className="w-5 h-5" /> },
@@ -703,7 +703,7 @@ export default function BusinessModel() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {[
               {
                 phase: "المرحلة الأولى",
@@ -789,7 +789,7 @@ export default function BusinessModel() {
               </div>
               <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>قنوات التسويق والميزانية المقترحة</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { channel: "إعلانات وسائل التواصل", budget: "40%", detail: "فيسبوك، إنستغرام، تيك توك - استهداف دقيق بحسب العمر والاهتمامات والموقع الجغرافي", icon: <Share2 className="w-5 h-5" /> },
                 { channel: "التسويق بالمحتوى", budget: "25%", detail: "يوتيوب، مدونة، بودكاست - محتوى تعليمي مجاني يبني الثقة ويجذب الطلاب عضوياً", icon: <Video className="w-5 h-5" /> },
@@ -919,7 +919,7 @@ export default function BusinessModel() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
               className={`rounded-2xl border-2 p-6 ${c("bg-white border-orange-100", "bg-gray-800 border-orange-800/50")}`}>
               <div className="flex items-center gap-3 mb-5">
@@ -983,7 +983,7 @@ export default function BusinessModel() {
               </div>
               <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>نماذج العقود والاتفاقيات المقترحة</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {[
                 { title: "اتفاقية شراكة مؤسسية", desc: "عقد شامل يحدد عدد المستخدمين، مدة الاشتراك، مستوى الدعم، حقوق الطرفين، وشروط التجديد والإلغاء", icon: <Building2 className="w-5 h-5" /> },
                 { title: "اتفاقية تقاسم الإيرادات", desc: "نموذج Revenue Share: المؤسسة تسوق ونحن نقدم المحتوى. تقاسم 70/30 أو 60/40 حسب حجم الشريك", icon: <Percent className="w-5 h-5" /> },
@@ -1018,7 +1018,7 @@ export default function BusinessModel() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {[
               {
                 title: "مدربون بدوام كامل",
@@ -1089,7 +1089,7 @@ export default function BusinessModel() {
               </div>
               <h3 className={`text-lg font-bold ${c("text-gray-900", "text-white")}`}>خطة استقطاب صناع المحتوى</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { step: "البحث والتحديد", text: "البحث في يوتيوب وإنستغرام وتيك توك عن معلمي إنجليزي عرب. إعداد قائمة بـ 50-100 مؤثر محتمل مرتبين حسب الأولوية", icon: <Target className="w-5 h-5" /> },
                 { step: "التواصل والعرض", text: "إرسال رسالة شخصية لكل مؤثر (ليست نسخة واحدة). توضيح الفائدة المتبادلة وتقديم عرض تجريبي للمنصة مجاناً", icon: <MessageCircle className="w-5 h-5" /> },

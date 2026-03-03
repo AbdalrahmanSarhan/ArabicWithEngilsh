@@ -504,7 +504,7 @@ const DesignSystemPage: React.FC = () => {
 
           <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
             <h3 className="font-semibold text-sketch-ink dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">Shadows</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
               {Object.entries(content.shadows).map(([key, val]) => (
                 <button
                   key={key}
@@ -675,7 +675,7 @@ const DesignSystemPage: React.FC = () => {
             ];
 
             return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                 {backgrounds.map((bg, i) => (
                   <div key={i} className="sketch-card overflow-hidden">
                     <div className="h-[140px] sm:h-[200px] w-full" style={bg.style} />

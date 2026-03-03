@@ -303,7 +303,7 @@ const GuidePage: React.FC = () => {
 
           <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div key={i} className="rounded-2xl p-4 sm:p-5 animate-pulse border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]" aria-hidden="true">
                     <div className="h-40 rounded-xl mb-4 bg-gray-200 dark:bg-dark-700" />
@@ -333,7 +333,7 @@ const GuidePage: React.FC = () => {
                         مقالات مميزة
                       </h2>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                       {featuredArticles.map((item) => (
                         <ArticleCard key={item.article.id} item={item} featured />
                       ))}
@@ -353,7 +353,7 @@ const GuidePage: React.FC = () => {
                         </h2>
                       </div>
                     )}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                       {displayArticles.map((item) => (
                         <ArticleCard key={item.article.id} item={item} />
                       ))}

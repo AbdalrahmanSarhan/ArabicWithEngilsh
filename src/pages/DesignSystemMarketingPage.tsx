@@ -559,7 +559,7 @@ const DesignSystemMarketingPage: React.FC = () => {
             <div className="h-px bg-gradient-to-r from-indigo-200 via-indigo-100 to-transparent dark:from-indigo-800 dark:via-indigo-900/50 mt-3" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {[
               {
                 title: 'Color Consistency',
@@ -638,7 +638,7 @@ const DesignSystemMarketingPage: React.FC = () => {
             <div className="h-px bg-gradient-to-r from-purple-200 via-purple-100 to-transparent dark:from-purple-800 dark:via-purple-900/50 mt-3" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {[
               {
                 title: 'Educational Post',
@@ -989,7 +989,7 @@ const DesignSystemMarketingPage: React.FC = () => {
             <div className="h-px bg-gradient-to-r from-emerald-200 via-emerald-100 to-transparent dark:from-emerald-800 dark:via-emerald-900/50 mt-3" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
             {[
               {
                 title: 'Design Quality',

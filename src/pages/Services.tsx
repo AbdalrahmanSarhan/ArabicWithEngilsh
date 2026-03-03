@@ -185,7 +185,7 @@ const Services: React.FC = () => {
             </motion.div>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
                 {[1, 2, 3].map((i) => (
                   <div key={i} className="card-taped p-4 sm:p-5 animate-pulse">
                     <div className="h-12 w-12 bg-gray-200 dark:bg-dark-700 sketch-border-sm mb-3"></div>
@@ -196,7 +196,7 @@ const Services: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
                 {services.map((service, index) => {
                   const IconComponent = courseIconMap[service.courseType] || MessageCircle;
                   const bgClass = courseBgMap[service.courseType] || 'bg-primary-100 dark:bg-primary-900/40 border-primary-400';
@@ -344,7 +344,7 @@ const Services: React.FC = () => {
                   <p className="text-sketch-pencil dark:text-gray-400">اكتشف المزيد من خدماتنا المتميزة</p>
                 </div>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
                   {dynamicServices.map((service, index) => {
                     const IconComponent = service.icon && serviceIconMap[service.icon] ? serviceIconMap[service.icon] : Sparkles;
                     

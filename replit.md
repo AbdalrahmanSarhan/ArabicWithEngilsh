@@ -118,8 +118,16 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - Startup tasks: seedDefaultAdmin runs first, then seedAllData + updateEmailTemplatesDesign in parallel
 - Static assets served with 1-year cache headers; HTML with no-cache
 
+## Tablet Responsiveness
+- All public-facing page grids use `md:` (768px) breakpoint for tablet optimization
+- Pattern: `grid-cols-1 sm:grid-cols-2 md:grid-cols-3` instead of skipping to `lg:grid-cols-3`
+- CSS `.grid-responsive-3` switches to 3 columns at 768px (not 1024px)
+- TrainerRegistration hero: 2-column layout starts at `md:` (tablets)
+- Register page: level selection (4-col) and course grid (3-col) start at `md:`
+- Contact page: 2-column layout starts at `md:`
+
 ## Hero Section Design
 - Centered layout with badge, headline, description, CTA, and waitlist info
 - Goals card section below as a separate centered block (max-w-3xl)
-- 4-column grid on sm+ for learning goals, 2-column on mobile
+- 4-column grid on md+ for learning goals, 2-column on mobile
 - Spacious padding and vertical rhythm for comfortable reading

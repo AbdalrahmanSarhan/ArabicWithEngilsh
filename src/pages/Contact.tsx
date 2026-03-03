@@ -92,7 +92,7 @@ const Contact: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-8">
+          <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
             <div className="space-y-4 sm:space-y-6">
               <div className="sketch-card p-4 sm:p-6 dark:bg-dark-800 dark:border-dark-600">
                 <h2 className="font-cairo text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">

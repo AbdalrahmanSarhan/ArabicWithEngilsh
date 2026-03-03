@@ -461,7 +461,7 @@ const Welcome: React.FC = () => {
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                   {learningGoals.map((goal, i) => (
                     <Link key={i} to={goal.link}>
                       <motion.div
@@ -655,7 +655,7 @@ const Welcome: React.FC = () => {
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div id="courses-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8" role="list">
+                    <div id="courses-grid" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6 mb-8" role="list">
                       {(showAllCourses ? services : services.slice(0, 3)).map((service, index) => {
                         const IconComponent =
                           (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
@@ -775,7 +775,7 @@ const Welcome: React.FC = () => {
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6 mb-8">
                       {dynamicServices.map((service, index) => {
                         const IconComponent = service.icon && serviceIconMap[service.icon] ? serviceIconMap[service.icon] : Sparkles;
                         return (
@@ -956,7 +956,7 @@ const Welcome: React.FC = () => {
                   </Link>
                 </motion.div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
                   {featuredArticles.map((item: any, index: number) => {
                     const article = item.article || item;
                     const category = item.category;
@@ -1068,7 +1068,7 @@ const Welcome: React.FC = () => {
                   مزايا العضوية المبكرة
                 </h3>
               </div>
-              <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3">
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
                 {earlyBirdBenefits.map((benefit, index) => (
                   <motion.div
                     key={index}
