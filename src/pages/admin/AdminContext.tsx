@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { Registration, Coupon, Payment, User, Notification, ActivityLog, Course } from './types';
 
 interface AdminContextType {
@@ -243,19 +243,23 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     fetchData();
   }, []);
 
+  const refreshData = useCallback(fetchData, []);
+
+  const value = useMemo(() => ({
+    registrations, setRegistrations,
+    coupons, setCoupons,
+    payments, setPayments,
+    users, setUsers,
+    notifications, activityLogs,
+    courses, setCourses,
+    filterStatus, setFilterStatus,
+    searchQuery, setSearchQuery,
+    isLoading,
+    refreshData,
+  }), [registrations, coupons, payments, users, notifications, activityLogs, courses, filterStatus, searchQuery, isLoading, refreshData]);
+
   return (
-    <AdminContext.Provider value={{
-      registrations, setRegistrations,
-      coupons, setCoupons,
-      payments, setPayments,
-      users, setUsers,
-      notifications, activityLogs,
-      courses, setCourses,
-      filterStatus, setFilterStatus,
-      searchQuery, setSearchQuery,
-      isLoading,
-      refreshData: fetchData,
-    }}>
+    <AdminContext.Provider value={value}>
       {children}
     </AdminContext.Provider>
   );

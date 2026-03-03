@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -117,6 +118,17 @@ const Register: React.FC = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'التسجيل | عربي مع إنجليزي',
+      description: 'سجّل الآن في كورسات تعلم اللغة الإنجليزية مع أفضل المدربين العرب',
+      canonical: `${baseUrl}/register`,
+      keywords: ['تسجيل', 'كورسات إنجليزي', 'تعلم الإنجليزية', 'مدربين عرب'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {

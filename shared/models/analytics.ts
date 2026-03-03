@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, text, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, text, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 
 export const pageViews = pgTable("page_views", {
   id: serial("id").primaryKey(),
@@ -17,7 +17,10 @@ export const pageViews = pgTable("page_views", {
   duration: integer("duration").default(0),
   isNewVisitor: boolean("is_new_visitor").default(true),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_page_views_created_at").on(table.createdAt),
+  index("idx_page_views_session_id").on(table.sessionId),
+]);
 
 export type PageView = typeof pageViews.$inferSelect;
 export type InsertPageView = typeof pageViews.$inferInsert;

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import Logo from '../components/ui/Logo';
 
 interface FormData {
@@ -42,6 +43,18 @@ interface FormData {
 
 const TrainerRegistration: React.FC = () => {
   const { theme } = useTheme();
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'المدربون | عربي مع إنجليزي',
+      description: 'تعرف على مدربينا المتخصصين في تعليم اللغة الإنجليزية',
+      canonical: `${baseUrl}/trainers`,
+      keywords: ['مدربون', 'تعليم إنجليزي', 'مدربين متخصصين', 'عربي مع إنجليزي'],
+    });
+    return () => cleanupSEO();
+  }, []);
+
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

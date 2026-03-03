@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PdfFirstPage from '../components/PdfFirstPage';
 import SpeakButton from '../components/SpeakButton';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
@@ -82,33 +83,14 @@ const EbookPage: React.FC = () => {
           const data = await res.json();
           setEbook(data);
           
-          document.title = data.seoTitleAr || data.titleAr || 'عربي مع إنجليزي';
-          
-          let metaDescription = document.querySelector('meta[name="description"]') as HTMLMetaElement;
-          if (!metaDescription) {
-            metaDescription = document.createElement('meta');
-            metaDescription.name = 'description';
-            document.head.appendChild(metaDescription);
-          }
-          metaDescription.content = data.seoDescriptionAr || data.shortDescriptionAr || data.descriptionAr || '';
-          
-          if (data.seoKeywords && data.seoKeywords.length > 0) {
-            let metaKeywords = document.querySelector('meta[name="keywords"]') as HTMLMetaElement;
-            if (!metaKeywords) {
-              metaKeywords = document.createElement('meta');
-              metaKeywords.name = 'keywords';
-              document.head.appendChild(metaKeywords);
-            }
-            metaKeywords.content = data.seoKeywords.join(', ');
-          }
-          
-          let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
-          if (!canonical) {
-            canonical = document.createElement('link');
-            canonical.rel = 'canonical';
-            document.head.appendChild(canonical);
-          }
-          canonical.href = data.canonicalUrl || `${window.location.origin}/ebooks/${slug}`;
+          const baseUrl = getBaseUrl();
+          setPageSEO({
+            title: data.seoTitleAr || `${data.titleAr} | عربي مع إنجليزي`,
+            description: data.seoDescriptionAr || data.shortDescriptionAr || data.descriptionAr || '',
+            canonical: data.canonicalUrl || `${baseUrl}/ebooks/${slug}`,
+            keywords: data.seoKeywords || [],
+            ogType: 'website',
+          });
         } else if (res.status === 404) {
           setError('الكتاب غير موجود');
           let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement;
@@ -133,15 +115,9 @@ const EbookPage: React.FC = () => {
 
     return () => {
       stop();
-      document.title = 'عربي مع إنجليزي';
+      cleanupSEO();
       const robots = document.querySelector('meta[name="robots"]');
       if (robots) robots.remove();
-      const keywords = document.querySelector('meta[name="keywords"]');
-      if (keywords) keywords.remove();
-      const description = document.querySelector('meta[name="description"]');
-      if (description) (description as HTMLMetaElement).content = '';
-      const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) canonical.remove();
     };
   }, [slug]);
 

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 type Theme = 'light' | 'dark';
 type FontSize = 'small' | 'normal' | 'large' | 'xlarge';
@@ -152,57 +152,59 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     document.documentElement.setAttribute('data-design', designStyle);
   }, [designStyle]);
 
-  const toggleDesignStyle = () => {
+  const toggleDesignStyle = useCallback(() => {
     setDesignStyleState(prev => prev === 'premium' ? 'sketch' : 'premium');
-  };
+  }, []);
 
-  const setDesignStyle = (style: DesignStyle) => {
+  const setDesignStyle = useCallback((style: DesignStyle) => {
     setDesignStyleState(style);
-  };
+  }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
-  };
+  }, []);
 
-  const setFontSize = (size: FontSize) => {
+  const setFontSize = useCallback((size: FontSize) => {
     setFontSizeState(size);
-  };
+  }, []);
 
-  const setFontFamily = (font: FontFamily) => {
+  const setFontFamily = useCallback((font: FontFamily) => {
     setFontFamilyState(font);
-  };
+  }, []);
 
-  const setShadowLevel = (level: ShadowLevel) => {
+  const setShadowLevel = useCallback((level: ShadowLevel) => {
     setShadowLevelState(level);
-  };
+  }, []);
 
-  const setPrimaryColor = (color: string) => {
+  const setPrimaryColor = useCallback((color: string) => {
     setPrimaryColorState(color);
-  };
+  }, []);
 
-  const increaseFontSize = () => {
+  const increaseFontSize = useCallback(() => {
     const currentIndex = fontSizeOrder.indexOf(fontSize);
     if (currentIndex < fontSizeOrder.length - 1) {
       setFontSizeState(fontSizeOrder[currentIndex + 1]);
     }
-  };
+  }, [fontSize]);
 
-  const decreaseFontSize = () => {
+  const decreaseFontSize = useCallback(() => {
     const currentIndex = fontSizeOrder.indexOf(fontSize);
     if (currentIndex > 0) {
       setFontSizeState(fontSizeOrder[currentIndex - 1]);
     }
-  };
+  }, [fontSize]);
+
+  const value = useMemo(() => ({ 
+    theme, toggleTheme, 
+    fontSize, setFontSize, increaseFontSize, decreaseFontSize,
+    fontFamily, setFontFamily,
+    shadowLevel, setShadowLevel,
+    primaryColor, setPrimaryColor,
+    designStyle, toggleDesignStyle, setDesignStyle
+  }), [theme, toggleTheme, fontSize, setFontSize, increaseFontSize, decreaseFontSize, fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, designStyle, toggleDesignStyle, setDesignStyle]);
 
   return (
-    <ThemeContext.Provider value={{ 
-      theme, toggleTheme, 
-      fontSize, setFontSize, increaseFontSize, decreaseFontSize,
-      fontFamily, setFontFamily,
-      shadowLevel, setShadowLevel,
-      primaryColor, setPrimaryColor,
-      designStyle, toggleDesignStyle, setDesignStyle
-    }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

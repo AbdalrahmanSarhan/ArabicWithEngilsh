@@ -10,8 +10,6 @@ export function registerContactRoutes(app: Express): void {
         return res.status(400).json({ message: "الاسم والبريد والرسالة مطلوبة" });
       }
 
-      console.log(`Contact form submission from: ${name} (${email})`);
-
       const source = utmSource === "instagram" || utmSource === "facebook" || utmSource === "twitter"
         ? "social_media"
         : utmSource === "google" || utmSource === "ad" ? "ad"

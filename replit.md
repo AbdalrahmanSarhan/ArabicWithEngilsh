@@ -110,6 +110,7 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - Vite manualChunks for vendor libraries (react, framer-motion, recharts, pdfjs-dist, @tanstack/react-query)
 - Dynamic import for pdfjs-dist in PdfFirstPage.tsx (only loads when PDF preview mounts)
 - useMemo/useCallback in heavy components (Welcome.tsx, BusinessModel.tsx)
+- Context Providers memoized: LanguageContext (useCallback for `t()`, useMemo for value), ThemeContext (useCallback for all handlers, useMemo for value), AdminContext (useMemo for value)
 - Marketing image compressed from 7.4MB PNG to 260KB JPG
 
 ## Backend
@@ -117,6 +118,7 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - Admin activity endpoint parallelized (registrations + payments concurrent)
 - Startup tasks: seedDefaultAdmin runs first, then seedAllData + updateEmailTemplatesDesign in parallel
 - Static assets served with 1-year cache headers; HTML with no-cache
+- Database indexes: page_views(created_at, session_id), payments(registration_id), articles(category_id)
 
 ## Tablet Responsiveness
 - All public-facing page grids use `md:` (768px) breakpoint for tablet optimization
@@ -131,7 +133,8 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - All dynamic SEO tags are marked with `data-dynamic-seo` attribute for clean unmount cleanup
 - `index.html` has default meta description, OG tags, Twitter Cards, and canonical link
 - `public/robots.txt` allows all crawlers, disallows `/admin/` and `/api/`
-- Sitemap (`/sitemap.xml`) includes: static pages, services, ebooks, courses, guide categories, and published articles
+- Sitemap (`/sitemap.xml`) includes: static pages (/, /services, /ebooks, /guide, /about, /contact, /register, /trainers, /business-model, /terms, /privacy, /marketing-plan), dynamic services, ebooks, courses, guide categories, and published articles
+- SEO implemented on ALL public pages: Welcome, Register, About, Contact, Services, ServicePage, CoursePage, EbookPage, BusinessModel, MarketingPlan, Terms, Privacy, Trainers, GuidePage, GuideCategoryPage, GuideArticlePage
 - Welcome page: EducationalOrganization + WebSite JSON-LD schemas
 - GuidePage: CollectionPage JSON-LD schema
 - GuideCategoryPage: dynamic CollectionPage JSON-LD with category metadata

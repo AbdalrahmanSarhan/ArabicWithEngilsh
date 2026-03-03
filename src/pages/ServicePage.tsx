@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface Service {
   id: string;
@@ -99,37 +100,15 @@ const ServicePage: React.FC = () => {
             }
           }
           
-          // Update page title and meta
-          document.title = data.seoTitleAr || data.nameAr || 'عربي مع إنجليزي';
-          
-          // Update meta description
-          let metaDescription = document.querySelector('meta[name="description"]') as HTMLMetaElement;
-          if (!metaDescription) {
-            metaDescription = document.createElement('meta');
-            metaDescription.name = 'description';
-            document.head.appendChild(metaDescription);
-          }
-          metaDescription.content = data.seoDescriptionAr || data.shortDescriptionAr || data.descriptionAr || '';
-          
-          // Update meta keywords if available
-          if (data.seoKeywords && data.seoKeywords.length > 0) {
-            let metaKeywords = document.querySelector('meta[name="keywords"]') as HTMLMetaElement;
-            if (!metaKeywords) {
-              metaKeywords = document.createElement('meta');
-              metaKeywords.name = 'keywords';
-              document.head.appendChild(metaKeywords);
-            }
-            metaKeywords.content = data.seoKeywords.join(', ');
-          }
-          
-          // Update canonical URL - use stored canonicalUrl or default to current URL
-          let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
-          if (!canonical) {
-            canonical = document.createElement('link');
-            canonical.rel = 'canonical';
-            document.head.appendChild(canonical);
-          }
-          canonical.href = data.canonicalUrl || `${window.location.origin}/services/${slug}`;
+          const baseUrl = getBaseUrl();
+          setPageSEO({
+            title: data.seoTitleAr || `${data.nameAr} | عربي مع إنجليزي`,
+            description: data.seoDescriptionAr || data.shortDescriptionAr || data.descriptionAr || '',
+            canonical: data.canonicalUrl || `${baseUrl}/services/${slug}`,
+            keywords: data.seoKeywords || [],
+            ogImage: data.thumbnailUrl || data.bannerUrl,
+            ogType: 'website',
+          });
         } else if (res.status === 404) {
           setError('الخدمة غير موجودة');
           // Add noindex for 404 pages
@@ -154,15 +133,10 @@ const ServicePage: React.FC = () => {
     fetchService();
 
     return () => {
-      // Cleanup: Reset meta tags
-      document.title = 'عربي مع إنجليزي';
+      cleanupSEO();
       const robots = document.querySelector('meta[name="robots"]');
       if (robots) {
         robots.remove();
-      }
-      const keywords = document.querySelector('meta[name="keywords"]');
-      if (keywords) {
-        keywords.remove();
       }
     };
   }, [slug]);

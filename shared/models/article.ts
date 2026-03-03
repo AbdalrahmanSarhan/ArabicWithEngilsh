@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, varchar, timestamp, text, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, varchar, timestamp, text, integer, boolean, jsonb, index } from "drizzle-orm/pg-core";
 
 export const articleCategories = pgTable("article_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -37,7 +37,9 @@ export const articles = pgTable("articles", {
   publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_articles_category_id").on(table.categoryId),
+]);
 
 export const articleTags = pgTable("article_tags", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

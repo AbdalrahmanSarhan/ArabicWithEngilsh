@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useCallback } from "react";
+import React, { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Lock,
@@ -55,6 +55,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import Logo from "../components/ui/Logo";
 
 interface CanvasBlock {
@@ -74,6 +75,17 @@ interface CanvasBlock {
 export default function BusinessModel() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'نموذج العمل | عربي مع إنجليزي',
+      description: 'تعرف على نموذج عمل منصة عربي مع إنجليزي وخطط الأسعار',
+      canonical: `${baseUrl}/business-model`,
+      keywords: ['نموذج العمل', 'عربي مع إنجليزي', 'خطط الأسعار'],
+    });
+    return () => cleanupSEO();
+  }, []);
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return sessionStorage.getItem("bm_auth") === "true";
   });

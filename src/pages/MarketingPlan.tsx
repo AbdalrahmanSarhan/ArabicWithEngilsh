@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import Logo from "../components/ui/Logo";
 
 interface Campaign { id: string; month: string; monthOrder: number; event: string; campaign: string; discount: string; coupon: string; }
@@ -40,6 +41,17 @@ export default function MarketingPlan() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const c = (light: string, dark: string) => isDark ? dark : light;
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'الخطة التسويقية | عربي مع إنجليزي',
+      description: 'الخطة التسويقية لمنصة عربي مع إنجليزي لتعليم اللغة الإنجليزية',
+      canonical: `${baseUrl}/marketing-plan`,
+      keywords: ['الخطة التسويقية', 'عربي مع إنجليزي', 'تسويق تعليمي'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => sessionStorage.getItem("mp_auth") === "true");
   const [password, setPassword] = useState("");

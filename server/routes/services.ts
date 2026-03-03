@@ -274,6 +274,10 @@ export function registerServiceRoutes(app: Express): void {
         { loc: '/contact', priority: '0.6', changefreq: 'monthly' },
         { loc: '/register', priority: '0.8', changefreq: 'weekly' },
         { loc: '/trainers', priority: '0.7', changefreq: 'monthly' },
+        { loc: '/business-model', priority: '0.6', changefreq: 'monthly' },
+        { loc: '/terms', priority: '0.3', changefreq: 'yearly' },
+        { loc: '/privacy', priority: '0.3', changefreq: 'yearly' },
+        { loc: '/marketing-plan', priority: '0.5', changefreq: 'monthly' },
       ];
       
       let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';

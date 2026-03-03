@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface PricingPackage {
   planType: string;
@@ -110,31 +111,14 @@ const CoursePage: React.FC = () => {
           const planTypes = [...new Set(packages.map((p: PricingPackage) => p.planType))];
           if (planTypes.length > 0) setActivePlan(planTypes[0] as string);
 
-          document.title = `${data.nameAr} | عربي مع إنجليزي`;
-
-          let metaDescription = document.querySelector('meta[name="description"]') as HTMLMetaElement;
-          if (!metaDescription) {
-            metaDescription = document.createElement('meta');
-            metaDescription.name = 'description';
-            document.head.appendChild(metaDescription);
-          }
-          metaDescription.content = data.descriptionAr || `تعلم الإنجليزية مع دورة ${data.nameAr} - عربي مع إنجليزي`;
-
-          let metaKeywords = document.querySelector('meta[name="keywords"]') as HTMLMetaElement;
-          if (!metaKeywords) {
-            metaKeywords = document.createElement('meta');
-            metaKeywords.name = 'keywords';
-            document.head.appendChild(metaKeywords);
-          }
-          metaKeywords.content = `تعلم الإنجليزية, ${data.nameAr}, ${data.nameEn || ''}, دورات إنجليزي, عربي مع إنجليزي`;
-
-          let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
-          if (!canonical) {
-            canonical = document.createElement('link');
-            canonical.rel = 'canonical';
-            document.head.appendChild(canonical);
-          }
-          canonical.href = `${window.location.origin}/courses/${slug}`;
+          const baseUrl = getBaseUrl();
+          setPageSEO({
+            title: `${data.nameAr} | عربي مع إنجليزي`,
+            description: data.descriptionAr || `تعلم الإنجليزية مع دورة ${data.nameAr} - عربي مع إنجليزي`,
+            canonical: `${baseUrl}/courses/${slug}`,
+            keywords: [`تعلم الإنجليزية`, data.nameAr, data.nameEn || '', `دورات إنجليزي`, `عربي مع إنجليزي`].filter(Boolean),
+            ogType: 'website',
+          });
         } else if (res.status === 404) {
           setError('الدورة غير موجودة');
           let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement;
@@ -158,15 +142,9 @@ const CoursePage: React.FC = () => {
     fetchCourse();
 
     return () => {
-      document.title = 'عربي مع إنجليزي';
+      cleanupSEO();
       const robots = document.querySelector('meta[name="robots"]');
       if (robots) robots.remove();
-      const keywords = document.querySelector('meta[name="keywords"]');
-      if (keywords) keywords.remove();
-      const description = document.querySelector('meta[name="description"]');
-      if (description) (description as HTMLMetaElement).content = '';
-      const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) canonical.remove();
     };
   }, [slug]);
 

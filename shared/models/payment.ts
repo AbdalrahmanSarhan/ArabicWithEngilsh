@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, varchar, timestamp, integer, text, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, varchar, timestamp, integer, text, jsonb, index } from "drizzle-orm/pg-core";
 
 // Payment table
 export const payments = pgTable("payments", {
@@ -35,7 +35,9 @@ export const payments = pgTable("payments", {
   // Timestamps
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_payments_registration_id").on(table.registrationId),
+]);
 
 // Import registrations for reference
 import { registrations } from "./registration";

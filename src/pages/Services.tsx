@@ -7,6 +7,7 @@ import {
   Sparkles, GraduationCap, Award, Zap, Gift
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
 interface CourseService {
@@ -109,6 +110,17 @@ const Services: React.FC = () => {
     Sparkles,
     Zap,
   };
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'خدماتنا | عربي مع إنجليزي',
+      description: 'اكتشف خدماتنا التعليمية المتنوعة لتعلم اللغة الإنجليزية - كورسات فردية وجماعية ومحادثة',
+      canonical: `${baseUrl}/services`,
+      keywords: ['خدمات تعليمية', 'كورسات إنجليزي', 'دروس فردية', 'دروس جماعية', 'محادثة إنجليزي'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   useEffect(() => {
     const fetchAll = async () => {

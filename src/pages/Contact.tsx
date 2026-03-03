@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { getUtmSource } from '../utils/utm';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Send, Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle, Instagram, Facebook, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
 const Contact: React.FC = () => {
   const { theme } = useTheme();
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'تواصل معنا | عربي مع إنجليزي',
+      description: 'تواصل مع فريق عربي مع إنجليزي للاستفسارات والدعم',
+      canonical: `${baseUrl}/contact`,
+      keywords: ['تواصل معنا', 'دعم', 'استفسارات', 'عربي مع إنجليزي'],
+    });
+    return () => cleanupSEO();
+  }, []);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',

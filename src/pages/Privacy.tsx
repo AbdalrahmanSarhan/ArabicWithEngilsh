@@ -1,12 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Shield, Lock, Eye, Database, Key, Bell, Trash2, Globe, CheckCircle, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
 const Privacy: React.FC = () => {
   const { theme } = useTheme();
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'سياسة الخصوصية | عربي مع إنجليزي',
+      description: 'سياسة الخصوصية وحماية البيانات في منصة عربي مع إنجليزي',
+      canonical: `${baseUrl}/privacy`,
+      keywords: ['سياسة الخصوصية', 'حماية البيانات', 'عربي مع إنجليزي'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   const sections = [
     {

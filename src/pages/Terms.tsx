@@ -1,12 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FileText, BookOpen, CheckCircle, AlertCircle, CreditCard, Shield, Users, RefreshCw, MessageCircle, ArrowRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 
 const Terms: React.FC = () => {
   const { theme } = useTheme();
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'الشروط والأحكام | عربي مع إنجليزي',
+      description: 'شروط وأحكام استخدام منصة عربي مع إنجليزي التعليمية',
+      canonical: `${baseUrl}/terms`,
+      keywords: ['شروط وأحكام', 'عربي مع إنجليزي', 'منصة تعليمية'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   const sections = [
     {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   BookOpen,
@@ -19,11 +19,23 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import PublicNavbar from "../components/layout/PublicNavbar";
 
 const About: React.FC = () => {
   const { theme } = useTheme();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  useEffect(() => {
+    const baseUrl = getBaseUrl();
+    setPageSEO({
+      title: 'من نحن | عربي مع إنجليزي',
+      description: 'تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
+      canonical: `${baseUrl}/about`,
+      keywords: ['من نحن', 'عربي مع إنجليزي', 'تعليم الإنجليزية', 'منصة تعليمية'],
+    });
+    return () => cleanupSEO();
+  }, []);
 
   const teamMembers = [
     {
