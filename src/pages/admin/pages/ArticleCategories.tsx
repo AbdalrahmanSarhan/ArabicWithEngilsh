@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Edit2, Trash2, Save, X, FolderOpen, Loader2, Search
 } from 'lucide-react';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface Category {
   id: string;
@@ -48,6 +49,7 @@ const generateSlug = (title: string) => {
 };
 
 const ArticleCategories: React.FC = () => {
+  const { showToast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -95,7 +97,11 @@ const ArticleCategories: React.FC = () => {
       setEditingCategory(null);
     } catch (error: any) {
       console.error('Error saving category:', error);
-      alert(error.response?.data?.message || 'حدث خطأ في الحفظ');
+      showToast({
+        type: 'error',
+        title: 'خطأ',
+        message: error.response?.data?.message || 'حدث خطأ في الحفظ'
+      });
     } finally {
       setSaving(false);
     }

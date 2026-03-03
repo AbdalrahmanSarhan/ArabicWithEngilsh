@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { paymentSettings, type InsertPaymentSetting } from "@shared/schema";
 import { eq, asc } from "drizzle-orm";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerPaymentSettingsRoutes(app: Express): void {
   // Get all payment settings (public - only active for registration page)
@@ -37,7 +38,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   });
 
   // Get all payment settings for admin (includes sensitive data)
-  app.get("/api/admin/payment-settings", async (_req, res) => {
+  app.get("/api/admin/payment-settings", requireAdminAuth, async (_req, res) => {
     try {
       const settings = await db.select().from(paymentSettings).orderBy(asc(paymentSettings.sortOrder));
       res.json(settings);
@@ -48,7 +49,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   });
 
   // Create payment setting
-  app.post("/api/admin/payment-settings", async (req, res) => {
+  app.post("/api/admin/payment-settings", requireAdminAuth, async (req, res) => {
     try {
       const data: InsertPaymentSetting = req.body;
       const [newSetting] = await db.insert(paymentSettings).values(data).returning();
@@ -60,7 +61,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   });
 
   // Update payment setting
-  app.put("/api/admin/payment-settings/:id", async (req, res) => {
+  app.put("/api/admin/payment-settings/:id", requireAdminAuth, async (req, res) => {
     try {
       const [updated] = await db
         .update(paymentSettings)
@@ -78,7 +79,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   });
 
   // Delete payment setting
-  app.delete("/api/admin/payment-settings/:id", async (req, res) => {
+  app.delete("/api/admin/payment-settings/:id", requireAdminAuth, async (req, res) => {
     try {
       const [deleted] = await db.delete(paymentSettings).where(eq(paymentSettings.id, req.params.id)).returning();
       if (!deleted) {
@@ -92,7 +93,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   });
 
   // Seed default payment methods
-  app.post("/api/admin/payment-settings/seed", async (_req, res) => {
+  app.post("/api/admin/payment-settings/seed", requireAdminAuth, async (_req, res) => {
     try {
       const existing = await db.select().from(paymentSettings);
       if (existing.length > 0) {

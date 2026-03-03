@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Plus, Edit, Trash2, X, Eye, EyeOff, Shield, Save, UserCheck, UserX, LayoutDashboard, BookOpen, CreditCard, Settings, UserCog, Megaphone } from 'lucide-react';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface AdminPermissions {
   dashboard: boolean;
@@ -115,6 +116,7 @@ const defaultPermissions: Record<string, AdminPermissions> = {
 };
 
 export default function AdminUsers() {
+  const { showToast } = useToast();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -143,6 +145,7 @@ export default function AdminUsers() {
       }
     } catch (error) {
       console.error('Error fetching users:', error);
+      showToast({ type: 'error', title: 'فشل في تحميل المستخدمين' });
     } finally {
       setLoading(false);
     }
@@ -196,9 +199,13 @@ export default function AdminUsers() {
       if (res.ok) {
         await fetchUsers();
         closeModal();
+        showToast({ type: 'success', title: editingUser ? 'تم تعديل المستخدم بنجاح' : 'تم إضافة المستخدم بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حفظ المستخدم' });
       }
     } catch (error) {
       console.error('Error saving user:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حفظ المستخدم' });
     } finally {
       setSaving(false);
     }
@@ -215,9 +222,13 @@ export default function AdminUsers() {
 
       if (res.ok) {
         await fetchUsers();
+        showToast({ type: 'success', title: 'تم حذف المستخدم بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حذف المستخدم' });
       }
     } catch (error) {
       console.error('Error deleting user:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حذف المستخدم' });
     }
   };
 
@@ -232,9 +243,13 @@ export default function AdminUsers() {
 
       if (res.ok) {
         await fetchUsers();
+        showToast({ type: 'success', title: user.isActive ? 'تم تعطيل المستخدم' : 'تم تفعيل المستخدم' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في تغيير حالة المستخدم' });
       }
     } catch (error) {
       console.error('Error toggling user status:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء تغيير حالة المستخدم' });
     }
   };
 

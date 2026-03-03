@@ -7,6 +7,7 @@ import {
   BookOpen, GraduationCap, Globe, MapPin, Heart, Star, Coffee, Car,
   Home as HomeIcon, Phone, Music, Camera, Headphones, Laptop, Mic
 } from 'lucide-react';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface ComparisonItem {
   id: string;
@@ -76,6 +77,7 @@ const emptyComparison: Partial<ComparisonItem> = { ours: '', theirs: '', sortOrd
 const emptySituation: Partial<SituationItem> = { emoji: '📚', icon: 'BookOpen', title: '', phrase: '', desc: '', link: '', color: 'from-sky-400 to-sky-600', sortOrder: 0, isActive: true };
 
 export default function WelcomeContent() {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'comparisons' | 'situations'>('comparisons');
   const [comparisons, setComparisons] = useState<ComparisonItem[]>([]);
   const [situations, setSituations] = useState<SituationItem[]>([]);
@@ -101,6 +103,7 @@ export default function WelcomeContent() {
       if (sitRes.ok) setSituations(await sitRes.json());
     } catch (error) {
       console.error('Error fetching welcome content:', error);
+      showToast({ type: 'error', title: 'فشل في تحميل المحتوى' });
     }
     setLoading(false);
   };
@@ -146,9 +149,13 @@ export default function WelcomeContent() {
         await fetchData();
         setShowModal(false);
         setEditingComparison(null);
+        showToast({ type: 'success', title: isNew ? 'تم إضافة المقارنة بنجاح' : 'تم تعديل المقارنة بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حفظ المقارنة' });
       }
     } catch (error) {
       console.error('Error saving comparison:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حفظ المقارنة' });
     }
     setSaving(false);
   };
@@ -170,48 +177,74 @@ export default function WelcomeContent() {
         await fetchData();
         setShowModal(false);
         setEditingSituation(null);
+        showToast({ type: 'success', title: isNew ? 'تم إضافة الموقف بنجاح' : 'تم تعديل الموقف بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حفظ الموقف' });
       }
     } catch (error) {
       console.error('Error saving situation:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حفظ الموقف' });
     }
     setSaving(false);
   };
 
   const handleToggleComparison = async (id: string) => {
     try {
-      await fetch(`/api/welcome/comparisons/admin/${id}/toggle`, { method: 'PATCH', credentials: 'include' });
-      await fetchData();
+      const res = await fetch(`/api/welcome/comparisons/admin/${id}/toggle`, { method: 'PATCH', credentials: 'include' });
+      if (res.ok) {
+        await fetchData();
+      } else {
+        showToast({ type: 'error', title: 'فشل في تغيير حالة المقارنة' });
+      }
     } catch (error) {
       console.error('Error toggling comparison:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء تغيير حالة المقارنة' });
     }
   };
 
   const handleToggleSituation = async (id: string) => {
     try {
-      await fetch(`/api/welcome/situations/admin/${id}/toggle`, { method: 'PATCH', credentials: 'include' });
-      await fetchData();
+      const res = await fetch(`/api/welcome/situations/admin/${id}/toggle`, { method: 'PATCH', credentials: 'include' });
+      if (res.ok) {
+        await fetchData();
+      } else {
+        showToast({ type: 'error', title: 'فشل في تغيير حالة الموقف' });
+      }
     } catch (error) {
       console.error('Error toggling situation:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء تغيير حالة الموقف' });
     }
   };
 
   const handleDeleteComparison = async (id: string) => {
     if (!confirm('هل أنت متأكد من حذف هذا العنصر؟')) return;
     try {
-      await fetch(`/api/welcome/comparisons/admin/${id}`, { method: 'DELETE', credentials: 'include' });
-      await fetchData();
+      const res = await fetch(`/api/welcome/comparisons/admin/${id}`, { method: 'DELETE', credentials: 'include' });
+      if (res.ok) {
+        await fetchData();
+        showToast({ type: 'success', title: 'تم حذف المقارنة بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حذف المقارنة' });
+      }
     } catch (error) {
       console.error('Error deleting comparison:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حذف المقارنة' });
     }
   };
 
   const handleDeleteSituation = async (id: string) => {
     if (!confirm('هل أنت متأكد من حذف هذا العنصر؟')) return;
     try {
-      await fetch(`/api/welcome/situations/admin/${id}`, { method: 'DELETE', credentials: 'include' });
-      await fetchData();
+      const res = await fetch(`/api/welcome/situations/admin/${id}`, { method: 'DELETE', credentials: 'include' });
+      if (res.ok) {
+        await fetchData();
+        showToast({ type: 'success', title: 'تم حذف الموقف بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حذف الموقف' });
+      }
     } catch (error) {
       console.error('Error deleting situation:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حذف الموقف' });
     }
   };
 

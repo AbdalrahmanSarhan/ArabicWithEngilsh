@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useToast } from '../../../components/ui/ToastContainer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
@@ -135,6 +136,7 @@ const colorPresets = [
 ];
 
 const AdminEbooks: React.FC = () => {
+  const { showToast } = useToast();
   const [ebooks, setEbooks] = useState<Ebook[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -202,11 +204,11 @@ const AdminEbooks: React.FC = () => {
         setEditingEbook(null);
       } else {
         const error = await res.json();
-        alert(error.message || 'حدث خطأ');
+        showToast({ type: 'error', title: error.message || 'حدث خطأ' });
       }
     } catch (error) {
       console.error('Error saving ebook:', error);
-      alert('حدث خطأ في الحفظ');
+      showToast({ type: 'error', title: 'حدث خطأ في الحفظ' });
     } finally {
       setSaving(false);
     }
@@ -253,12 +255,12 @@ const AdminEbooks: React.FC = () => {
     if (!file || !editingEbook) return;
 
     if (file.type !== 'application/pdf') {
-      alert('يجب اختيار ملف PDF فقط');
+      showToast({ type: 'error', title: 'يجب اختيار ملف PDF فقط' });
       return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-      alert('حجم الملف يجب أن لا يتجاوز 20 ميغابايت');
+      showToast({ type: 'error', title: 'حجم الملف يجب أن لا يتجاوز 20 ميغابايت' });
       return;
     }
 
@@ -280,11 +282,11 @@ const AdminEbooks: React.FC = () => {
           pdfPath: data.url,
         });
       } else {
-        alert('فشل رفع الملف');
+        showToast({ type: 'error', title: 'فشل رفع الملف' });
       }
     } catch (error) {
       console.error('Error uploading PDF:', error);
-      alert('حدث خطأ أثناء رفع الملف');
+      showToast({ type: 'error', title: 'حدث خطأ أثناء رفع الملف' });
     } finally {
       setUploading(false);
       if (fileInputRef.current) {

@@ -3,6 +3,7 @@ import { db } from "../db";
 import { courses, type InsertCourse } from "@shared/schema";
 import { eq, desc, asc } from "drizzle-orm";
 import { validateCourse, isValidUUID } from "../utils/validation";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerCourseRoutes(app: Express): void {
   app.get("/api/courses", async (_req, res) => {
@@ -51,7 +52,7 @@ export function registerCourseRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/courses", async (req, res) => {
+  app.post("/api/courses", requireAdminAuth, async (req, res) => {
     try {
       const validation = validateCourse(req.body);
       if (!validation.isValid) {
@@ -66,7 +67,7 @@ export function registerCourseRoutes(app: Express): void {
     }
   });
 
-  app.put("/api/courses/:id", async (req, res) => {
+  app.put("/api/courses/:id", requireAdminAuth, async (req, res) => {
     try {
       if (!isValidUUID(req.params.id)) {
         return res.status(400).json({ message: "معرف الدورة غير صالح" });
@@ -90,7 +91,7 @@ export function registerCourseRoutes(app: Express): void {
     }
   });
 
-  app.put("/api/courses/:id/sort-order", async (req, res) => {
+  app.put("/api/courses/:id/sort-order", requireAdminAuth, async (req, res) => {
     try {
       const { sortOrder } = req.body;
       if (typeof sortOrder !== 'number') {
@@ -111,7 +112,7 @@ export function registerCourseRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/courses/:id", async (req, res) => {
+  app.delete("/api/courses/:id", requireAdminAuth, async (req, res) => {
     try {
       const [deleted] = await db.delete(courses).where(eq(courses.id, req.params.id)).returning();
       if (!deleted) {

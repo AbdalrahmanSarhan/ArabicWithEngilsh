@@ -1144,7 +1144,7 @@ const TrainerRegistration: React.FC = () => {
           {/* Community Banner */}
           <section className="py-16 sm:py-20 px-4 relative overflow-hidden">
             <div className="absolute inset-0">
-              <img src="/images/trainer-team.jpg" alt="فريق المدربين" className="w-full h-full object-cover" />
+              <img src="/images/trainer-team.jpg" alt="فريق المدربين" loading="lazy" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-primary-900/80" />
             </div>
             <div className="max-w-3xl mx-auto relative text-center">

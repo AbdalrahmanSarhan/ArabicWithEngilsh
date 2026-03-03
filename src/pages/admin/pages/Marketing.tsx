@@ -217,7 +217,7 @@ export default function MarketingAdmin() {
               <div key={i} className="relative group">
                 {isImageUrl(url) ? (
                   <a href={url} target="_blank" rel="noopener noreferrer">
-                    <img src={url} alt="" className="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
+                    <img src={url} alt="مرفق الحملة التسويقية" loading="lazy" className="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
                   </a>
                 ) : (
                   <a href={url} target="_blank" rel="noopener noreferrer" className="w-20 h-20 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-1 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
@@ -825,7 +825,7 @@ export default function MarketingAdmin() {
                   {itemFiles.slice(0, 4).map((url, i) => (
                     isImageUrl(url) ? (
                       <a key={i} href={url} target="_blank" rel="noopener noreferrer">
-                        <img src={url} alt="" className="w-8 h-8 object-cover rounded border border-gray-200 dark:border-gray-700 hover:opacity-80" />
+                        <img src={url} alt="مرفق" loading="lazy" className="w-8 h-8 object-cover rounded border border-gray-200 dark:border-gray-700 hover:opacity-80" />
                       </a>
                     ) : (
                       <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded border border-gray-200 dark:border-gray-700 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -1011,7 +1011,7 @@ export default function MarketingAdmin() {
                         {taskFiles.slice(0, 5).map((url: string, fi: number) => (
                           isImageUrl(url) ? (
                             <a key={fi} href={url} target="_blank" rel="noopener noreferrer">
-                              <img src={url} alt="" className="w-10 h-10 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
+                              <img src={url} alt="مرفق" loading="lazy" className="w-10 h-10 object-cover rounded-lg border border-gray-200 dark:border-gray-700 hover:opacity-80 transition-opacity" />
                             </a>
                           ) : (
                             <a key={fi} href={url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-0.5 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">

@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { users } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerUserRoutes(app: Express): void {
   app.get("/api/users", async (_req, res) => {
@@ -27,7 +28,7 @@ export function registerUserRoutes(app: Express): void {
     }
   });
 
-  app.put("/api/users/:id", async (req, res) => {
+  app.put("/api/users/:id", requireAdminAuth, async (req, res) => {
     try {
       const [updated] = await db
         .update(users)

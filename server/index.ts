@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
@@ -39,13 +41,45 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
 app.use(cors());
 app.use(express.json());
+
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { message: 'محاولات تسجيل دخول كثيرة، يرجى المحاولة لاحقاً' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const formLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 async function setupRoutes() {
   // Setup authentication (must be before other routes)
   await setupAuth(app);
   registerAuthRoutes(app);
+
+  app.use('/api/admin/auth', authLimiter);
+  app.use('/api/contact', formLimiter);
+  app.use('/api/', generalLimiter);
 
   // API routes
   registerRegistrationRoutes(app);

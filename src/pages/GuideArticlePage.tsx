@@ -709,7 +709,7 @@ const GuideArticlePage: React.FC = () => {
           <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-10">
             {article.coverImage && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-5 sm:mb-8 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
-                <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} className="w-full h-48 sm:h-64 md:h-80 object-cover" />
+                <img src={article.coverImage} alt={`صورة غلاف مقال: ${article.titleAr}`} loading="lazy" className="w-full h-48 sm:h-64 md:h-80 object-cover" />
               </motion.div>
             )}
 

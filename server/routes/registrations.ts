@@ -5,6 +5,7 @@ import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
 import { sendWelcomeEmail } from "../utils/emailService";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerRegistrationRoutes(app: Express): void {
   // Get all registrations
@@ -74,7 +75,7 @@ export function registerRegistrationRoutes(app: Express): void {
   });
 
   // Update registration
-  app.put("/api/registrations/:id", async (req, res) => {
+  app.put("/api/registrations/:id", requireAdminAuth, async (req, res) => {
     try {
       if (!isValidUUID(req.params.id)) {
         return res.status(400).json({ message: "معرف التسجيل غير صالح" });
@@ -95,7 +96,7 @@ export function registerRegistrationRoutes(app: Express): void {
   });
 
   // Delete registration
-  app.delete("/api/registrations/:id", async (req, res) => {
+  app.delete("/api/registrations/:id", requireAdminAuth, async (req, res) => {
     try {
       const [deleted] = await db.delete(registrations).where(eq(registrations.id, req.params.id)).returning();
       if (!deleted) {

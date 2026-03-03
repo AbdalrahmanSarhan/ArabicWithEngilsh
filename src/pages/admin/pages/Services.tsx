@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../../../components/ui/ToastContainer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
@@ -90,6 +91,7 @@ const colorOptions = [
 ];
 
 const AdminServices: React.FC = () => {
+  const { showToast } = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,6 +118,7 @@ const AdminServices: React.FC = () => {
       }
     } catch (error) {
       console.error('Error fetching courses:', error);
+      showToast({ type: 'error', title: 'فشل في تحميل الدورات' });
     }
   };
 
@@ -128,6 +131,7 @@ const AdminServices: React.FC = () => {
       }
     } catch (error) {
       console.error('Error fetching services:', error);
+      showToast({ type: 'error', title: 'فشل في تحميل الخدمات' });
     } finally {
       setLoading(false);
     }
@@ -165,13 +169,14 @@ const AdminServices: React.FC = () => {
         await fetchServices();
         setShowModal(false);
         setEditingService(null);
+        showToast({ type: 'success', title: isNew ? 'تم إضافة الخدمة بنجاح' : 'تم تعديل الخدمة بنجاح' });
       } else {
         const error = await res.json();
-        alert(error.message || 'حدث خطأ');
+        showToast({ type: 'error', title: error.message || 'حدث خطأ' });
       }
     } catch (error) {
       console.error('Error saving service:', error);
-      alert('حدث خطأ في الحفظ');
+      showToast({ type: 'error', title: 'حدث خطأ في الحفظ' });
     } finally {
       setSaving(false);
     }
@@ -185,9 +190,12 @@ const AdminServices: React.FC = () => {
       });
       if (res.ok) {
         await fetchServices();
+      } else {
+        showToast({ type: 'error', title: 'فشل في تغيير حالة الخدمة' });
       }
     } catch (error) {
       console.error('Error toggling service:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء تغيير حالة الخدمة' });
     }
   };
 
@@ -201,9 +209,13 @@ const AdminServices: React.FC = () => {
       });
       if (res.ok) {
         await fetchServices();
+        showToast({ type: 'success', title: 'تم حذف الخدمة بنجاح' });
+      } else {
+        showToast({ type: 'error', title: 'فشل في حذف الخدمة' });
       }
     } catch (error) {
       console.error('Error deleting service:', error);
+      showToast({ type: 'error', title: 'حدث خطأ أثناء حذف الخدمة' });
     }
   };
 

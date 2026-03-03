@@ -3,6 +3,7 @@ import { db } from "../db";
 import { payments, type InsertPayment } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validatePayment, isValidUUID } from "../utils/validation";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerPaymentRoutes(app: Express): void {
   // Get all payments
@@ -62,7 +63,7 @@ export function registerPaymentRoutes(app: Express): void {
   });
 
   // Update payment status
-  app.put("/api/payments/:id", async (req, res) => {
+  app.put("/api/payments/:id", requireAdminAuth, async (req, res) => {
     try {
       if (!isValidUUID(req.params.id)) {
         return res.status(400).json({ message: "معرف الدفعة غير صالح" });

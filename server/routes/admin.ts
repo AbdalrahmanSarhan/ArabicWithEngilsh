@@ -2,10 +2,11 @@ import type { Express } from "express";
 import { db } from "../db";
 import { registrations, courses, coupons, payments, users } from "@shared/schema";
 import { sql, count, sum, eq } from "drizzle-orm";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerAdminRoutes(app: Express): void {
   // Dashboard statistics
-  app.get("/api/admin/stats", async (_req, res) => {
+  app.get("/api/admin/stats", requireAdminAuth, async (_req, res) => {
     try {
       const [
         [regCount],
@@ -51,7 +52,7 @@ export function registerAdminRoutes(app: Express): void {
   });
 
   // Recent activity
-  app.get("/api/admin/activity", async (_req, res) => {
+  app.get("/api/admin/activity", requireAdminAuth, async (_req, res) => {
     try {
       const [recentRegistrations, recentPayments] = await Promise.all([
         db.select().from(registrations).orderBy(sql`${registrations.createdAt} DESC`).limit(10),

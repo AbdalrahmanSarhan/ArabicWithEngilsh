@@ -5,6 +5,7 @@ import {
   Keyboard, Image, Printer, Droplets, MessageSquare, Loader2,
   CheckCircle2, XCircle, ToggleLeft, ToggleRight, Monitor
 } from 'lucide-react';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface ProtectionSettings {
   disableRightClick: boolean;
@@ -80,6 +81,7 @@ const ToggleCard: React.FC<ToggleCardProps> = ({ icon: Icon, label, description,
 );
 
 export default function ContentProtectionAdmin() {
+  const { showToast } = useToast();
   const [settings, setSettings] = useState<ProtectionSettings>(defaultSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -102,6 +104,7 @@ export default function ContentProtectionAdmin() {
       }
     } catch (error) {
       console.error('Failed to fetch settings:', error);
+      showToast({ type: 'error', title: 'فشل في تحميل إعدادات الحماية' });
     } finally {
       setLoading(false);
     }
@@ -130,12 +133,15 @@ export default function ContentProtectionAdmin() {
         setOriginalSettings(data.settings);
         setHasChanges(false);
         setSaveStatus('success');
+        showToast({ type: 'success', title: 'تم حفظ إعدادات الحماية بنجاح' });
       } else {
         setSaveStatus('error');
+        showToast({ type: 'error', title: 'فشل في حفظ الإعدادات' });
       }
     } catch (error) {
       console.error('Failed to save settings:', error);
       setSaveStatus('error');
+      showToast({ type: 'error', title: 'فشل في حفظ إعدادات الحماية' });
     } finally {
       setSaving(false);
       setTimeout(() => setSaveStatus('idle'), 3000);

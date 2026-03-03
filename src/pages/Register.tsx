@@ -13,6 +13,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { useToast } from '../components/ui/ToastContainer';
 
 interface CourseFromDB {
   id: string;
@@ -36,6 +37,7 @@ interface Friend {
 const Register: React.FC = () => {
   useNavigate();
   const { theme } = useTheme();
+  const { showToast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
@@ -518,7 +520,11 @@ const Register: React.FC = () => {
       setIsSubmitted(true);
     } catch (error) {
       console.error('Registration error:', error);
-      alert('حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.');
+      showToast({
+        type: 'error',
+        title: 'خطأ في التسجيل',
+        message: 'حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.'
+      });
     } finally {
       setIsLoading(false);
     }

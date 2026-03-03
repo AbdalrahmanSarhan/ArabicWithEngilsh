@@ -6,6 +6,7 @@ import {
   Newspaper, Star, Clock, BarChart3, FileText,
   Loader2, Type, Hash, BookOpen, Copy, Check
 } from 'lucide-react';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface ArticleCategory {
   id: string;
@@ -85,6 +86,7 @@ const formatDate = (d: string | null | undefined) => {
 };
 
 const Articles: React.FC = () => {
+  const { showToast } = useToast();
   const [articles, setArticles] = useState<ArticleWithCategory[]>([]);
   const [categories, setCategories] = useState<ArticleCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -162,7 +164,11 @@ const Articles: React.FC = () => {
       setEditingArticle(null);
     } catch (error: any) {
       console.error('Error saving article:', error);
-      alert(error.response?.data?.message || 'حدث خطأ في الحفظ');
+      showToast({
+        type: 'error',
+        title: 'خطأ',
+        message: error.response?.data?.message || 'حدث خطأ في الحفظ'
+      });
     } finally {
       setSaving(false);
     }

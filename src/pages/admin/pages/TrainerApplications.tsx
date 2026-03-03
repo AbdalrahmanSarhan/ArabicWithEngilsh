@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Eye, CheckCircle, XCircle, X, Trash2, GraduationCap, Mail, Phone, MapPin, Clock, Briefcase, Users, Globe, MessageSquare, Loader2, FileText } from 'lucide-react';
 import { getStatusBadge } from '../utils';
+import { useToast } from '../../../components/ui/ToastContainer';
 
 interface TrainerApp {
   id: string;
@@ -120,6 +121,7 @@ const mapArray = (arr: string[] | undefined, map: Record<string, string>) => {
 };
 
 export default function TrainerApplications() {
+  const { showToast } = useToast();
   const [applications, setApplications] = useState<TrainerApp[]>([]);
   const [stats, setStats] = useState<Stats>({ total: 0, pending: 0, approved: 0, rejected: 0 });
   const [filterStatus, setFilterStatus] = useState('all');
@@ -182,6 +184,7 @@ export default function TrainerApplications() {
       }
     } catch (error) {
       console.error('Error updating status:', error);
+      showToast({ type: 'error', title: 'خطأ في تحديث الحالة', message: 'حدث خطأ أثناء تحديث حالة الطلب' });
     } finally {
       setIsUpdating(false);
     }
@@ -203,6 +206,7 @@ export default function TrainerApplications() {
       }
     } catch (error) {
       console.error('Error saving notes:', error);
+      showToast({ type: 'error', title: 'خطأ في حفظ الملاحظات', message: 'حدث خطأ أثناء حفظ ملاحظات الإدارة' });
     } finally {
       setIsUpdating(false);
     }
@@ -222,6 +226,7 @@ export default function TrainerApplications() {
       }
     } catch (error) {
       console.error('Error deleting application:', error);
+      showToast({ type: 'error', title: 'خطأ في حذف الطلب', message: 'حدث خطأ أثناء حذف طلب المدرب' });
     } finally {
       setIsUpdating(false);
     }

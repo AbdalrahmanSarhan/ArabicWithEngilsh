@@ -137,6 +137,21 @@ A helper function `isEnglishText()` detects text direction for proper bidirectio
 - GuideCategoryPage: dynamic CollectionPage JSON-LD with category metadata
 - GuideArticlePage: Article + BreadcrumbList JSON-LD schemas with dateModified, inLanguage, canonical URL
 
+## Security
+- `helmet` middleware adds security headers (X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security, etc.)
+- `express-rate-limit` with 3 tiers: general API (100/15min), auth (5/15min), forms (10/15min)
+- All admin state-changing endpoints (POST/PUT/DELETE) protected with `requireAdminAuth` middleware
+- Protected routes: courses, coupons, paymentSettings, registrations (PUT/DELETE), payments (PUT), users (PUT), admin stats/activity
+- Public submission endpoints (registration POST, payment POST) remain open
+- `robots.txt` blocks `/admin/` and `/api/` from crawlers
+
+## Toast Notification System
+- `src/components/ui/Toast.tsx` and `ToastContainer.tsx` provide a global toast system
+- `useToast()` hook with `showToast({ type, title, message })` — types: 'success', 'error', 'warning'
+- All `alert()` calls across admin and public pages replaced with showToast()
+- All silent `console.error` catch blocks in admin pages now also show user-facing toast notifications
+- Files using toasts: Register, Services, Ebooks, Emails, Articles, ArticleCategories, CRM, TrainerApplications, AdminUsers, WelcomeContent, ContentProtection
+
 ## Hero Section Design
 - Centered layout with badge, headline, description, CTA, and waitlist info
 - Goals card section below as a separate centered block (max-w-3xl)

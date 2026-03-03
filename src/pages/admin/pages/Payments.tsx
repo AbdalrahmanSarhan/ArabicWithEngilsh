@@ -242,6 +242,7 @@ const Payments: React.FC = () => {
                       <img 
                         src={selectedPayment.paymentProofUrl} 
                         alt="إثبات الدفع" 
+                        loading="lazy"
                         className="w-full max-h-48 object-contain sketch-border-sm bg-white cursor-pointer hover:opacity-90 transition-opacity"
                       />
                     </a>

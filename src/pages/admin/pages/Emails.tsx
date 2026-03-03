@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useToast } from '../../../components/ui/ToastContainer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, Plus, Edit, Trash2, X, Save, Send,
@@ -73,6 +74,7 @@ interface EmailLog {
 const defaultVariables = ['{{name}}', '{{email}}', '{{meetingLink}}', '{{assessmentLink}}'];
 
 const Emails: React.FC = () => {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'templates' | 'send' | 'logs' | 'settings'>('templates');
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -197,7 +199,7 @@ const Emails: React.FC = () => {
   const handleSaveSettings = async () => {
     try {
       await axios.put('/api/emails/settings', settings, { withCredentials: true });
-      alert('تم حفظ الإعدادات بنجاح');
+      showToast({ type: 'success', title: 'تم حفظ الإعدادات بنجاح' });
     } catch (error) {
       console.error('Error saving settings:', error);
     }
@@ -213,12 +215,12 @@ const Emails: React.FC = () => {
 
   const handleSendEmails = async () => {
     if (selectedRecipients.length === 0) {
-      alert('الرجاء اختيار مستلمين');
+      showToast({ type: 'warning', title: 'الرجاء اختيار مستلمين' });
       return;
     }
     
     if (!selectedTemplate && !customSubject) {
-      alert('الرجاء اختيار قالب أو كتابة عنوان مخصص');
+      showToast({ type: 'warning', title: 'الرجاء اختيار قالب أو كتابة عنوان مخصص' });
       return;
     }
     
@@ -236,7 +238,7 @@ const Emails: React.FC = () => {
       setSendResult(res.data);
       fetchData();
     } catch (error: any) {
-      alert(error.response?.data?.error || 'حدث خطأ أثناء الإرسال');
+      showToast({ type: 'error', title: error.response?.data?.error || 'حدث خطأ أثناء الإرسال' });
     } finally {
       setSending(false);
     }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
+import { useToast } from "../../../components/ui/ToastContainer";
 import {
   Users, UserPlus, Mail, MessageSquare, Search, Plus, Edit2, Trash2,
   X, Save, Loader2, BarChart3, Clock, Bell, AlertTriangle, CheckCircle2,
@@ -104,6 +105,7 @@ const formatDateTime = (d: string | null | undefined) => {
 };
 
 const CRM = () => {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -223,6 +225,7 @@ const CRM = () => {
       await Promise.all([fetchContacts(), fetchStats()]);
     } catch (err) {
       console.error("Error saving contact:", err);
+      showToast({ type: "error", title: "خطأ في حفظ جهة الاتصال", message: "حدث خطأ أثناء حفظ بيانات جهة الاتصال" });
     } finally {
       setSaving(false);
     }
@@ -239,6 +242,7 @@ const CRM = () => {
       await Promise.all([fetchContacts(), fetchStats()]);
     } catch (err) {
       console.error("Error deleting contact:", err);
+      showToast({ type: "error", title: "خطأ في حذف جهة الاتصال", message: "حدث خطأ أثناء حذف جهة الاتصال" });
     }
   };
 
@@ -249,6 +253,7 @@ const CRM = () => {
       await Promise.all([fetchContacts(), fetchStats()]);
     } catch (err) {
       console.error("Error changing stage:", err);
+      showToast({ type: "error", title: "خطأ في تغيير المرحلة", message: "حدث خطأ أثناء تحديث مرحلة جهة الاتصال" });
     }
   };
 
@@ -263,6 +268,7 @@ const CRM = () => {
       await fetchStats();
     } catch (err) {
       console.error("Error saving interaction:", err);
+      showToast({ type: "error", title: "خطأ في حفظ التواصل", message: "حدث خطأ أثناء حفظ سجل التواصل" });
     } finally {
       setSaving(false);
     }
@@ -277,6 +283,7 @@ const CRM = () => {
       await Promise.all([fetchReminders(), fetchStats()]);
     } catch (err) {
       console.error("Error saving reminder:", err);
+      showToast({ type: "error", title: "خطأ في حفظ التذكير", message: "حدث خطأ أثناء حفظ التذكير" });
     } finally {
       setSaving(false);
     }
@@ -288,6 +295,7 @@ const CRM = () => {
       await Promise.all([fetchReminders(), fetchStats()]);
     } catch (err) {
       console.error("Error updating reminder:", err);
+      showToast({ type: "error", title: "خطأ في تحديث التذكير", message: "حدث خطأ أثناء تحديث حالة التذكير" });
     }
   };
 
@@ -298,6 +306,7 @@ const CRM = () => {
       await Promise.all([fetchReminders(), fetchStats()]);
     } catch (err) {
       console.error("Error deleting reminder:", err);
+      showToast({ type: "error", title: "خطأ في حذف التذكير", message: "حدث خطأ أثناء حذف التذكير" });
     }
   };
 

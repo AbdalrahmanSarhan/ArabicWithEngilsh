@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { coupons, type InsertCoupon } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
-// import { validateCoupon, isValidUUID, sanitizeString } from "../utils/validation";
+import { requireAdminAuth } from "./adminAuth";
 
 export function registerCouponRoutes(app: Express): void {
   // Get all coupons
@@ -105,7 +105,7 @@ export function registerCouponRoutes(app: Express): void {
   });
 
   // Create new coupon
-  app.post("/api/coupons", async (req, res) => {
+  app.post("/api/coupons", requireAdminAuth, async (req, res) => {
     try {
       const data: InsertCoupon = {
         ...req.body,
@@ -120,7 +120,7 @@ export function registerCouponRoutes(app: Express): void {
   });
 
   // Update coupon
-  app.put("/api/coupons/:id", async (req, res) => {
+  app.put("/api/coupons/:id", requireAdminAuth, async (req, res) => {
     try {
       const [updated] = await db
         .update(coupons)
@@ -138,7 +138,7 @@ export function registerCouponRoutes(app: Express): void {
   });
 
   // Delete coupon
-  app.delete("/api/coupons/:id", async (req, res) => {
+  app.delete("/api/coupons/:id", requireAdminAuth, async (req, res) => {
     try {
       const [deleted] = await db.delete(coupons).where(eq(coupons.id, req.params.id)).returning();
       if (!deleted) {
