@@ -257,7 +257,7 @@ const TrainerRegistration: React.FC = () => {
                 تم استلام طلبك بنجاح!
               </h2>
               <p className="text-sketch-pencil dark:text-gray-300 text-base sm:text-lg mb-6 leading-relaxed">
-                شكراً لك <span className="font-bold text-primary-500">{formData.fullName}</span> على اهتمامك بالانضمام لفريق مدربي عربي مع إنجليزي. سيقوم فريقنا بمراجعة طلبك والتواصل معك خلال 48 ساعة.
+                شكراً لك <span className="font-bold text-primary-500">{formData.fullName}</span> على اهتمامك بالانضمام لفريق مدربي عربي مع إنجليزي. سيقوم فريقنا بمراجعة طلبك والتواصل معك خلال 48 ساعة .
               </p>
 
               <div className="sketch-card p-4 sm:p-6 mb-6 text-right">
