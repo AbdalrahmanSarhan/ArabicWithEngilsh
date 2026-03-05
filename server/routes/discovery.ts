@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
 import { discoverySubmissions, courses, articles, ebooks } from "@shared/schema";
+import { articleCategories } from "@shared/models/article";
 import { desc, eq } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
@@ -11,63 +12,145 @@ const validLevels = ["beginner", "elementary", "intermediate", "advanced"];
 const validLearningStyles = ["individual", "duo", "group"];
 const validStudyTimes = ["morning", "afternoon", "evening", "night"];
 
-function mapGoalToLevel(_goal: string, level: string): string[] {
-  const levelMap: Record<string, string[]> = {
-    beginner: ["beginner", "elementary"],
-    elementary: ["beginner", "elementary", "intermediate"],
-    intermediate: ["intermediate", "advanced"],
-    advanced: ["advanced", "intermediate"],
-  };
-  return levelMap[level] || ["beginner"];
-}
+const goalToCourseType: Record<string, string[]> = {
+  career: ["business", "conversation", "foundation"],
+  abroad: ["ielts", "foundation", "conversation"],
+  conversation: ["conversation", "foundation", "kids"],
+  ielts: ["ielts", "foundation", "conversation"],
+  kids: ["kids", "foundation", "conversation"],
+};
 
-function getGoalTags(goal: string): string[] {
-  const tagMap: Record<string, string[]> = {
-    career: ["business", "professional", "career"],
-    abroad: ["ielts", "academic", "study"],
-    conversation: ["conversation", "speaking", "daily"],
-    ielts: ["ielts", "exam", "test"],
-    kids: ["kids", "children", "family"],
-  };
-  return tagMap[goal] || [];
-}
+const goalToArticleCategory: Record<string, string[]> = {
+  career: ["tips", "writing", "vocabulary"],
+  abroad: ["writing", "grammar", "tips"],
+  conversation: ["conversation", "pronunciation", "vocabulary"],
+  ielts: ["grammar", "writing", "vocabulary"],
+  kids: ["vocabulary", "pronunciation", "conversation"],
+};
 
-async function generateRecommendations(_userType: string, goal: string, level: string, learningStyle: string) {
+const goalToEbookSlugs: Record<string, string[]> = {
+  career: ["learn-english-4-steps", "at-the-mall", "at-the-restaurant"],
+  abroad: ["learn-english-4-steps", "at-the-airport", "at-the-restaurant"],
+  conversation: ["at-the-restaurant", "at-the-mall", "at-the-airport"],
+  ielts: ["learn-english-4-steps", "at-the-restaurant", "at-the-mall"],
+  kids: ["learn-english-4-steps", "at-the-mall", "at-the-restaurant"],
+};
+
+const personalTips: Record<string, Record<string, string>> = {
+  career: {
+    beginner: "ابدأ بتعلم المصطلحات المهنية الأساسية وتدرب على التعريف بنفسك بالإنجليزية. ركز على المحادثات البسيطة في بيئة العمل.",
+    elementary: "طوّر مهارة كتابة الإيميلات المهنية وتدرب على المحادثات الهاتفية. ابدأ بقراءة مقالات بسيطة في مجالك.",
+    intermediate: "ركز على مهارات العرض والتقديم بالإنجليزية. تدرب على مقابلات العمل وكتابة السيرة الذاتية.",
+    advanced: "اعمل على إتقان المصطلحات المتخصصة في مجالك. شارك في اجتماعات ومناقشات مهنية بالإنجليزية.",
+  },
+  abroad: {
+    beginner: "ابدأ بالأساسيات الأكاديمية مثل تدوين الملاحظات وفهم التعليمات البسيطة. ستحتاج 6-8 أشهر من التحضير المكثف.",
+    elementary: "ركز على مهارة الاستماع الأكاديمي والقراءة. ابدأ بمشاهدة محاضرات مبسطة بالإنجليزية مع ترجمة.",
+    intermediate: "ابدأ التحضير لاختبار IELTS مباشرة. ركز على الكتابة الأكاديمية ومهارة المحادثة في المقابلات.",
+    advanced: "ركز على تحقيق درجة IELTS 7+ عبر التدريب المكثف على أقسام الاختبار الأربعة.",
+  },
+  conversation: {
+    beginner: "ابدأ بحفظ 50 عبارة يومية أساسية. استمع لمحادثات بسيطة وكررها. لا تخجل من الأخطاء — هي جزء من التعلم!",
+    elementary: "وسّع مفرداتك اليومية وتدرب على المواقف الحياتية مثل التسوق والمطعم. شاهد مسلسلات بسيطة بالإنجليزية.",
+    intermediate: "تدرب على المحادثات الطويلة والتعبير عن آرائك. استمع لبودكاست بالإنجليزية يومياً.",
+    advanced: "اعمل على النطق الطبيعي والتعابير الاصطلاحية. شارك في مناقشات ومحادثات حرة مع متحدثين أصليين.",
+  },
+  ielts: {
+    beginner: "تحتاج أولاً لبناء قاعدة لغوية قوية قبل التحضير المباشر للاختبار. ابدأ بدورة تأسيسية ثم انتقل لـ IELTS.",
+    elementary: "ابدأ بالتعرف على أقسام اختبار IELTS. ركز على بناء المفردات الأكاديمية وقواعد الكتابة.",
+    intermediate: "ابدأ التدريب المباشر على نماذج IELTS. ركز على مهارتي الكتابة والمحادثة — عادة أكثر الأقسام تحدياً.",
+    advanced: "تدرب على إدارة الوقت في الاختبار. ركز على تحقيق الدرجة المطلوبة في كل قسم بتدريب مكثف.",
+  },
+  kids: {
+    beginner: "التعلم باللعب هو المفتاح! استخدم الأغاني والألعاب التفاعلية. اجعل الإنجليزية جزءاً ممتعاً من يومهم.",
+    elementary: "شجع طفلك على مشاهدة كرتون بالإنجليزية وقراءة قصص مصورة بسيطة. التكرار هو سر التعلم في هذا العمر.",
+    intermediate: "ساعد طفلك على الكتابة والتحدث بالإنجليزية يومياً. الألعاب التعليمية والمسابقات تحفزهم.",
+    advanced: "شجع القراءة المستقلة والكتابة الإبداعية. المحادثة اليومية بالإنجليزية ستطور مهاراتهم بسرعة.",
+  },
+};
+
+const estimatedDurations: Record<string, Record<string, string>> = {
+  beginner: { career: "6-8 أشهر", abroad: "8-12 شهر", conversation: "4-6 أشهر", ielts: "10-12 شهر", kids: "6-9 أشهر" },
+  elementary: { career: "4-6 أشهر", abroad: "6-8 أشهر", conversation: "3-4 أشهر", ielts: "6-8 أشهر", kids: "4-6 أشهر" },
+  intermediate: { career: "2-3 أشهر", abroad: "3-5 أشهر", conversation: "2-3 أشهر", ielts: "3-5 أشهر", kids: "3-4 أشهر" },
+  advanced: { career: "1-2 شهر", abroad: "2-3 أشهر", conversation: "1-2 شهر", ielts: "2-3 أشهر", kids: "2-3 أشهر" },
+};
+
+async function generateRecommendations(userType: string, goal: string, level: string, learningStyle: string, quizScore?: number) {
+  let adjustedLevel = level;
+  if (quizScore !== undefined) {
+    if (quizScore <= 1 && (level === "intermediate" || level === "advanced")) {
+      adjustedLevel = level === "advanced" ? "intermediate" : "elementary";
+    } else if (quizScore >= 3 && (level === "beginner" || level === "elementary")) {
+      adjustedLevel = level === "beginner" ? "elementary" : "intermediate";
+    }
+  }
+
   const allCourses = await db.select().from(courses).where(eq(courses.isActive, true));
   const allArticles = await db.select().from(articles).where(eq(articles.status, "published"));
   const allEbooks = await db.select().from(ebooks).where(eq(ebooks.isActive, true));
+  const allCategories = await db.select().from(articleCategories);
 
-  const matchLevels = mapGoalToLevel(goal, level);
-  const goalTags = getGoalTags(goal);
+  const categorySlugsToIds: Record<string, string> = {};
+  for (const cat of allCategories) {
+    categorySlugsToIds[cat.slug] = cat.id;
+  }
 
-  let scoredCourses = allCourses.map(course => {
+  const primaryCourseTypes = goalToCourseType[goal] || ["conversation"];
+  const scoredCourses = allCourses.map(course => {
     let score = 0;
-    if (matchLevels.includes(course.level)) score += 3;
-    if (course.tags && Array.isArray(course.tags)) {
-      const courseTags = course.tags as string[];
-      for (const tag of goalTags) {
-        if (courseTags.some(ct => ct.toLowerCase().includes(tag))) score += 2;
-      }
-    }
+    const idx = primaryCourseTypes.indexOf(course.courseType);
+    if (idx === 0) score += 10;
+    else if (idx === 1) score += 5;
+    else if (idx === 2) score += 2;
+
+    if (course.level === "all" || course.level === adjustedLevel) score += 3;
+
     if (course.allowedPlans && Array.isArray(course.allowedPlans)) {
-      if ((course.allowedPlans as string[]).includes(learningStyle)) score += 1;
+      if ((course.allowedPlans as string[]).includes(learningStyle)) score += 2;
     }
     if (course.isFeatured) score += 1;
+
+    if (userType === "parent" && course.courseType === "kids") score += 5;
+    if (userType === "traveler" && course.courseType === "embassy") score += 3;
+
     return { course, score };
   });
 
   scoredCourses.sort((a, b) => b.score - a.score);
-  const recommendedCourse = scoredCourses.length > 0 ? scoredCourses[0].course : null;
+  const primaryCourse = scoredCourses[0]?.course || null;
+  const secondaryCourse = scoredCourses[1]?.course || null;
 
-  const recommendedArticles = allArticles.slice(0, 3).map(a => ({
-    id: a.id,
-    titleAr: a.titleAr,
-    titleEn: a.titleEn,
-    slug: a.slug,
-    excerptAr: a.excerptAr,
+  const targetCategorySlugs = goalToArticleCategory[goal] || ["tips"];
+  const targetCategoryIds = targetCategorySlugs.map(slug => categorySlugsToIds[slug]).filter(Boolean);
+
+  const scoredArticles = allArticles.map(a => {
+    let score = 0;
+    if (a.categoryId) {
+      const catIdx = targetCategoryIds.indexOf(a.categoryId);
+      if (catIdx >= 0) score += (3 - catIdx);
+    }
+    if (a.isFeatured) score += 2;
+    return { article: a, score };
+  });
+  scoredArticles.sort((a, b) => b.score - a.score);
+  const recommendedArticles = scoredArticles.slice(0, 3).map(a => ({
+    id: a.article.id,
+    titleAr: a.article.titleAr,
+    titleEn: a.article.titleEn,
+    slug: a.article.slug,
+    excerptAr: a.article.excerptAr,
   }));
 
-  const recommendedEbooks = allEbooks.slice(0, 3).map(e => ({
+  const ebookSlugs = goalToEbookSlugs[goal] || [];
+  const sortedEbooks = [...allEbooks].sort((a, b) => {
+    const aIdx = ebookSlugs.indexOf(a.slug);
+    const bIdx = ebookSlugs.indexOf(b.slug);
+    const aScore = aIdx >= 0 ? 10 - aIdx : 0;
+    const bScore = bIdx >= 0 ? 10 - bIdx : 0;
+    return bScore - aScore;
+  });
+  const recommendedEbooks = sortedEbooks.slice(0, 3).map(e => ({
     id: e.id,
     titleAr: e.titleAr,
     titleEn: e.titleEn,
@@ -76,30 +159,42 @@ async function generateRecommendations(_userType: string, goal: string, level: s
     isFree: e.isFree,
   }));
 
+  const tip = personalTips[goal]?.[adjustedLevel] || personalTips[goal]?.[level] || "";
+  const duration = estimatedDurations[adjustedLevel]?.[goal] || estimatedDurations[level]?.[goal] || "3-6 أشهر";
+
+  const formatCourse = (c: any) => c ? {
+    id: c.id,
+    slug: c.slug,
+    nameAr: c.nameAr,
+    nameEn: c.nameEn,
+    descriptionAr: c.descriptionAr,
+    level: c.level,
+    courseType: c.courseType,
+    individualPrice: c.individualPrice,
+    duoPrice: c.duoPrice,
+    groupPrice: c.groupPrice,
+    icon: c.icon,
+    iconColor: c.iconColor,
+    sessionsPerPackage: c.sessionsPerPackage,
+    sessionDurationMinutes: c.sessionDurationMinutes,
+  } : null;
+
   return {
-    course: recommendedCourse ? {
-      id: recommendedCourse.id,
-      slug: recommendedCourse.slug,
-      nameAr: recommendedCourse.nameAr,
-      nameEn: recommendedCourse.nameEn,
-      descriptionAr: recommendedCourse.descriptionAr,
-      level: recommendedCourse.level,
-      courseType: recommendedCourse.courseType,
-      individualPrice: recommendedCourse.individualPrice,
-      duoPrice: recommendedCourse.duoPrice,
-      groupPrice: recommendedCourse.groupPrice,
-      icon: recommendedCourse.icon,
-      iconColor: recommendedCourse.iconColor,
-    } : null,
+    course: formatCourse(primaryCourse),
+    secondaryCourse: formatCourse(secondaryCourse),
     articles: recommendedArticles,
     ebooks: recommendedEbooks,
+    personalTip: tip,
+    estimatedDuration: duration,
+    adjustedLevel,
+    suggestedPlan: learningStyle,
   };
 }
 
 export function registerDiscoveryRoutes(app: Express): void {
   app.post("/api/discovery", async (req, res) => {
     try {
-      const { name, email, phone, userType, goal, level, learningStyle, studyTime } = req.body;
+      const { name, email, phone, userType, goal, level, learningStyle, studyTime, quizScore } = req.body;
 
       if (!name || !email || !userType || !goal || !level || !learningStyle || !studyTime) {
         return res.status(400).json({ message: "جميع الحقول المطلوبة يجب تعبئتها" });
@@ -126,7 +221,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         return res.status(400).json({ message: "وقت الدراسة غير صالح" });
       }
 
-      const recommendations = await generateRecommendations(userType, goal, level, learningStyle);
+      const recommendations = await generateRecommendations(userType, goal, level, learningStyle, quizScore);
 
       const [submission] = await db.insert(discoverySubmissions).values({
         name: name.trim(),
@@ -140,7 +235,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         recommendedCourse: recommendations.course?.nameAr || null,
         recommendedArticles: recommendations.articles,
         recommendedEbooks: recommendations.ebooks,
-        metadata: { userAgent: req.headers["user-agent"] },
+        metadata: { userAgent: req.headers["user-agent"], quizScore: quizScore || 0 },
       }).returning();
 
       autoAddToCrm({
