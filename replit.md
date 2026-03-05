@@ -67,6 +67,9 @@ An AI-powered assistant at `/admin/ai-assistant` provides data analysis, marketi
 ### Student Feedback Survey System
 A public multi-step feedback form at `/feedback` where students rate their experience (overall, teaching, content, platform, support, value) with star ratings and text feedback. On completion, students receive a unique coupon code (40% discount + $10 voucher) sent to their email. Admin dashboard at `/admin/feedback` shows survey stats, averages, recommendation rate, and CSV export. Backend validates ratings (1-5 range), email format, and coupon uniqueness. Rate-limited with formLimiter.
 
+### Discovery Form ("اكتشف مسارك")
+An interactive multi-step quiz at `/discover` that guides users to discover the right learning path. 4 input steps: user type → goal → level → learning style + study time + contact info. On submit, backend generates personalized recommendations (course, articles, ebooks) based on matching logic. Results page shows "بطاقة المسار الشخصي" with recommended course, guide articles, free ebooks, and CTA buttons (register + WhatsApp + share). Auto-adds users to CRM with tags. Admin dashboard at `/admin/discovery` with stats (total, popular goal, common level, conversion rate), table view, and CSV export. Rate-limited with formLimiter.
+
 ### Smart RTL/LTR Text Direction
 A helper function `isEnglishText()` detects text direction for proper bidirectional rendering across content blocks.
 

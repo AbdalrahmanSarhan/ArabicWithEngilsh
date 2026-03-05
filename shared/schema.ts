@@ -63,3 +63,6 @@ export * from "./models/chat";
 
 // Feedback Survey models
 export * from "./models/feedback";
+
+// Discovery Form models
+export * from "./models/discovery";

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck, Compass
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -130,6 +130,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'analytics', path: '/admin/analytics', label: 'تحليلات الموقع', icon: BarChart3, permission: 'reports' as keyof AdminPermissions },
     { id: 'ai-assistant', path: '/admin/ai-assistant', label: 'المساعد الذكي', icon: Sparkles, permission: 'dashboard' as keyof AdminPermissions },
     { id: 'feedback', path: '/admin/feedback', label: 'تقييمات الطلاب', icon: ClipboardCheck, permission: 'dashboard' as keyof AdminPermissions },
+    { id: 'discovery', path: '/admin/discovery', label: 'اكتشف مسارك', icon: Compass, permission: 'dashboard' as keyof AdminPermissions },
   ];
 
   const tabs = adminUser 
