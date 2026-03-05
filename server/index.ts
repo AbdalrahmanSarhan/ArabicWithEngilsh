@@ -27,6 +27,7 @@ import { registerArticleRoutes } from "./routes/articles";
 import { registerWelcomeContentRoutes } from "./routes/welcomeContent";
 import { registerAnalyticsRoutes } from "./routes/analytics";
 import { registerAIAssistantRoutes } from "./routes/aiAssistant";
+import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -79,6 +80,7 @@ async function setupRoutes() {
 
   app.use('/api/admin/auth', authLimiter);
   app.use('/api/contact', formLimiter);
+  app.use('/api/feedback', formLimiter);
   app.use('/api/', generalLimiter);
 
   // API routes
@@ -106,6 +108,7 @@ async function setupRoutes() {
   registerWelcomeContentRoutes(app);
   registerAnalyticsRoutes(app);
   registerAIAssistantRoutes(app);
+  registerFeedbackRoutes(app);
   registerObjectStorageRoutes(app);
 
   // Serve static files in production

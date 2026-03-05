@@ -28,6 +28,7 @@ const GuideCategoryPage = React.lazy(() => import('./pages/GuideCategoryPage'));
 const TrainerRegistration = React.lazy(() => import('./pages/TrainerRegistration'));
 const BusinessModel = React.lazy(() => import('./pages/BusinessModel'));
 const MarketingPlan = React.lazy(() => import('./pages/MarketingPlan'));
+const Feedback = React.lazy(() => import('./pages/Feedback'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -54,6 +55,7 @@ const AdminArticleCategories = React.lazy(() => import('./pages/admin/pages/Arti
 const AdminWelcomeContent = React.lazy(() => import('./pages/admin/pages/WelcomeContent'));
 const AdminAnalytics = React.lazy(() => import('./pages/admin/pages/Analytics'));
 const AdminAIAssistant = React.lazy(() => import('./pages/admin/pages/AIAssistant'));
+const AdminFeedback = React.lazy(() => import('./pages/admin/pages/FeedbackSurveys'));
 const AdminUsers = React.lazy(() => import('./pages/admin/pages/AdminUsers'));
 const AdminEmails = React.lazy(() => import('./pages/admin/pages/Emails'));
 
@@ -124,6 +126,7 @@ const AppContent: React.FC = () => {
                 <Route path="welcome-content" element={<Suspense fallback={<PageLoader />}><AdminWelcomeContent /></Suspense>} />
                 <Route path="analytics" element={<Suspense fallback={<PageLoader />}><AdminAnalytics /></Suspense>} />
                 <Route path="ai-assistant" element={<Suspense fallback={<PageLoader />}><AdminAIAssistant /></Suspense>} />
+                <Route path="feedback" element={<Suspense fallback={<PageLoader />}><AdminFeedback /></Suspense>} />
               </Route>
             </Routes>
           </Suspense>
@@ -150,6 +153,7 @@ const AppContent: React.FC = () => {
             <Route path="/trainers" element={<TrainerRegistration />} />
             <Route path="/business-model" element={<BusinessModel />} />
             <Route path="/marketing-plan" element={<MarketingPlan />} />
+            <Route path="/feedback" element={<Feedback />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />

@@ -64,6 +64,9 @@ A comprehensive, built-in analytics system at `/admin/analytics` tracks website 
 ### AI Admin Assistant
 An AI-powered assistant at `/admin/ai-assistant` provides data analysis, marketing ideas, and student reply suggestions. It features a chat interface with streaming responses, conversation persistence, quick action prompts, and context-aware insights, utilizing OpenAI's gpt-5-mini via Replit AI Integrations.
 
+### Student Feedback Survey System
+A public multi-step feedback form at `/feedback` where students rate their experience (overall, teaching, content, platform, support, value) with star ratings and text feedback. On completion, students receive a unique coupon code (40% discount + $10 voucher) sent to their email. Admin dashboard at `/admin/feedback` shows survey stats, averages, recommendation rate, and CSV export. Backend validates ratings (1-5 range), email format, and coupon uniqueness. Rate-limited with formLimiter.
+
 ### Smart RTL/LTR Text Direction
 A helper function `isEnglishText()` detects text direction for proper bidirectional rendering across content blocks.
 

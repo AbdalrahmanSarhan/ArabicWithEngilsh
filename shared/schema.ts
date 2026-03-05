@@ -60,3 +60,6 @@ export * from "./models/analytics";
 
 // Chat models (AI Assistant)
 export * from "./models/chat";
+
+// Feedback Survey models
+export * from "./models/feedback";
