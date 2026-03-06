@@ -1,14 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check } from 'lucide-react';
+import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
+import { useToast } from '../../../components/ui/ToastContainer';
 import PaymentSettings from './PaymentSettings';
+
+interface SiteSettingsData {
+  showScrollCTA: boolean;
+}
 
 const Settings: React.FC = () => {
   const { fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, fontSize, setFontSize } = useTheme();
+  const { showToast } = useToast();
   const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding'>('branding');
   const [colorInput, setColorInput] = useState(primaryColor);
   const [saved, setSaved] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettingsData>({ showScrollCTA: true });
+  const [siteSettingsLoading, setSiteSettingsLoading] = useState(true);
+  const [savingSiteSettings, setSavingSiteSettings] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/admin/site-settings', { credentials: 'include' })
+      .then(res => res.json())
+      .then(data => {
+        if (data.settings) setSiteSettings(data.settings);
+        else if (data.showScrollCTA !== undefined) setSiteSettings(data);
+      })
+      .catch(() => {})
+      .finally(() => setSiteSettingsLoading(false));
+  }, []);
+
+  const saveSiteSettings = async () => {
+    setSavingSiteSettings(true);
+    try {
+      const res = await fetch('/api/admin/site-settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ settings: siteSettings }),
+      });
+      if (res.ok) {
+        showToast('تم حفظ الإعدادات بنجاح', 'success');
+      } else {
+        showToast('فشل حفظ الإعدادات', 'error');
+      }
+    } catch {
+      showToast('فشل حفظ الإعدادات', 'error');
+    } finally {
+      setSavingSiteSettings(false);
+    }
+  };
 
   const settingsTabs = [
     { id: 'general', label: 'عام', icon: Globe },
@@ -106,6 +147,47 @@ const Settings: React.FC = () => {
                 <option value="ar">العربية</option>
                 <option value="en">English</option>
               </select>
+            </div>
+
+            <div className="border-t border-gray-200 dark:border-dark-600 pt-6">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">عناصر الصفحة الرئيسية</h3>
+              <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <div>
+                    <span className="text-sm font-medium text-sketch-ink dark:text-white">شريط "انضم إلينا"</span>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-0.5">الشريط المتحرك الذي يظهر أسفل الصفحة عند التمرير ويدعو الزائر للتسجيل</p>
+                  </div>
+                  {siteSettingsLoading ? (
+                    <Loader2 className="w-5 h-5 text-primary-500 animate-spin" />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSiteSettings(prev => ({ ...prev, showScrollCTA: !prev.showScrollCTA }))}
+                      className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${
+                        siteSettings.showScrollCTA
+                          ? 'bg-primary-500'
+                          : 'bg-gray-300 dark:bg-dark-500'
+                      }`}
+                    >
+                      <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${
+                        siteSettings.showScrollCTA ? 'right-0.5' : 'left-0.5'
+                      }`} />
+                    </button>
+                  )}
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={saveSiteSettings}
+                disabled={savingSiteSettings}
+                className="mt-4 sketch-button text-sm py-2 px-6 justify-center"
+              >
+                {savingSiteSettings ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> جاري الحفظ...</>
+                ) : (
+                  <><Save className="w-4 h-4" /> حفظ إعدادات الصفحة</>
+                )}
+              </button>
             </div>
           </div>
         )}

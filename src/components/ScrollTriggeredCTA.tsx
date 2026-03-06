@@ -37,9 +37,19 @@ const ScrollTriggeredCTA: React.FC = () => {
   });
   const [visible, setVisible] = useState(false);
   const [currentSection, setCurrentSection] = useState<string>("");
+  const [enabled, setEnabled] = useState(true);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const isWelcomePage = location.pathname === "/";
   const isGuidePage = location.pathname.startsWith("/guide");
+
+  useEffect(() => {
+    fetch("/api/site-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.showScrollCTA === false) setEnabled(false);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setVisible(false);
@@ -116,7 +126,7 @@ const ScrollTriggeredCTA: React.FC = () => {
   }
 
   const isRegisterPage = location.pathname === "/register";
-  const finalVisible = shouldShow && !isRegisterPage;
+  const finalVisible = shouldShow && !isRegisterPage && enabled;
 
   useEffect(() => {
     if (finalVisible) {
@@ -127,11 +137,11 @@ const ScrollTriggeredCTA: React.FC = () => {
     return () => document.documentElement.classList.remove('cta-bar-visible');
   }, [finalVisible]);
 
-  if (isRegisterPage) return null;
+  if (!finalVisible) return null;
 
   return (
     <AnimatePresence>
-      {shouldShow && (
+      {finalVisible && (
         <motion.div
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

@@ -29,6 +29,7 @@ import { registerAnalyticsRoutes } from "./routes/analytics";
 import { registerAIAssistantRoutes } from "./routes/aiAssistant";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerDiscoveryRoutes } from "./routes/discovery";
+import { registerSiteSettingsRoutes } from "./routes/siteSettings";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -160,6 +161,7 @@ async function setupRoutes() {
   registerAIAssistantRoutes(app);
   registerFeedbackRoutes(app);
   registerDiscoveryRoutes(app);
+  registerSiteSettingsRoutes(app);
   registerObjectStorageRoutes(app);
 
   // Serve static files in production

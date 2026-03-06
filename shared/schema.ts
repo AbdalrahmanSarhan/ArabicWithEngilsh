@@ -66,3 +66,5 @@ export * from "./models/feedback";
 
 // Discovery Form models
 export * from "./models/discovery";
+
+export * from "./models/siteSettings";
