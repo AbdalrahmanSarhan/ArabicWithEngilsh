@@ -44,7 +44,7 @@ A dynamic service page system enables creation and management of SEO-friendly se
 Professional English pronunciation audio is provided via the Web Speech API.
 
 ### Content Protection
-A database-driven system allows administrators to control features like right-click disabling, copy/text selection prevention, screenshot blurring, invisible watermarks, and print protection.
+A database-driven system allows administrators to control features like right-click disabling, copy/text selection prevention, screenshot blurring, invisible watermarks, and print protection. Server-side bot protection blocks AI crawlers (GPTBot, ChatGPT-User, ClaudeBot, etc.) and page scraping tools (HTTrack, wget, etc.) via middleware in `server/middleware/botProtection.ts`. The `robots.txt` disallows AI bots, `X-Robots-Tag: noai, noimageai` header is set, `X-Frame-Options: SAMEORIGIN` prevents iframe embedding, and print CSS hides content. All bot protection settings are admin-controllable via the content protection dashboard.
 
 ### Trainer Registration
 A public multi-step application form at `/trainers` and an admin panel at `/admin/trainers` for managing applications.

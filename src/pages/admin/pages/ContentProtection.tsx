@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { 
   ShieldCheck, Save, RefreshCw, MousePointer, Copy, Type, 
   Keyboard, Image, Printer, Droplets, MessageSquare, Loader2,
-  CheckCircle2, XCircle, ToggleLeft, ToggleRight, Monitor
+  CheckCircle2, XCircle, ToggleLeft, ToggleRight, Monitor,
+  Bot, Globe
 } from 'lucide-react';
 import { useToast } from '../../../components/ui/ToastContainer';
 
@@ -19,6 +20,8 @@ interface ProtectionSettings {
   watermarkText: string;
   showNotice: boolean;
   noticeText: string;
+  blockAIBots: boolean;
+  blockScrapers: boolean;
 }
 
 const defaultSettings: ProtectionSettings = {
@@ -33,6 +36,8 @@ const defaultSettings: ProtectionSettings = {
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,
   noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
+  blockAIBots: true,
+  blockScrapers: true,
 };
 
 interface ToggleCardProps {
@@ -165,6 +170,8 @@ export default function ContentProtectionAdmin() {
       disableScreenshot: true,
       showWatermark: true,
       showNotice: true,
+      blockAIBots: true,
+      blockScrapers: true,
     };
     setSettings(allEnabled);
     setHasChanges(JSON.stringify(allEnabled) !== JSON.stringify(originalSettings));
@@ -182,6 +189,8 @@ export default function ContentProtectionAdmin() {
       disableScreenshot: false,
       showWatermark: false,
       showNotice: false,
+      blockAIBots: false,
+      blockScrapers: false,
     };
     setSettings(allDisabled);
     setHasChanges(JSON.stringify(allDisabled) !== JSON.stringify(originalSettings));
@@ -197,6 +206,8 @@ export default function ContentProtectionAdmin() {
     settings.disableScreenshot,
     settings.showWatermark,
     settings.showNotice,
+    settings.blockAIBots,
+    settings.blockScrapers,
   ].filter(Boolean).length;
 
   if (loading) {
@@ -224,13 +235,13 @@ export default function ContentProtectionAdmin() {
 
         <div className="flex items-center gap-2">
           <span className={`text-xs font-bold px-3 py-1.5 rounded-lg ${
-            activeCount === 8 
+            activeCount === 11 
               ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-300' 
               : activeCount === 0 
                 ? 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300' 
                 : 'bg-gold-100 text-gold-700 dark:bg-gold-900/30 dark:text-gold-300'
           }`}>
-            {activeCount}/9 مفعّل
+            {activeCount}/11 مفعّل
           </span>
         </div>
       </div>
@@ -312,6 +323,29 @@ export default function ContentProtectionAdmin() {
             description="يطمس المحتوى عند محاولة أخذ سكرين شوت أو تبديل التطبيقات"
             checked={settings.disableScreenshot}
             onChange={(v) => updateSetting('disableScreenshot', v)}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h2 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo mb-3">حماية من البوتات والأدوات الخارجية</h2>
+        <p className="text-xs text-sketch-pencil dark:text-gray-500 mb-3">
+          يمنع وصول أدوات الذكاء الاصطناعي (مثل ChatGPT) وأدوات تنزيل الصفحات إلى محتوى الموقع من جانب السيرفر
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <ToggleCard
+            icon={Bot}
+            label="حظر بوتات الذكاء الاصطناعي"
+            description="يمنع GPTBot, ClaudeBot, وبوتات AI الأخرى من الوصول للمحتوى"
+            checked={settings.blockAIBots}
+            onChange={(v) => updateSetting('blockAIBots', v)}
+          />
+          <ToggleCard
+            icon={Globe}
+            label="حظر أدوات تنزيل الصفحات"
+            description="يمنع أدوات مثل HTTrack, wget وأدوات HTML to Design من تنزيل الموقع"
+            checked={settings.blockScrapers}
+            onChange={(v) => updateSetting('blockScrapers', v)}
           />
         </div>
       </div>

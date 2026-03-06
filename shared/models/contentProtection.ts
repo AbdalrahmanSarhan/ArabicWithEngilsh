@@ -13,6 +13,8 @@ export interface ContentProtectionSettings {
   watermarkText: string;
   showNotice: boolean;
   noticeText: string;
+  blockAIBots: boolean;
+  blockScrapers: boolean;
 }
 
 export const defaultContentProtectionSettings: ContentProtectionSettings = {
@@ -27,6 +29,8 @@ export const defaultContentProtectionSettings: ContentProtectionSettings = {
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,
   noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
+  blockAIBots: true,
+  blockScrapers: true,
 };
 
 export const contentProtectionSettings = pgTable("content_protection_settings", {

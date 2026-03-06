@@ -35,6 +35,7 @@ import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
 import { seedAllData } from "./utils/seedData";
 import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
+import { botProtectionMiddleware } from "./middleware/botProtection";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,9 +47,17 @@ const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 app.use(helmet({
   contentSecurityPolicy: false,
   crossOriginEmbedderPolicy: false,
+  xFrameOptions: { action: "sameorigin" },
 }));
 app.use(cors());
 app.use(express.json());
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noai, noimageai");
+  next();
+});
+
+app.use(botProtectionMiddleware);
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

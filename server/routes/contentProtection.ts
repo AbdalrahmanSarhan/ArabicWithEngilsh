@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { db } from "../db";
 import { contentProtectionSettings, defaultContentProtectionSettings, type ContentProtectionSettings } from "@shared/schema";
 import { requirePermission, type AuthenticatedRequest } from "./adminAuth";
+import { clearBotProtectionCache } from "../middleware/botProtection";
 
 export function registerContentProtectionRoutes(app: Express): void {
   app.get("/api/content-protection", async (_req, res) => {
@@ -41,6 +42,7 @@ export function registerContentProtectionRoutes(app: Express): void {
           settings: newSettings,
           updatedBy: authReq.adminUser?.email || "admin",
         }).returning();
+        clearBotProtectionCache();
         return res.json({ settings: created.settings, id: created.id });
       }
 
@@ -53,6 +55,7 @@ export function registerContentProtectionRoutes(app: Express): void {
         })
         .where(eq(contentProtectionSettings.id, rows[0].id))
         .returning();
+      clearBotProtectionCache();
       return res.json({ settings: updated.settings, id: updated.id });
     } catch (error) {
       console.error("Error updating content protection settings:", error);

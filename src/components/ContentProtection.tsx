@@ -14,6 +14,8 @@ interface ProtectionSettings {
   watermarkText: string;
   showNotice: boolean;
   noticeText: string;
+  blockAIBots: boolean;
+  blockScrapers: boolean;
 }
 
 const defaultSettings: ProtectionSettings = {
@@ -28,6 +30,8 @@ const defaultSettings: ProtectionSettings = {
   watermarkText: "© عربي مع إنجليزي — جميع الحقوق محفوظة",
   showNotice: true,
   noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
+  blockAIBots: true,
+  blockScrapers: true,
 };
 
 interface ContentProtectionProps {

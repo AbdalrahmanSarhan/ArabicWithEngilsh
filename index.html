@@ -8,7 +8,7 @@
     <meta name="description" content="منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين. دورات محادثة، تأسيس، IELTS، وأكثر. ابدأ رحلتك الآن!" />
     <meta name="keywords" content="تعلم إنجليزي, دورات إنجليزي أونلاين, تعلم الإنجليزية للمبتدئين, كورسات إنجليزي, محادثة إنجليزية, IELTS, تعلم إنجليزي بالعربي" />
     <meta name="author" content="عربي مع إنجليزي" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, noai, noimageai" />
     <link rel="canonical" href="https://arabwithenglish.com/" />
 
     <meta property="og:type" content="website" />
@@ -30,5 +30,23 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <style>
+      @media print {
+        body * { visibility: hidden !important; }
+        body::after {
+          visibility: visible !important;
+          content: "هذا المحتوى محمي بحقوق الملكية الفكرية — عربي مع إنجليزي ©";
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: fixed;
+          inset: 0;
+          font-size: 1.5rem;
+          font-family: 'Cairo', sans-serif;
+          color: #666;
+          direction: rtl;
+        }
+      }
+    </style>
   </body>
 </html>
