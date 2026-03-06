@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { BookOpen, Clock, Eye, Star, ArrowRight, Tag } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface ArticleCategory {
@@ -325,6 +326,7 @@ const GuideCategoryPage: React.FC = () => {
             )}
           </section>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

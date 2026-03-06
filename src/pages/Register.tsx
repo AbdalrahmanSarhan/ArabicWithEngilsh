@@ -15,6 +15,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import { useToast } from '../components/ui/ToastContainer';
 
 interface CourseFromDB {
@@ -36,12 +37,36 @@ interface Friend {
   phone: string;
 }
 
+const STORAGE_KEY = 'register_form_draft';
+
+const loadSavedFormData = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return {
+        ...parsed,
+        receiptImage: null as File | null,
+      };
+    }
+  } catch {}
+  return null;
+};
+
+const loadSavedStep = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY + '_step');
+    if (saved) return parseInt(saved, 10) || 1;
+  } catch {}
+  return 1;
+};
+
 const Register: React.FC = () => {
   useNavigate();
   const { theme } = useTheme();
   const { showToast } = useToast();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState({
+
+  const defaultFormData = {
     name: '',
     email: '',
     countryCode: '+962',
@@ -64,7 +89,10 @@ const Register: React.FC = () => {
     cardCvv: '',
     cardName: '',
     receiptImage: null as File | null,
-  });
+  };
+
+  const [currentStep, setCurrentStep] = useState(() => loadSavedStep());
+  const [formData, setFormData] = useState(() => loadSavedFormData() || defaultFormData);
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -119,6 +147,19 @@ const Register: React.FC = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  useEffect(() => {
+    try {
+      const { receiptImage, ...dataToSave } = formData;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch {}
+  }, [formData]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY + '_step', String(currentStep));
+    } catch {}
+  }, [currentStep]);
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
@@ -530,6 +571,10 @@ const Register: React.FC = () => {
         });
       }
 
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY + '_step');
+      } catch {}
       setIsSubmitted(true);
     } catch (error) {
       console.error('Registration error:', error);
@@ -1763,6 +1808,7 @@ const Register: React.FC = () => {
           </div>
         </div>
       </main>
+      <PublicFooter />
     </div>
     </div>
   );

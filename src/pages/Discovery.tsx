@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import {
   getAdaptiveQuiz, calculateDetailedScore, categoryLabels,
   type QuizQuestion, type QuizResult, type SkillCategory, type DifficultyLevel
@@ -671,6 +672,7 @@ const Discovery: React.FC = () => {
 
           </div>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

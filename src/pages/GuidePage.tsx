@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -496,6 +497,7 @@ const GuidePage: React.FC = () => {
             )}
           </div>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

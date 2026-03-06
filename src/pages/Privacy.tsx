@@ -5,6 +5,7 @@ import { Shield, Lock, Eye, Database, Key, Bell, Trash2, Globe, CheckCircle, Arr
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 
 const Privacy: React.FC = () => {
   const { theme } = useTheme();
@@ -161,6 +162,7 @@ const Privacy: React.FC = () => {
           </div>
         </motion.div>
       </main>
+      <PublicFooter />
     </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import Logo from '../components/ui/Logo';
+import PublicFooter from '../components/layout/PublicFooter';
 
 interface FormData {
   fullName: string;
@@ -1308,24 +1309,7 @@ const TrainerRegistration: React.FC = () => {
           </section>
         </main>
 
-        {/* Footer */}
-        <footer className="py-8 px-4 border-t border-gray-200 dark:border-dark-600">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <Logo size="sm" />
-                <span className="font-bold text-sketch-ink dark:text-white font-cairo text-sm">عربي مع إنجليزي</span>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-sketch-pencil dark:text-gray-400">
-                <Link to="/" className="hover:text-primary-500 transition-colors">الموقع الرئيسي</Link>
-                <Link to="/register" className="hover:text-primary-500 transition-colors">تسجيل الطلاب</Link>
-              </div>
-              <p className="text-xs text-sketch-pencil dark:text-gray-400">
-                © 2026 عربي مع إنجليزي. جميع الحقوق محفوظة.
-              </p>
-            </div>
-          </div>
-        </footer>
+        <PublicFooter />
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 
 interface PricingPackage {
@@ -670,13 +671,7 @@ const CoursePage: React.FC = () => {
           </div>
         </main>
 
-        <footer className="py-8 border-t border-gray-200/60 dark:border-dark-700 relative z-10">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <p className="text-sm text-sketch-pencil dark:text-gray-500">
-              2026 عربي مع إنجليزي. جميع الحقوق محفوظة.
-            </p>
-          </div>
-        </footer>
+        <PublicFooter />
       </div>
     </div>
   );

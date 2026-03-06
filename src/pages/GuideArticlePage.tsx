@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 import SpeakButton from '../components/SpeakButton';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -973,6 +974,7 @@ const GuideArticlePage: React.FC = () => {
             <ChevronUp className="w-4 h-4" />
           </motion.button>
         )}
+        <PublicFooter />
       </div>
     </div>
   );

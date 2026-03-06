@@ -21,6 +21,7 @@ import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import PublicNavbar from "../components/layout/PublicNavbar";
+import PublicFooter from "../components/layout/PublicFooter";
 
 const About: React.FC = () => {
   const { theme } = useTheme();
@@ -583,35 +584,8 @@ const About: React.FC = () => {
             </Link>
           </motion.section>
 
-          {/* Footer */}
-          <footer className="mt-16 pt-8 border-t-2 border-dashed border-sketch-border">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-sm text-sketch-pencil dark:text-gray-400">
-                © 2026 عربي مع إنجليزي. جميع الحقوق محفوظة.
-              </p>
-              <div className="flex items-center gap-4">
-                <Link
-                  to="/terms"
-                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
-                >
-                  الشروط والأحكام
-                </Link>
-                <Link
-                  to="/privacy"
-                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
-                >
-                  سياسة الخصوصية
-                </Link>
-                <Link
-                  to="/contact"
-                  className="text-sm text-sketch-pencil hover:text-primary-500 transition-colors"
-                >
-                  تواصل معنا
-                </Link>
-              </div>
-            </div>
-          </footer>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

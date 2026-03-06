@@ -5,6 +5,7 @@ import { FileText, BookOpen, CheckCircle, AlertCircle, CreditCard, Shield, Users
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 
 const Terms: React.FC = () => {
   const { theme } = useTheme();
@@ -149,6 +150,7 @@ const Terms: React.FC = () => {
           </div>
         </motion.div>
       </main>
+      <PublicFooter />
     </div>
     </div>
   );

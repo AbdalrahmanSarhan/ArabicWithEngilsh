@@ -8,6 +8,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 
 interface RatingCategory {
   key: string;
@@ -502,6 +503,7 @@ const Feedback: React.FC = () => {
             </motion.div>
           </div>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

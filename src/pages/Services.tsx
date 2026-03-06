@@ -9,6 +9,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 
 interface CourseService {
   id: string;
@@ -335,10 +336,47 @@ const Services: React.FC = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center py-16"
               >
-                <div className="w-20 h-20 mx-auto mb-4 bg-gray-100 dark:bg-dark-700 sketch-border-sm flex items-center justify-center">
-                  <GraduationCap className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                <div className="sketch-card p-8 sm:p-12 lg:p-16 bg-gradient-to-br from-primary-50/80 to-gold-50/80 dark:from-dark-800 dark:to-dark-700 border-primary-300 dark:border-dark-600 max-w-2xl mx-auto">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-6 bg-gradient-to-br from-primary-100 to-gold-100 dark:from-primary-900/30 dark:to-gold-900/30 sketch-border-sm flex items-center justify-center">
+                    <GraduationCap className="w-10 h-10 sm:w-12 sm:h-12 text-primary-600 dark:text-primary-400" />
+                  </div>
+                  
+                  <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                    نحن نعد الخدمات
+                  </h2>
+                  
+                  <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300 mb-4 max-w-lg mx-auto">
+                    يسعدنا إخبارك أن فريقنا يعمل حالياً على إطلاق خدمات تعليمية متميزة ومتخصصة لك
+                  </p>
+                  
+                  <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-400 mb-8 max-w-lg mx-auto">
+                    كن من أول المخبرين بإطلاق الخدمات الجديدة. تواصل معنا أو سجل الآن لتحصل على أفضل العروض!
+                  </p>
+                  
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                    <Link to="/register">
+                      <motion.button
+                        whileHover={{ x: -2, y: -2 }}
+                        whileTap={{ x: 1, y: 1 }}
+                        className="sketch-button text-sm sm:text-base py-3 px-6 sm:px-8"
+                      >
+                        <span>سجل الآن</span>
+                        <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                      </motion.button>
+                    </Link>
+                    
+                    <Link to="/contact">
+                      <motion.button
+                        whileHover={{ x: 2, y: -2 }}
+                        whileTap={{ x: -1, y: 1 }}
+                        className="sketch-button-outline text-sm sm:text-base py-3 px-6 sm:px-8"
+                      >
+                        <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span>تواصل معنا</span>
+                      </motion.button>
+                    </Link>
+                  </div>
                 </div>
-                <p className="text-lg text-sketch-pencil dark:text-gray-400">لا توجد خدمات متاحة حالياً</p>
               </motion.div>
             )}
 
@@ -499,13 +537,7 @@ const Services: React.FC = () => {
           </div>
         </main>
 
-        <footer className="py-6 sm:py-8 border-t-2 border-dashed border-sketch-border dark:border-dark-700 relative z-10">
-          <div className="max-w-7xl mx-auto px-4 text-center">
-            <p className="text-sm text-sketch-pencil dark:text-gray-400">
-              © 2026 عربي مع إنجليزي. جميع الحقوق محفوظة. ❤️
-            </p>
-          </div>
-        </footer>
+        <PublicFooter />
       </div>
     </div>
   );

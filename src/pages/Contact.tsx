@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { getUtmSource } from '../utils/utm';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Send, Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle, Instagram, Facebook, Sparkles } from 'lucide-react';
+import { Send, Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
 
 const Contact: React.FC = () => {
   const { theme } = useTheme();
@@ -151,15 +152,9 @@ const Contact: React.FC = () => {
 
               <div className="sketch-card p-4 sm:p-6 dark:bg-dark-800 dark:border-dark-600">
                 <h2 className="font-cairo text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-4">
-                  تابعنا على السوشيال ميديا
+                  تواصل معنا
                 </h2>
                 <div className="flex items-center gap-3">
-                  <a href="#" className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
-                    <Instagram className="w-6 h-6" />
-                  </a>
-                  <a href="#" className="w-12 h-12 bg-blue-600 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
-                    <Facebook className="w-6 h-6" />
-                  </a>
                   <a href="https://wa.me/962776812429" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
                     <MessageCircle className="w-6 h-6" />
                   </a>
@@ -325,6 +320,7 @@ const Contact: React.FC = () => {
           </div>
         </motion.div>
       </main>
+      <PublicFooter />
     </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
+import ErrorBoundary from './components/ErrorBoundary';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import ScrollTriggeredCTA from './components/ScrollTriggeredCTA';
 import { captureUtmParams } from './utils/utm';
@@ -177,17 +178,19 @@ const AppContent: React.FC = () => {
 
 const App: React.FC = () => {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <ToastProvider>
-          <Router>
-            <ScrollToTop />
-            <PageTracker />
-            <AppContent />
-          </Router>
-        </ToastProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ToastProvider>
+            <Router>
+              <ScrollToTop />
+              <PageTracker />
+              <AppContent />
+            </Router>
+          </ToastProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 };
 
