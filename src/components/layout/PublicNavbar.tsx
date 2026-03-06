@@ -92,7 +92,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {/* Desktop utility buttons - hidden on mobile */}
           <button
             onClick={toggleDesignStyle}
@@ -295,7 +295,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {shouldShowRegister && !isRegisterPage && (
             <Link 
               to="/register" 
-              className="sketch-button text-[11px] sm:text-sm h-8 sm:h-10 !px-2.5 sm:!px-5 !py-0 !gap-1 sm:!gap-2"
+              className="sketch-button !text-[11px] sm:!text-sm !h-8 sm:!h-10 !px-2.5 sm:!px-5 !py-0 !gap-1 sm:!gap-2 !leading-none !rounded-lg sm:!rounded-xl box-border !shadow-[0_2px_6px_rgba(52,152,219,0.25)] sm:!shadow-[0_2px_8px_rgba(52,152,219,0.3),0_4px_16px_rgba(52,152,219,0.15)]"
             >
               <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="sm:hidden">سجل</span>
