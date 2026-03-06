@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, GraduationCap, Briefcase, Baby, School, Plane,
   Target, Globe, MessageCircle, FileText, Users, User, UsersRound,
-  Sun, Moon, Sunset, Clock, CheckCircle, Compass, Sparkles,
-  BookOpen, Download, ExternalLink, Share2, Check, Loader2, Rocket,
-  Lightbulb, Zap, Star, Award, ChevronLeft, ChevronRight, Timer, TrendingUp
+  Sun, Moon, Sunset, Clock, CheckCircle, Sparkles,
+  BookOpen, Download, ExternalLink, Share2, Check, Loader2,
+  Lightbulb, Zap, Star, Award, ChevronLeft, Timer, TrendingUp,
+  Compass, Send, BookMarked, PenLine, Settings
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -87,12 +88,12 @@ const quizQuestions: Record<string, QuizQuestion[]> = {
   ],
 };
 
-const userTypes: { value: UserType; label: string; emoji: string; icon: React.ElementType; desc: string }[] = [
-  { value: 'student', label: 'طالب جامعي', emoji: '🎓', icon: GraduationCap, desc: 'أدرس في الجامعة' },
-  { value: 'employee', label: 'موظف', emoji: '💼', icon: Briefcase, desc: 'أحتاج الإنجليزية لعملي' },
-  { value: 'parent', label: 'أم / أب', emoji: '👨‍👩‍👧', icon: Baby, desc: 'لي أو لأطفالي' },
-  { value: 'school', label: 'طالب مدرسة', emoji: '📚', icon: School, desc: 'أريد التفوق بالإنجليزي' },
-  { value: 'traveler', label: 'مسافر', emoji: '✈️', icon: Plane, desc: 'للسفر والتواصل' },
+const userTypes: { value: UserType; label: string; icon: React.ElementType; desc: string }[] = [
+  { value: 'student', label: 'طالب جامعي', icon: GraduationCap, desc: 'أدرس في الجامعة' },
+  { value: 'employee', label: 'موظف', icon: Briefcase, desc: 'أحتاج الإنجليزية لعملي' },
+  { value: 'parent', label: 'أم / أب', icon: Baby, desc: 'لي أو لأطفالي' },
+  { value: 'school', label: 'طالب مدرسة', icon: School, desc: 'أريد التفوق بالإنجليزي' },
+  { value: 'traveler', label: 'مسافر', icon: Plane, desc: 'للسفر والتواصل' },
 ];
 
 const goalsByUserType: Record<string, Goal[]> = {
@@ -103,32 +104,32 @@ const goalsByUserType: Record<string, Goal[]> = {
   traveler: ['conversation', 'abroad', 'career'],
 };
 
-const goalData: Record<Goal, { label: string; emoji: string; icon: React.ElementType; desc: string }> = {
-  career: { label: 'تطوير مهني', emoji: '💼', icon: Target, desc: 'تحسين فرصي الوظيفية' },
-  abroad: { label: 'دراسة بالخارج', emoji: '🎓', icon: Globe, desc: 'الدراسة في جامعة أجنبية' },
-  conversation: { label: 'محادثة يومية', emoji: '💬', icon: MessageCircle, desc: 'التحدث بثقة يومياً' },
-  ielts: { label: 'اختبارات IELTS', emoji: '📝', icon: FileText, desc: 'التحضير للاختبارات الدولية' },
-  kids: { label: 'تعليم أطفال', emoji: '👧', icon: Baby, desc: 'تعليم أطفالي بطريقة ممتعة' },
+const goalData: Record<Goal, { label: string; icon: React.ElementType; desc: string }> = {
+  career: { label: 'تطوير مهني', icon: Target, desc: 'تحسين فرصي الوظيفية' },
+  abroad: { label: 'دراسة بالخارج', icon: Globe, desc: 'الدراسة في جامعة أجنبية' },
+  conversation: { label: 'محادثة يومية', icon: MessageCircle, desc: 'التحدث بثقة يومياً' },
+  ielts: { label: 'اختبارات IELTS', icon: FileText, desc: 'التحضير للاختبارات الدولية' },
+  kids: { label: 'تعليم أطفال', icon: Baby, desc: 'تعليم أطفالي بطريقة ممتعة' },
 };
 
-const levelData: { value: Level; label: string; emoji: string; desc: string; example: string; color: string }[] = [
-  { value: 'beginner', label: 'مبتدئ', emoji: '🌱', desc: 'أعرف كلمات بسيطة فقط', example: 'Hello, My name is...', color: 'from-green-400 to-emerald-500' },
-  { value: 'elementary', label: 'أساسي', emoji: '🌿', desc: 'أفهم جمل قصيرة', example: 'I like to read books', color: 'from-blue-400 to-cyan-500' },
-  { value: 'intermediate', label: 'متوسط', emoji: '🌳', desc: 'أستطيع المحادثة', example: 'I\'ve been learning for a while', color: 'from-purple-400 to-violet-500' },
-  { value: 'advanced', label: 'متقدم', emoji: '🌟', desc: 'أريد إتقان أكثر', example: 'Despite the challenges, I managed to...', color: 'from-amber-400 to-orange-500' },
+const levelData: { value: Level; label: string; icon: React.ElementType; desc: string; example: string }[] = [
+  { value: 'beginner', label: 'مبتدئ', icon: Compass, desc: 'أعرف كلمات بسيطة فقط', example: 'Hello, My name is...' },
+  { value: 'elementary', label: 'أساسي', icon: BookOpen, desc: 'أفهم جمل قصيرة', example: 'I like to read books' },
+  { value: 'intermediate', label: 'متوسط', icon: TrendingUp, desc: 'أستطيع المحادثة', example: 'I\'ve been learning for a while' },
+  { value: 'advanced', label: 'متقدم', icon: Star, desc: 'أريد إتقان أكثر', example: 'Despite the challenges, I managed to...' },
 ];
 
-const learningStyleData: { value: LearningStyle; label: string; emoji: string; icon: React.ElementType; desc: string }[] = [
-  { value: 'individual', label: 'فردي', emoji: '🧑', icon: User, desc: 'مع المدرب لوحدي' },
-  { value: 'duo', label: 'مع صديق', emoji: '👫', icon: UsersRound, desc: 'أنا وشخص آخر' },
-  { value: 'group', label: 'جماعي', emoji: '👥', icon: Users, desc: 'مجموعة 3-5 أشخاص' },
+const learningStyleData: { value: LearningStyle; label: string; icon: React.ElementType; desc: string }[] = [
+  { value: 'individual', label: 'فردي', icon: User, desc: 'مع المدرب لوحدي' },
+  { value: 'duo', label: 'مع صديق', icon: UsersRound, desc: 'أنا وشخص آخر' },
+  { value: 'group', label: 'جماعي', icon: Users, desc: 'مجموعة 3-5 أشخاص' },
 ];
 
-const studyTimeData: { value: StudyTime; label: string; emoji: string; icon: React.ElementType }[] = [
-  { value: 'morning', label: 'صباحاً', emoji: '🌅', icon: Sun },
-  { value: 'afternoon', label: 'ظهراً', emoji: '☀️', icon: Sunset },
-  { value: 'evening', label: 'مساءً', emoji: '🌆', icon: Sunset },
-  { value: 'night', label: 'ليلاً', emoji: '🌙', icon: Moon },
+const studyTimeData: { value: StudyTime; label: string; icon: React.ElementType }[] = [
+  { value: 'morning', label: 'صباحاً', icon: Sun },
+  { value: 'afternoon', label: 'ظهراً', icon: Sunset },
+  { value: 'evening', label: 'مساءً', icon: Sunset },
+  { value: 'night', label: 'ليلاً', icon: Moon },
 ];
 
 const goalMotivation: Record<string, string> = {
@@ -145,7 +146,7 @@ const levelLabels: Record<string, string> = {
 
 const totalSteps = 5;
 const stepLabels = ['من أنت؟', 'هدفك', 'مستواك', 'اختبار سريع', 'تفضيلاتك'];
-const stepIcons = [User, Target, TrendingUp, Zap, Sparkles];
+const stepIcons = [User, Target, TrendingUp, Zap, Settings];
 
 const slideVariants = {
   enter: (direction: number) => ({ x: direction > 0 ? 100 : -100, opacity: 0 }),
@@ -273,7 +274,10 @@ const Discovery: React.FC = () => {
             {!showResults && (
               <>
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
-                  <span className="sketch-badge-gold text-sm">🧭 رحلة اكتشاف شخصية</span>
+                  <span className="sketch-badge text-sm inline-flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5" />
+                    رحلة اكتشاف شخصية
+                  </span>
                   <h1 className="text-3xl md:text-4xl font-bold font-cairo text-sketch-ink dark:text-white mt-4 mb-2">
                     <span className="sketch-highlight">اكتشف مسارك</span> المثالي
                   </h1>
@@ -296,7 +300,7 @@ const Discovery: React.FC = () => {
                           </span>
                         </div>
                         {s < totalSteps && (
-                          <div className={`w-6 sm:w-10 h-0.5 rounded-full mb-4 sm:mb-5 transition-all ${s < step ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'}`} />
+                          <div className={`w-6 sm:w-10 h-0.5 rounded-full mb-4 sm:mb-5 transition-all ${s < step ? 'bg-primary-500' : 'bg-gray-200 dark:bg-gray-700'}`} />
                         )}
                       </React.Fragment>
                     );
@@ -319,7 +323,10 @@ const Discovery: React.FC = () => {
                   {step === 1 && (
                     <div className="sketch-card p-6 md:p-8">
                       <div className="text-center mb-6">
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">👋 من أنت؟</h2>
+                        <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-3">
+                          <User className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                        </div>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">من أنت؟</h2>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">اختر الوصف الأقرب لك</p>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -333,7 +340,9 @@ const Discovery: React.FC = () => {
                               }}
                               className={`option-sketch flex flex-col items-center gap-2 p-4 text-center ${isSelected ? 'selected' : ''}`}
                             >
-                              <span className="text-3xl">{type.emoji}</span>
+                              <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                                <Icon className={`w-5 h-5 ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-pencil dark:text-gray-400'}`} />
+                              </div>
                               <span className={`font-bold text-sm ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{type.label}</span>
                               <p className="text-[10px] text-sketch-pencil dark:text-gray-400 leading-tight">{type.desc}</p>
                               {isSelected && (
@@ -351,7 +360,10 @@ const Discovery: React.FC = () => {
                   {step === 2 && (
                     <div className="sketch-card p-6 md:p-8">
                       <div className="text-center mb-6">
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">🎯 ما هدفك؟</h2>
+                        <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-3">
+                          <Target className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                        </div>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">ما هدفك؟</h2>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">ما الذي يدفعك لتعلم الإنجليزية؟</p>
                       </div>
                       <div className="grid gap-3">
@@ -365,14 +377,11 @@ const Discovery: React.FC = () => {
                               onClick={() => setFormData(prev => ({ ...prev, goal: goalKey }))}
                               className={`option-sketch flex items-center gap-4 p-4 text-right ${isSelected ? 'selected' : ''}`}
                             >
-                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
-                                {goal.emoji}
+                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                                <Icon className={`w-6 h-6 ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-pencil dark:text-gray-400'}`} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <Icon className={`w-4 h-4 ${isSelected ? 'text-primary-500' : 'text-gray-400'}`} />
-                                  <span className={`font-bold ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{goal.label}</span>
-                                </div>
+                                <span className={`font-bold ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{goal.label}</span>
                                 <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-0.5">{goal.desc}</p>
                               </div>
                               {isSelected && (
@@ -390,11 +399,15 @@ const Discovery: React.FC = () => {
                   {step === 3 && (
                     <div className="sketch-card p-6 md:p-8">
                       <div className="text-center mb-6">
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">📊 ما مستواك الحالي؟</h2>
+                        <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-3">
+                          <TrendingUp className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                        </div>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">ما مستواك الحالي؟</h2>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">اختر الأقرب لك — لا تقلق سنتحقق بسؤال سريع!</p>
                       </div>
                       <div className="space-y-3">
-                        {levelData.map((lvl) => {
+                        {levelData.map((lvl, idx) => {
+                          const Icon = lvl.icon;
                           const isSelected = formData.level === lvl.value;
                           return (
                             <motion.button key={lvl.value} type="button" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
@@ -406,13 +419,13 @@ const Discovery: React.FC = () => {
                               }}
                               className={`option-sketch w-full flex items-center gap-4 p-4 text-right ${isSelected ? 'selected' : ''}`}
                             >
-                              <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${lvl.color} flex items-center justify-center text-xl shadow-md shrink-0`}>
-                                {lvl.emoji}
+                              <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                                <Icon className={`w-5 h-5 ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-pencil dark:text-gray-400'}`} />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <span className={`font-bold block ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{lvl.label}</span>
                                 <p className="text-xs text-sketch-pencil dark:text-gray-400">{lvl.desc}</p>
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 font-mono" dir="ltr">"{lvl.example}"</p>
+                                <p className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-1 font-mono" dir="ltr">"{lvl.example}"</p>
                               </div>
                               {isSelected && (
                                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 rounded-full bg-primary-500 flex items-center justify-center shrink-0">
@@ -433,7 +446,7 @@ const Discovery: React.FC = () => {
                           <Zap className="w-3.5 h-3.5" />
                           اختبار سريع
                         </div>
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">اختبر مستواك الحقيقي ⚡</h2>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">اختبر مستواك الحقيقي</h2>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">3 أسئلة سريعة لنعرف مستواك بدقة</p>
                       </div>
 
@@ -444,13 +457,13 @@ const Discovery: React.FC = () => {
                               ? 'bg-primary-500 text-white shadow-lg scale-110'
                               : quizRevealed[i]
                                 ? quizAnswers[i] === currentQuiz[i]?.correct
-                                  ? 'bg-green-500 text-white'
-                                  : 'bg-red-400 text-white'
-                                : 'bg-gray-100 dark:bg-gray-700 text-gray-500'
+                                  ? 'bg-primary-500 text-white'
+                                  : 'bg-gray-400 dark:bg-gray-500 text-white'
+                                : 'bg-gray-100 dark:bg-gray-700 text-sketch-pencil'
                           }`}
                             onClick={() => { if (quizRevealed[i] || i === currentQuizQ) setCurrentQuizQ(i); }}
                           >
-                            {quizRevealed[i] ? (quizAnswers[i] === currentQuiz[i]?.correct ? '✓' : '✗') : i + 1}
+                            {quizRevealed[i] ? (quizAnswers[i] === currentQuiz[i]?.correct ? <Check className="w-3.5 h-3.5" /> : <span className="text-xs">x</span>) : i + 1}
                           </div>
                         ))}
                       </div>
@@ -467,18 +480,18 @@ const Discovery: React.FC = () => {
                                 const isCorrect = idx === currentQuiz[currentQuizQ]?.correct;
                                 const isChosen = quizAnswers[currentQuizQ] === idx;
                                 let btnClass = 'option-sketch text-center py-3 w-full font-bold';
-                                if (isRevealed && isCorrect) btnClass += ' !bg-green-50 dark:!bg-green-900/30 !border-green-500';
-                                else if (isRevealed && isChosen && !isCorrect) btnClass += ' !bg-red-50 dark:!bg-red-900/30 !border-red-400';
+                                if (isRevealed && isCorrect) btnClass += ' !bg-primary-50 dark:!bg-primary-900/30 !border-primary-500';
+                                else if (isRevealed && isChosen && !isCorrect) btnClass += ' !bg-gray-100 dark:!bg-gray-800 !border-gray-400';
                                 return (
                                   <motion.button key={idx} type="button" whileHover={!isRevealed ? { scale: 1.02 } : {}} whileTap={!isRevealed ? { scale: 0.98 } : {}}
                                     onClick={() => answerQuiz(idx)}
                                     className={btnClass}
                                     dir="ltr"
                                   >
-                                    <span className={isRevealed && isCorrect ? 'text-green-700 dark:text-green-300' : isRevealed && isChosen ? 'text-red-600 dark:text-red-300' : 'text-sketch-ink dark:text-white'}>
+                                    <span className={isRevealed && isCorrect ? 'text-primary-700 dark:text-primary-300' : isRevealed && isChosen ? 'text-gray-500 dark:text-gray-400' : 'text-sketch-ink dark:text-white'}>
                                       {opt}
                                     </span>
-                                    {isRevealed && isCorrect && <CheckCircle className="w-4 h-4 text-green-500 inline-block mr-2" />}
+                                    {isRevealed && isCorrect && <CheckCircle className="w-4 h-4 text-primary-500 inline-block mr-2" />}
                                   </motion.button>
                                 );
                               })}
@@ -486,7 +499,7 @@ const Discovery: React.FC = () => {
                           </div>
 
                           {!quizRevealed[currentQuizQ] && (
-                            <button type="button" onClick={() => setShowHint(!showHint)} className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 hover:underline mx-auto">
+                            <button type="button" onClick={() => setShowHint(!showHint)} className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline mx-auto">
                               <Lightbulb className="w-3.5 h-3.5" />
                               {showHint ? currentQuiz[currentQuizQ]?.hint : 'أحتاج تلميح'}
                             </button>
@@ -498,7 +511,7 @@ const Discovery: React.FC = () => {
                         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 text-center p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700">
                           <div className="flex items-center justify-center gap-1 mb-2">
                             {[0, 1, 2].map(i => (
-                              <Star key={i} className={`w-5 h-5 ${quizAnswers[i] === currentQuiz[i]?.correct ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                              <Star key={i} className={`w-5 h-5 ${quizAnswers[i] === currentQuiz[i]?.correct ? 'fill-primary-400 text-primary-400' : 'text-gray-300 dark:text-gray-600'}`} />
                             ))}
                           </div>
                           <p className="font-bold text-sketch-ink dark:text-white">
@@ -515,7 +528,10 @@ const Discovery: React.FC = () => {
                   {step === 5 && (
                     <div className="sketch-card p-6 md:p-8">
                       <div className="text-center mb-6">
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">⚙️ تفضيلاتك وبياناتك</h2>
+                        <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-3">
+                          <Settings className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                        </div>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">تفضيلاتك وبياناتك</h2>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">آخر خطوة قبل نتيجتك الشخصية!</p>
                       </div>
 
@@ -533,9 +549,11 @@ const Discovery: React.FC = () => {
                                 onClick={() => setFormData(prev => ({ ...prev, learningStyle: style.value }))}
                                 className={`option-sketch flex flex-col items-center gap-2 p-3 text-center ${isSelected ? 'selected' : ''}`}
                               >
-                                <span className="text-xl">{style.emoji}</span>
-                                <Icon className={`w-4 h-4 ${isSelected ? 'text-primary-500' : 'text-gray-400'}`} />
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                                  <Icon className={`w-5 h-5 ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-pencil dark:text-gray-400'}`} />
+                                </div>
                                 <span className={`text-xs font-bold ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{style.label}</span>
+                                <p className="text-[9px] text-sketch-pencil dark:text-gray-400">{style.desc}</p>
                               </motion.button>
                             );
                           })}
@@ -549,13 +567,16 @@ const Discovery: React.FC = () => {
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           {studyTimeData.map((time) => {
+                            const Icon = time.icon;
                             const isSelected = formData.studyTime === time.value;
                             return (
                               <motion.button key={time.value} type="button" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                                 onClick={() => setFormData(prev => ({ ...prev, studyTime: time.value }))}
                                 className={`option-sketch flex flex-col items-center gap-1.5 p-3 text-center ${isSelected ? 'selected' : ''}`}
                               >
-                                <span className="text-lg">{time.emoji}</span>
+                                <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                                  <Icon className={`w-4 h-4 ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-pencil dark:text-gray-400'}`} />
+                                </div>
                                 <span className={`text-xs font-bold ${isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{time.label}</span>
                               </motion.button>
                             );
@@ -564,7 +585,10 @@ const Discovery: React.FC = () => {
                       </div>
 
                       <div className="border-t border-dashed border-gray-200 dark:border-gray-700 pt-5">
-                        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-3">بياناتك للتواصل</label>
+                        <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-3">
+                          <PenLine className="w-4 h-4 inline-block ml-1 text-primary-500" />
+                          بياناتك للتواصل
+                        </label>
                         <div className="space-y-3">
                           <div>
                             <label className="block text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-1">الاسم الكامل *</label>
@@ -606,13 +630,13 @@ const Discovery: React.FC = () => {
                   </button>
                 ) : (
                   <div className="flex flex-col items-end gap-2">
-                    {submitError && <p className="text-sm text-red-500 font-bold">{submitError}</p>}
+                    {submitError && <p className="text-sm text-sketch-pencil dark:text-gray-400 font-bold">{submitError}</p>}
                     <button onClick={handleSubmit} disabled={!canProceed() || isSubmitting}
                       className="sketch-button px-6 py-2.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
                       {isSubmitting ? (
                         <><Loader2 className="w-4 h-4 animate-spin ml-1" /> جاري التحليل...</>
                       ) : (
-                        <><Rocket className="w-4 h-4 ml-1" /> اكتشف مسارك</>
+                        <><Compass className="w-4 h-4 ml-1" /> اكتشف مسارك</>
                       )}
                     </button>
                   </div>
@@ -624,8 +648,8 @@ const Discovery: React.FC = () => {
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="space-y-6">
 
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card-notebook p-6 md:p-8 text-center">
-                  <div className="flex items-center justify-center gap-1 mb-3">
-                    {[1, 2, 3].map(i => <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />)}
+                  <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-4">
+                    <Award className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                   </div>
                   <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">
                     بطاقة <span className="sketch-highlight">مسارك الشخصي</span>
@@ -633,16 +657,16 @@ const Discovery: React.FC = () => {
                   <p className="text-sketch-pencil dark:text-gray-400">
                     أهلاً <span className="font-bold text-primary-600 dark:text-primary-400">{formData.name}</span>!
                   </p>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-2 max-w-md mx-auto" style={{ fontFamily: 'var(--font-family-arabic)' }}>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-2 max-w-md mx-auto">
                     {goalMotivation[formData.goal] || ''}
                   </p>
                 </motion.div>
 
                 {recommendations.adjustedLevel !== formData.level && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                    className="card-polaroid p-5 text-center bg-amber-50 dark:bg-amber-900/20">
+                    className="card-polaroid p-5 text-center">
                     <div className="flex items-center justify-center gap-2 mb-2">
-                      <Award className="w-5 h-5 text-amber-600" />
+                      <TrendingUp className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       <span className="font-bold text-sketch-ink dark:text-white">تعديل المستوى</span>
                     </div>
                     <p className="text-sm text-sketch-pencil dark:text-gray-400">
@@ -656,8 +680,8 @@ const Discovery: React.FC = () => {
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                     className="card-polaroid p-5">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
-                        <Lightbulb className="w-5 h-5 text-amber-600" />
+                      <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+                        <Lightbulb className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       </div>
                       <div>
                         <h3 className="font-bold text-sm text-sketch-ink dark:text-white mb-1">نصيحة شخصية لك</h3>
@@ -669,29 +693,29 @@ const Discovery: React.FC = () => {
 
                 {recommendations.course && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="sketch-card-primary p-6">
+                    className="sketch-card p-6">
                     <div className="flex items-center gap-2 mb-4">
                       <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <GraduationCap className="w-5 h-5 text-primary-600" />
+                        <GraduationCap className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       </div>
                       <h3 className="font-bold text-lg text-sketch-ink dark:text-white">الكورس المناسب لك</h3>
                     </div>
 
-                    <div className="p-5 rounded-xl bg-gradient-to-br from-primary-50/50 to-blue-50/50 dark:from-primary-900/10 dark:to-blue-900/10 sketch-border border-primary-200 dark:border-primary-700">
+                    <div className="p-5 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-200 dark:border-primary-700">
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div>
                           <h4 className="font-bold text-xl text-sketch-ink dark:text-white">{recommendations.course.nameAr}</h4>
-                          <p className="text-xs text-gray-400 mt-0.5" dir="ltr">{recommendations.course.nameEn}</p>
+                          <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-0.5" dir="ltr">{recommendations.course.nameEn}</p>
                         </div>
                         {getPrice() !== null && getPrice()! > 0 && (
-                          <div className="sketch-badge-gold shrink-0">${getPrice()}</div>
+                          <div className="sketch-badge shrink-0">${getPrice()}</div>
                         )}
                       </div>
                       <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4 line-clamp-2">{recommendations.course.descriptionAr}</p>
                       <div className="flex flex-wrap gap-2 mb-4">
                         <span className="sketch-badge text-[10px]">{levelLabels[recommendations.adjustedLevel] || levelLabels[formData.level] || formData.level}</span>
-                        <span className="sketch-badge-success text-[10px]">
-                          <Timer className="w-3 h-3 inline ml-1" />
+                        <span className="sketch-badge text-[10px] inline-flex items-center gap-1">
+                          <Timer className="w-3 h-3" />
                           المدة المتوقعة: {recommendations.estimatedDuration}
                         </span>
                       </div>
@@ -707,15 +731,18 @@ const Discovery: React.FC = () => {
                 {recommendations.secondaryCourse && recommendations.secondaryCourse.slug !== recommendations.course?.slug && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                     className="sketch-card p-5">
-                    <p className="text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-3">💡 قد يعجبك أيضاً</p>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Lightbulb className="w-4 h-4 text-primary-500" />
+                      <p className="text-xs font-bold text-sketch-pencil dark:text-gray-400">قد يعجبك أيضاً</p>
+                    </div>
                     <Link to={`/courses/${recommendations.secondaryCourse.slug}`}
                       className="flex items-center gap-3 p-3 rounded-xl option-sketch hover:!border-primary-300 group">
-                      <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                        <BookOpen className="w-5 h-5 text-blue-500" />
+                      <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
+                        <BookOpen className="w-5 h-5 text-primary-500" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm text-sketch-ink dark:text-white">{recommendations.secondaryCourse.nameAr}</p>
-                        <p className="text-[10px] text-gray-400" dir="ltr">{recommendations.secondaryCourse.nameEn}</p>
+                        <p className="text-[10px] text-sketch-pencil dark:text-gray-500" dir="ltr">{recommendations.secondaryCourse.nameEn}</p>
                       </div>
                       <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-primary-500 shrink-0" />
                     </Link>
@@ -726,23 +753,23 @@ const Discovery: React.FC = () => {
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
                     className="sketch-card p-6">
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
-                        <BookOpen className="w-5 h-5 text-emerald-600" />
+                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+                        <BookMarked className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       </div>
                       <h3 className="font-bold text-lg text-sketch-ink dark:text-white">مقالات مفيدة لك</h3>
                     </div>
                     <div className="space-y-2">
                       {recommendations.articles.map((article) => (
                         <Link key={article.id} to={`/guide/${article.slug}`}
-                          className="flex items-center gap-3 p-3 rounded-xl option-sketch hover:!border-emerald-300 group">
-                          <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-emerald-500" />
+                          className="flex items-center gap-3 p-3 rounded-xl option-sketch hover:!border-primary-300 group">
+                          <div className="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
+                            <FileText className="w-4 h-4 text-primary-500" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{article.titleAr}</p>
                             {article.excerptAr && <p className="text-[10px] text-sketch-pencil dark:text-gray-400 line-clamp-1">{article.excerptAr}</p>}
                           </div>
-                          <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 shrink-0" />
+                          <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-primary-500 shrink-0" />
                         </Link>
                       ))}
                     </div>
@@ -753,8 +780,8 @@ const Discovery: React.FC = () => {
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
                     className="sketch-card p-6">
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
-                        <Download className="w-5 h-5 text-amber-600" />
+                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+                        <Download className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       </div>
                       <h3 className="font-bold text-lg text-sketch-ink dark:text-white">كتب مجانية لك</h3>
                     </div>
@@ -762,9 +789,11 @@ const Discovery: React.FC = () => {
                       {recommendations.ebooks.map((ebook) => (
                         <Link key={ebook.id} to={`/ebooks/${ebook.slug}`}
                           className="card-polaroid flex flex-col items-center gap-2 p-4 text-center group">
-                          <span className="text-3xl">{ebook.icon || '📘'}</span>
+                          <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
+                            <BookOpen className="w-5 h-5 text-primary-500" />
+                          </div>
                           <p className="font-bold text-[11px] text-sketch-ink dark:text-white leading-tight">{ebook.titleAr}</p>
-                          {ebook.isFree && <span className="sketch-badge-success text-[9px]">مجاني</span>}
+                          {ebook.isFree && <span className="sketch-badge text-[9px]">مجاني</span>}
                         </Link>
                       ))}
                     </div>
@@ -772,25 +801,26 @@ const Discovery: React.FC = () => {
                 )}
 
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-                  className="sketch-card-primary p-6">
-                  <h3 className="font-bold text-lg text-sketch-ink dark:text-white mb-4 text-center">
-                    🚀 ابدأ رحلتك الآن!
-                  </h3>
+                  className="sketch-card p-6">
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <Send className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                    <h3 className="font-bold text-lg text-sketch-ink dark:text-white">ابدأ رحلتك الآن!</h3>
+                  </div>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Link to={`/register?level=${recommendations.adjustedLevel || formData.level}&course=${recommendations.course?.courseType || ''}`}
                       className="sketch-button flex-1 justify-center py-3">
-                      <Rocket className="w-5 h-5 ml-1" />
+                      <Send className="w-5 h-5 ml-1" />
                       سجّل الآن
                     </Link>
                     <a href="https://wa.me/962776064052" target="_blank" rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm bg-green-500 text-white hover:bg-green-600 transition-colors">
-                      <MessageCircle className="w-5 h-5" />
+                      className="flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm sketch-border bg-white dark:bg-gray-800 text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                      <MessageCircle className="w-5 h-5 text-primary-500" />
                       تواصل واتساب
                     </a>
                   </div>
                   <button onClick={handleShare}
                     className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl sketch-border bg-white dark:bg-gray-800 text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-bold">
-                    {copied ? (<><Check className="w-4 h-4 text-green-500" /> تم النسخ!</>) : (<><Share2 className="w-4 h-4" /> شارك نتيجتك مع أصدقائك</>)}
+                    {copied ? (<><Check className="w-4 h-4 text-primary-500" /> تم النسخ!</>) : (<><Share2 className="w-4 h-4" /> شارك نتيجتك مع أصدقائك</>)}
                   </button>
                 </motion.div>
               </motion.div>
