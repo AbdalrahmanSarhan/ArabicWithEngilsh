@@ -801,25 +801,6 @@ const Register: React.FC = () => {
                           ))}
                         </div>
 
-                        <Link to="/discover" className="block mt-3">
-                          <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.35 }}
-                            whileHover={{ y: -1, scale: 1.01 }}
-                            className="w-full p-2.5 sm:p-3 sketch-border-sm bg-primary-50/50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-700 flex items-center gap-3 text-right hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors cursor-pointer"
-                          >
-                            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/40 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
-                              <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
-                            </div>
-                            <div className="flex-1">
-                              <span className="font-bold text-primary-700 dark:text-primary-300 text-xs sm:text-sm">مش متأكد من مستواك؟ اكتشف مسارك</span>
-                              <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-400 mt-0.5">اختبار تفاعلي سريع يحدد مستواك ويقترح لك المسار المناسب</p>
-                            </div>
-                            <ChevronLeft className="w-4 h-4 text-primary-400 flex-shrink-0" />
-                          </motion.div>
-                        </Link>
-
                         <motion.button
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -1024,6 +1005,60 @@ const Register: React.FC = () => {
                             );
                           })}
                         </div>
+
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.5 }}
+                          className="mt-4 sketch-border-sm bg-gradient-to-br from-primary-50/60 to-white dark:from-primary-900/20 dark:to-dark-800 border-primary-200 dark:border-primary-700 p-3 sm:p-4 overflow-hidden"
+                        >
+                          <div className="flex items-center gap-2 mb-3">
+                            <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
+                            <span className="font-bold text-sketch-ink dark:text-white text-xs sm:text-sm">مش عارف تختار؟ خلينا نساعدك</span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                            <Link to="/discover" className="block">
+                              <motion.div
+                                whileHover={{ y: -1, scale: 1.01 }}
+                                className="h-full p-2.5 sm:p-3 sketch-border-sm bg-white dark:bg-dark-700 border-primary-200 dark:border-primary-600 flex items-center gap-2.5 hover:border-primary-400 dark:hover:border-primary-500 transition-colors cursor-pointer"
+                              >
+                                <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/40 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
+                                  <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
+                                </div>
+                                <div className="flex-1 text-right">
+                                  <div className="flex items-center gap-1.5 mb-0.5">
+                                    <span className="font-bold text-primary-700 dark:text-primary-300 text-[11px] sm:text-xs">اكتشف مسارك</span>
+                                    <span className="text-[8px] sm:text-[9px] font-medium text-success-600 bg-success-50 dark:bg-success-900/30 px-1.5 py-0.5 sketch-border-sm border-success-300">مجاني</span>
+                                  </div>
+                                  <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-400 leading-snug">اختبار تفاعلي سريع يحدد مستواك ويقترح لك الدورة المناسبة</p>
+                                </div>
+                                <ChevronLeft className="w-3.5 h-3.5 text-primary-400 flex-shrink-0" />
+                              </motion.div>
+                            </Link>
+
+                            <motion.button
+                              type="button"
+                              whileHover={{ y: -1, scale: 1.01 }}
+                              onClick={() => {
+                                setFormData(prev => ({ ...prev, level: 'assessment', wantsAssessment: true }));
+                                setCurrentStep(1);
+                              }}
+                              className="h-full w-full p-2.5 sm:p-3 sketch-border-sm bg-white dark:bg-dark-700 border-gold-200 dark:border-gold-700 flex items-center gap-2.5 hover:border-gold-400 dark:hover:border-gold-500 transition-colors cursor-pointer text-right"
+                            >
+                              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm border-gold-300 flex items-center justify-center flex-shrink-0">
+                                <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-gold-600 dark:text-gold-400" />
+                              </div>
+                              <div className="flex-1 text-right">
+                                <div className="flex items-center gap-1.5 mb-0.5">
+                                  <span className="font-bold text-gold-700 dark:text-gold-300 text-[11px] sm:text-xs">جلسة تقييم مع مدرب</span>
+                                  <span className="sketch-badge-gold text-[8px] sm:text-[9px]">$25</span>
+                                </div>
+                                <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-400 leading-snug">45 دقيقة مع مدرب متخصص يحدد مستواك بدقة ويضع لك خطة</p>
+                              </div>
+                            </motion.button>
+                          </div>
+                        </motion.div>
                       </fieldset>
 
                       <AnimatePresence>
