@@ -181,10 +181,10 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </button>
 
           {/* Mobile settings button - visible only on mobile */}
-          <div className="sm:hidden relative flex items-stretch" ref={mobileSettingsRef}>
+          <div className="sm:hidden" ref={mobileSettingsRef}>
             <button
               onClick={() => setShowMobileSettings(!showMobileSettings)}
-              className={`w-8 shrink-0 overflow-hidden ${btnBase} ${btnBorder}`}
+              className={`w-8 h-full shrink-0 overflow-hidden ${btnBase} ${btnBorder}`}
               aria-label="الإعدادات"
               aria-expanded={showMobileSettings}
               aria-haspopup="true"
