@@ -263,7 +263,7 @@ const GuideArticlePage: React.FC = () => {
     const flushList = () => {
       if (listItems.length > 0) {
         elements.push(
-          <ul key={`${blockKey}-ul-${key++}`} className="list-disc list-inside space-y-1.5 my-3 pr-4 text-sketch-pencil dark:text-gray-300">
+          <ul key={`${blockKey}-ul-${key++}`} className="list-disc list-inside space-y-2 my-3 pr-4 text-sketch-pencil dark:text-gray-300">
             {listItems.map((li, i) => <li key={i} dir="auto" className="leading-relaxed">{renderInlineMarkdown(li)}</li>)}
           </ul>
         );
@@ -293,7 +293,7 @@ const GuideArticlePage: React.FC = () => {
         listItems.push(trimmed.slice(2));
       } else {
         flushList();
-        elements.push(<p key={`${blockKey}-p-${key++}`} dir="auto" className="leading-relaxed my-2 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
+        elements.push(<p key={`${blockKey}-p-${key++}`} dir="auto" className="leading-relaxed my-3 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
       }
     }
     flushList();
@@ -339,6 +339,16 @@ const GuideArticlePage: React.FC = () => {
     const options = lines.filter(l => l.startsWith('-') || l.startsWith('*'));
     const selected = quizAnswers[quizId];
 
+    const parseOption = (opt: string): { isCorrect: boolean; text: string } => {
+      if (opt.startsWith('*')) {
+        return { isCorrect: true, text: opt.slice(1).trim() };
+      }
+      if (opt.startsWith('-') && opt.endsWith('*')) {
+        return { isCorrect: true, text: opt.slice(1, -1).trim() };
+      }
+      return { isCorrect: false, text: opt.slice(1).trim() };
+    };
+
     return (
       <div className="my-6 rounded-2xl border-2 overflow-hidden border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-900/10" role="group" aria-label="اختبار تفاعلي">
         <div className="px-5 py-3 flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30">
@@ -349,13 +359,12 @@ const GuideArticlePage: React.FC = () => {
           {questionLine && <p dir="auto" className="font-bold mb-4 text-base text-sketch-ink dark:text-white">{renderInlineMarkdown(questionLine)}</p>}
           <div className="space-y-2" role="radiogroup" aria-label="خيارات الإجابة">
             {options.map((opt, i) => {
-              const isCorrect = opt.startsWith('*');
-              const text = opt.slice(1).trim();
+              const { isCorrect, text } = parseOption(opt);
               const optId = `${quizId}-${i}`;
               const isSelected = selected === optId;
               const showResult = !!selected;
 
-              let optClass = `w-full text-right px-4 py-3 rounded-xl border-2 transition-all font-medium focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 `;
+              let optClass = `w-full text-right px-4 py-3.5 sm:py-3 rounded-xl border-2 transition-all font-medium text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 `;
               if (showResult && isSelected && isCorrect) {
                 optClass += 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300';
               } else if (showResult && isSelected && !isCorrect) {
@@ -535,7 +544,7 @@ const GuideArticlePage: React.FC = () => {
         if (style) {
           elements.push(
             <motion.div key={blockId} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-              className={`my-6 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? `${style.darkBorder} ${style.darkBg}` : `${style.border} ${style.bg}`}`}
+              className={`my-6 sm:my-6 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? `${style.darkBorder} ${style.darkBg}` : `${style.border} ${style.bg}`}`}
             >
               <div className={`px-5 py-3 flex items-center gap-2 ${theme === 'dark' ? style.darkHeader : style.header}`}>
                 <span className="text-xl" aria-hidden="true">{style.emoji}</span>
@@ -650,7 +659,7 @@ const GuideArticlePage: React.FC = () => {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 sm:w-96 h-64 sm:h-96 bg-white/5 rounded-full blur-3xl" />
             </div>
             <div className="max-w-4xl mx-auto px-3 sm:px-6 relative z-10">
-              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} role="navigation" aria-label="مسار التنقل" className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm text-white/70 mb-4 sm:mb-6 flex-wrap">
+              <motion.nav initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} role="navigation" aria-label="مسار التنقل" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-white/70 mb-4 sm:mb-6 flex-wrap">
                 <Link to="/" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى الصفحة الرئيسية">الرئيسية</Link>
                 <span aria-hidden="true">/</span>
                 <Link to="/guide" className="hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-primary-700 rounded" aria-label="الذهاب إلى صفحة الدليل الشامل">الدليل الشامل</Link>
@@ -661,7 +670,7 @@ const GuideArticlePage: React.FC = () => {
                   </>
                 )}
                 <span aria-hidden="true">/</span>
-                <span className="text-white font-medium truncate max-w-[120px] sm:max-w-[200px]" aria-current="page">{article.titleAr}</span>
+                <span className="text-white font-medium truncate max-w-[160px] sm:max-w-[250px]" aria-current="page">{article.titleAr}</span>
               </motion.nav>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -677,7 +686,7 @@ const GuideArticlePage: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <h1 id="article-hero-title" className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-4 font-cairo leading-tight">
+                <h1 id="article-hero-title" className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4 font-cairo leading-tight">
                   {article.titleAr}
                 </h1>
                 {article.titleEn && (
@@ -727,7 +736,7 @@ const GuideArticlePage: React.FC = () => {
                 >
                   <div className="p-4 sm:p-6 lg:p-8" id="article-content" aria-labelledby="article-hero-title">
                     {article.contentAr ? (
-                      <div className="article-content leading-relaxed text-sm sm:text-base">
+                      <div className="article-content leading-loose sm:leading-relaxed text-[15px] sm:text-base">
                         {renderContent(article.contentAr)}
                       </div>
                     ) : (
