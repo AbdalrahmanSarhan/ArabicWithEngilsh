@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight, Clock } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../ui/Logo';
 
@@ -11,13 +11,15 @@ interface PublicNavbarProps {
   showAboutButton?: boolean;
   showHomeButton?: boolean;
   pageContext?: PageContext;
+  readingTimeLeft?: number | null;
 }
 
 const PublicNavbar: React.FC<PublicNavbarProps> = ({ 
   showRegisterButton,
   showAboutButton,
   showHomeButton,
-  pageContext
+  pageContext,
+  readingTimeLeft
 }) => {
   const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize, designStyle, toggleDesignStyle } = useTheme();
   const location = useLocation();
@@ -81,6 +83,13 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
           <span className="font-bold text-lg sm:text-xl text-sketch-ink dark:text-white font-cairo hidden sm:inline">عربي مع إنجليزي</span>
         </Link>
+
+        {readingTimeLeft != null && readingTimeLeft > 0 && (
+          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-gray-400 dark:text-gray-500 font-medium mr-auto ml-3 sm:ml-4">
+            <Clock className="w-3 h-3 text-primary-400/70" />
+            <span>باقي {readingTimeLeft} د</span>
+          </div>
+        )}
 
         <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Desktop utility buttons - hidden on mobile */}
