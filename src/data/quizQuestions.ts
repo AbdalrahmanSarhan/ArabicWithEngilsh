@@ -190,40 +190,6 @@ export function getAdaptiveQuiz(startingLevel: DifficultyLevel): QuizQuestion[] 
   return shuffle(selectedQuestions);
 }
 
-export function getAdaptiveNextQuestion(
-  category: SkillCategory,
-  currentLevel: DifficultyLevel,
-  performanceSoFar: { correct: number; total: number },
-  usedIds: string[]
-): QuizQuestion | null {
-  let targetLevel = currentLevel;
-  if (performanceSoFar.total >= 2) {
-    const ratio = performanceSoFar.correct / performanceSoFar.total;
-    const idx = levelOrder.indexOf(currentLevel);
-    if (ratio >= 0.75 && idx < levelOrder.length - 1) {
-      targetLevel = levelOrder[idx + 1];
-    } else if (ratio <= 0.25 && idx > 0) {
-      targetLevel = levelOrder[idx - 1];
-    }
-  }
-
-  const pool = questionBank.filter(q =>
-    q.category === category &&
-    q.difficulty === targetLevel &&
-    !usedIds.includes(q.id)
-  );
-
-  if (pool.length === 0) {
-    const fallback = questionBank.filter(q =>
-      q.category === category &&
-      !usedIds.includes(q.id)
-    );
-    return fallback.length > 0 ? shuffle(fallback)[0] : null;
-  }
-
-  return shuffle(pool)[0];
-}
-
 export function calculateDetailedScore(
   questions: QuizQuestion[],
   answers: (number | null)[]

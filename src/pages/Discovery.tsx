@@ -263,6 +263,13 @@ const Discovery: React.FC = () => {
     return c.individualPrice;
   };
 
+  const goToNextQuizQuestion = useCallback(() => {
+    if (currentQuizQ < quizQuestions.length - 1) {
+      setCurrentQuizQ(prev => prev + 1);
+      setShowHint(false);
+    }
+  }, [currentQuizQ, quizQuestions.length]);
+
   const answerQuiz = (optionIdx: number) => {
     if (quizRevealed[currentQuizQ]) return;
     const newAnswers = [...quizAnswers];
@@ -272,12 +279,6 @@ const Discovery: React.FC = () => {
     newRevealed[currentQuizQ] = true;
     setQuizRevealed(newRevealed);
     setShowHint(false);
-
-    setTimeout(() => {
-      if (currentQuizQ < quizQuestions.length - 1) {
-        setCurrentQuizQ(currentQuizQ + 1);
-      }
-    }, 1500);
   };
 
   const availableGoals = formData.userType ? (goalsByUserType[formData.userType] || Object.keys(goalData) as Goal[]) : Object.keys(goalData) as Goal[];
@@ -555,12 +556,21 @@ const Discovery: React.FC = () => {
 
                               {isRevealed(currentQuizQ) && (
                                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
-                                  className="mt-4 p-3 rounded-lg bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-200 dark:border-primary-700"
+                                  className="mt-4 space-y-3"
                                 >
-                                  <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
-                                    <Lightbulb className="w-3.5 h-3.5 inline-block ml-1 text-primary-500" />
-                                    {currentQ.explanation}
-                                  </p>
+                                  <div className="p-3 rounded-lg bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-200 dark:border-primary-700">
+                                    <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                                      <Lightbulb className="w-3.5 h-3.5 inline-block ml-1 text-primary-500" />
+                                      {currentQ.explanation}
+                                    </p>
+                                  </div>
+                                  {currentQuizQ < quizQuestions.length - 1 && (
+                                    <button type="button" onClick={goToNextQuizQuestion}
+                                      className="sketch-button w-full justify-center !text-sm py-2.5">
+                                      السؤال التالي
+                                      <ArrowLeft className="w-4 h-4 mr-1" />
+                                    </button>
+                                  )}
                                 </motion.div>
                               )}
                             </div>

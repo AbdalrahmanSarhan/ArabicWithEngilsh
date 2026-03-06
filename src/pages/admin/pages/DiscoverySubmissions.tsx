@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Users, Target, BarChart3,
-  Search, Download, Loader2, Eye, TrendingUp
+  Search, Download, Loader2, Eye, TrendingUp,
+  PenLine, BookOpen, FileText, MessageCircle
 } from 'lucide-react';
 import { useToast } from '../../../components/ui/ToastContainer';
 
@@ -69,6 +70,33 @@ const studyTimeLabels: Record<string, string> = {
   night: 'ليلاً',
 };
 
+const quizCategoryLabels: Record<string, string> = {
+  grammar: 'القواعد',
+  vocabulary: 'المفردات',
+  reading: 'القراءة',
+  expressions: 'التعبيرات',
+};
+
+const quizCategoryIcons: Record<string, React.ElementType> = {
+  grammar: PenLine,
+  vocabulary: BookOpen,
+  reading: FileText,
+  expressions: MessageCircle,
+};
+
+function getQuizSummary(metadata: any): { score: number; total: number; categoryScores: Record<string, { correct: number; total: number }> } | null {
+  if (!metadata?.quizDetails || !Array.isArray(metadata.quizDetails)) return null;
+  const details = metadata.quizDetails as { category: string; difficulty: string; isCorrect: boolean }[];
+  const categoryScores: Record<string, { correct: number; total: number }> = {};
+  let correct = 0;
+  for (const d of details) {
+    if (!categoryScores[d.category]) categoryScores[d.category] = { correct: 0, total: 0 };
+    categoryScores[d.category].total += 1;
+    if (d.isCorrect) { categoryScores[d.category].correct += 1; correct += 1; }
+  }
+  return { score: correct, total: details.length, categoryScores };
+}
+
 const StatCard: React.FC<{ label: string; value: string | number; icon: React.ElementType; color: string }> = ({ label, value, icon: Icon, color }) => (
   <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
     <div className="flex items-center gap-3">
@@ -123,17 +151,25 @@ const DiscoverySubmissions: React.FC = () => {
   });
 
   const exportCSV = () => {
-    const headers = ['الاسم', 'البريد', 'الهاتف', 'نوع المستخدم', 'الهدف', 'المستوى', 'أسلوب التعلم', 'وقت الدراسة', 'الكورس الموصى', 'التاريخ'];
-    const rows = submissions.map(s => [
-      s.name, s.email, s.phone || '',
-      userTypeLabels[s.userType] || s.userType,
-      goalLabels[s.goal] || s.goal,
-      levelLabels[s.level] || s.level,
-      learningStyleLabels[s.learningStyle] || s.learningStyle,
-      studyTimeLabels[s.studyTime] || s.studyTime,
-      s.recommendedCourse || '',
-      new Date(s.createdAt).toLocaleDateString('ar')
-    ]);
+    const headers = ['الاسم', 'البريد', 'الهاتف', 'نوع المستخدم', 'الهدف', 'المستوى', 'نتيجة الاختبار', 'القواعد', 'المفردات', 'القراءة', 'التعبيرات', 'أسلوب التعلم', 'وقت الدراسة', 'الكورس الموصى', 'التاريخ'];
+    const rows = submissions.map(s => {
+      const quiz = getQuizSummary(s.metadata);
+      return [
+        s.name, s.email, s.phone || '',
+        userTypeLabels[s.userType] || s.userType,
+        goalLabels[s.goal] || s.goal,
+        levelLabels[s.level] || s.level,
+        quiz ? `${quiz.score}/${quiz.total}` : (s.metadata?.quizScore ?? '-'),
+        quiz?.categoryScores?.grammar ? `${quiz.categoryScores.grammar.correct}/${quiz.categoryScores.grammar.total}` : '-',
+        quiz?.categoryScores?.vocabulary ? `${quiz.categoryScores.vocabulary.correct}/${quiz.categoryScores.vocabulary.total}` : '-',
+        quiz?.categoryScores?.reading ? `${quiz.categoryScores.reading.correct}/${quiz.categoryScores.reading.total}` : '-',
+        quiz?.categoryScores?.expressions ? `${quiz.categoryScores.expressions.correct}/${quiz.categoryScores.expressions.total}` : '-',
+        learningStyleLabels[s.learningStyle] || s.learningStyle,
+        studyTimeLabels[s.studyTime] || s.studyTime,
+        s.recommendedCourse || '',
+        new Date(s.createdAt).toLocaleDateString('ar')
+      ];
+    });
     const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -224,6 +260,7 @@ const DiscoverySubmissions: React.FC = () => {
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">النوع</th>
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">الهدف</th>
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">المستوى</th>
+                <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">الاختبار</th>
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">الكورس الموصى</th>
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">التاريخ</th>
                 <th className="text-center p-3 font-medium text-gray-600 dark:text-gray-400">عرض</th>
@@ -251,6 +288,14 @@ const DiscoverySubmissions: React.FC = () => {
                       {levelLabels[s.level] || s.level}
                     </span>
                   </td>
+                  <td className="p-3 text-center">
+                    {(() => {
+                      const quiz = getQuizSummary(s.metadata);
+                      if (quiz) return <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{quiz.score}/{quiz.total}</span>;
+                      if (s.metadata?.quizScore !== undefined) return <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{s.metadata.quizScore}</span>;
+                      return <span className="text-xs text-gray-400">-</span>;
+                    })()}
+                  </td>
                   <td className="p-3 text-center text-xs text-gray-700 dark:text-gray-300">
                     {s.recommendedCourse || '-'}
                   </td>
@@ -266,7 +311,7 @@ const DiscoverySubmissions: React.FC = () => {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-gray-500">
+                  <td colSpan={8} className="p-8 text-center text-gray-500">
                     {submissions.length === 0 ? 'لا توجد طلبات اكتشاف بعد' : 'لا توجد نتائج مطابقة'}
                   </td>
                 </tr>
@@ -319,6 +364,43 @@ const DiscoverySubmissions: React.FC = () => {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">وقت الدراسة المفضل</p>
                 <p className="text-sm font-bold text-gray-900 dark:text-white">{studyTimeLabels[selectedItem.studyTime] || selectedItem.studyTime}</p>
               </div>
+
+              {(() => {
+                const quiz = getQuizSummary(selectedItem.metadata);
+                if (!quiz) return null;
+                return (
+                  <div className="bg-primary-50 dark:bg-primary-900/10 p-4 rounded-lg border border-primary-200 dark:border-primary-700">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                        <BarChart3 className="w-4 h-4 text-primary-500" />
+                        نتيجة الاختبار
+                      </p>
+                      <span className="text-lg font-bold text-primary-600 dark:text-primary-400">{quiz.score}/{quiz.total}</span>
+                    </div>
+                    <div className="space-y-2">
+                      {['grammar', 'vocabulary', 'reading', 'expressions'].filter(cat => quiz.categoryScores[cat]).map((cat) => {
+                        const score = quiz.categoryScores[cat];
+                        const CatIcon = quizCategoryIcons[cat] || FileText;
+                        const pct = score.total > 0 ? (score.correct / score.total) * 100 : 0;
+                        return (
+                          <div key={cat}>
+                            <div className="flex items-center justify-between mb-0.5">
+                              <div className="flex items-center gap-1.5">
+                                <CatIcon className="w-3.5 h-3.5 text-primary-500" />
+                                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{quizCategoryLabels[cat] || cat}</span>
+                              </div>
+                              <span className="text-xs text-gray-500 dark:text-gray-400">{score.correct}/{score.total}</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-gray-600">
+                              <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {selectedItem.recommendedCourse && (
                 <div className="bg-primary-50 dark:bg-primary-900/20 p-3 rounded-lg">
