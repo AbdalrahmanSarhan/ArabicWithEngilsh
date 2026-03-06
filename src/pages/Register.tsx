@@ -9,7 +9,8 @@ import {
   Users, Percent, CreditCard, Trash2, Plus,
   Smartphone, Building, Wallet, Lock, Target,
   Rocket, HelpCircle, X, Globe, ShieldCheck,
-  Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper
+  Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper,
+  Compass
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -799,6 +800,25 @@ const Register: React.FC = () => {
                             </motion.button>
                           ))}
                         </div>
+
+                        <Link to="/discover" className="block mt-3">
+                          <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.35 }}
+                            whileHover={{ y: -1, scale: 1.01 }}
+                            className="w-full p-2.5 sm:p-3 sketch-border-sm bg-primary-50/50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-700 flex items-center gap-3 text-right hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors cursor-pointer"
+                          >
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/40 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
+                              <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
+                            </div>
+                            <div className="flex-1">
+                              <span className="font-bold text-primary-700 dark:text-primary-300 text-xs sm:text-sm">مش متأكد من مستواك؟ اكتشف مسارك</span>
+                              <p className="text-[9px] sm:text-[10px] text-sketch-pencil dark:text-gray-400 mt-0.5">اختبار تفاعلي سريع يحدد مستواك ويقترح لك المسار المناسب</p>
+                            </div>
+                            <ChevronLeft className="w-4 h-4 text-primary-400 flex-shrink-0" />
+                          </motion.div>
+                        </Link>
 
                         <motion.button
                           initial={{ opacity: 0, y: 10 }}

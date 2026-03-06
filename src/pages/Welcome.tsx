@@ -454,23 +454,17 @@ const Welcome: React.FC = () => {
                     <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                   </motion.button>
                 </Link>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.65 }}
-                  className="flex items-center gap-3 text-sketch-pencil dark:text-gray-400"
-                >
-                  <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Users className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-sketch-ink dark:text-white text-sm flex items-center gap-1.5">
-                      قائمة الانتظار مفتوحة
-                      <ClipboardList className="w-3.5 h-3.5 text-primary-500" />
-                    </p>
-                    <p className="text-xs">المقاعد محدودة — سجل الآن!</p>
-                  </div>
-                </motion.div>
+                <Link to="/discover">
+                  <motion.button
+                    whileHover={{ y: -2, scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="sketch-button-secondary text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
+                  >
+                    <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>اكتشف مسارك</span>
+                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </motion.button>
+                </Link>
               </motion.div>
             </motion.div>
 
