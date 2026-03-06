@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 .cta-bar-visible .whatsapp-float {
-  bottom: 80px !important;
+  bottom: 120px !important;
 }
 @media (min-width: 640px) {
   .cta-bar-visible .whatsapp-float {

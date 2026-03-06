@@ -45,7 +45,7 @@ const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
   if (dismissed) return null;
 
   return (
-    <div className="fixed left-4 bottom-16 sm:left-5 sm:bottom-5 md:left-6 md:bottom-6 z-50 flex items-end gap-2 transition-[bottom] duration-300 ease-in-out whatsapp-float" dir="rtl">
+    <div className="fixed left-4 bottom-[72px] sm:left-5 sm:bottom-5 md:left-6 md:bottom-6 z-50 flex items-end gap-2 transition-[bottom] duration-300 ease-in-out whatsapp-float" dir="rtl">
       <AnimatePresence>
         {(showTooltip || hovered) && (
           <motion.div
@@ -70,7 +70,7 @@ const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.93 }}
           transition={{ type: "spring", damping: 15, stiffness: 200, delay: 0.5 }}
-          className="w-[46px] h-[46px] sm:w-[52px] sm:h-[52px] md:w-14 md:h-14 rounded-2xl flex items-center justify-center cursor-pointer relative bg-primary-500 hover:bg-primary-600 shadow-[0_3px_12px_rgba(52,152,219,0.3)] hover:shadow-[0_5px_20px_rgba(52,152,219,0.4)] transition-all duration-300"
+          className="w-10 h-10 sm:w-[48px] sm:h-[48px] md:w-[52px] md:h-[52px] rounded-xl sm:rounded-2xl flex items-center justify-center cursor-pointer relative bg-primary-500 hover:bg-primary-600 shadow-[0_3px_12px_rgba(52,152,219,0.3)] hover:shadow-[0_5px_20px_rgba(52,152,219,0.4)] transition-all duration-300"
           aria-label="تواصل معنا عبر واتساب"
         >
           <svg
