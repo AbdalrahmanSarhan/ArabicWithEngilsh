@@ -43,12 +43,24 @@ const ScrollTriggeredCTA: React.FC = () => {
   const isGuidePage = location.pathname.startsWith("/guide");
 
   useEffect(() => {
-    fetch("/api/site-settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.showScrollCTA === false) setEnabled(false);
-      })
-      .catch(() => {});
+    const fetchSettings = () => {
+      fetch("/api/site-settings")
+        .then((res) => res.json())
+        .then((data) => {
+          setEnabled(data.showScrollCTA !== false);
+        })
+        .catch(() => {});
+    };
+    fetchSettings();
+    const interval = setInterval(fetchSettings, 30000);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") fetchSettings();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   useEffect(() => {
