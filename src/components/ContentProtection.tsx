@@ -38,9 +38,27 @@ interface ContentProtectionProps {
   children: React.ReactNode;
 }
 
+function detectAutomatedEnvironment(): boolean {
+  try {
+    const w = window as any;
+    const n = navigator as any;
+    if (w.__playwright || w.__puppeteer || w.__selenium || w.__nightwatch) return true;
+    if (w._phantom || w.callPhantom || w.__phantomas) return true;
+    if (n.webdriver === true) return true;
+    if (w.domAutomation || w.domAutomationController) return true;
+    if (document.documentElement.getAttribute("webdriver") !== null) return true;
+    if (n.userAgent && n.userAgent.includes("HeadlessChrome")) return true;
+    if (n.userAgent && n.userAgent.includes("PhantomJS")) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
   const [settings, setSettings] = useState<ProtectionSettings>(defaultSettings);
   const [showNotice, setShowNotice] = useState(false);
+  const [isAutomated, setIsAutomated] = useState(false);
   const noticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settingsRef = useRef<ProtectionSettings>(defaultSettings);
 
@@ -52,6 +70,18 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
         settingsRef.current = data;
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (detectAutomatedEnvironment()) {
+      setIsAutomated(true);
+    }
+    const checkInterval = setInterval(() => {
+      if (detectAutomatedEnvironment()) {
+        setIsAutomated(true);
+      }
+    }, 5000);
+    return () => clearInterval(checkInterval);
   }, []);
 
   useEffect(() => {
@@ -201,11 +231,25 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
     settings.disableTextSelection || settings.disableKeyboardShortcuts || 
     settings.disableImageDrag || settings.disableScreenshot || settings.showWatermark || settings.showNotice;
 
-  if (!anyProtectionActive) return <>{children}</>;
+  if (!anyProtectionActive && !isAutomated) return <>{children}</>;
 
   return (
     <>
-      {children}
+      {isAutomated ? (
+        <div
+          className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white dark:bg-dark-900"
+          dir="rtl"
+        >
+          <ShieldCheck className="w-20 h-20 text-primary-500 mb-6" />
+          <h1 className="text-2xl font-bold text-sketch-ink dark:text-white font-cairo mb-3">
+            محتوى محمي
+          </h1>
+          <p className="text-sketch-pencil dark:text-gray-400 text-center max-w-md px-4">
+            هذا المحتوى محمي بحقوق الملكية الفكرية ولا يمكن الوصول إليه عبر أدوات آلية.
+            يرجى زيارة الموقع مباشرة من متصفحك.
+          </p>
+        </div>
+      ) : children}
 
       {settings.disableScreenshot && (
         <div

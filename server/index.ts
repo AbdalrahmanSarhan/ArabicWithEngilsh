@@ -45,15 +45,37 @@ const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
 app.use(helmet({
-  contentSecurityPolicy: false,
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
+      connectSrc: ["'self'", "https:", "wss:"],
+      mediaSrc: ["'self'", "blob:", "https:"],
+      frameSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+    },
+  },
   crossOriginEmbedderPolicy: false,
-  xFrameOptions: { action: "sameorigin" },
+  crossOriginOpenerPolicy: { policy: "same-origin" },
+  crossOriginResourcePolicy: { policy: "same-origin" },
+  xFrameOptions: { action: "deny" },
 }));
-app.use(cors());
+app.use(cors({
+  origin: (_origin, callback) => {
+    callback(null, true);
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 app.use((_req, res, next) => {
   res.setHeader("X-Robots-Tag", "noai, noimageai");
+  res.setHeader("Permissions-Policy", "interest-cohort=()");
   next();
 });
 
