@@ -25,6 +25,9 @@ Replit Auth (OpenID Connect) provides authentication supporting Google, GitHub, 
 ### Learning & Content
 The platform offers course browsing, multi-format lessons (video, audio, text, quizzes), interactive exercises, tests, conversation practice, and an integrated dictionary. Admins manage courses, lessons, and content display. A "Course Display System" dynamically orders courses, and an "Interactive Previews system" provides database-driven demos. A "Free Ebooks System" markets educational PDFs with interactive previews.
 
+### Guide Articles (`/guide`)
+Rich article pages with enhanced reading experience in `src/pages/GuideArticlePage.tsx`. Content uses custom `:::block` syntax (quiz, audio, dialogue, example, tip, rule, warning, exercise, table). Quiz answer parsing supports both leading (`* answer`) and trailing (`- answer*`) asterisk formats. Reading engagement features: numbered section badges (①②③), decorative section dividers (✦), remaining reading time indicator, motivational milestone toasts at 50%/90%, and a back-to-top button. Text rendering supports headings (#/##/###), bullet lists, numbered lists, blockquotes (>), and inline bold (**text**). Typography optimized for Arabic with word-spacing and line-height adjustments in `.article-content` CSS class.
+
 ### User Engagement
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications.
 

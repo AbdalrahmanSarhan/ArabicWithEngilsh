@@ -92,6 +92,21 @@
     font-size: 1rem !important;
     line-height: 1.6 !important;
   }
+
+  .article-content {
+    word-spacing: 0.05em;
+  }
+
+  .article-content p,
+  .article-content li {
+    line-height: 1.9;
+  }
+
+  .article-content h2,
+  .article-content h3,
+  .article-content h4 {
+    line-height: 1.5;
+  }
   
   body * {
     font-family: inherit;

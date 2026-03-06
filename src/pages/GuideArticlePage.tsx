@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import SpeakButton from '../components/SpeakButton';
@@ -105,13 +105,28 @@ const GuideArticlePage: React.FC = () => {
   const [error, setError] = useState(false);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [readProgress, setReadProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [milestone, setMilestone] = useState<string | null>(null);
+  const milestoneShownRef = React.useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      setReadProgress(Math.min(progress, 100));
+      const clamped = Math.min(progress, 100);
+      setReadProgress(clamped);
+      setShowBackToTop(clamped > 30);
+
+      if (clamped >= 90 && !milestoneShownRef.current.has('finish')) {
+        milestoneShownRef.current.add('finish');
+        setMilestone('أوشكت على الانتهاء! 🎉');
+        setTimeout(() => setMilestone(null), 3000);
+      } else if (clamped >= 50 && clamped < 90 && !milestoneShownRef.current.has('half')) {
+        milestoneShownRef.current.add('half');
+        setMilestone('أنت في المنتصف! 👏');
+        setTimeout(() => setMilestone(null), 3000);
+      }
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -187,6 +202,8 @@ const GuideArticlePage: React.FC = () => {
       }
     };
     fetchArticle();
+    milestoneShownRef.current = new Set();
+    setMilestone(null);
     return () => {
       stop();
       cleanupSEO();
@@ -253,11 +270,16 @@ const GuideArticlePage: React.FC = () => {
   };
 
   const headingCounterRef = React.useRef(0);
+  const sectionCounterRef = React.useRef(0);
+
+  const sectionEmojis = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮'];
 
   const renderTextBlock = (text: string, blockKey: string) => {
     const lines = text.split('\n');
     const elements: React.ReactNode[] = [];
     let listItems: string[] = [];
+    let orderedItems: string[] = [];
+    let quoteLines: string[] = [];
     let key = 0;
 
     const flushList = () => {
@@ -271,32 +293,79 @@ const GuideArticlePage: React.FC = () => {
       }
     };
 
+    const flushOrderedList = () => {
+      if (orderedItems.length > 0) {
+        elements.push(
+          <ol key={`${blockKey}-ol-${key++}`} className="list-decimal list-inside space-y-2 my-3 pr-4 text-sketch-pencil dark:text-gray-300">
+            {orderedItems.map((li, i) => <li key={i} dir="auto" className="leading-relaxed">{renderInlineMarkdown(li)}</li>)}
+          </ol>
+        );
+        orderedItems = [];
+      }
+    };
+
+    const flushQuote = () => {
+      if (quoteLines.length > 0) {
+        elements.push(
+          <blockquote key={`${blockKey}-bq-${key++}`} className="my-4 pr-4 border-r-4 border-primary-400 dark:border-primary-600 bg-primary-50/40 dark:bg-primary-900/10 rounded-lg py-3 pl-4">
+            {quoteLines.map((ql, i) => <p key={i} dir="auto" className="leading-relaxed text-sketch-pencil dark:text-gray-300 italic">{renderInlineMarkdown(ql)}</p>)}
+          </blockquote>
+        );
+        quoteLines = [];
+      }
+    };
+
+    const flushAll = () => { flushList(); flushOrderedList(); flushQuote(); };
+
     for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
       const line = lines[lineIdx];
       const trimmed = line.trim();
-      if (!trimmed) { flushList(); continue; }
+      if (!trimmed) { flushAll(); continue; }
 
-      if (trimmed.startsWith('# ')) {
-        flushList();
+      if (trimmed.startsWith('> ')) {
+        flushList(); flushOrderedList();
+        quoteLines.push(trimmed.slice(2));
+      } else if (trimmed.startsWith('# ')) {
+        flushAll();
         const hText = trimmed.slice(2);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
-        elements.push(<h2 key={`${blockKey}-h2-${key++}`} id={hId} dir="auto" className="text-xl sm:text-2xl font-bold font-cairo mt-6 sm:mt-8 mb-3 sm:mb-4 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h2>);
+        const sectionNum = sectionCounterRef.current++;
+        const showDivider = sectionNum > 0;
+        elements.push(
+          <div key={`${blockKey}-h2-wrap-${key++}`}>
+            {showDivider && (
+              <div className="my-8 sm:my-10 flex items-center gap-3">
+                <div className="flex-1 border-t-2 border-dashed border-dark-800/10 dark:border-dark-600/40" />
+                <span className="text-primary-400/60 dark:text-primary-600/40 text-lg">✦</span>
+                <div className="flex-1 border-t-2 border-dashed border-dark-800/10 dark:border-dark-600/40" />
+              </div>
+            )}
+            <h2 id={hId} dir="auto" className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold font-cairo mt-2 mb-3 sm:mb-4 text-sketch-ink dark:text-white">
+              <span className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm sm:text-base font-bold flex-shrink-0" aria-hidden="true">{sectionEmojis[sectionNum] || `${sectionNum + 1}`}</span>
+              <span>{renderInlineMarkdown(hText)}</span>
+            </h2>
+          </div>
+        );
       } else if (trimmed.startsWith('## ')) {
-        flushList();
+        flushAll();
         const hText = trimmed.slice(3);
         const hId = makeHeadingId(hText, headingCounterRef.current++);
         elements.push(<h3 key={`${blockKey}-h3-${key++}`} id={hId} dir="auto" className="text-lg sm:text-xl font-bold font-cairo mt-5 sm:mt-6 mb-2 sm:mb-3 text-sketch-ink dark:text-white">{renderInlineMarkdown(hText)}</h3>);
       } else if (trimmed.startsWith('### ')) {
-        flushList();
+        flushAll();
         elements.push(<h4 key={`${blockKey}-h4-${key++}`} dir="auto" className="text-base sm:text-lg font-bold font-cairo mt-4 sm:mt-5 mb-2 text-sketch-ink dark:text-white">{renderInlineMarkdown(trimmed.slice(4))}</h4>);
+      } else if (/^\d+\.\s/.test(trimmed)) {
+        flushList(); flushQuote();
+        orderedItems.push(trimmed.replace(/^\d+\.\s/, ''));
       } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        flushOrderedList(); flushQuote();
         listItems.push(trimmed.slice(2));
       } else {
-        flushList();
+        flushAll();
         elements.push(<p key={`${blockKey}-p-${key++}`} dir="auto" className="leading-relaxed my-3 text-sketch-pencil dark:text-gray-300">{renderInlineMarkdown(trimmed)}</p>);
       }
     }
-    flushList();
+    flushAll();
     return elements;
   };
 
@@ -515,6 +584,7 @@ const GuideArticlePage: React.FC = () => {
 
   const renderContent = (content: string) => {
     headingCounterRef.current = 0;
+    sectionCounterRef.current = 0;
     const elements: React.ReactNode[] = [];
     const blockRegex = /:::(example|rule|tip|warning|table|audio|quiz|exercise|dialogue)\n([\s\S]*?):::/g;
     let lastIndex = 0;
@@ -876,6 +946,40 @@ const GuideArticlePage: React.FC = () => {
             )}
           </div>
         </main>
+
+        {data && readProgress > 5 && readProgress < 95 && (
+          <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50">
+            <div className="bg-white/90 dark:bg-dark-800/90 backdrop-blur-sm text-xs px-3 py-1.5 rounded-full border border-dark-800/10 dark:border-dark-600 shadow-sm text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
+              <Clock className="w-3 h-3" />
+              <span>باقي {Math.max(1, Math.round(article.readingTimeMinutes * (1 - readProgress / 100)))} دقيقة</span>
+            </div>
+          </div>
+        )}
+
+        {milestone && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-10 left-1/2 -translate-x-1/2 z-50"
+          >
+            <div className="bg-gradient-to-r from-primary-500 to-primary-600 text-white text-sm sm:text-base font-bold px-5 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 font-cairo">
+              {milestone}
+            </div>
+          </motion.div>
+        )}
+
+        {showBackToTop && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="fixed bottom-6 left-4 sm:left-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-dark-800 border-2 border-dark-800/15 dark:border-dark-600 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.12)] dark:shadow-[3px_3px_0px_0px_rgba(100,116,139,0.15)] flex items-center justify-center text-sketch-pencil dark:text-gray-400 hover:text-primary-500 hover:border-primary-400 transition-colors"
+            aria-label="العودة إلى الأعلى"
+          >
+            <ChevronUp className="w-5 h-5" />
+          </motion.button>
+        )}
       </div>
     </div>
   );
