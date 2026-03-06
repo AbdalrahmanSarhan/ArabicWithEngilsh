@@ -772,13 +772,13 @@ const GuideArticlePage: React.FC = () => {
                 <div className="flex items-center gap-2.5 sm:gap-3 mt-3 sm:mt-4">
                   <span className="text-white/60 text-[11px] sm:text-sm">شارك المقال:</span>
                   <button onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.titleAr)}&url=${encodeURIComponent(window.location.href)}`, '_blank')} className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على تويتر">
-                    <span className="text-white text-xs sm:text-sm font-bold leading-none">X</span>
+                    <span className="text-white text-sm sm:text-base font-bold leading-none">X</span>
                   </button>
                   <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(article.titleAr + ' ' + window.location.href)}`, '_blank')} className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="مشاركة على واتساب">
-                    <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+                    <MessageCircle className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white" />
                   </button>
                   <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }} className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/50" aria-label="نسخ رابط المقال">
-                    <Link2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+                    <Link2 className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-white" />
                   </button>
                 </div>
               </motion.div>

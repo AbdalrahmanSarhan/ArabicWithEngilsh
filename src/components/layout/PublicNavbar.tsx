@@ -189,7 +189,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-expanded={showMobileSettings}
               aria-haspopup="true"
             >
-              <Settings className="w-3.5 h-3.5 text-sketch-ink dark:text-white" />
+              <Settings className="w-4 h-4 text-sketch-ink dark:text-white" />
             </button>
             {showMobileSettings && (
               <>
@@ -265,7 +265,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-label="الصفحة الرئيسية"
               className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Home className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
+              <Home className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               <span>الرئيسية</span>
             </Link>
           )}
@@ -276,7 +276,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-label="الدليل الشامل"
               className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <BookOpen className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
+              <BookOpen className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               <span>الدليل</span>
             </Link>
           )}
@@ -287,7 +287,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-label="من نحن"
               className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Users className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
+              <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               <span>من نحن</span>
             </Link>
           )}
@@ -297,7 +297,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               to="/register" 
               className="sketch-button !text-[11px] sm:!text-sm !h-8 sm:!h-10 !px-2.5 sm:!px-5 !py-0 !gap-1 sm:!gap-2 !leading-none !rounded-lg sm:!rounded-xl box-border !shadow-[0_2px_6px_rgba(52,152,219,0.25)] sm:!shadow-[0_2px_8px_rgba(52,152,219,0.3),0_4px_16px_rgba(52,152,219,0.15)]"
             >
-              <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Pencil className="w-4 h-4 sm:w-4 sm:h-4" />
               <span className="sm:hidden">سجل</span>
               <span className="hidden sm:inline">سجل الآن</span>
             </Link>
