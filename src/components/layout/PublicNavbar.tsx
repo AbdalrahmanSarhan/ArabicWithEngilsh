@@ -72,9 +72,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-4 focus:z-[100] focus:bg-primary-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:shadow-lg">
         تخطي إلى المحتوى الرئيسي
       </a>
-      <nav aria-label="القائمة الرئيسية" className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
+      <nav aria-label="القائمة الرئيسية" className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className={`w-9 h-9 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1.5 transition-all duration-300 ${
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1 sm:p-1.5 transition-all duration-300 ${
             isSketch 
               ? 'rounded border-gray-300 dark:border-dark-600 border-[2px]' 
               : 'rounded-xl border-gray-100 dark:border-dark-600'
@@ -92,7 +92,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
         )}
 
-        <div className="flex items-center gap-1 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Desktop utility buttons - hidden on mobile */}
           <button
             onClick={toggleDesignStyle}
@@ -100,7 +100,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             title={isSketch ? 'التصميم الحالي: سكتش — اضغط للتبديل' : 'التصميم الحالي: عصري — اضغط للتبديل'}
             aria-label={isSketch ? 'تبديل إلى التصميم العصري' : 'تبديل إلى تصميم سكتش'}
           >
-            <Palette className={`w-5 h-5 transition-all duration-300 ${
+            <Palette className={`w-[18px] h-[18px] transition-all duration-300 ${
               isSketch ? 'text-amber-600 dark:text-amber-400' : 'text-primary-500 dark:text-primary-400'
             }`} />
             <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 text-[7px] font-bold flex items-center justify-center transition-all duration-300 ${
@@ -121,7 +121,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-expanded={showFontMenu}
               aria-haspopup="true"
             >
-              <Type className="w-5 h-5 text-sketch-ink dark:text-white" />
+              <Type className="w-[18px] h-[18px] text-sketch-ink dark:text-white" />
             </button>
             {showFontMenu && (
               <>
@@ -177,7 +177,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             aria-label={theme === 'dark' ? 'تبديل إلى الوضع الفاتح' : 'تبديل إلى الوضع الداكن'}
             className={`hidden sm:flex w-10 h-10 ${btnBase} ${btnBorder}`}
           >
-            {theme === 'dark' ? <Sun className="w-5 h-5 text-gold-500" /> : <Moon className="w-5 h-5 text-sketch-ink" />}
+            {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-gold-500" /> : <Moon className="w-[18px] h-[18px] text-sketch-ink" />}
           </button>
 
           {/* Mobile settings button - visible only on mobile */}
@@ -189,12 +189,12 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               aria-expanded={showMobileSettings}
               aria-haspopup="true"
             >
-              <Settings className="w-4 h-4 text-sketch-ink dark:text-white" />
+              <Settings className="w-3.5 h-3.5 text-sketch-ink dark:text-white" />
             </button>
             {showMobileSettings && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowMobileSettings(false)} aria-hidden="true" />
-                <div role="dialog" aria-label="إعدادات العرض" className={`fixed left-3 right-3 sm:absolute sm:left-0 sm:right-auto top-14 sm:top-11 bg-white dark:bg-dark-800 border p-3 sm:min-w-[200px] z-50 transition-all duration-300 ${
+                <div role="dialog" aria-label="إعدادات العرض" className={`fixed left-3 right-3 sm:absolute sm:left-0 sm:right-auto top-12 sm:top-11 bg-white dark:bg-dark-800 border p-3 sm:min-w-[200px] z-50 transition-all duration-300 ${
                   isSketch
                     ? 'rounded border-[2.5px] border-gray-300 dark:border-dark-600 shadow-[4px_4px_0_rgba(44,62,80,0.12)]'
                     : 'rounded-2xl border-gray-200/60 dark:border-dark-600 shadow-lg'
@@ -263,9 +263,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/" 
               aria-label="الصفحة الرئيسية"
-              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Home className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               <span>الرئيسية</span>
             </Link>
           )}
@@ -274,9 +274,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/guide" 
               aria-label="الدليل الشامل"
-              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <BookOpen className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               <span>الدليل</span>
             </Link>
           )}
@@ -285,9 +285,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/about" 
               aria-label="من نحن"
-              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-10 px-2.5 sm:px-4 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Users className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
               <span>من نحن</span>
             </Link>
           )}
@@ -295,9 +295,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {shouldShowRegister && !isRegisterPage && (
             <Link 
               to="/register" 
-              className="sketch-button text-[11px] sm:text-sm py-1.5 px-2.5 sm:py-2.5 sm:px-5"
+              className="sketch-button text-[11px] sm:text-sm h-8 sm:h-10 !px-2.5 sm:!px-5 !py-0 !gap-1 sm:!gap-2"
             >
-              <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="sm:hidden">سجل</span>
               <span className="hidden sm:inline">سجل الآن</span>
             </Link>
