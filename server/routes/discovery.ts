@@ -283,6 +283,7 @@ export function registerDiscoveryRoutes(app: Express): void {
           userAgent: req.headers["user-agent"],
           quizScore: quizScore || 0,
           ...(quizDetails ? { quizDetails } : {}),
+          recommendations,
         },
       }).returning();
 
@@ -306,6 +307,37 @@ export function registerDiscoveryRoutes(app: Express): void {
     } catch (error) {
       console.error("Error submitting discovery form:", error);
       res.status(500).json({ message: "حدث خطأ أثناء إرسال النموذج" });
+    }
+  });
+
+  app.get("/api/discovery/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [submission] = await db.select().from(discoverySubmissions).where(eq(discoverySubmissions.id, id));
+      if (!submission) {
+        return res.status(404).json({ message: "النتيجة غير موجودة" });
+      }
+
+      const metadata = submission.metadata as any;
+      res.json({
+        success: true,
+        result: {
+          id: submission.id,
+          name: submission.name,
+          userType: submission.userType,
+          goal: submission.goal,
+          level: submission.level,
+          learningStyle: submission.learningStyle,
+          studyTime: submission.studyTime,
+          recommendations: metadata?.recommendations || null,
+          quizDetails: metadata?.quizDetails || null,
+          quizScore: metadata?.quizScore || 0,
+          createdAt: submission.createdAt,
+        },
+      });
+    } catch (error) {
+      console.error("Error fetching discovery result:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء جلب النتيجة" });
     }
   });
 

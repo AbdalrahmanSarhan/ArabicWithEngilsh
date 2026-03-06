@@ -30,6 +30,7 @@ const BusinessModel = React.lazy(() => import('./pages/BusinessModel'));
 const MarketingPlan = React.lazy(() => import('./pages/MarketingPlan'));
 const Feedback = React.lazy(() => import('./pages/Feedback'));
 const Discovery = React.lazy(() => import('./pages/Discovery'));
+const DiscoveryResults = React.lazy(() => import('./pages/DiscoveryResults'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -158,6 +159,7 @@ const AppContent: React.FC = () => {
             <Route path="/marketing-plan" element={<MarketingPlan />} />
             <Route path="/feedback" element={<Feedback />} />
             <Route path="/discover" element={<Discovery />} />
+            <Route path="/discover/results/:id" element={<DiscoveryResults />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />

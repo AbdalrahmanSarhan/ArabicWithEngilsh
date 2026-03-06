@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, GraduationCap, Briefcase, Baby, School, Plane,
   Target, Globe, MessageCircle, FileText, Users, User, UsersRound,
   Sun, Moon, Sunset, Clock, CheckCircle, Sparkles,
-  BookOpen, Download, ExternalLink, Share2, Check, Loader2,
-  Lightbulb, Star, Award, ChevronLeft, Timer, TrendingUp,
-  Compass, Send, BookMarked, PenLine, Settings, BarChart3, X
+  BookOpen, Check, Loader2,
+  Lightbulb, Star, TrendingUp,
+  Compass, PenLine, Settings, BarChart3, X
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -31,34 +31,6 @@ interface DiscoveryFormData {
   level: DifficultyLevel | '';
   learningStyle: LearningStyle | '';
   studyTime: StudyTime | '';
-}
-
-interface RecommendedCourse {
-  id: string;
-  slug: string;
-  nameAr: string;
-  nameEn: string;
-  descriptionAr: string;
-  level: string;
-  courseType: string;
-  individualPrice: number;
-  duoPrice: number;
-  groupPrice: number;
-  icon: string;
-  iconColor: string;
-  sessionsPerPackage: number;
-  sessionDurationMinutes: number;
-}
-
-interface Recommendations {
-  course: RecommendedCourse | null;
-  secondaryCourse: RecommendedCourse | null;
-  articles: { id: string; titleAr: string; titleEn: string; slug: string; excerptAr: string }[];
-  ebooks: { id: string; titleAr: string; titleEn: string; slug: string; icon: string; isFree: boolean }[];
-  personalTip: string;
-  estimatedDuration: string;
-  adjustedLevel: string;
-  suggestedPlan: string;
 }
 
 const userTypes: { value: UserType; label: string; icon: React.ElementType; desc: string }[] = [
@@ -105,18 +77,6 @@ const studyTimeData: { value: StudyTime; label: string; icon: React.ElementType 
   { value: 'night', label: 'ليلاً', icon: Moon },
 ];
 
-const goalMotivation: Record<string, string> = {
-  career: 'الإنجليزية هي مفتاح التقدم الوظيفي — أنت على الطريق الصحيح!',
-  abroad: 'حلم الدراسة بالخارج أقرب مما تتخيل — نحن هنا لمساعدتك!',
-  conversation: 'التحدث بثقة يبدأ بخطوة واحدة — وأنت بدأتها الآن!',
-  ielts: 'النتيجة العالية تحتاج تحضير ذكي — معنا ستحققها!',
-  kids: 'تعليم أطفالك مبكراً هو أفضل استثمار في مستقبلهم!',
-};
-
-const levelLabels: Record<string, string> = {
-  beginner: 'مبتدئ', elementary: 'أساسي', intermediate: 'متوسط', advanced: 'متقدم',
-};
-
 const categoryIcons: Record<SkillCategory, React.ElementType> = {
   grammar: PenLine,
   vocabulary: BookOpen,
@@ -124,11 +84,8 @@ const categoryIcons: Record<SkillCategory, React.ElementType> = {
   expressions: MessageCircle,
 };
 
-const weakAreaTips: Record<SkillCategory, string> = {
-  grammar: 'ركز على قواعد الأزمنة والتراكيب — حاول حل تمارين يومية بسيطة',
-  vocabulary: 'وسّع مفرداتك بحفظ 5 كلمات جديدة يومياً مع أمثلة عملية',
-  reading: 'اقرأ نصوصاً قصيرة بالإنجليزية يومياً — ابدأ بمقالات بسيطة ثم تدرج',
-  expressions: 'تعلّم التعابير الاصطلاحية من خلال مشاهدة مقاطع قصيرة بالإنجليزية',
+const levelLabels: Record<string, string> = {
+  beginner: 'مبتدئ', elementary: 'أساسي', intermediate: 'متوسط', advanced: 'متقدم',
 };
 
 const totalSteps = 5;
@@ -146,11 +103,9 @@ const Discovery: React.FC = () => {
   const { theme } = useTheme();
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showResults, setShowResults] = useState(false);
-  const [recommendations, setRecommendations] = useState<Recommendations | null>(null);
   const [submitError, setSubmitError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>([]);
@@ -218,9 +173,7 @@ const Discovery: React.FC = () => {
       });
       const data = await response.json();
       if (response.ok && data.success) {
-        setRecommendations(data.recommendations);
-        setShowResults(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        navigate(`/discover/results/${data.submission.id}`);
       } else {
         setSubmitError(data.message || 'حدث خطأ، يرجى المحاولة مرة أخرى');
       }
@@ -228,18 +181,6 @@ const Discovery: React.FC = () => {
       setSubmitError('حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleShare = async () => {
-    const goalLabel = goalData[formData.goal as Goal]?.label || '';
-    const text = `اكتشفت مساري لتعلم الإنجليزية على منصة عربي مع إنجليزي!\nهدفي: ${goalLabel}\nاكتشف مسارك: ${window.location.origin}/discover`;
-    if (navigator.share) {
-      try { await navigator.share({ title: 'اكتشف مسارك', text }); } catch {}
-    } else {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -254,14 +195,6 @@ const Discovery: React.FC = () => {
 
   const goNext = () => { setDirection(1); setStep(s => Math.min(s + 1, totalSteps)); };
   const goPrev = () => { setDirection(-1); setStep(s => Math.max(s - 1, 1)); };
-
-  const getPrice = () => {
-    if (!recommendations?.course) return null;
-    const c = recommendations.course;
-    if (formData.learningStyle === 'group') return c.groupPrice;
-    if (formData.learningStyle === 'duo') return c.duoPrice;
-    return c.individualPrice;
-  };
 
   const goToNextQuizQuestion = useCallback(() => {
     if (currentQuizQ < quizQuestions.length - 1) {
@@ -293,9 +226,7 @@ const Discovery: React.FC = () => {
         <main className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
 
-            {!showResults && (
-              <>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
                   <span className="sketch-badge text-sm inline-flex items-center gap-1.5">
                     <Compass className="w-3.5 h-3.5" />
                     رحلة اكتشاف شخصية
@@ -328,11 +259,8 @@ const Discovery: React.FC = () => {
                     );
                   })}
                 </div>
-              </>
-            )}
 
-            {!showResults && (
-              <AnimatePresence mode="wait" custom={direction}>
+            <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={step}
                   custom={direction}
@@ -711,9 +639,7 @@ const Discovery: React.FC = () => {
                   )}
                 </motion.div>
               </AnimatePresence>
-            )}
 
-            {!showResults && (
               <div className="flex items-center justify-between mt-6">
                 {step > 1 ? (
                   <button onClick={goPrev} className="sketch-button !bg-white dark:!bg-gray-800 !text-sketch-ink dark:!text-white !shadow-none sketch-border px-5 py-2.5 text-sm">
@@ -742,265 +668,6 @@ const Discovery: React.FC = () => {
                   </div>
                 )}
               </div>
-            )}
-
-            {showResults && recommendations && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="space-y-6">
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card-notebook p-6 md:p-8 text-center">
-                  <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-4">
-                    <Award className="w-6 h-6 text-primary-600 dark:text-primary-400" />
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">
-                    بطاقة <span className="sketch-highlight">مسارك الشخصي</span>
-                  </h2>
-                  <p className="text-sketch-pencil dark:text-gray-400">
-                    أهلاً <span className="font-bold text-primary-600 dark:text-primary-400">{formData.name}</span>!
-                  </p>
-                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-2 max-w-md mx-auto">
-                    {goalMotivation[formData.goal] || ''}
-                  </p>
-                </motion.div>
-
-                {quizResult && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                    className="sketch-card p-6"
-                  >
-                    <div className="flex items-center gap-2 mb-5">
-                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <BarChart3 className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">تحليل المستوى</h3>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700 mb-5">
-                      <div>
-                        <p className="text-xs text-sketch-pencil dark:text-gray-400">مستواك المُحدد</p>
-                        <p className="text-xl font-bold text-primary-600 dark:text-primary-400">{levelLabels[quizResult.determinedLevel]}</p>
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs text-sketch-pencil dark:text-gray-400">النتيجة</p>
-                        <p className="text-xl font-bold text-sketch-ink dark:text-white">{quizResult.overallScore}/{quizResult.totalQuestions}</p>
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs text-sketch-pencil dark:text-gray-400">الثقة</p>
-                        <p className="text-xl font-bold text-sketch-ink dark:text-white">{quizResult.confidence}%</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 mb-5">
-                      {(Object.keys(quizResult.categoryScores) as SkillCategory[]).map(cat => {
-                        const score = quizResult.categoryScores[cat];
-                        const CIcon = categoryIcons[cat];
-                        const pct = score.total > 0 ? (score.correct / score.total) * 100 : 0;
-                        return (
-                          <div key={cat}>
-                            <div className="flex items-center justify-between mb-1">
-                              <div className="flex items-center gap-2">
-                                <CIcon className="w-4 h-4 text-primary-500" />
-                                <span className="text-sm font-bold text-sketch-ink dark:text-white">{categoryLabels[cat]}</span>
-                              </div>
-                              <span className="text-sm text-sketch-pencil dark:text-gray-400">{score.correct}/{score.total}</span>
-                            </div>
-                            <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-gray-700">
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${pct}%` }}
-                                transition={{ duration: 0.8, delay: 0.2 }}
-                                className="h-full rounded-full bg-primary-500"
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {quizResult.strongAreas.length > 0 && (
-                        <div className="p-3 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-100 dark:border-primary-800">
-                          <div className="flex items-center gap-1.5 mb-2">
-                            <CheckCircle className="w-4 h-4 text-primary-500" />
-                            <span className="text-xs font-bold text-sketch-ink dark:text-white">نقاط القوة</span>
-                          </div>
-                          <ul className="space-y-1">
-                            {quizResult.strongAreas.map(cat => (
-                              <li key={cat} className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
-                                <Check className="w-3 h-3 text-primary-500 shrink-0" />
-                                {categoryLabels[cat]}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {quizResult.weakAreas.length > 0 && (
-                        <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 sketch-border border-gray-200 dark:border-gray-700">
-                          <div className="flex items-center gap-1.5 mb-2">
-                            <TrendingUp className="w-4 h-4 text-primary-500" />
-                            <span className="text-xs font-bold text-sketch-ink dark:text-white">فرص التحسين</span>
-                          </div>
-                          <ul className="space-y-1.5">
-                            {quizResult.weakAreas.map(cat => (
-                              <li key={cat} className="text-xs text-sketch-pencil dark:text-gray-400">
-                                <span className="font-bold text-sketch-ink dark:text-white block">{categoryLabels[cat]}</span>
-                                <span className="text-[10px]">{weakAreaTips[cat]}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-
-                {recommendations.personalTip && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                    className="card-polaroid p-5">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
-                        <Lightbulb className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-sm text-sketch-ink dark:text-white mb-1">نصيحة شخصية لك</h3>
-                        <p className="text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{recommendations.personalTip}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {recommendations.course && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="sketch-card p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <GraduationCap className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">الكورس المناسب لك</h3>
-                    </div>
-
-                    <div className="p-5 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-200 dark:border-primary-700">
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div>
-                          <h4 className="font-bold text-xl text-sketch-ink dark:text-white">{recommendations.course.nameAr}</h4>
-                          <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-0.5" dir="ltr">{recommendations.course.nameEn}</p>
-                        </div>
-                        {getPrice() !== null && getPrice()! > 0 && (
-                          <div className="sketch-badge shrink-0">${getPrice()}</div>
-                        )}
-                      </div>
-                      <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4 line-clamp-2">{recommendations.course.descriptionAr}</p>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        <span className="sketch-badge text-[10px]">{levelLabels[recommendations.adjustedLevel] || levelLabels[formData.level] || formData.level}</span>
-                        <span className="sketch-badge text-[10px] inline-flex items-center gap-1">
-                          <Timer className="w-3 h-3" />
-                          المدة المتوقعة: {recommendations.estimatedDuration}
-                        </span>
-                      </div>
-                      <Link to={`/courses/${recommendations.course.slug}`}
-                        className="sketch-button w-full justify-center !text-sm py-2.5">
-                        <ExternalLink className="w-4 h-4 ml-1" />
-                        تفاصيل الكورس
-                      </Link>
-                    </div>
-                  </motion.div>
-                )}
-
-                {recommendations.secondaryCourse && recommendations.secondaryCourse.slug !== recommendations.course?.slug && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                    className="sketch-card p-5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Lightbulb className="w-4 h-4 text-primary-500" />
-                      <p className="text-xs font-bold text-sketch-pencil dark:text-gray-400">قد يعجبك أيضاً</p>
-                    </div>
-                    <Link to={`/courses/${recommendations.secondaryCourse.slug}`}
-                      className="flex items-center gap-3 p-3 rounded-xl option-sketch hover:!border-primary-300 group">
-                      <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
-                        <BookOpen className="w-5 h-5 text-primary-500" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm text-sketch-ink dark:text-white">{recommendations.secondaryCourse.nameAr}</p>
-                        <p className="text-[10px] text-sketch-pencil dark:text-gray-500" dir="ltr">{recommendations.secondaryCourse.nameEn}</p>
-                      </div>
-                      <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-primary-500 shrink-0" />
-                    </Link>
-                  </motion.div>
-                )}
-
-                {recommendations.articles.length > 0 && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                    className="sketch-card p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <BookMarked className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">مقالات مفيدة لك</h3>
-                    </div>
-                    <div className="space-y-2">
-                      {recommendations.articles.map((article) => (
-                        <Link key={article.id} to={`/guide/${article.slug}`}
-                          className="flex items-center gap-3 p-3 rounded-xl option-sketch hover:!border-primary-300 group">
-                          <div className="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center shrink-0">
-                            <FileText className="w-4 h-4 text-primary-500" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{article.titleAr}</p>
-                            {article.excerptAr && <p className="text-[10px] text-sketch-pencil dark:text-gray-400 line-clamp-1">{article.excerptAr}</p>}
-                          </div>
-                          <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-primary-500 shrink-0" />
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {recommendations.ebooks.length > 0 && (
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-                    className="sketch-card p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <Download className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">كتب مجانية لك</h3>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3">
-                      {recommendations.ebooks.map((ebook) => (
-                        <Link key={ebook.id} to={`/ebooks/${ebook.slug}`}
-                          className="card-polaroid flex flex-col items-center gap-2 p-4 text-center group">
-                          <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center">
-                            <BookOpen className="w-5 h-5 text-primary-500" />
-                          </div>
-                          <p className="font-bold text-[11px] text-sketch-ink dark:text-white leading-tight">{ebook.titleAr}</p>
-                          {ebook.isFree && <span className="sketch-badge text-[9px]">مجاني</span>}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-                  className="sketch-card p-6">
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                    <Send className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                    <h3 className="font-bold text-lg text-sketch-ink dark:text-white">ابدأ رحلتك الآن!</h3>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Link to={`/register?level=${recommendations.adjustedLevel || formData.level}&course=${recommendations.course?.courseType || ''}`}
-                      className="sketch-button flex-1 justify-center py-3">
-                      <Send className="w-5 h-5 ml-1" />
-                      سجّل الآن
-                    </Link>
-                    <a href="https://wa.me/962776064052" target="_blank" rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-sm sketch-border bg-white dark:bg-gray-800 text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      <MessageCircle className="w-5 h-5 text-primary-500" />
-                      تواصل واتساب
-                    </a>
-                  </div>
-                  <button onClick={handleShare}
-                    className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl sketch-border bg-white dark:bg-gray-800 text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-bold">
-                    {copied ? (<><Check className="w-4 h-4 text-primary-500" /> تم النسخ!</>) : (<><Share2 className="w-4 h-4" /> شارك نتيجتك مع أصدقائك</>)}
-                  </button>
-                </motion.div>
-              </motion.div>
-            )}
 
           </div>
         </main>
