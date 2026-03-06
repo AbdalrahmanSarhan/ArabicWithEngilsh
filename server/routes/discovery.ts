@@ -1,7 +1,6 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { discoverySubmissions, courses, articles, ebooks } from "@shared/schema";
-import { articleCategories } from "@shared/models/article";
+import { discoverySubmissions, courses, articles, ebooks, articleCategories, articleTags, articleTagLinks } from "@shared/schema";
 import { desc, eq } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
@@ -26,6 +25,28 @@ const goalToArticleCategory: Record<string, string[]> = {
   conversation: ["conversation", "pronunciation", "vocabulary"],
   ielts: ["grammar", "writing", "vocabulary"],
   kids: ["vocabulary", "pronunciation", "conversation"],
+};
+
+const quizCategoryToTagSlugs: Record<string, string[]> = {
+  grammar: ["grammar-basics", "grammar-advanced"],
+  vocabulary: ["vocabulary-building"],
+  reading: ["reading-skills"],
+  expressions: ["expressions-idioms", "daily-conversation"],
+};
+
+const quizCategoryToArticleCategory: Record<string, string[]> = {
+  grammar: ["grammar"],
+  vocabulary: ["vocabulary"],
+  reading: ["tips"],
+  expressions: ["conversation"],
+};
+
+const goalToTagSlugs: Record<string, string[]> = {
+  career: ["career-english", "professional-writing"],
+  abroad: ["study-abroad", "ielts-prep"],
+  conversation: ["daily-conversation", "expressions-idioms"],
+  ielts: ["ielts-prep", "grammar-advanced"],
+  kids: ["kids-learning", "vocabulary-building"],
 };
 
 const goalToEbookSlugs: Record<string, string[]> = {
@@ -134,10 +155,42 @@ async function generateRecommendations(userType: string, goal: string, level: st
   const allArticles = await db.select().from(articles).where(eq(articles.status, "published"));
   const allEbooks = await db.select().from(ebooks).where(eq(ebooks.isActive, true));
   const allCategories = await db.select().from(articleCategories);
+  const allTagLinks = await db.select().from(articleTagLinks);
+  const allTags = await db.select().from(articleTags);
 
   const categorySlugsToIds: Record<string, string> = {};
+  const categoryIdsToSlugs: Record<string, string> = {};
   for (const cat of allCategories) {
     categorySlugsToIds[cat.slug] = cat.id;
+    categoryIdsToSlugs[cat.id] = cat.slug;
+  }
+
+  const tagSlugsToIds: Record<string, string> = {};
+  for (const tag of allTags) {
+    tagSlugsToIds[tag.slug] = tag.id;
+  }
+
+  const articleTagMap: Record<string, string[]> = {};
+  for (const link of allTagLinks) {
+    if (!articleTagMap[link.articleId]) articleTagMap[link.articleId] = [];
+    const tag = allTags.find(t => t.id === link.tagId);
+    if (tag) articleTagMap[link.articleId].push(tag.slug);
+  }
+
+  let weakAreas: string[] = [];
+  let strongAreas: string[] = [];
+  if (quizDetails && quizDetails.length > 0) {
+    const categoryScores: Record<string, { correct: number; total: number }> = {};
+    for (const d of quizDetails) {
+      if (!categoryScores[d.category]) categoryScores[d.category] = { correct: 0, total: 0 };
+      categoryScores[d.category].total += 1;
+      if (d.isCorrect) categoryScores[d.category].correct += 1;
+    }
+    for (const [cat, score] of Object.entries(categoryScores)) {
+      const ratio = score.correct / score.total;
+      if (ratio < 0.5) weakAreas.push(cat);
+      else if (ratio >= 0.75) strongAreas.push(cat);
+    }
   }
 
   const primaryCourseTypes = goalToCourseType[goal] || ["conversation"];
@@ -168,22 +221,109 @@ async function generateRecommendations(userType: string, goal: string, level: st
   const targetCategorySlugs = goalToArticleCategory[goal] || ["tips"];
   const targetCategoryIds = targetCategorySlugs.map(slug => categorySlugsToIds[slug]).filter(Boolean);
 
+  const weakTagSlugs: string[] = [];
+  const weakCategorySlugs: string[] = [];
+  for (const area of weakAreas) {
+    weakTagSlugs.push(...(quizCategoryToTagSlugs[area] || []));
+    weakCategorySlugs.push(...(quizCategoryToArticleCategory[area] || []));
+  }
+  const weakCategoryIds = weakCategorySlugs.map(slug => categorySlugsToIds[slug]).filter(Boolean);
+
+  const goalTagSlugs = goalToTagSlugs[goal] || [];
+
   const scoredArticles = allArticles.map(a => {
     let score = 0;
+    let matchReason = "";
+    const artTags = articleTagMap[a.id] || [];
+
+    if (a.level === "all" || a.level === adjustedLevel) {
+      score += 5;
+    } else if (a.level) {
+      const levelOrder = ["beginner", "elementary", "intermediate", "advanced"];
+      const artIdx = levelOrder.indexOf(a.level);
+      const userIdx = levelOrder.indexOf(adjustedLevel);
+      if (Math.abs(artIdx - userIdx) === 1) score += 2;
+    }
+
+    if (weakTagSlugs.length > 0) {
+      const weakMatch = artTags.some(t => weakTagSlugs.includes(t));
+      if (weakMatch) {
+        score += 6;
+        const matchedArea = weakAreas.find(area =>
+          (quizCategoryToTagSlugs[area] || []).some(ts => artTags.includes(ts))
+        );
+        if (matchedArea) {
+          const areaLabels: Record<string, string> = { grammar: "لتقوية القواعد", vocabulary: "لتوسيع المفردات", reading: "لتحسين القراءة", expressions: "لتعلم التعابير" };
+          matchReason = areaLabels[matchedArea] || "لتقوية مهاراتك";
+        }
+      }
+      if (a.categoryId && weakCategoryIds.includes(a.categoryId)) {
+        score += 4;
+        if (!matchReason) matchReason = "لتقوية مهاراتك";
+      }
+    }
+
     if (a.categoryId) {
       const catIdx = targetCategoryIds.indexOf(a.categoryId);
-      if (catIdx >= 0) score += (3 - catIdx);
+      if (catIdx >= 0) {
+        score += (3 - catIdx);
+        if (!matchReason) matchReason = "لهدفك التعليمي";
+      }
     }
-    if (a.isFeatured) score += 2;
-    return { article: a, score };
+
+    const goalTagMatch = artTags.some(t => goalTagSlugs.includes(t));
+    if (goalTagMatch) {
+      score += 3;
+      if (!matchReason) {
+        const goalReasons: Record<string, string> = { career: "للتطوير المهني", abroad: "للدراسة بالخارج", conversation: "للمحادثة اليومية", ielts: "لتحضير IELTS", kids: "لتعليم الأطفال" };
+        matchReason = goalReasons[goal] || "لهدفك التعليمي";
+      }
+    }
+
+    if (a.isFeatured) score += 1;
+
+    if (!matchReason && score > 0) {
+      if (a.level === adjustedLevel || a.level === "all") matchReason = "مناسب لمستواك";
+      else matchReason = "مقال مفيد";
+    }
+
+    return { article: a, score, matchReason };
   });
+
   scoredArticles.sort((a, b) => b.score - a.score);
-  const recommendedArticles = scoredArticles.slice(0, 3).map(a => ({
+
+  const selectedArticles: typeof scoredArticles = [];
+  const usedCategories = new Set<string>();
+  for (const sa of scoredArticles) {
+    if (selectedArticles.length >= 5) break;
+    const catSlug = sa.article.categoryId ? categoryIdsToSlugs[sa.article.categoryId] : null;
+    if (catSlug && usedCategories.has(catSlug) && selectedArticles.length < 3) {
+      const otherHighScore = scoredArticles.find(
+        other => other.article.id !== sa.article.id &&
+        other.score > 0 &&
+        !selectedArticles.some(s => s.article.id === other.article.id) &&
+        (!other.article.categoryId || !usedCategories.has(categoryIdsToSlugs[other.article.categoryId] || ""))
+      );
+      if (otherHighScore) {
+        selectedArticles.push(otherHighScore);
+        if (otherHighScore.article.categoryId) usedCategories.add(categoryIdsToSlugs[otherHighScore.article.categoryId] || "");
+        continue;
+      }
+    }
+    if (sa.score > 0 && !selectedArticles.some(s => s.article.id === sa.article.id)) {
+      selectedArticles.push(sa);
+      if (catSlug) usedCategories.add(catSlug);
+    }
+  }
+
+  const recommendedArticles = selectedArticles.map(a => ({
     id: a.article.id,
     titleAr: a.article.titleAr,
     titleEn: a.article.titleEn,
     slug: a.article.slug,
     excerptAr: a.article.excerptAr,
+    level: a.article.level || "all",
+    matchReason: a.matchReason || "",
   }));
 
   const ebookSlugs = goalToEbookSlugs[goal] || [];

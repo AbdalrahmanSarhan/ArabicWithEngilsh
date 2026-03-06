@@ -28,6 +28,7 @@ export const articles = pgTable("articles", {
   categoryId: varchar("category_id", { length: 255 }),
   views: integer("views").default(0),
   readingTimeMinutes: integer("reading_time_minutes").default(5),
+  level: varchar("level", { length: 20 }).default("all"),
   isFeatured: boolean("is_featured").default(false),
   status: varchar("status", { length: 20 }).notNull().default("draft"),
   seoTitle: varchar("seo_title", { length: 255 }),

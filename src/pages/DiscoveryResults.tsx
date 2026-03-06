@@ -34,7 +34,7 @@ interface RecommendedCourse {
 interface Recommendations {
   course: RecommendedCourse | null;
   secondaryCourse: RecommendedCourse | null;
-  articles: { id: string; titleAr: string; titleEn: string; slug: string; excerptAr: string }[];
+  articles: { id: string; titleAr: string; titleEn: string; slug: string; excerptAr: string; level?: string; matchReason?: string }[];
   ebooks: { id: string; titleAr: string; titleEn: string; slug: string; icon: string; isFree: boolean }[];
   personalTip: string;
   estimatedDuration: string;
@@ -430,8 +430,18 @@ const DiscoveryResults: React.FC = () => {
                             <FileText className="w-4 h-4 text-primary-500" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{article.titleAr}</p>
-                            {article.excerptAr && <p className="text-[10px] text-sketch-pencil dark:text-gray-400 line-clamp-1">{article.excerptAr}</p>}
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{article.titleAr}</p>
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {article.matchReason && (
+                                <span className="sketch-badge text-[9px] !py-0 !px-1.5">{article.matchReason}</span>
+                              )}
+                              {article.level && article.level !== 'all' && (
+                                <span className="text-[9px] text-sketch-pencil dark:text-gray-500">{levelLabels[article.level] || article.level}</span>
+                              )}
+                            </div>
+                            {article.excerptAr && <p className="text-[10px] text-sketch-pencil dark:text-gray-400 line-clamp-1 mt-0.5">{article.excerptAr}</p>}
                           </div>
                           <ChevronLeft className="w-4 h-4 text-gray-400 group-hover:text-primary-500 shrink-0" />
                         </Link>

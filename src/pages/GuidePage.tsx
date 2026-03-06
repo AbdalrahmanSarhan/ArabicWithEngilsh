@@ -33,9 +33,18 @@ interface ArticleResult {
     isFeatured: boolean;
     publishedAt?: string;
     categoryId?: string;
+    level?: string;
   };
   category: ArticleCategory | null;
 }
+
+const levelLabels: Record<string, string> = {
+  beginner: 'مبتدئ',
+  elementary: 'أساسي',
+  intermediate: 'متوسط',
+  advanced: 'متقدم',
+  all: 'جميع المستويات',
+};
 
 function useCountUp(target: number, duration = 1200) {
   const [count, setCount] = useState(0);
@@ -82,6 +91,7 @@ const GuidePage: React.FC = () => {
   const [allArticles, setAllArticles] = useState<ArticleResult[]>([]);
   const [searchResults, setSearchResults] = useState<ArticleResult[] | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -180,17 +190,24 @@ const GuidePage: React.FC = () => {
             <div className="h-3 bg-gradient-to-l from-primary-400 to-primary-600 rounded-t-2xl" />
           )}
           <div className="p-4 sm:p-5">
-            {item.category && (
-              <span
-                className="inline-block text-xs px-2.5 py-1 rounded-full font-bold mb-3"
-                style={{
-                  backgroundColor: (item.category.color || '#3498db') + '20',
-                  color: item.category.color || '#3498db',
-                }}
-              >
-                {item.category.nameAr}
-              </span>
-            )}
+            <div className="flex items-center gap-2 mb-3 flex-wrap">
+              {item.category && (
+                <span
+                  className="inline-block text-xs px-2.5 py-1 rounded-full font-bold"
+                  style={{
+                    backgroundColor: (item.category.color || '#3498db') + '20',
+                    color: item.category.color || '#3498db',
+                  }}
+                >
+                  {item.category.nameAr}
+                </span>
+              )}
+              {item.article.level && item.article.level !== 'all' && (
+                <span className="inline-block text-[10px] px-2 py-0.5 rounded-full font-bold border border-gray-200 dark:border-dark-600 text-sketch-pencil dark:text-gray-400">
+                  {levelLabels[item.article.level] || item.article.level}
+                </span>
+              )}
+            </div>
             <h3 className={`font-bold font-cairo mb-2 line-clamp-2 group-hover:text-primary-500 transition-colors ${featured ? 'text-lg' : 'text-base'} text-sketch-ink dark:text-white`}>
               {item.article.titleAr}
             </h3>
@@ -219,7 +236,10 @@ const GuidePage: React.FC = () => {
     </Link>
   );
 
-  const displayArticles = searchResults !== null ? searchResults : allArticles;
+  const filteredByLevel = selectedLevel
+    ? allArticles.filter(item => item.article.level === selectedLevel || item.article.level === 'all')
+    : allArticles;
+  const displayArticles = searchResults !== null ? searchResults : filteredByLevel;
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
@@ -320,6 +340,33 @@ const GuidePage: React.FC = () => {
             </nav>
           )}
 
+          {!loading && !searchResults && allArticles.length > 0 && (
+            <div className="py-3 border-b-2 border-dark-800/10 dark:border-dark-600">
+              <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1 scrollbar-hide">
+                  <span className="text-xs text-sketch-pencil dark:text-gray-500 flex-shrink-0 flex items-center gap-1">
+                    <GraduationCap className="w-3.5 h-3.5" /> المستوى:
+                  </span>
+                  <button
+                    onClick={() => setSelectedLevel('')}
+                    className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all border-2 ${!selectedLevel ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400' : 'border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-400 hover:border-primary-300'}`}
+                  >
+                    الكل
+                  </button>
+                  {['beginner', 'elementary', 'intermediate', 'advanced'].map((lvl) => (
+                    <button
+                      key={lvl}
+                      onClick={() => setSelectedLevel(selectedLevel === lvl ? '' : lvl)}
+                      className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all border-2 ${selectedLevel === lvl ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400' : 'border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-pencil dark:text-gray-400 hover:border-primary-300'}`}
+                    >
+                      {levelLabels[lvl]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
             {loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
@@ -342,23 +389,28 @@ const GuidePage: React.FC = () => {
                   </div>
                 )}
 
-                {!searchResults && featuredArticles.length > 0 && (
-                  <section className="mb-12" aria-labelledby="featured-articles-title">
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(245,158,11,0.2)]">
-                        <Star className="w-5 h-5 text-white" />
+                {!searchResults && featuredArticles.length > 0 && (() => {
+                  const filteredFeatured = selectedLevel
+                    ? featuredArticles.filter(item => item.article.level === selectedLevel || item.article.level === 'all')
+                    : featuredArticles;
+                  return filteredFeatured.length > 0 ? (
+                    <section className="mb-12" aria-labelledby="featured-articles-title">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(245,158,11,0.2)]">
+                          <Star className="w-5 h-5 text-white" />
+                        </div>
+                        <h2 id="featured-articles-title" className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white">
+                          مقالات مميزة
+                        </h2>
                       </div>
-                      <h2 id="featured-articles-title" className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white">
-                        مقالات مميزة
-                      </h2>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
-                      {featuredArticles.map((item) => (
-                        <ArticleCard key={item.article.id} item={item} featured />
-                      ))}
-                    </div>
-                  </section>
-                )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+                        {filteredFeatured.map((item) => (
+                          <ArticleCard key={item.article.id} item={item} featured />
+                        ))}
+                      </div>
+                    </section>
+                  ) : null;
+                })()}
 
                 {displayArticles.length > 0 ? (
                   <section aria-labelledby="all-articles-title">

@@ -29,9 +29,18 @@ interface ArticleResult {
     isFeatured: boolean;
     publishedAt?: string;
     categoryId?: string;
+    level?: string;
   };
   category: ArticleCategory | null;
 }
+
+const levelLabels: Record<string, string> = {
+  beginner: 'مبتدئ',
+  elementary: 'أساسي',
+  intermediate: 'متوسط',
+  advanced: 'متقدم',
+  all: 'جميع المستويات',
+};
 
 const GuideCategoryPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -256,17 +265,24 @@ const GuideCategoryPage: React.FC = () => {
                           </div>
                         )}
                         <div className="p-4 sm:p-5">
-                          {item.category && (
-                            <span
-                              className="inline-block text-xs px-2.5 py-1 rounded-full font-bold mb-3"
-                              style={{
-                                backgroundColor: (item.category.color || '#3498db') + '20',
-                                color: item.category.color || '#3498db',
-                              }}
-                            >
-                              {item.category.nameAr}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-2 mb-3 flex-wrap">
+                            {item.category && (
+                              <span
+                                className="inline-block text-xs px-2.5 py-1 rounded-full font-bold"
+                                style={{
+                                  backgroundColor: (item.category.color || '#3498db') + '20',
+                                  color: item.category.color || '#3498db',
+                                }}
+                              >
+                                {item.category.nameAr}
+                              </span>
+                            )}
+                            {item.article.level && item.article.level !== 'all' && (
+                              <span className="inline-block text-[10px] px-2 py-0.5 rounded-full font-bold border border-gray-200 dark:border-dark-600 text-sketch-pencil dark:text-gray-400">
+                                {levelLabels[item.article.level] || item.article.level}
+                              </span>
+                            )}
+                          </div>
                           <h3 className="font-bold font-cairo mb-2 line-clamp-2 group-hover:text-primary-500 transition-colors text-sketch-ink dark:text-white">
                             {item.article.titleAr}
                           </h3>

@@ -236,6 +236,7 @@ export function registerArticleRoutes(app: Express): void {
         coverImage: body.coverImage?.trim() || null,
         categoryId: body.categoryId || null,
         readingTimeMinutes: typeof body.readingTimeMinutes === 'number' ? body.readingTimeMinutes : 5,
+        level: body.level || 'all',
         isFeatured: typeof body.isFeatured === 'boolean' ? body.isFeatured : false,
         status: body.status || 'draft',
         seoTitle: body.seoTitle?.trim() || null,
@@ -291,6 +292,7 @@ export function registerArticleRoutes(app: Express): void {
       if (body.coverImage !== undefined) data.coverImage = body.coverImage?.trim() || null;
       if (body.categoryId !== undefined) data.categoryId = body.categoryId || null;
       if (typeof body.readingTimeMinutes === 'number') data.readingTimeMinutes = body.readingTimeMinutes;
+      if (body.level !== undefined) data.level = body.level || 'all';
       if (typeof body.isFeatured === 'boolean') data.isFeatured = body.isFeatured;
       if (body.status !== undefined) {
         data.status = body.status;

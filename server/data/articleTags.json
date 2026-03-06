@@ -1,0 +1,14 @@
+[
+  {"name_ar": "أساسيات القواعد", "name_en": "Grammar Basics", "slug": "grammar-basics", "skill_category": "grammar"},
+  {"name_ar": "قواعد متقدمة", "name_en": "Advanced Grammar", "slug": "grammar-advanced", "skill_category": "grammar"},
+  {"name_ar": "بناء المفردات", "name_en": "Vocabulary Building", "slug": "vocabulary-building", "skill_category": "vocabulary"},
+  {"name_ar": "مهارات القراءة", "name_en": "Reading Skills", "slug": "reading-skills", "skill_category": "reading"},
+  {"name_ar": "تعابير واصطلاحات", "name_en": "Expressions & Idioms", "slug": "expressions-idioms", "skill_category": "expressions"},
+  {"name_ar": "إنجليزي مهني", "name_en": "Career English", "slug": "career-english"},
+  {"name_ar": "تحضير IELTS", "name_en": "IELTS Prep", "slug": "ielts-prep"},
+  {"name_ar": "تعلم الأطفال", "name_en": "Kids Learning", "slug": "kids-learning"},
+  {"name_ar": "محادثة يومية", "name_en": "Daily Conversation", "slug": "daily-conversation"},
+  {"name_ar": "دراسة بالخارج", "name_en": "Study Abroad", "slug": "study-abroad"},
+  {"name_ar": "نطق وتحدث", "name_en": "Speaking & Pronunciation", "slug": "speaking-pronunciation"},
+  {"name_ar": "كتابة احترافية", "name_en": "Professional Writing", "slug": "professional-writing"}
+]

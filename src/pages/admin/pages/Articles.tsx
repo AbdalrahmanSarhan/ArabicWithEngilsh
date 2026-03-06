@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
   Newspaper, Star, Clock, BarChart3, FileText,
-  Loader2, Type, Hash, BookOpen, Copy, Check
+  Loader2, Type, Hash, BookOpen, Copy, Check, Tag, GraduationCap
 } from 'lucide-react';
 import { useToast } from '../../../components/ui/ToastContainer';
 
@@ -15,6 +15,13 @@ interface ArticleCategory {
   slug: string;
   icon?: string | null;
   color?: string | null;
+}
+
+interface ArticleTag {
+  id: string;
+  nameAr: string;
+  nameEn?: string | null;
+  slug: string;
 }
 
 interface Article {
@@ -29,6 +36,7 @@ interface Article {
   coverImage?: string | null;
   categoryId?: string | null;
   readingTimeMinutes: number;
+  level: string;
   isFeatured: boolean;
   status: string;
   views: number;
@@ -39,12 +47,30 @@ interface Article {
   publishedAt?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  tags?: ArticleTag[];
+  tagIds?: string[];
 }
 
 interface ArticleWithCategory {
   article: Article;
   category: ArticleCategory | null;
 }
+
+const levelLabels: Record<string, string> = {
+  all: 'الكل',
+  beginner: 'مبتدئ',
+  elementary: 'أساسي',
+  intermediate: 'متوسط',
+  advanced: 'متقدم',
+};
+
+const levelColors: Record<string, string> = {
+  all: 'bg-gray-50 text-gray-700 dark:bg-gray-900/20 dark:text-gray-300 border-gray-200 dark:border-gray-700',
+  beginner: 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300 border-green-200 dark:border-green-800',
+  elementary: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  intermediate: 'bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+  advanced: 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300 border-red-200 dark:border-red-800',
+};
 
 const emptyArticle: Partial<Article> = {
   titleAr: '',
@@ -57,12 +83,14 @@ const emptyArticle: Partial<Article> = {
   coverImage: '',
   categoryId: '',
   readingTimeMinutes: 5,
+  level: 'all',
   isFeatured: false,
   status: 'draft',
   seoTitle: '',
   seoDescription: '',
   seoKeywords: [],
   ogImage: '',
+  tagIds: [],
 };
 
 const toolbarItems = [
@@ -89,10 +117,12 @@ const Articles: React.FC = () => {
   const { showToast } = useToast();
   const [articles, setArticles] = useState<ArticleWithCategory[]>([]);
   const [categories, setCategories] = useState<ArticleCategory[]>([]);
+  const [allTags, setAllTags] = useState<ArticleTag[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [filterLevel, setFilterLevel] = useState('all');
   const [showEditor, setShowEditor] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Partial<Article> | null>(null);
   const [saving, setSaving] = useState(false);
@@ -102,6 +132,11 @@ const Articles: React.FC = () => {
   const contentEnRef = useRef<HTMLTextAreaElement>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showTagManager, setShowTagManager] = useState(false);
+  const [newTagNameAr, setNewTagNameAr] = useState('');
+  const [newTagNameEn, setNewTagNameEn] = useState('');
+  const [newTagSlug, setNewTagSlug] = useState('');
+  const [savingTag, setSavingTag] = useState(false);
 
   const contentStats = useMemo(() => {
     if (!editingArticle) return null;
@@ -119,12 +154,14 @@ const Articles: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      const [articlesRes, categoriesRes] = await Promise.all([
+      const [articlesRes, categoriesRes, tagsRes] = await Promise.all([
         axios.get('/api/articles/admin/all', { withCredentials: true }),
         axios.get('/api/article-categories/admin/all', { withCredentials: true }),
+        axios.get('/api/article-tags/admin/all', { withCredentials: true }),
       ]);
       setArticles(articlesRes.data);
       setCategories(categoriesRes.data);
+      setAllTags(tagsRes.data);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -141,7 +178,9 @@ const Articles: React.FC = () => {
   const handleEdit = async (id: string) => {
     try {
       const res = await axios.get(`/api/articles/admin/${id}`, { withCredentials: true });
-      setEditingArticle(res.data);
+      const articleData = res.data;
+      const tagIds = articleData.tags ? articleData.tags.map((t: ArticleTag) => t.id) : [];
+      setEditingArticle({ ...articleData, tagIds });
       setActiveTab('basic');
       setShowEditor(true);
     } catch (error) {
@@ -243,12 +282,54 @@ const Articles: React.FC = () => {
       .replace(/^-|-$/g, '') || 'article';
   };
 
+  const handleCreateTag = async () => {
+    if (!newTagNameAr.trim()) return;
+    setSavingTag(true);
+    try {
+      await axios.post('/api/article-tags/admin', {
+        nameAr: newTagNameAr.trim(),
+        nameEn: newTagNameEn.trim() || null,
+        slug: newTagSlug.trim() || null,
+      }, { withCredentials: true });
+      setNewTagNameAr('');
+      setNewTagNameEn('');
+      setNewTagSlug('');
+      await fetchData();
+      showToast({ type: 'success', title: 'تم', message: 'تم إضافة الوسم بنجاح' });
+    } catch (error: any) {
+      showToast({ type: 'error', title: 'خطأ', message: error.response?.data?.message || 'حدث خطأ' });
+    } finally {
+      setSavingTag(false);
+    }
+  };
+
+  const handleDeleteTag = async (tagId: string) => {
+    if (!confirm('هل أنت متأكد من حذف هذا الوسم؟')) return;
+    try {
+      await axios.delete(`/api/article-tags/admin/${tagId}`, { withCredentials: true });
+      await fetchData();
+      showToast({ type: 'success', title: 'تم', message: 'تم حذف الوسم' });
+    } catch (error) {
+      console.error('Error deleting tag:', error);
+    }
+  };
+
+  const toggleTagSelection = (tagId: string) => {
+    if (!editingArticle) return;
+    const currentTags = editingArticle.tagIds || [];
+    const newTags = currentTags.includes(tagId)
+      ? currentTags.filter(id => id !== tagId)
+      : [...currentTags, tagId];
+    setEditingArticle({ ...editingArticle, tagIds: newTags });
+  };
+
   const filteredArticles = articles.filter(item => {
     const matchesSearch = item.article.titleAr.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (item.article.titleEn && item.article.titleEn.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesCategory = filterCategory === 'all' || item.article.categoryId === filterCategory;
     const matchesStatus = filterStatus === 'all' || item.article.status === filterStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
+    const matchesLevel = filterLevel === 'all' || (item.article.level || 'all') === filterLevel;
+    return matchesSearch && matchesCategory && matchesStatus && matchesLevel;
   });
 
   if (showEditor && editingArticle) {
@@ -361,7 +442,7 @@ const Articles: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">التصنيف</label>
                   <select
@@ -373,6 +454,22 @@ const Articles: React.FC = () => {
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.nameAr}</option>
                     ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1 flex items-center gap-1">
+                    <GraduationCap className="w-4 h-4" /> المستوى
+                  </label>
+                  <select
+                    value={editingArticle.level || 'all'}
+                    onChange={(e) => setEditingArticle({ ...editingArticle, level: e.target.value })}
+                    className="w-full px-4 py-2.5 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
+                  >
+                    <option value="all">الكل</option>
+                    <option value="beginner">مبتدئ</option>
+                    <option value="elementary">أساسي</option>
+                    <option value="intermediate">متوسط</option>
+                    <option value="advanced">متقدم</option>
                   </select>
                 </div>
                 <div>
@@ -395,6 +492,36 @@ const Articles: React.FC = () => {
                     <option value="draft">مسودة</option>
                     <option value="published">منشور</option>
                   </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1">
+                  <Tag className="w-4 h-4" /> العلامات (Tags)
+                </label>
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-dark-700 rounded-xl border border-gray-200 dark:border-dark-600 min-h-[44px]">
+                  {allTags.length === 0 ? (
+                    <span className="text-xs text-gray-400">لا توجد علامات. أضف علامات من إدارة العلامات.</span>
+                  ) : (
+                    allTags.map((tag) => {
+                      const isSelected = (editingArticle.tagIds || []).includes(tag.id);
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          onClick={() => toggleTagSelection(tag.id)}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${
+                            isSelected
+                              ? 'bg-primary-500 text-white border-primary-700 shadow-sm'
+                              : 'bg-white dark:bg-dark-800 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-dark-500 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-300'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3" />}
+                          {tag.nameAr}
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
@@ -708,7 +835,90 @@ const Articles: React.FC = () => {
           <option value="draft">مسودة</option>
           <option value="published">منشور</option>
         </select>
+        <select
+          value={filterLevel}
+          onChange={(e) => setFilterLevel(e.target.value)}
+          className="px-4 py-3 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
+        >
+          <option value="all">كل المستويات</option>
+          <option value="beginner">مبتدئ</option>
+          <option value="elementary">أساسي</option>
+          <option value="intermediate">متوسط</option>
+          <option value="advanced">متقدم</option>
+        </select>
+        <button
+          onClick={() => setShowTagManager(!showTagManager)}
+          className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all border-2 ${
+            showTagManager
+              ? 'bg-primary-500 text-white border-primary-700'
+              : 'bg-white dark:bg-dark-800 text-gray-700 dark:text-gray-300 border-dark-800 dark:border-dark-600 hover:bg-gray-50 dark:hover:bg-dark-700'
+          }`}
+        >
+          <Tag className="w-4 h-4" />
+          إدارة العلامات
+        </button>
       </div>
+
+      {showTagManager && (
+        <div className="mb-6 bg-white dark:bg-dark-800 rounded-2xl p-5 border-2 border-dark-800 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.3)]">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <Tag className="w-5 h-5 text-primary-500" />
+            إدارة العلامات (Tags)
+          </h3>
+          <div className="flex flex-col sm:flex-row gap-2 mb-4">
+            <input
+              type="text"
+              value={newTagNameAr}
+              onChange={(e) => setNewTagNameAr(e.target.value)}
+              placeholder="اسم الوسم بالعربية *"
+              className="flex-1 px-4 py-2.5 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-700 text-gray-900 dark:text-white text-sm"
+              dir="rtl"
+            />
+            <input
+              type="text"
+              value={newTagNameEn}
+              onChange={(e) => setNewTagNameEn(e.target.value)}
+              placeholder="Name in English"
+              className="flex-1 px-4 py-2.5 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-700 text-gray-900 dark:text-white text-sm"
+              dir="ltr"
+            />
+            <input
+              type="text"
+              value={newTagSlug}
+              onChange={(e) => setNewTagSlug(e.target.value)}
+              placeholder="slug (optional)"
+              className="w-40 px-4 py-2.5 border-2 border-dark-800 dark:border-dark-600 rounded-xl bg-white dark:bg-dark-700 text-gray-900 dark:text-white text-sm font-mono"
+              dir="ltr"
+            />
+            <button
+              onClick={handleCreateTag}
+              disabled={savingTag || !newTagNameAr.trim()}
+              className="flex items-center gap-2 px-4 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors text-sm font-medium border-2 border-primary-700 disabled:opacity-50"
+            >
+              <Plus className="w-4 h-4" />
+              إضافة
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {allTags.map((tag) => (
+              <span key={tag.id} className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-dark-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm border border-gray-200 dark:border-dark-600">
+                <span className="font-medium">{tag.nameAr}</span>
+                {tag.nameEn && <span className="text-gray-400 text-xs">({tag.nameEn})</span>}
+                <span className="text-gray-400 text-xs font-mono">{tag.slug}</span>
+                <button
+                  onClick={() => handleDeleteTag(tag.id)}
+                  className="text-red-400 hover:text-red-600 transition-colors mr-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            ))}
+            {allTags.length === 0 && (
+              <span className="text-sm text-gray-400">لا توجد علامات بعد</span>
+            )}
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="bg-white dark:bg-dark-800 rounded-2xl p-8 text-center border-2 border-dark-800 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.3)]">
@@ -732,6 +942,7 @@ const Articles: React.FC = () => {
                 <tr className="bg-gray-50 dark:bg-dark-700 border-b-2 border-dark-800 dark:border-dark-600">
                   <th className="text-right px-4 py-3 font-bold text-gray-700 dark:text-gray-300">العنوان</th>
                   <th className="text-right px-4 py-3 font-bold text-gray-700 dark:text-gray-300">التصنيف</th>
+                  <th className="text-center px-4 py-3 font-bold text-gray-700 dark:text-gray-300">المستوى</th>
                   <th className="text-center px-4 py-3 font-bold text-gray-700 dark:text-gray-300">الحالة</th>
                   <th className="text-center px-4 py-3 font-bold text-gray-700 dark:text-gray-300">المشاهدات</th>
                   <th className="text-center px-4 py-3 font-bold text-gray-700 dark:text-gray-300">وقت القراءة</th>
@@ -762,6 +973,11 @@ const Articles: React.FC = () => {
                         ) : (
                           <span className="text-gray-400 text-xs">—</span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${levelColors[item.article.level || 'all'] || levelColors['all']}`}>
+                          {levelLabels[item.article.level || 'all'] || 'الكل'}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${
