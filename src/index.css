@@ -4,14 +4,36 @@
 @tailwind components;
 @tailwind utilities;
 
-nav[aria-label] {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+header[role="banner"],
+header[role="banner"] *,
+nav[aria-label],
+nav[aria-label] * {
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+  -moz-text-size-adjust: 100% !important;
 }
-nav[aria-label] a,
-nav[aria-label] button {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+
+@media (max-width: 639px) {
+  header[role="banner"] {
+    touch-action: manipulation;
+  }
+  header[role="banner"] nav[aria-label] {
+    padding: 8px !important;
+    max-height: 48px !important;
+    touch-action: manipulation;
+  }
+  header[role="banner"] nav[aria-label] a,
+  header[role="banner"] nav[aria-label] button {
+    max-height: 32px !important;
+    touch-action: manipulation;
+    line-height: 1 !important;
+    font-size: 11px !important;
+  }
+  header[role="banner"] nav[aria-label] a span,
+  header[role="banner"] nav[aria-label] button span {
+    font-size: 11px !important;
+    line-height: 1 !important;
+  }
 }
 
 .cta-bar-visible .whatsapp-float {

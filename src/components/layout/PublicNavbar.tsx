@@ -72,9 +72,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-4 focus:z-[100] focus:bg-primary-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:shadow-lg">
         تخطي إلى المحتوى الرئيسي
       </a>
-      <nav aria-label="القائمة الرئيسية" className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div style={{ width: 32, height: 32, maxHeight: 32, overflow: 'hidden' }} className={`sm:!w-10 sm:!h-10 sm:!max-h-10 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1 sm:p-1.5 box-border shrink-0 transition-all duration-300 ${
+      <nav aria-label="القائمة الرئيسية" className="max-w-7xl mx-auto px-[8px] sm:px-4 py-[8px] sm:py-2.5 flex items-center justify-between" style={{ WebkitTextSizeAdjust: '100%' }}>
+        <Link to="/" className="flex items-center gap-[8px] sm:gap-3 shrink-0">
+          <div style={{ width: 32, height: 32, maxHeight: 32, overflow: 'hidden' }} className={`sm:!w-10 sm:!h-10 sm:!max-h-10 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-[4px] sm:p-1.5 box-border shrink-0 transition-all duration-300 ${
             isSketch 
               ? 'rounded border-gray-300 dark:border-dark-600 border-[2px]' 
               : 'rounded-xl border-gray-100 dark:border-dark-600'
@@ -92,7 +92,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           </div>
         )}
 
-        <div style={{ height: 32 }} className="flex items-stretch gap-[3px] sm:gap-2 sm:!h-10 flex-nowrap min-w-0">
+        <div style={{ height: 32, maxHeight: 32, WebkitTextSizeAdjust: '100%' }} className="flex items-stretch gap-[3px] sm:gap-2 sm:!h-10 sm:!max-h-10 flex-nowrap min-w-0">
           {/* Desktop utility buttons - hidden on mobile */}
           <button
             onClick={toggleDesignStyle}
@@ -184,13 +184,13 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           <div className="sm:hidden flex items-stretch" ref={mobileSettingsRef}>
             <button
               onClick={() => setShowMobileSettings(!showMobileSettings)}
-              className={`w-[32px] h-full shrink-0 overflow-hidden ${btnBase} ${btnBorder}`}
-              style={{ minWidth: 32, maxWidth: 32 }}
+              className={`shrink-0 overflow-hidden ${btnBase} ${btnBorder}`}
+              style={{ width: 32, height: 32, minWidth: 32, maxWidth: 32, minHeight: 32, maxHeight: 32, fontSize: 0, lineHeight: 1, WebkitTextSizeAdjust: '100%' }}
               aria-label="الإعدادات"
               aria-expanded={showMobileSettings}
               aria-haspopup="true"
             >
-              <Settings className="w-[14px] h-[14px] text-sketch-ink dark:text-white" />
+              <Settings style={{ width: 14, height: 14 }} className="text-sketch-ink dark:text-white" />
             </button>
             {showMobileSettings && (
               <>
@@ -264,9 +264,10 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/" 
               aria-label="الصفحة الرئيسية"
-              className={`px-2 sm:px-4 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-0.5 sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
             >
-              <Home className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] shrink-0" />
+              <Home style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
               <span className="whitespace-nowrap">الرئيسية</span>
             </Link>
           )}
@@ -275,9 +276,10 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/guide" 
               aria-label="الدليل الشامل"
-              className={`px-2 sm:px-4 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-0.5 sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
             >
-              <BookOpen className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] shrink-0" />
+              <BookOpen style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
               <span className="whitespace-nowrap">الدليل</span>
             </Link>
           )}
@@ -286,9 +288,10 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/about" 
               aria-label="من نحن"
-              className={`px-2 sm:px-4 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-0.5 sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
             >
-              <Users className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] shrink-0" />
+              <Users style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
               <span className="whitespace-nowrap">من نحن</span>
             </Link>
           )}
@@ -296,13 +299,14 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {shouldShowRegister && !isRegisterPage && (
             <Link 
               to="/register" 
-              className={`flex items-center justify-center px-2 sm:px-5 gap-0.5 sm:gap-2 shrink-0 overflow-hidden box-border text-[11px] sm:text-sm font-semibold text-white leading-none whitespace-nowrap bg-gradient-to-br from-[#3498db] to-[#2e86c1] dark:from-[#3b82f6] dark:to-[#2563eb] shadow-[0_2px_6px_rgba(52,152,219,0.25)] sm:shadow-[0_2px_8px_rgba(52,152,219,0.3),0_4px_16px_rgba(52,152,219,0.15)] hover:from-[#2e86c1] hover:to-[#2874a6] active:translate-y-px transition-all duration-300 cursor-pointer ${
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`flex items-center justify-center sm:!px-5 gap-[2px] sm:gap-2 shrink-0 overflow-hidden box-border sm:!max-h-10 text-[11px] sm:text-sm font-semibold text-white leading-none whitespace-nowrap bg-gradient-to-br from-[#3498db] to-[#2e86c1] dark:from-[#3b82f6] dark:to-[#2563eb] shadow-[0_2px_6px_rgba(52,152,219,0.25)] sm:shadow-[0_2px_8px_rgba(52,152,219,0.3),0_4px_16px_rgba(52,152,219,0.15)] hover:from-[#2e86c1] hover:to-[#2874a6] active:translate-y-px transition-all duration-300 cursor-pointer ${
                 isSketch
                   ? 'rounded border-[2px] border-[#2874a6] shadow-[2px_2px_0_rgba(44,62,80,0.22)]'
                   : 'rounded-lg sm:rounded-xl border-none'
               }`}
             >
-              <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <Pencil style={{ width: 14, height: 14 }} className="sm:!w-4 sm:!h-4 shrink-0" />
               <span className="sm:hidden">سجل</span>
               <span className="hidden sm:inline">سجل الآن</span>
             </Link>
