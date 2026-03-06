@@ -491,13 +491,13 @@ const GuideArticlePage: React.FC = () => {
           <span className="text-xl" aria-hidden="true">🔊</span>
           <span className="font-bold font-cairo text-teal-700 dark:text-teal-300">استمع وتعلم</span>
         </div>
-        <div className="p-4 sm:p-5 space-y-2.5">
+        <div className="p-3 sm:p-5 space-y-2 sm:space-y-2.5">
           {lines.map((line, i) => {
             const cleanLine = line.replace(/\*\*/g, '');
             const lineIsEnglish = isEnglishText(cleanLine);
             return (
-              <div key={i} className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-xl bg-white dark:bg-dark-800 border-2 border-dark-800/10 dark:border-dark-600 hover:border-teal-300 dark:hover:border-teal-600 transition-colors">
-                <span dir={lineIsEnglish ? 'ltr' : 'auto'} className={`font-medium text-sketch-ink dark:text-white ${lineIsEnglish ? 'font-inter text-base sm:text-lg tracking-wide' : ''}`}>{renderInlineMarkdown(line)}</span>
+              <div key={i} className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl bg-white dark:bg-dark-800 border border-dark-800/10 dark:border-dark-600 hover:border-teal-300 dark:hover:border-teal-600 transition-colors">
+                <span dir={lineIsEnglish ? 'ltr' : 'auto'} className={`font-medium text-sketch-ink dark:text-white flex-1 min-w-0 ${lineIsEnglish ? 'font-inter text-sm sm:text-lg tracking-wide' : 'text-sm sm:text-base'}`}>{renderInlineMarkdown(line)}</span>
                 <SpeakButton
                   text={cleanLine}
                   speaking={speaking}
@@ -715,7 +715,7 @@ const GuideArticlePage: React.FC = () => {
         </a>
 
         <PublicNavbar pageContext="article" readingTimeLeft={readProgress > 5 && readProgress < 95 ? Math.max(1, Math.round(article.readingTimeMinutes * (1 - readProgress / 100))) : null} />
-        <main id="main-content" className="relative z-10">
+        <main id="main-content" className="relative z-10 pb-16 sm:pb-8">
           <section className="relative pt-20 sm:pt-24 pb-8 sm:pb-12 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="article-hero-title">
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg">
@@ -949,14 +949,14 @@ const GuideArticlePage: React.FC = () => {
 
         {milestone && (
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 30 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[55] pointer-events-none"
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-[70px] sm:bottom-20 left-1/2 -translate-x-1/2 z-[55] pointer-events-none"
             role="status"
             aria-live="polite"
           >
-            <div className="bg-white dark:bg-dark-800 text-primary-600 dark:text-primary-400 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-lg border border-primary-200 dark:border-primary-800/40 flex items-center gap-2 font-cairo">
+            <div className="bg-white dark:bg-dark-800 text-primary-600 dark:text-primary-400 text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg border border-primary-200 dark:border-primary-800/40 flex items-center gap-2 font-cairo">
               {milestone}
             </div>
           </motion.div>
@@ -967,7 +967,7 @@ const GuideArticlePage: React.FC = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-6 right-4 sm:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 dark:bg-dark-800/90 backdrop-blur-sm border border-gray-200/60 dark:border-dark-600 shadow-md flex items-center justify-center text-gray-400 dark:text-gray-500 hover:text-primary-500 hover:border-primary-400 transition-all focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+            className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 dark:bg-dark-800/90 backdrop-blur-sm border border-gray-200/60 dark:border-dark-600 shadow-md flex items-center justify-center text-gray-400 dark:text-gray-500 hover:text-primary-500 hover:border-primary-400 transition-[bottom,color,border-color] duration-300 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 back-to-top-float"
             aria-label="العودة إلى الأعلى"
           >
             <ChevronUp className="w-4 h-4" />

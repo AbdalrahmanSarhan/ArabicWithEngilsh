@@ -85,13 +85,14 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
         </Link>
 
         {readingTimeLeft != null && readingTimeLeft > 0 && (
-          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-gray-400 dark:text-gray-500 font-medium mr-auto ml-3 sm:ml-4">
-            <Clock className="w-3 h-3 text-primary-400/70" />
-            <span>باقي {readingTimeLeft} د</span>
+          <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-400 dark:text-gray-500 font-medium mr-auto ml-2 sm:ml-4">
+            <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-primary-400/70" />
+            <span className="hidden sm:inline">باقي {readingTimeLeft} د</span>
+            <span className="sm:hidden">{readingTimeLeft} د</span>
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-2.5">
           {/* Desktop utility buttons - hidden on mobile */}
           <button
             onClick={toggleDesignStyle}
@@ -183,7 +184,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           <div className="sm:hidden relative" ref={mobileSettingsRef}>
             <button
               onClick={() => setShowMobileSettings(!showMobileSettings)}
-              className={`w-9 h-9 ${btnBase} ${btnBorder}`}
+              className={`w-8 h-8 ${btnBase} ${btnBorder}`}
               aria-label="الإعدادات"
               aria-expanded={showMobileSettings}
               aria-haspopup="true"
@@ -262,9 +263,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/" 
               aria-label="الصفحة الرئيسية"
-              className={`h-9 px-3 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1.5 text-[13px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Home className="w-[15px] h-[15px] sm:w-4 sm:h-4" />
+              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>الرئيسية</span>
             </Link>
           )}
@@ -273,9 +274,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/guide" 
               aria-label="الدليل الشامل"
-              className={`h-9 px-3 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1.5 text-[13px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <BookOpen className="w-[15px] h-[15px] sm:w-4 sm:h-4" />
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>الدليل</span>
             </Link>
           )}
@@ -284,9 +285,9 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             <Link 
               to="/about" 
               aria-label="من نحن"
-              className={`h-9 px-3 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1.5 text-[13px] sm:text-sm ${btnBorder}`}
+              className={`h-8 sm:h-9 px-2.5 sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-1 sm:gap-1.5 text-[12px] sm:text-sm ${btnBorder}`}
             >
-              <Users className="w-[15px] h-[15px] sm:w-4 sm:h-4" />
+              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>من نحن</span>
             </Link>
           )}
@@ -294,10 +295,11 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {shouldShowRegister && !isRegisterPage && (
             <Link 
               to="/register" 
-              className="sketch-button text-xs sm:text-sm py-2 px-3 sm:py-2.5 sm:px-5"
+              className="sketch-button text-[11px] sm:text-sm py-1.5 px-2.5 sm:py-2.5 sm:px-5"
             >
               <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span>سجل الآن</span>
+              <span className="sm:hidden">سجل</span>
+              <span className="hidden sm:inline">سجل الآن</span>
             </Link>
           )}
         </div>
