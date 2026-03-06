@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
@@ -6,16 +6,19 @@ import {
   Target, Globe, MessageCircle, FileText, Users, User, UsersRound,
   Sun, Moon, Sunset, Clock, CheckCircle, Sparkles,
   BookOpen, Download, ExternalLink, Share2, Check, Loader2,
-  Lightbulb, Zap, Star, Award, ChevronLeft, Timer, TrendingUp,
-  Compass, Send, BookMarked, PenLine, Settings
+  Lightbulb, Star, Award, ChevronLeft, Timer, TrendingUp,
+  Compass, Send, BookMarked, PenLine, Settings, BarChart3, X
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import {
+  getAdaptiveQuiz, calculateDetailedScore, categoryLabels,
+  type QuizQuestion, type QuizResult, type SkillCategory, type DifficultyLevel
+} from '../data/quizQuestions';
 
 type UserType = 'student' | 'employee' | 'parent' | 'school' | 'traveler';
 type Goal = 'career' | 'abroad' | 'conversation' | 'ielts' | 'kids';
-type Level = 'beginner' | 'elementary' | 'intermediate' | 'advanced';
 type LearningStyle = 'individual' | 'duo' | 'group';
 type StudyTime = 'morning' | 'afternoon' | 'evening' | 'night';
 
@@ -25,7 +28,7 @@ interface DiscoveryFormData {
   phone: string;
   userType: UserType | '';
   goal: Goal | '';
-  level: Level | '';
+  level: DifficultyLevel | '';
   learningStyle: LearningStyle | '';
   studyTime: StudyTime | '';
 }
@@ -58,36 +61,6 @@ interface Recommendations {
   suggestedPlan: string;
 }
 
-interface QuizQuestion {
-  question: string;
-  options: string[];
-  correct: number;
-  hint: string;
-}
-
-const quizQuestions: Record<string, QuizQuestion[]> = {
-  beginner: [
-    { question: 'What color is the sky?', options: ['Red', 'Blue', 'Green'], correct: 1, hint: 'انظر للأعلى... السماء' },
-    { question: 'How do you say "كتاب" in English?', options: ['Pen', 'Book', 'Table'], correct: 1, hint: 'الشيء الذي نقرأ منه' },
-    { question: '"I ___ a student." — Choose the correct word:', options: ['is', 'am', 'are'], correct: 1, hint: 'مع I نستخدم...' },
-  ],
-  elementary: [
-    { question: 'She ___ to school every day.', options: ['go', 'goes', 'going'], correct: 1, hint: 'مع he/she/it في المضارع البسيط' },
-    { question: 'What is the opposite of "hot"?', options: ['Warm', 'Cold', 'Cool'], correct: 1, hint: 'عكس حار...' },
-    { question: '"There are five ___ on the table."', options: ['book', 'books', 'booking'], correct: 1, hint: 'five تعني خمسة — جمع' },
-  ],
-  intermediate: [
-    { question: 'I ran ___ my old friend at the mall yesterday.', options: ['on', 'into', 'at'], correct: 1, hint: 'phrasal verb بمعنى "صادف"' },
-    { question: '"If I ___ you, I would apologize."', options: ['am', 'was', 'were'], correct: 2, hint: 'الشرط غير الحقيقي — subjunctive' },
-    { question: 'She has been working here ___ 2019.', options: ['for', 'since', 'from'], correct: 1, hint: 'نقطة زمنية محددة في الماضي' },
-  ],
-  advanced: [
-    { question: '"It\'s raining cats and dogs" means:', options: ['Pets are falling', 'It\'s raining heavily', 'Animals are outside'], correct: 1, hint: 'تعبير اصطلاحي عن المطر' },
-    { question: 'The report needs ___ before the deadline.', options: ['to finish', 'finishing', 'to be finished'], correct: 2, hint: 'المبني للمجهول مع need' },
-    { question: '"She\'s the one ___ helped me." — Choose:', options: ['which', 'who', 'whom'], correct: 1, hint: 'ضمير وصل للشخص كفاعل' },
-  ],
-};
-
 const userTypes: { value: UserType; label: string; icon: React.ElementType; desc: string }[] = [
   { value: 'student', label: 'طالب جامعي', icon: GraduationCap, desc: 'أدرس في الجامعة' },
   { value: 'employee', label: 'موظف', icon: Briefcase, desc: 'أحتاج الإنجليزية لعملي' },
@@ -112,7 +85,7 @@ const goalData: Record<Goal, { label: string; icon: React.ElementType; desc: str
   kids: { label: 'تعليم أطفال', icon: Baby, desc: 'تعليم أطفالي بطريقة ممتعة' },
 };
 
-const levelData: { value: Level; label: string; icon: React.ElementType; desc: string; example: string }[] = [
+const levelData: { value: DifficultyLevel; label: string; icon: React.ElementType; desc: string; example: string }[] = [
   { value: 'beginner', label: 'مبتدئ', icon: Compass, desc: 'أعرف كلمات بسيطة فقط', example: 'Hello, My name is...' },
   { value: 'elementary', label: 'أساسي', icon: BookOpen, desc: 'أفهم جمل قصيرة', example: 'I like to read books' },
   { value: 'intermediate', label: 'متوسط', icon: TrendingUp, desc: 'أستطيع المحادثة', example: 'I\'ve been learning for a while' },
@@ -144,9 +117,24 @@ const levelLabels: Record<string, string> = {
   beginner: 'مبتدئ', elementary: 'أساسي', intermediate: 'متوسط', advanced: 'متقدم',
 };
 
+const categoryIcons: Record<SkillCategory, React.ElementType> = {
+  grammar: PenLine,
+  vocabulary: BookOpen,
+  reading: FileText,
+  expressions: MessageCircle,
+};
+
+const weakAreaTips: Record<SkillCategory, string> = {
+  grammar: 'ركز على قواعد الأزمنة والتراكيب — حاول حل تمارين يومية بسيطة',
+  vocabulary: 'وسّع مفرداتك بحفظ 5 كلمات جديدة يومياً مع أمثلة عملية',
+  reading: 'اقرأ نصوصاً قصيرة بالإنجليزية يومياً — ابدأ بمقالات بسيطة ثم تدرج',
+  expressions: 'تعلّم التعابير الاصطلاحية من خلال مشاهدة مقاطع قصيرة بالإنجليزية',
+};
+
 const totalSteps = 5;
-const stepLabels = ['من أنت؟', 'هدفك', 'مستواك', 'اختبار سريع', 'تفضيلاتك'];
-const stepIcons = [User, Target, TrendingUp, Zap, Settings];
+const stepLabels = ['من أنت؟', 'هدفك', 'مستواك', 'اختبار المستوى', 'تفضيلاتك'];
+const stepIcons = [User, Target, TrendingUp, BarChart3, Settings];
+const QUIZ_TOTAL = 8;
 
 const slideVariants = {
   enter: (direction: number) => ({ x: direction > 0 ? 100 : -100, opacity: 0 }),
@@ -164,10 +152,12 @@ const Discovery: React.FC = () => {
   const [submitError, setSubmitError] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>([null, null, null]);
-  const [quizRevealed, setQuizRevealed] = useState<boolean[]>([false, false, false]);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>([]);
+  const [quizRevealed, setQuizRevealed] = useState<boolean[]>([]);
   const [currentQuizQ, setCurrentQuizQ] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
 
   const [formData, setFormData] = useState<DiscoveryFormData>({
     name: '', email: '', phone: '',
@@ -179,24 +169,52 @@ const Discovery: React.FC = () => {
     const baseUrl = getBaseUrl();
     setPageSEO({
       title: 'اكتشف مسارك | عربي مع إنجليزي',
-      description: 'اكتشف المسار المناسب لك لتعلم الإنجليزية — كويز تفاعلي يساعدك في اختيار الكورس والخطة المثالية',
+      description: 'اكتشف المسار المناسب لك لتعلم الإنجليزية — اختبار تحديد مستوى تفاعلي يقيس 4 مهارات ويصمم لك خطة تعلم شخصية',
       canonical: `${baseUrl}/discover`,
-      keywords: ['اكتشف مسارك', 'تعلم إنجليزي', 'كويز تفاعلي', 'مسار تعلم'],
+      keywords: ['اكتشف مسارك', 'تعلم إنجليزي', 'اختبار تحديد مستوى', 'مسار تعلم'],
     });
     return () => cleanupSEO();
   }, []);
 
-  const currentQuiz = formData.level ? quizQuestions[formData.level] || quizQuestions.beginner : quizQuestions.beginner;
-  const quizScore = quizAnswers.filter((a, i) => a === currentQuiz[i]?.correct).length;
+  const generateQuiz = useCallback((level: DifficultyLevel) => {
+    const questions = getAdaptiveQuiz(level);
+    setQuizQuestions(questions);
+    setQuizAnswers(new Array(questions.length).fill(null));
+    setQuizRevealed(new Array(questions.length).fill(false));
+    setCurrentQuizQ(0);
+    setQuizResult(null);
+    setShowHint(false);
+  }, []);
+
+  const quizScore = useMemo(() => {
+    return quizAnswers.filter((a, i) => a === quizQuestions[i]?.correct).length;
+  }, [quizAnswers, quizQuestions]);
+
+  const quizComplete = useMemo(() => {
+    return quizAnswers.length > 0 && quizAnswers.every(a => a !== null);
+  }, [quizAnswers]);
+
+  useEffect(() => {
+    if (quizComplete && quizQuestions.length > 0 && !quizResult) {
+      const result = calculateDetailedScore(quizQuestions, quizAnswers);
+      setQuizResult(result);
+    }
+  }, [quizComplete, quizQuestions, quizAnswers, quizResult]);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     setSubmitError('');
     try {
+      const quizDetails = quizQuestions.map((q, i) => ({
+        category: q.category,
+        difficulty: q.difficulty,
+        isCorrect: quizAnswers[i] === q.correct,
+      }));
+
       const response = await fetch('/api/discovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, quizScore }),
+        body: JSON.stringify({ ...formData, quizScore, quizDetails }),
       });
       const data = await response.json();
       if (response.ok && data.success) {
@@ -229,7 +247,7 @@ const Discovery: React.FC = () => {
     if (step === 1) return formData.userType !== '';
     if (step === 2) return formData.goal !== '';
     if (step === 3) return formData.level !== '';
-    if (step === 4) return quizAnswers.every(a => a !== null);
+    if (step === 4) return quizComplete;
     if (step === 5) return formData.learningStyle !== '' && formData.studyTime !== '' && formData.name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
     return false;
   };
@@ -256,13 +274,16 @@ const Discovery: React.FC = () => {
     setShowHint(false);
 
     setTimeout(() => {
-      if (currentQuizQ < 2) {
+      if (currentQuizQ < quizQuestions.length - 1) {
         setCurrentQuizQ(currentQuizQ + 1);
       }
-    }, 1200);
+    }, 1500);
   };
 
   const availableGoals = formData.userType ? (goalsByUserType[formData.userType] || Object.keys(goalData) as Goal[]) : Object.keys(goalData) as Goal[];
+
+  const currentQ = quizQuestions[currentQuizQ];
+  const CatIcon = currentQ ? categoryIcons[currentQ.category] : PenLine;
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
@@ -282,7 +303,7 @@ const Discovery: React.FC = () => {
                     <span className="sketch-highlight">اكتشف مسارك</span> المثالي
                   </h1>
                   <p className="text-sketch-pencil dark:text-gray-400 text-sm">
-                    أجب على بضعة أسئلة بسيطة وسنصمم لك خطة تعلم شخصية
+                    اختبار تحديد مستوى يقيس 4 مهارات ويصمم لك خطة تعلم شخصية
                   </p>
                 </motion.div>
 
@@ -335,9 +356,7 @@ const Discovery: React.FC = () => {
                           const isSelected = formData.userType === type.value;
                           return (
                             <motion.button key={type.value} type="button" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                              onClick={() => {
-                                setFormData(prev => ({ ...prev, userType: type.value, goal: '' }));
-                              }}
+                              onClick={() => setFormData(prev => ({ ...prev, userType: type.value, goal: '' }))}
                               className={`option-sketch flex flex-col items-center gap-2 p-4 text-center ${isSelected ? 'selected' : ''}`}
                             >
                               <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary-100 dark:bg-primary-800/50' : 'bg-gray-100 dark:bg-gray-700'}`}>
@@ -402,20 +421,18 @@ const Discovery: React.FC = () => {
                         <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-3">
                           <TrendingUp className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                         </div>
-                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">ما مستواك الحالي؟</h2>
-                        <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">اختر الأقرب لك — لا تقلق سنتحقق بسؤال سريع!</p>
+                        <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">ما مستواك التقريبي؟</h2>
+                        <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">اختر الأقرب — سنحدد مستواك الحقيقي بالاختبار</p>
                       </div>
                       <div className="space-y-3">
-                        {levelData.map((lvl, idx) => {
+                        {levelData.map((lvl) => {
                           const Icon = lvl.icon;
                           const isSelected = formData.level === lvl.value;
                           return (
                             <motion.button key={lvl.value} type="button" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                               onClick={() => {
                                 setFormData(prev => ({ ...prev, level: lvl.value }));
-                                setQuizAnswers([null, null, null]);
-                                setQuizRevealed([false, false, false]);
-                                setCurrentQuizQ(0);
+                                generateQuiz(lvl.value);
                               }}
                               className={`option-sketch w-full flex items-center gap-4 p-4 text-right ${isSelected ? 'selected' : ''}`}
                             >
@@ -439,87 +456,160 @@ const Discovery: React.FC = () => {
                     </div>
                   )}
 
-                  {step === 4 && (
+                  {step === 4 && quizQuestions.length > 0 && (
                     <div className="sketch-card p-6 md:p-8">
-                      <div className="text-center mb-6">
+                      <div className="text-center mb-5">
                         <div className="inline-flex items-center gap-2 sketch-badge mb-3">
-                          <Zap className="w-3.5 h-3.5" />
-                          اختبار سريع
+                          <BarChart3 className="w-3.5 h-3.5" />
+                          اختبار تحديد المستوى
                         </div>
                         <h2 className="text-xl font-bold font-cairo text-sketch-ink dark:text-white">اختبر مستواك الحقيقي</h2>
-                        <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">3 أسئلة سريعة لنعرف مستواك بدقة</p>
+                        <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">{QUIZ_TOTAL} أسئلة تغطي 4 مهارات مختلفة</p>
                       </div>
 
-                      <div className="flex items-center justify-center gap-2 mb-6">
-                        {[0, 1, 2].map(i => (
-                          <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all cursor-pointer ${
-                            i === currentQuizQ
-                              ? 'bg-primary-500 text-white shadow-lg scale-110'
-                              : quizRevealed[i]
-                                ? quizAnswers[i] === currentQuiz[i]?.correct
-                                  ? 'bg-primary-500 text-white'
-                                  : 'bg-gray-400 dark:bg-gray-500 text-white'
-                                : 'bg-gray-100 dark:bg-gray-700 text-sketch-pencil'
-                          }`}
-                            onClick={() => { if (quizRevealed[i] || i === currentQuizQ) setCurrentQuizQ(i); }}
-                          >
-                            {quizRevealed[i] ? (quizAnswers[i] === currentQuiz[i]?.correct ? <Check className="w-3.5 h-3.5" /> : <span className="text-xs">x</span>) : i + 1}
-                          </div>
-                        ))}
+                      <div className="mb-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">
+                            السؤال {currentQuizQ + 1} من {quizQuestions.length}
+                          </span>
+                          {currentQ && (
+                            <span className="sketch-badge text-[10px] inline-flex items-center gap-1">
+                              <CatIcon className="w-3 h-3" />
+                              {categoryLabels[currentQ.category]}
+                            </span>
+                          )}
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full bg-primary-500"
+                            initial={false}
+                            animate={{ width: `${((currentQuizQ + 1) / quizQuestions.length) * 100}%` }}
+                            transition={{ duration: 0.3 }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-1.5 mb-5 flex-wrap">
+                        {quizQuestions.map((q, i) => {
+                          const QIcon = categoryIcons[q.category];
+                          return (
+                            <button key={i}
+                              onClick={() => { if (quizRevealed[i] || i === currentQuizQ) setCurrentQuizQ(i); }}
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
+                                i === currentQuizQ
+                                  ? 'bg-primary-500 text-white shadow-md scale-110'
+                                  : quizRevealed[i]
+                                    ? quizAnswers[i] === quizQuestions[i]?.correct
+                                      ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
+                                      : 'bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400'
+                                    : 'bg-gray-100 dark:bg-gray-700 text-sketch-pencil'
+                              }`}
+                            >
+                              {quizRevealed[i] ? (
+                                quizAnswers[i] === quizQuestions[i]?.correct
+                                  ? <Check className="w-3 h-3" />
+                                  : <X className="w-3 h-3" />
+                              ) : (
+                                <QIcon className="w-3 h-3" />
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
 
                       <AnimatePresence mode="wait">
-                        <motion.div key={currentQuizQ} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                          <div className="card-notebook p-5 mb-4">
-                            <p className="font-bold text-sketch-ink dark:text-white text-center text-lg mb-4" dir="ltr">
-                              {currentQuiz[currentQuizQ]?.question}
-                            </p>
-                            <div className="space-y-2">
-                              {currentQuiz[currentQuizQ]?.options.map((opt, idx) => {
-                                const isRevealed = quizRevealed[currentQuizQ];
-                                const isCorrect = idx === currentQuiz[currentQuizQ]?.correct;
-                                const isChosen = quizAnswers[currentQuizQ] === idx;
-                                let btnClass = 'option-sketch text-center py-3 w-full font-bold';
-                                if (isRevealed && isCorrect) btnClass += ' !bg-primary-50 dark:!bg-primary-900/30 !border-primary-500';
-                                else if (isRevealed && isChosen && !isCorrect) btnClass += ' !bg-gray-100 dark:!bg-gray-800 !border-gray-400';
-                                return (
-                                  <motion.button key={idx} type="button" whileHover={!isRevealed ? { scale: 1.02 } : {}} whileTap={!isRevealed ? { scale: 0.98 } : {}}
-                                    onClick={() => answerQuiz(idx)}
-                                    className={btnClass}
-                                    dir="ltr"
-                                  >
-                                    <span className={isRevealed && isCorrect ? 'text-primary-700 dark:text-primary-300' : isRevealed && isChosen ? 'text-gray-500 dark:text-gray-400' : 'text-sketch-ink dark:text-white'}>
-                                      {opt}
-                                    </span>
-                                    {isRevealed && isCorrect && <CheckCircle className="w-4 h-4 text-primary-500 inline-block mr-2" />}
-                                  </motion.button>
-                                );
-                              })}
-                            </div>
-                          </div>
+                        {currentQ && (
+                          <motion.div key={currentQuizQ} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                            <div className="card-notebook p-5 mb-4">
+                              <p className="font-bold text-sketch-ink dark:text-white text-center text-lg mb-5" dir="ltr">
+                                {currentQ.question}
+                              </p>
+                              <div className="space-y-2">
+                                {currentQ.options.map((opt, idx) => {
+                                  const isRevealed = quizRevealed[currentQuizQ];
+                                  const isCorrect = idx === currentQ.correct;
+                                  const isChosen = quizAnswers[currentQuizQ] === idx;
+                                  let btnClass = 'option-sketch text-center py-3 w-full font-bold';
+                                  if (isRevealed && isCorrect) btnClass += ' !bg-primary-50 dark:!bg-primary-900/30 !border-primary-500';
+                                  else if (isRevealed && isChosen && !isCorrect) btnClass += ' !bg-gray-100 dark:!bg-gray-800 !border-gray-400';
+                                  return (
+                                    <motion.button key={idx} type="button"
+                                      whileHover={!isRevealed ? { scale: 1.02 } : {}}
+                                      whileTap={!isRevealed ? { scale: 0.98 } : {}}
+                                      onClick={() => answerQuiz(idx)}
+                                      className={btnClass}
+                                      dir="ltr"
+                                    >
+                                      <span className={
+                                        isRevealed && isCorrect ? 'text-primary-700 dark:text-primary-300'
+                                        : isRevealed && isChosen ? 'text-gray-500 dark:text-gray-400'
+                                        : 'text-sketch-ink dark:text-white'
+                                      }>
+                                        {opt}
+                                      </span>
+                                      {isRevealed && isCorrect && <CheckCircle className="w-4 h-4 text-primary-500 inline-block mr-2" />}
+                                    </motion.button>
+                                  );
+                                })}
+                              </div>
 
-                          {!quizRevealed[currentQuizQ] && (
-                            <button type="button" onClick={() => setShowHint(!showHint)} className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline mx-auto">
-                              <Lightbulb className="w-3.5 h-3.5" />
-                              {showHint ? currentQuiz[currentQuizQ]?.hint : 'أحتاج تلميح'}
-                            </button>
-                          )}
-                        </motion.div>
+                              {isRevealed(currentQuizQ) && (
+                                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                                  className="mt-4 p-3 rounded-lg bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-200 dark:border-primary-700"
+                                >
+                                  <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                                    <Lightbulb className="w-3.5 h-3.5 inline-block ml-1 text-primary-500" />
+                                    {currentQ.explanation}
+                                  </p>
+                                </motion.div>
+                              )}
+                            </div>
+
+                            {!quizRevealed[currentQuizQ] && (
+                              <button type="button" onClick={() => setShowHint(!showHint)}
+                                className="flex items-center gap-2 text-xs text-primary-600 dark:text-primary-400 hover:underline mx-auto"
+                              >
+                                <Lightbulb className="w-3.5 h-3.5" />
+                                {showHint ? currentQ.hint : 'أحتاج تلميح'}
+                              </button>
+                            )}
+                          </motion.div>
+                        )}
                       </AnimatePresence>
 
-                      {quizAnswers.every(a => a !== null) && (
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 text-center p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700">
-                          <div className="flex items-center justify-center gap-1 mb-2">
-                            {[0, 1, 2].map(i => (
-                              <Star key={i} className={`w-5 h-5 ${quizAnswers[i] === currentQuiz[i]?.correct ? 'fill-primary-400 text-primary-400' : 'text-gray-300 dark:text-gray-600'}`} />
-                            ))}
+                      {quizComplete && quizResult && (
+                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                          className="mt-6 p-5 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700"
+                        >
+                          <div className="text-center mb-4">
+                            <p className="font-bold text-lg text-sketch-ink dark:text-white">
+                              نتيجتك: {quizResult.overallScore}/{quizResult.totalQuestions}
+                            </p>
+                            <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">
+                              مستواك المُحدد: <span className="font-bold text-primary-600 dark:text-primary-400">{levelLabels[quizResult.determinedLevel]}</span>
+                            </p>
                           </div>
-                          <p className="font-bold text-sketch-ink dark:text-white">
-                            نتيجتك: {quizScore}/3
-                          </p>
-                          <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">
-                            {quizScore === 3 ? 'ممتاز! مستواك مناسب تماماً' : quizScore >= 2 ? 'جيد جداً! أنت على الطريق الصحيح' : 'لا تقلق! سنختار لك المسار الأنسب'}
-                          </p>
+                          <div className="grid grid-cols-2 gap-3">
+                            {(Object.keys(quizResult.categoryScores) as SkillCategory[]).map(cat => {
+                              const score = quizResult.categoryScores[cat];
+                              const CIcon = categoryIcons[cat];
+                              const pct = score.total > 0 ? (score.correct / score.total) * 100 : 0;
+                              return (
+                                <div key={cat} className="flex items-center gap-2">
+                                  <CIcon className="w-4 h-4 text-primary-500 shrink-0" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[10px] font-bold text-sketch-ink dark:text-white">{categoryLabels[cat]}</span>
+                                      <span className="text-[10px] text-sketch-pencil dark:text-gray-400">{score.correct}/{score.total}</span>
+                                    </div>
+                                    <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 mt-1">
+                                      <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${pct}%` }} />
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </motion.div>
                       )}
                     </div>
@@ -662,17 +752,93 @@ const Discovery: React.FC = () => {
                   </p>
                 </motion.div>
 
-                {recommendations.adjustedLevel !== formData.level && (
+                {quizResult && (
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                    className="card-polaroid p-5 text-center">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                      <TrendingUp className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                      <span className="font-bold text-sketch-ink dark:text-white">تعديل المستوى</span>
+                    className="sketch-card p-6"
+                  >
+                    <div className="flex items-center gap-2 mb-5">
+                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+                        <BarChart3 className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                      </div>
+                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">تحليل المستوى</h3>
                     </div>
-                    <p className="text-sm text-sketch-pencil dark:text-gray-400">
-                      بناءً على إجاباتك في الاختبار، نقترح أن مستواك الفعلي:
-                      <span className="font-bold text-primary-600 dark:text-primary-400 mr-1">{levelLabels[recommendations.adjustedLevel] || recommendations.adjustedLevel}</span>
-                    </p>
+
+                    <div className="flex items-center justify-between p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700 mb-5">
+                      <div>
+                        <p className="text-xs text-sketch-pencil dark:text-gray-400">مستواك المُحدد</p>
+                        <p className="text-xl font-bold text-primary-600 dark:text-primary-400">{levelLabels[quizResult.determinedLevel]}</p>
+                      </div>
+                      <div className="text-left">
+                        <p className="text-xs text-sketch-pencil dark:text-gray-400">النتيجة</p>
+                        <p className="text-xl font-bold text-sketch-ink dark:text-white">{quizResult.overallScore}/{quizResult.totalQuestions}</p>
+                      </div>
+                      <div className="text-left">
+                        <p className="text-xs text-sketch-pencil dark:text-gray-400">الثقة</p>
+                        <p className="text-xl font-bold text-sketch-ink dark:text-white">{quizResult.confidence}%</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 mb-5">
+                      {(Object.keys(quizResult.categoryScores) as SkillCategory[]).map(cat => {
+                        const score = quizResult.categoryScores[cat];
+                        const CIcon = categoryIcons[cat];
+                        const pct = score.total > 0 ? (score.correct / score.total) * 100 : 0;
+                        return (
+                          <div key={cat}>
+                            <div className="flex items-center justify-between mb-1">
+                              <div className="flex items-center gap-2">
+                                <CIcon className="w-4 h-4 text-primary-500" />
+                                <span className="text-sm font-bold text-sketch-ink dark:text-white">{categoryLabels[cat]}</span>
+                              </div>
+                              <span className="text-sm text-sketch-pencil dark:text-gray-400">{score.correct}/{score.total}</span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-gray-700">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pct}%` }}
+                                transition={{ duration: 0.8, delay: 0.2 }}
+                                className="h-full rounded-full bg-primary-500"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {quizResult.strongAreas.length > 0 && (
+                        <div className="p-3 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-100 dark:border-primary-800">
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <CheckCircle className="w-4 h-4 text-primary-500" />
+                            <span className="text-xs font-bold text-sketch-ink dark:text-white">نقاط القوة</span>
+                          </div>
+                          <ul className="space-y-1">
+                            {quizResult.strongAreas.map(cat => (
+                              <li key={cat} className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
+                                <Check className="w-3 h-3 text-primary-500 shrink-0" />
+                                {categoryLabels[cat]}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {quizResult.weakAreas.length > 0 && (
+                        <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 sketch-border border-gray-200 dark:border-gray-700">
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <TrendingUp className="w-4 h-4 text-primary-500" />
+                            <span className="text-xs font-bold text-sketch-ink dark:text-white">فرص التحسين</span>
+                          </div>
+                          <ul className="space-y-1.5">
+                            {quizResult.weakAreas.map(cat => (
+                              <li key={cat} className="text-xs text-sketch-pencil dark:text-gray-400">
+                                <span className="font-bold text-sketch-ink dark:text-white block">{categoryLabels[cat]}</span>
+                                <span className="text-[10px]">{weakAreaTips[cat]}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   </motion.div>
                 )}
 
@@ -831,6 +997,10 @@ const Discovery: React.FC = () => {
       </div>
     </div>
   );
+
+  function isRevealed(idx: number): boolean {
+    return quizRevealed[idx] === true;
+  }
 };
 
 export default Discovery;

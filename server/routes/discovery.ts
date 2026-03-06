@@ -76,9 +76,53 @@ const estimatedDurations: Record<string, Record<string, string>> = {
   advanced: { career: "1-2 شهر", abroad: "2-3 أشهر", conversation: "1-2 شهر", ielts: "2-3 أشهر", kids: "2-3 أشهر" },
 };
 
-async function generateRecommendations(userType: string, goal: string, level: string, learningStyle: string, quizScore?: number) {
+interface QuizDetailItem {
+  category: string;
+  difficulty: string;
+  isCorrect: boolean;
+}
+
+function determineLevelFromQuizDetails(details: QuizDetailItem[], selfLevel: string): string {
+  if (!details || details.length === 0) return selfLevel;
+  const correct = details.filter(d => d.isCorrect).length;
+  const total = details.length;
+  const ratio = correct / total;
+
+  const levelOrder = ["beginner", "elementary", "intermediate", "advanced"];
+
+  let determinedLevel = "beginner";
+  if (ratio >= 0.85) determinedLevel = "advanced";
+  else if (ratio >= 0.625) determinedLevel = "intermediate";
+  else if (ratio >= 0.375) determinedLevel = "elementary";
+
+  const levelScores: Record<string, { correct: number; total: number }> = {};
+  for (const d of details) {
+    if (!levelScores[d.difficulty]) levelScores[d.difficulty] = { correct: 0, total: 0 };
+    levelScores[d.difficulty].total += 1;
+    if (d.isCorrect) levelScores[d.difficulty].correct += 1;
+  }
+
+  for (const lvl of [...levelOrder].reverse()) {
+    const ls = levelScores[lvl];
+    if (ls && ls.total > 0 && ls.correct / ls.total >= 0.5) {
+      const lvlIdx = levelOrder.indexOf(lvl);
+      const detIdx = levelOrder.indexOf(determinedLevel);
+      if (lvlIdx > detIdx) {
+        determinedLevel = lvl;
+      }
+      break;
+    }
+  }
+
+  return determinedLevel;
+}
+
+async function generateRecommendations(userType: string, goal: string, level: string, learningStyle: string, quizScore?: number, quizDetails?: QuizDetailItem[]) {
   let adjustedLevel = level;
-  if (quizScore !== undefined) {
+
+  if (quizDetails && quizDetails.length > 0) {
+    adjustedLevel = determineLevelFromQuizDetails(quizDetails, level);
+  } else if (quizScore !== undefined) {
     if (quizScore <= 1 && (level === "intermediate" || level === "advanced")) {
       adjustedLevel = level === "advanced" ? "intermediate" : "elementary";
     } else if (quizScore >= 3 && (level === "beginner" || level === "elementary")) {
@@ -194,7 +238,7 @@ async function generateRecommendations(userType: string, goal: string, level: st
 export function registerDiscoveryRoutes(app: Express): void {
   app.post("/api/discovery", async (req, res) => {
     try {
-      const { name, email, phone, userType, goal, level, learningStyle, studyTime, quizScore } = req.body;
+      const { name, email, phone, userType, goal, level, learningStyle, studyTime, quizScore, quizDetails } = req.body;
 
       if (!name || !email || !userType || !goal || !level || !learningStyle || !studyTime) {
         return res.status(400).json({ message: "جميع الحقول المطلوبة يجب تعبئتها" });
@@ -221,7 +265,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         return res.status(400).json({ message: "وقت الدراسة غير صالح" });
       }
 
-      const recommendations = await generateRecommendations(userType, goal, level, learningStyle, quizScore);
+      const recommendations = await generateRecommendations(userType, goal, level, learningStyle, quizScore, quizDetails);
 
       const [submission] = await db.insert(discoverySubmissions).values({
         name: name.trim(),
@@ -235,7 +279,11 @@ export function registerDiscoveryRoutes(app: Express): void {
         recommendedCourse: recommendations.course?.nameAr || null,
         recommendedArticles: recommendations.articles,
         recommendedEbooks: recommendations.ebooks,
-        metadata: { userAgent: req.headers["user-agent"], quizScore: quizScore || 0 },
+        metadata: {
+          userAgent: req.headers["user-agent"],
+          quizScore: quizScore || 0,
+          ...(quizDetails ? { quizDetails } : {}),
+        },
       }).returning();
 
       autoAddToCrm({
