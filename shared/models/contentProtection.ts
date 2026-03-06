@@ -15,6 +15,11 @@ export interface ContentProtectionSettings {
   noticeText: string;
   blockAIBots: boolean;
   blockScrapers: boolean;
+  enableCSP: boolean;
+  blockIframeEmbed: boolean;
+  blockCrossOriginAccess: boolean;
+  blockHeadlessBrowsers: boolean;
+  enableDOMIntegrity: boolean;
 }
 
 export const defaultContentProtectionSettings: ContentProtectionSettings = {
@@ -31,6 +36,11 @@ export const defaultContentProtectionSettings: ContentProtectionSettings = {
   noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
   blockAIBots: true,
   blockScrapers: true,
+  enableCSP: true,
+  blockIframeEmbed: true,
+  blockCrossOriginAccess: true,
+  blockHeadlessBrowsers: true,
+  enableDOMIntegrity: true,
 };
 
 export const contentProtectionSettings = pgTable("content_protection_settings", {

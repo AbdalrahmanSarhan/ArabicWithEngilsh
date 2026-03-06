@@ -62,11 +62,19 @@ const LEGITIMATE_BOTS = [
   "Discordbot",
 ];
 
-let cachedSettings: { blockAIBots: boolean; blockScrapers: boolean } | null = null;
+interface CachedProtectionSettings {
+  blockAIBots: boolean;
+  blockScrapers: boolean;
+  enableCSP: boolean;
+  blockIframeEmbed: boolean;
+  blockCrossOriginAccess: boolean;
+}
+
+let cachedSettings: CachedProtectionSettings | null = null;
 let cacheTimestamp = 0;
 const CACHE_TTL = 60_000;
 
-async function getBotProtectionSettings(): Promise<{ blockAIBots: boolean; blockScrapers: boolean }> {
+export async function getProtectionSettings(): Promise<CachedProtectionSettings> {
   const now = Date.now();
   if (cachedSettings && now - cacheTimestamp < CACHE_TTL) {
     return cachedSettings;
@@ -77,11 +85,14 @@ async function getBotProtectionSettings(): Promise<{ blockAIBots: boolean; block
     cachedSettings = {
       blockAIBots: (settings as any).blockAIBots ?? true,
       blockScrapers: (settings as any).blockScrapers ?? true,
+      enableCSP: (settings as any).enableCSP ?? true,
+      blockIframeEmbed: (settings as any).blockIframeEmbed ?? true,
+      blockCrossOriginAccess: (settings as any).blockCrossOriginAccess ?? true,
     };
     cacheTimestamp = now;
     return cachedSettings;
   } catch {
-    return { blockAIBots: true, blockScrapers: true };
+    return { blockAIBots: true, blockScrapers: true, enableCSP: true, blockIframeEmbed: true, blockCrossOriginAccess: true };
   }
 }
 
@@ -115,7 +126,7 @@ export async function botProtectionMiddleware(req: Request, res: Response, next:
     return;
   }
 
-  const protectionSettings = await getBotProtectionSettings();
+  const protectionSettings = await getProtectionSettings();
 
   if (!ua && protectionSettings.blockScrapers) {
     res.status(403).set("Content-Type", "text/plain; charset=utf-8").send("Access denied. This content is protected by copyright.\nالوصول مرفوض. هذا المحتوى محمي بحقوق الملكية الفكرية.");

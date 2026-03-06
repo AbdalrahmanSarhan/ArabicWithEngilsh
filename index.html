@@ -48,21 +48,5 @@
         }
       }
     </style>
-    <script>
-      (function(){
-        var k = '__aw' + 'e_v';
-        try {
-          var d = document, w = window;
-          w[k] = Date.now().toString(36) + Math.random().toString(36).slice(2);
-          d.documentElement.setAttribute('data-v', w[k]);
-          setInterval(function() {
-            if (d.documentElement.getAttribute('data-v') !== w[k]) {
-              d.body.innerHTML = '';
-              d.documentElement.style.display = 'none';
-            }
-          }, 2000);
-        } catch(e) {}
-      })();
-    </script>
   </body>
 </html>

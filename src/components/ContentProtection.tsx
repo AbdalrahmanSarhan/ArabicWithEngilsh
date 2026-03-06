@@ -16,6 +16,11 @@ interface ProtectionSettings {
   noticeText: string;
   blockAIBots: boolean;
   blockScrapers: boolean;
+  enableCSP: boolean;
+  blockIframeEmbed: boolean;
+  blockCrossOriginAccess: boolean;
+  blockHeadlessBrowsers: boolean;
+  enableDOMIntegrity: boolean;
 }
 
 const defaultSettings: ProtectionSettings = {
@@ -32,6 +37,11 @@ const defaultSettings: ProtectionSettings = {
   noticeText: "هذا المحتوى محمي بحقوق الملكية الفكرية",
   blockAIBots: true,
   blockScrapers: true,
+  enableCSP: true,
+  blockIframeEmbed: true,
+  blockCrossOriginAccess: true,
+  blockHeadlessBrowsers: true,
+  enableDOMIntegrity: true,
 };
 
 interface ContentProtectionProps {
@@ -57,6 +67,7 @@ function detectAutomatedEnvironment(): boolean {
 
 const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
   const [settings, setSettings] = useState<ProtectionSettings>(defaultSettings);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
   const [isAutomated, setIsAutomated] = useState(false);
   const noticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -66,23 +77,46 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
     fetch("/api/content-protection")
       .then((res) => res.json())
       .then((data: ProtectionSettings) => {
-        setSettings(data);
-        settingsRef.current = data;
+        const merged = { ...defaultSettings, ...data };
+        setSettings(merged);
+        settingsRef.current = merged;
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSettingsLoaded(true));
   }, []);
 
   useEffect(() => {
+    if (!settingsLoaded) return;
+    if (!settingsRef.current.blockHeadlessBrowsers) {
+      setIsAutomated(false);
+      return;
+    }
     if (detectAutomatedEnvironment()) {
       setIsAutomated(true);
     }
     const checkInterval = setInterval(() => {
-      if (detectAutomatedEnvironment()) {
+      if (settingsRef.current.blockHeadlessBrowsers && detectAutomatedEnvironment()) {
         setIsAutomated(true);
       }
     }, 5000);
     return () => clearInterval(checkInterval);
-  }, []);
+  }, [settingsLoaded, settings.blockHeadlessBrowsers]);
+
+  useEffect(() => {
+    if (!settingsRef.current.enableDOMIntegrity) return;
+    const key = "__awe_v";
+    const w = window as any;
+    w[key] = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    document.documentElement.setAttribute("data-v", w[key]);
+    const domInterval = setInterval(() => {
+      if (!settingsRef.current.enableDOMIntegrity) return;
+      if (document.documentElement.getAttribute("data-v") !== w[key]) {
+        document.body.innerHTML = "";
+        document.documentElement.style.display = "none";
+      }
+    }, 2000);
+    return () => clearInterval(domInterval);
+  }, [settings.enableDOMIntegrity]);
 
   useEffect(() => {
     settingsRef.current = settings;

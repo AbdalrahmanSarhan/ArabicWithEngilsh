@@ -4,6 +4,10 @@ import { contentProtectionSettings, defaultContentProtectionSettings, type Conte
 import { requirePermission, type AuthenticatedRequest } from "./adminAuth";
 import { clearBotProtectionCache } from "../middleware/botProtection";
 
+function mergeWithDefaults(stored: any): ContentProtectionSettings {
+  return { ...defaultContentProtectionSettings, ...stored };
+}
+
 export function registerContentProtectionRoutes(app: Express): void {
   app.get("/api/content-protection", async (_req, res) => {
     try {
@@ -11,7 +15,7 @@ export function registerContentProtectionRoutes(app: Express): void {
       if (rows.length === 0) {
         return res.json(defaultContentProtectionSettings);
       }
-      return res.json(rows[0].settings);
+      return res.json(mergeWithDefaults(rows[0].settings));
     } catch (error) {
       console.error("Error fetching content protection settings:", error);
       return res.json(defaultContentProtectionSettings);
@@ -24,7 +28,7 @@ export function registerContentProtectionRoutes(app: Express): void {
       if (rows.length === 0) {
         return res.json({ settings: defaultContentProtectionSettings, id: null });
       }
-      return res.json({ settings: rows[0].settings, id: rows[0].id });
+      return res.json({ settings: mergeWithDefaults(rows[0].settings), id: rows[0].id });
     } catch (error) {
       console.error("Error fetching content protection settings:", error);
       return res.status(500).json({ message: "Failed to fetch settings" });

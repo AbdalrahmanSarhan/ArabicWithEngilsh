@@ -35,7 +35,7 @@ import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
 import { seedAllData } from "./utils/seedData";
 import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
-import { botProtectionMiddleware } from "./middleware/botProtection";
+import { botProtectionMiddleware, getProtectionSettings } from "./middleware/botProtection";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,25 +45,11 @@ const isProduction = process.env.NODE_ENV === "production";
 const PORT = parseInt(process.env.PORT || (isProduction ? "5000" : "3001"), 10);
 
 app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
-      connectSrc: ["'self'", "https:", "wss:"],
-      mediaSrc: ["'self'", "blob:", "https:"],
-      frameSrc: ["'self'"],
-      frameAncestors: ["'none'"],
-      objectSrc: ["'none'"],
-      baseUri: ["'self'"],
-    },
-  },
+  contentSecurityPolicy: false,
   crossOriginEmbedderPolicy: false,
-  crossOriginOpenerPolicy: { policy: "same-origin" },
-  crossOriginResourcePolicy: { policy: "same-origin" },
-  xFrameOptions: { action: "deny" },
+  crossOriginOpenerPolicy: false,
+  crossOriginResourcePolicy: false,
+  xFrameOptions: false,
 }));
 app.use(cors({
   origin: (_origin, callback) => {
@@ -73,9 +59,40 @@ app.use(cors({
 }));
 app.use(express.json());
 
-app.use((_req, res, next) => {
+app.use(async (_req, res, next) => {
   res.setHeader("X-Robots-Tag", "noai, noimageai");
   res.setHeader("Permissions-Policy", "interest-cohort=()");
+
+  try {
+    const settings = await getProtectionSettings();
+
+    if (settings.enableCSP) {
+      const cspDirectives = [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: blob: https: http:",
+        "connect-src 'self' https: wss:",
+        "media-src 'self' blob: https:",
+        "frame-src 'self'",
+        settings.blockIframeEmbed ? "frame-ancestors 'none'" : "frame-ancestors 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+      ];
+      res.setHeader("Content-Security-Policy", cspDirectives.join("; "));
+    }
+
+    if (settings.blockIframeEmbed) {
+      res.setHeader("X-Frame-Options", "DENY");
+    }
+
+    if (settings.blockCrossOriginAccess) {
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+      res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    }
+  } catch {}
+
   next();
 });
 
