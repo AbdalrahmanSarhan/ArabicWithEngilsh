@@ -4,6 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
+nav[aria-label] {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+nav[aria-label] a,
+nav[aria-label] button {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 .cta-bar-visible .whatsapp-float {
   bottom: 60px !important;
 }
