@@ -642,7 +642,7 @@ const GuideArticlePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="article" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4">
               <div className="rounded-2xl p-8 animate-pulse bg-white dark:bg-dark-800 border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]" aria-hidden="true">
@@ -663,7 +663,7 @@ const GuideArticlePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="article" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="py-20">
@@ -688,7 +688,7 @@ const GuideArticlePage: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal relative" dir="rtl">
-        <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-gray-200/30 dark:bg-dark-700/30">
+        <div className="fixed top-0 left-0 right-0 z-[60] h-1 bg-gray-200/30 dark:bg-dark-700/30 pointer-events-none">
           <div
             className="h-full bg-gradient-to-l from-primary-400 to-primary-600 transition-all duration-150"
             style={{ width: `${readProgress}%` }}
@@ -714,7 +714,7 @@ const GuideArticlePage: React.FC = () => {
           تخطي إلى المحتوى الرئيسي
         </a>
 
-        <PublicNavbar />
+        <PublicNavbar pageContext="article" />
         <main id="main-content" className="relative z-10">
           <section className="relative pt-20 sm:pt-24 pb-8 sm:pb-12 bg-gradient-to-br from-primary-600 to-primary-800 overflow-hidden" aria-labelledby="article-hero-title">
             <div className="absolute inset-0 pointer-events-none">
@@ -948,8 +948,8 @@ const GuideArticlePage: React.FC = () => {
         </main>
 
         {data && readProgress > 5 && readProgress < 95 && (
-          <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50">
-            <div className="bg-white/90 dark:bg-dark-800/90 backdrop-blur-sm text-xs px-3 py-1.5 rounded-full border border-dark-800/10 dark:border-dark-600 shadow-sm text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
+          <div className="fixed top-[52px] sm:top-[56px] left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+            <div className="bg-white/90 dark:bg-dark-800/90 backdrop-blur-sm text-xs px-3 py-1.5 rounded-b-lg border border-t-0 border-dark-800/10 dark:border-dark-600 shadow-sm text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
               <Clock className="w-3 h-3" />
               <span>باقي {Math.max(1, Math.round(article.readingTimeMinutes * (1 - readProgress / 100)))} دقيقة</span>
             </div>
@@ -961,7 +961,9 @@ const GuideArticlePage: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-10 left-1/2 -translate-x-1/2 z-50"
+            className="fixed top-[68px] sm:top-[72px] left-1/2 -translate-x-1/2 z-[55]"
+            role="status"
+            aria-live="polite"
           >
             <div className="bg-gradient-to-r from-primary-500 to-primary-600 text-white text-sm sm:text-base font-bold px-5 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 font-cairo">
               {milestone}
@@ -974,7 +976,7 @@ const GuideArticlePage: React.FC = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-6 left-4 sm:left-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-dark-800 border-2 border-dark-800/15 dark:border-dark-600 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.12)] dark:shadow-[3px_3px_0px_0px_rgba(100,116,139,0.15)] flex items-center justify-center text-sketch-pencil dark:text-gray-400 hover:text-primary-500 hover:border-primary-400 transition-colors"
+            className="fixed bottom-20 left-4 sm:left-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white dark:bg-dark-800 border-2 border-dark-800/15 dark:border-dark-600 shadow-[3px_3px_0px_0px_rgba(30,41,59,0.12)] dark:shadow-[3px_3px_0px_0px_rgba(100,116,139,0.15)] flex items-center justify-center text-sketch-pencil dark:text-gray-400 hover:text-primary-500 hover:border-primary-400 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
             aria-label="العودة إلى الأعلى"
           >
             <ChevronUp className="w-5 h-5" />

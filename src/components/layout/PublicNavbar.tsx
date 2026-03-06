@@ -1,19 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../ui/Logo';
+
+type PageContext = 'home' | 'guide' | 'article' | 'register' | 'about' | 'utility' | 'course' | 'discovery' | 'default';
 
 interface PublicNavbarProps {
   showRegisterButton?: boolean;
   showAboutButton?: boolean;
   showHomeButton?: boolean;
+  pageContext?: PageContext;
 }
 
 const PublicNavbar: React.FC<PublicNavbarProps> = ({ 
-  showRegisterButton = true, 
-  showAboutButton = true,
-  showHomeButton = false 
+  showRegisterButton,
+  showAboutButton,
+  showHomeButton,
+  pageContext
 }) => {
   const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize, designStyle, toggleDesignStyle } = useTheme();
   const location = useLocation();
@@ -24,6 +28,13 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   const isHomePage = location.pathname === '/' || location.pathname === '/welcome';
   const isAboutPage = location.pathname === '/about';
   const isRegisterPage = location.pathname === '/register';
+
+  const ctx = pageContext || (isHomePage ? 'home' : isRegisterPage ? 'register' : isAboutPage ? 'about' : 'default');
+
+  const shouldShowRegister = showRegisterButton ?? (ctx !== 'register');
+  const shouldShowAbout = showAboutButton ?? (ctx === 'home' || ctx === 'default');
+  const shouldShowHome = showHomeButton ?? (ctx === 'utility' || ctx === 'register' || ctx === 'about' || ctx === 'discovery');
+  const shouldShowGuideLink = ctx === 'article' || ctx === 'course';
 
   const fontSizeLabels: Record<string, string> = {
     small: 'صغير',
@@ -51,7 +62,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
     : 'rounded-xl border-gray-200/60 dark:border-dark-600';
 
   return (
-    <header role="navigation" aria-label="القائمة الرئيسية" className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <header role="banner" className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isSketch 
         ? 'bg-white dark:bg-dark-900 border-b-[2.5px] border-gray-300 dark:border-dark-600' 
         : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50'
@@ -59,7 +70,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-4 focus:z-[100] focus:bg-primary-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:shadow-lg">
         تخطي إلى المحتوى الرئيسي
       </a>
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
+      <nav aria-label="القائمة الرئيسية" className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className={`w-9 h-9 sm:w-11 sm:h-11 bg-white dark:bg-dark-800 flex items-center justify-center shadow-sm border p-1.5 transition-all duration-300 ${
             isSketch 
@@ -238,7 +249,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             )}
           </div>
           
-          {showHomeButton && !isHomePage && (
+          {shouldShowHome && !isHomePage && (
             <Link 
               to="/" 
               aria-label="الصفحة الرئيسية"
@@ -248,8 +259,19 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
               <span className="hidden sm:inline">الرئيسية</span>
             </Link>
           )}
+
+          {shouldShowGuideLink && (
+            <Link 
+              to="/guide" 
+              aria-label="الدليل الشامل"
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 ${btnBase} text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500 font-medium gap-2 text-sm ${btnBorder}`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">الدليل</span>
+            </Link>
+          )}
           
-          {showAboutButton && !isAboutPage && !showHomeButton && (
+          {shouldShowAbout && !isAboutPage && (
             <Link 
               to="/about" 
               aria-label="من نحن"
@@ -260,7 +282,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             </Link>
           )}
           
-          {showRegisterButton && !isRegisterPage && (
+          {shouldShowRegister && !isRegisterPage && (
             <Link 
               to="/register" 
               className="sketch-button text-xs sm:text-sm py-2 px-3 sm:py-2.5 sm:px-5"
@@ -271,7 +293,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             </Link>
           )}
         </div>
-      </div>
+      </nav>
     </header>
   );
 };

@@ -918,9 +918,9 @@ const TrainerRegistration: React.FC = () => {
           </div>
         </header>
 
-        <main>
+        <main id="main-content">
           {/* Hero Section */}
-          <section className="pt-12 sm:pt-20 pb-12 sm:pb-16 px-4 relative overflow-hidden">
+          <section className="pt-20 sm:pt-24 pb-12 sm:pb-16 px-4 relative overflow-hidden">
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
               <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />

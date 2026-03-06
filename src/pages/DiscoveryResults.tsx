@@ -192,8 +192,8 @@ const DiscoveryResults: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen doodle-bg relative" dir="rtl">
-        <PublicNavbar />
-        <main className="relative z-10 container-responsive pt-24 pb-16">
+        <PublicNavbar pageContext="discovery" />
+        <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
 
             {loading && (

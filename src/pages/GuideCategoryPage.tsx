@@ -127,7 +127,7 @@ const GuideCategoryPage: React.FC = () => {
           تخطي إلى المحتوى الرئيسي
         </a>
 
-        <PublicNavbar />
+        <PublicNavbar pageContext="guide" />
 
         <main id="main-content" className="relative z-10">
           <section

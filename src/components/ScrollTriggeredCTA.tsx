@@ -161,6 +161,8 @@ const ScrollTriggeredCTA: React.FC = () => {
           transition={{ type: "spring", damping: 28, stiffness: 350 }}
           className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none"
           dir="rtl"
+          role="complementary"
+          aria-label="دعوة للتسجيل"
         >
           <div className="pointer-events-auto mx-auto w-full max-w-2xl px-3 sm:px-4 md:px-5 pb-3">
             <div className="bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-600 rounded-xl shadow-[0_-4px_20px_rgba(0,0,0,0.1)] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">

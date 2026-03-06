@@ -155,7 +155,7 @@ const CoursePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="course" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-6xl mx-auto px-4">
               <div className="animate-pulse space-y-6">
@@ -179,7 +179,7 @@ const CoursePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="course" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <motion.div
@@ -227,7 +227,7 @@ const CoursePage: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-        <PublicNavbar />
+        <PublicNavbar pageContext="course" />
 
         <main id="main-content" className="pt-24 pb-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">

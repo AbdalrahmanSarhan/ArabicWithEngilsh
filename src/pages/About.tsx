@@ -151,7 +151,7 @@ const About: React.FC = () => {
           <rect width="100%" height="100%" fill="url(#sketch-dots)" />
         </svg>
 
-        <PublicNavbar showAboutButton={false} />
+        <PublicNavbar pageContext="about" />
 
         <main id="main-content" className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8">
           {/* Hero Section - Creative Design */}

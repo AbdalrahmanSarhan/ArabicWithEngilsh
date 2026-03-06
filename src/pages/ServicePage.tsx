@@ -147,7 +147,7 @@ const ServicePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="default" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4">
               <div className="card-taped p-8 animate-pulse">
@@ -167,7 +167,7 @@ const ServicePage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="default" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <motion.div
@@ -225,7 +225,7 @@ const ServicePage: React.FC = () => {
           <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
         </svg>
 
-        <PublicNavbar />
+        <PublicNavbar pageContext="default" />
         
         <main id="main-content" className="pt-24 pb-16 relative z-10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">

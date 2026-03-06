@@ -222,8 +222,8 @@ const Discovery: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen doodle-bg relative" dir="rtl">
-        <PublicNavbar />
-        <main className="relative z-10 container-responsive pt-24 pb-16">
+        <PublicNavbar pageContext="discovery" />
+        <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">

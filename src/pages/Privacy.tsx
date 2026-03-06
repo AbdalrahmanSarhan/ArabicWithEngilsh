@@ -81,7 +81,7 @@ const Privacy: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
       </svg>
 
-        <PublicNavbar showHomeButton={true} showAboutButton={false} />
+        <PublicNavbar pageContext="utility" />
 
         <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
         <motion.div

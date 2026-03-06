@@ -160,7 +160,7 @@ const Services: React.FC = () => {
           <rect width="100%" height="100%" fill="url(#sketch-grid)"/>
         </svg>
 
-        <PublicNavbar />
+        <PublicNavbar pageContext="default" />
         
         <main id="main-content" className="pt-20 sm:pt-24 pb-16 relative z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

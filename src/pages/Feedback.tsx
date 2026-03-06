@@ -139,8 +139,8 @@ const Feedback: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen doodle-bg relative" dir="rtl">
-          <PublicNavbar />
-          <main className="relative z-10 container-responsive pt-24 pb-16">
+          <PublicNavbar pageContext="default" />
+          <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -225,8 +225,8 @@ const Feedback: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen doodle-bg relative" dir="rtl">
-        <PublicNavbar />
-        <main className="relative z-10 container-responsive pt-24 pb-16">
+        <PublicNavbar pageContext="default" />
+        <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}

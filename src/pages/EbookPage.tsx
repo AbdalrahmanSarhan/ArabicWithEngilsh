@@ -128,7 +128,7 @@ const EbookPage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="default" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-5xl mx-auto px-4">
               <div className="card-taped p-8 animate-pulse">
@@ -148,7 +148,7 @@ const EbookPage: React.FC = () => {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
-          <PublicNavbar />
+          <PublicNavbar pageContext="default" />
           <main id="main-content" className="pt-24 pb-16">
             <div className="max-w-4xl mx-auto px-4 text-center">
               <motion.div
@@ -205,7 +205,7 @@ const EbookPage: React.FC = () => {
           <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-200/20 dark:bg-blue-900/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4"></div>
         </div>
 
-        <PublicNavbar />
+        <PublicNavbar pageContext="default" />
         
         <main id="main-content" className="pt-24 pb-16 relative z-10">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
