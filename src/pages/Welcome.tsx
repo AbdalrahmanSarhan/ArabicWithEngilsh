@@ -42,6 +42,7 @@ import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
+import QuickRegisterModal from "../components/QuickRegisterModal";
 
 interface PricingPackage {
   planType: string;
@@ -109,6 +110,7 @@ const Welcome: React.FC = () => {
   const [comparisonItems, setComparisonItems] = useState<{id: string; ours: string; theirs: string; sortOrder: number}[]>([]);
   const [realLifeSituations, setRealLifeSituations] = useState<{id: string; emoji: string; icon: string; title: string; phrase: string; desc: string; link: string; color: string; sortOrder: number}[]>([]);
   const [featuredArticles, setFeaturedArticles] = useState<any[]>([]);
+  const [showQuickRegister, setShowQuickRegister] = useState(false);
 
   const situationIconMap: Record<string, any> = {
     Plane, Briefcase, UtensilsCrossed, ShoppingCart, Stethoscope, Hotel,
@@ -443,17 +445,16 @@ const Welcome: React.FC = () => {
                 transition={{ delay: 0.55 }}
                 className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5"
               >
-                <Link to="/register">
-                  <motion.button
-                    whileHover={{ y: -2, scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
-                  >
-                    <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span>ابدأ من مستواك</span>
-                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </motion.button>
-                </Link>
+                <motion.button
+                  onClick={() => setShowQuickRegister(true)}
+                  whileHover={{ y: -2, scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
+                >
+                  <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>سجّل في 30 ثانية</span>
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </motion.button>
                 <Link to="/discover">
                   <motion.button
                     whileHover={{ y: -2, scale: 1.03 }}
@@ -466,6 +467,14 @@ const Welcome: React.FC = () => {
                   </motion.button>
                 </Link>
               </motion.div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+                className="text-xs text-sketch-pencil dark:text-gray-400 mt-3 text-center"
+              >
+                تسجيل مجاني — بدون بطاقة ائتمان
+              </motion.p>
             </motion.div>
 
             <motion.div
@@ -1221,20 +1230,19 @@ const Welcome: React.FC = () => {
               <p className="text-sm sm:text-xl text-gray-300 mb-5 sm:mb-8 max-w-xl mx-auto">
                 سجل الآن واحصل على خصومات حصرية تصل إلى 40% + جلسة استشارية
               </p>
-              <Link to="/register" className="inline-block w-full sm:w-auto">
-                <motion.button
-                  whileHover={{ y: -2, scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="sketch-button-success text-sm sm:text-lg py-3 sm:py-4 px-6 sm:px-10 w-full sm:w-auto justify-center"
-                >
-                  <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
-                  احجز مقعدك الآن
-                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                </motion.button>
-              </Link>
+              <motion.button
+                onClick={() => setShowQuickRegister(true)}
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="sketch-button-success text-sm sm:text-lg py-3 sm:py-4 px-6 sm:px-10 w-full sm:w-auto justify-center"
+              >
+                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
+                سجّل في 30 ثانية — مجاناً
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </motion.button>
 
               <p className="text-gray-400 text-xs sm:text-sm mt-4 sm:mt-6">
-                لا يتطلب بطاقة ائتمان — سجل الآن!
+                تسجيل مجاني — بدون بطاقة ائتمان
               </p>
             </motion.div>
           </div>
@@ -1279,6 +1287,11 @@ const Welcome: React.FC = () => {
         </main>
       </div>
 
+      <QuickRegisterModal
+        isOpen={showQuickRegister}
+        onClose={() => setShowQuickRegister(false)}
+        source="homepage-hero"
+      />
     </div>
   );
 };

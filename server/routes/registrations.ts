@@ -8,8 +8,8 @@ import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { requireAdminAuth } from "./adminAuth";
 
 export function registerRegistrationRoutes(app: Express): void {
-  // Get all registrations
-  app.get("/api/registrations", async (_req, res) => {
+  // Get all registrations (admin only)
+  app.get("/api/registrations", requireAdminAuth, async (_req, res) => {
     try {
       const allRegistrations = await db.select().from(registrations).orderBy(desc(registrations.createdAt));
       res.json(allRegistrations);
@@ -19,8 +19,8 @@ export function registerRegistrationRoutes(app: Express): void {
     }
   });
 
-  // Get single registration
-  app.get("/api/registrations/:id", async (req, res) => {
+  // Get single registration (admin only)
+  app.get("/api/registrations/:id", requireAdminAuth, async (req, res) => {
     try {
       const [registration] = await db.select().from(registrations).where(eq(registrations.id, req.params.id));
       if (!registration) {

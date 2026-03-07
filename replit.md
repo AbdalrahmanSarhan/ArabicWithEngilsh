@@ -26,6 +26,15 @@ The platform provides course browsing, multi-format lessons (video, audio, text,
 ### User Engagement
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications. A multi-step discovery quiz (`/discover`) assesses user level and preferences, providing smart recommendations for courses, articles, and ebooks on a permanent results page.
 
+### Registration & Lead Capture
+A 2-phase registration system maximizes lead capture:
+- **Phase 1 (Quick Lead - 2 steps)**: Step 1 collects Name, Phone (with country code), Email immediately. Step 2 optionally collects level, goal, and study time preference. Submits as "interested" lead with `registrationPath: 'wait'`.
+- **Phase 2 (Optional Enrollment)**: After quick registration, users can optionally complete full enrollment with course selection, plan, and payment (`registrationPath: 'now'`).
+- **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email) triggerable from anywhere — homepage hero, scroll CTA, course cards. Tracks source via `registrationSource` param.
+- **WhatsApp Registration**: Alternative registration path via pre-filled WhatsApp message, available on registration page and quick modal. Uses WhatsApp number from site settings.
+- **ScrollTriggeredCTA** opens QuickRegisterModal instead of linking to /register for frictionless capture.
+- Registration API endpoints (`GET /api/registrations`, `GET /api/registrations/:id`) are admin-auth protected.
+
 ### Marketing & CRM
 A comprehensive marketing plan system (`/admin/marketing`) supports campaign management and multi-file uploads. A built-in CRM system (`/admin/crm`) manages student leads, logs interactions, sets reminders, and integrates all website forms with UTM tracking. An analytics page (`/admin/utm`) tracks visitor sources and marketing performance. Conversion optimization is achieved through smart floating UI components and database-driven welcome page content.
 
