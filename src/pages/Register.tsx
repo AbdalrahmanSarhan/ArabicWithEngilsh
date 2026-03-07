@@ -74,6 +74,7 @@ const Register: React.FC = () => {
   const { theme } = useTheme();
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
+  const regSettings = settings?.registrationSettings;
 
   const whatsappNumber = settings?.socialLinks?.whatsapp || '962776812429';
 
@@ -132,7 +133,7 @@ const Register: React.FC = () => {
   const [leadSaved, setLeadSaved] = useState(false);
   const [condensedMode, setCondensedMode] = useState(!!courseSlugParam);
 
-  const countryCodes = [
+  const defaultCountryCodes = [
     { code: '+962', country: 'الأردن', flag: '🇯🇴' },
     { code: '+966', country: 'السعودية', flag: '🇸🇦' },
     { code: '+971', country: 'الإمارات', flag: '🇦🇪' },
@@ -157,6 +158,7 @@ const Register: React.FC = () => {
     { code: '+33', country: 'فرنسا', flag: '🇫🇷' },
     { code: '+90', country: 'تركيا', flag: '🇹🇷' },
   ];
+  const countryCodes = regSettings?.countryCodes || defaultCountryCodes;
 
   const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const isValidPhone = (phone: string) => /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/.test(phone.replace(/\s/g, ''));
@@ -314,26 +316,40 @@ const Register: React.FC = () => {
   };
   const totalSteps = getTotalSteps();
 
-  const levels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+2,500 طالب' },
-    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', icon: BookOpen, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+1,800 طالب' },
-    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', icon: MessageCircle, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+1,200 طالب' },
-    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', icon: Rocket, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+600 طالب' }
+  const levelIconMap: Record<string, any> = { beginner: Sprout, elementary: BookOpen, intermediate: MessageCircle, advanced: Rocket };
+  const dreamIconMap: Record<string, any> = { career: Briefcase, study_abroad: GraduationCap, personal: Star, travel: Plane };
+  const studyTimeIconMap: Record<string, any> = { morning: Sunrise, afternoon: Sun, evening: Sunset, night: Moon };
+
+  const defaultLevels = [
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', students: '+2,500 طالب' },
+    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', students: '+1,800 طالب' },
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', students: '+600 طالب' },
+  ];
+  const defaultDreams = [
+    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
+    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', stat: '156 قبول جامعي' },
+    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', stat: '94% راضون تماماً' },
+    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', stat: '89 تأشيرة ناجحة' },
+  ];
+  const defaultStudyTimes = [
+    { id: 'morning', label: 'صباحاً', timeRange: '8-12', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', timeRange: '12-4', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', timeRange: '4-8', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', timeRange: '8-12', slots: '3 مواعيد فقط!' },
   ];
 
-  const dreams = [
-    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', icon: Briefcase, color: 'text-primary-500', stat: '73% حصلوا على ترقية' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', icon: GraduationCap, color: 'text-primary-500', stat: '156 قبول جامعي' },
-    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', icon: Star, color: 'text-primary-500', stat: '94% راضون تماماً' },
-    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', icon: Plane, color: 'text-primary-500', stat: '89 تأشيرة ناجحة' }
-  ];
+  const levels = (regSettings?.levels || defaultLevels).map(l => ({
+    ...l, icon: levelIconMap[l.id] || Sprout, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30'
+  }));
 
-  const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '12 موعد متاح' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '8 مواعيد متاحة' },
-    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '5 مواعيد فقط!' },
-    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '3 مواعيد فقط!' }
-  ];
+  const dreams = (regSettings?.dreams || defaultDreams).map(d => ({
+    ...d, icon: dreamIconMap[d.id] || Star, color: 'text-primary-500'
+  }));
+
+  const studyTimes = (regSettings?.studyTimes || defaultStudyTimes).map(st => ({
+    ...st, time: st.timeRange, icon: studyTimeIconMap[st.id] || Clock, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30'
+  }));
 
   const courseIconMap: Record<string, any> = {
     conversation: MessageCircle,
@@ -407,7 +423,6 @@ const Register: React.FC = () => {
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
 
-  const regSettings = settings?.registrationSettings;
   const assessmentFeeAmount = regSettings?.assessmentFee ?? 25;
   const assessmentDurationMinutes = regSettings?.assessmentDuration ?? 45;
 

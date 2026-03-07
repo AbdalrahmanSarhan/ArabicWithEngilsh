@@ -27,6 +27,10 @@ export interface RegistrationSettings {
   assessmentFee: number;
   assessmentDuration: number;
   durationDiscounts: { months: number; discount: number }[];
+  levels: { id: string; label: string; desc: string; students: string }[];
+  dreams: { id: string; label: string; desc: string; stat: string }[];
+  studyTimes: { id: string; label: string; timeRange: string; slots: string }[];
+  countryCodes: { code: string; country: string; flag: string }[];
 }
 
 export interface SiteSettingsData {
@@ -67,6 +71,49 @@ const defaultSettings: SiteSettingsData = {
       { months: 2, discount: 5 },
       { months: 3, discount: 10 },
       { months: 12, discount: 25 },
+    ],
+    levels: [
+      { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', students: '+2,500 طالب' },
+      { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', students: '+1,800 طالب' },
+      { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', students: '+1,200 طالب' },
+      { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', students: '+600 طالب' },
+    ],
+    dreams: [
+      { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
+      { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', stat: '156 قبول جامعي' },
+      { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', stat: '94% راضون تماماً' },
+      { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', stat: '89 تأشيرة ناجحة' },
+    ],
+    studyTimes: [
+      { id: 'morning', label: 'صباحاً', timeRange: '8-12', slots: '12 موعد متاح' },
+      { id: 'afternoon', label: 'ظهراً', timeRange: '12-4', slots: '8 مواعيد متاحة' },
+      { id: 'evening', label: 'مساءً', timeRange: '4-8', slots: '5 مواعيد فقط!' },
+      { id: 'night', label: 'ليلاً', timeRange: '8-12', slots: '3 مواعيد فقط!' },
+    ],
+    countryCodes: [
+      { code: '+962', country: 'الأردن', flag: '🇯🇴' },
+      { code: '+966', country: 'السعودية', flag: '🇸🇦' },
+      { code: '+971', country: 'الإمارات', flag: '🇦🇪' },
+      { code: '+965', country: 'الكويت', flag: '🇰🇼' },
+      { code: '+973', country: 'البحرين', flag: '🇧🇭' },
+      { code: '+974', country: 'قطر', flag: '🇶🇦' },
+      { code: '+968', country: 'عمان', flag: '🇴🇲' },
+      { code: '+20', country: 'مصر', flag: '🇪🇬' },
+      { code: '+970', country: 'فلسطين', flag: '🇵🇸' },
+      { code: '+961', country: 'لبنان', flag: '🇱🇧' },
+      { code: '+963', country: 'سوريا', flag: '🇸🇾' },
+      { code: '+964', country: 'العراق', flag: '🇮🇶' },
+      { code: '+967', country: 'اليمن', flag: '🇾🇪' },
+      { code: '+249', country: 'السودان', flag: '🇸🇩' },
+      { code: '+212', country: 'المغرب', flag: '🇲🇦' },
+      { code: '+213', country: 'الجزائر', flag: '🇩🇿' },
+      { code: '+216', country: 'تونس', flag: '🇹🇳' },
+      { code: '+218', country: 'ليبيا', flag: '🇱🇾' },
+      { code: '+1', country: 'أمريكا/كندا', flag: '🇺🇸' },
+      { code: '+44', country: 'بريطانيا', flag: '🇬🇧' },
+      { code: '+49', country: 'ألمانيا', flag: '🇩🇪' },
+      { code: '+33', country: 'فرنسا', flag: '🇫🇷' },
+      { code: '+90', country: 'تركيا', flag: '🇹🇷' },
     ],
   },
 };

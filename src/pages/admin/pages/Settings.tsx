@@ -33,6 +33,10 @@ interface RegistrationSettings {
   assessmentFee: number;
   assessmentDuration: number;
   durationDiscounts: { months: number; discount: number }[];
+  levels: { id: string; label: string; desc: string; students: string }[];
+  dreams: { id: string; label: string; desc: string; stat: string }[];
+  studyTimes: { id: string; label: string; timeRange: string; slots: string }[];
+  countryCodes: { code: string; country: string; flag: string }[];
 }
 
 interface SiteSettingsData {
@@ -63,6 +67,49 @@ const defaultRegistrationSettings: RegistrationSettings = {
     { months: 2, discount: 5 },
     { months: 3, discount: 10 },
     { months: 12, discount: 25 },
+  ],
+  levels: [
+    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', students: '+2,500 طالب' },
+    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', students: '+1,800 طالب' },
+    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', students: '+1,200 طالب' },
+    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', students: '+600 طالب' },
+  ],
+  dreams: [
+    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
+    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', stat: '156 قبول جامعي' },
+    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', stat: '94% راضون تماماً' },
+    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', stat: '89 تأشيرة ناجحة' },
+  ],
+  studyTimes: [
+    { id: 'morning', label: 'صباحاً', timeRange: '8-12', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', timeRange: '12-4', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', timeRange: '4-8', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', timeRange: '8-12', slots: '3 مواعيد فقط!' },
+  ],
+  countryCodes: [
+    { code: '+962', country: 'الأردن', flag: '🇯🇴' },
+    { code: '+966', country: 'السعودية', flag: '🇸🇦' },
+    { code: '+971', country: 'الإمارات', flag: '🇦🇪' },
+    { code: '+965', country: 'الكويت', flag: '🇰🇼' },
+    { code: '+973', country: 'البحرين', flag: '🇧🇭' },
+    { code: '+974', country: 'قطر', flag: '🇶🇦' },
+    { code: '+968', country: 'عمان', flag: '🇴🇲' },
+    { code: '+20', country: 'مصر', flag: '🇪🇬' },
+    { code: '+970', country: 'فلسطين', flag: '🇵🇸' },
+    { code: '+961', country: 'لبنان', flag: '🇱🇧' },
+    { code: '+963', country: 'سوريا', flag: '🇸🇾' },
+    { code: '+964', country: 'العراق', flag: '🇮🇶' },
+    { code: '+967', country: 'اليمن', flag: '🇾🇪' },
+    { code: '+249', country: 'السودان', flag: '🇸🇩' },
+    { code: '+212', country: 'المغرب', flag: '🇲🇦' },
+    { code: '+213', country: 'الجزائر', flag: '🇩🇿' },
+    { code: '+216', country: 'تونس', flag: '🇹🇳' },
+    { code: '+218', country: 'ليبيا', flag: '🇱🇾' },
+    { code: '+1', country: 'أمريكا/كندا', flag: '🇺🇸' },
+    { code: '+44', country: 'بريطانيا', flag: '🇬🇧' },
+    { code: '+49', country: 'ألمانيا', flag: '🇩🇪' },
+    { code: '+33', country: 'فرنسا', flag: '🇫🇷' },
+    { code: '+90', country: 'تركيا', flag: '🇹🇷' },
   ],
 };
 
@@ -386,6 +433,221 @@ const Settings: React.FC = () => {
                   إضافة مدة جديدة
                 </button>
               </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">المستويات</h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أسماء المستويات والوصف وأعداد الطلاب التي تظهر في خطوة 2</p>
+              <div className="space-y-3">
+                {(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels).map((lvl, idx) => (
+                  <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
+                        <input type="text" value={lvl.id} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          updated[idx] = { ...updated[idx], id: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
+                        <input type="text" value={lvl.label} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الوصف</label>
+                        <input type="text" value={lvl.desc} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          updated[idx] = { ...updated[idx], desc: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" />
+                      </div>
+                      <div className="flex items-end gap-1">
+                        <div className="flex-1">
+                          <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">عدد الطلاب</label>
+                          <input type="text" value={lvl.students} onChange={(e) => {
+                            const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                            updated[idx] = { ...updated[idx], students: e.target.value };
+                            setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                          }} className="sketch-input w-full py-1.5 text-sm" />
+                        </div>
+                        <button type="button" onClick={() => {
+                          const updated = (siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels).filter((_, i) => i !== idx);
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                        }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={() => {
+                  const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels), { id: 'new', label: 'جديد', desc: '', students: '' }];
+                  setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
+                }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
+                  <Plus className="w-4 h-4" /> إضافة مستوى
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">الأهداف / الأحلام</h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أهداف الطلاب والإحصائيات التي تظهر في خطوة 2</p>
+              <div className="space-y-3">
+                {(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams).map((dream, idx) => (
+                  <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
+                        <input type="text" value={dream.id} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          updated[idx] = { ...updated[idx], id: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
+                        <input type="text" value={dream.label} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الوصف</label>
+                        <input type="text" value={dream.desc} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          updated[idx] = { ...updated[idx], desc: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" />
+                      </div>
+                      <div className="flex items-end gap-1">
+                        <div className="flex-1">
+                          <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الإحصائية</label>
+                          <input type="text" value={dream.stat} onChange={(e) => {
+                            const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                            updated[idx] = { ...updated[idx], stat: e.target.value };
+                            setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                          }} className="sketch-input w-full py-1.5 text-sm" />
+                        </div>
+                        <button type="button" onClick={() => {
+                          const updated = (siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams).filter((_, i) => i !== idx);
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                        }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={() => {
+                  const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams), { id: 'new', label: 'جديد', desc: '', stat: '' }];
+                  setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
+                }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
+                  <Plus className="w-4 h-4" /> إضافة هدف
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">أوقات الدراسة</h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أوقات الدراسة والمواعيد المتاحة التي تظهر في خطوة 3</p>
+              <div className="space-y-3">
+                {(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes).map((st, idx) => (
+                  <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
+                        <input type="text" value={st.id} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          updated[idx] = { ...updated[idx], id: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
+                        <input type="text" value={st.label} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">النطاق الزمني</label>
+                        <input type="text" value={st.timeRange} onChange={(e) => {
+                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          updated[idx] = { ...updated[idx], timeRange: e.target.value };
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                        }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
+                      </div>
+                      <div className="flex items-end gap-1">
+                        <div className="flex-1">
+                          <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المواعيد المتاحة</label>
+                          <input type="text" value={st.slots} onChange={(e) => {
+                            const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                            updated[idx] = { ...updated[idx], slots: e.target.value };
+                            setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                          }} className="sketch-input w-full py-1.5 text-sm" />
+                        </div>
+                        <button type="button" onClick={() => {
+                          const updated = (siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes).filter((_, i) => i !== idx);
+                          setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                        }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={() => {
+                  const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes), { id: 'new', label: 'جديد', timeRange: '', slots: '' }];
+                  setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
+                }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
+                  <Plus className="w-4 h-4" /> إضافة وقت
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">رموز الدول</h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل قائمة رموز الدول ومفاتيح الاتصال في خطوة 1</p>
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes).map((cc, idx) => (
+                  <div key={idx} className="flex items-center gap-2 p-2 sketch-border-sm bg-white dark:bg-dark-600">
+                    <input type="text" value={cc.flag} onChange={(e) => {
+                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      updated[idx] = { ...updated[idx], flag: e.target.value };
+                      setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
+                    }} className="sketch-input w-14 py-1 text-center text-sm" placeholder="🏳️" />
+                    <input type="text" value={cc.code} onChange={(e) => {
+                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      updated[idx] = { ...updated[idx], code: e.target.value };
+                      setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
+                    }} className="sketch-input w-20 py-1 text-sm" dir="ltr" placeholder="+XXX" />
+                    <input type="text" value={cc.country} onChange={(e) => {
+                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      updated[idx] = { ...updated[idx], country: e.target.value };
+                      setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
+                    }} className="sketch-input flex-1 py-1 text-sm" placeholder="اسم الدولة" />
+                    <button type="button" onClick={() => {
+                      const updated = (siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes).filter((_, i) => i !== idx);
+                      setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
+                    }} className="p-1 text-accent-500 hover:bg-accent-50 sketch-border-sm">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => {
+                const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes), { code: '+', country: '', flag: '🏳️' }];
+                setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
+              }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2 mt-3">
+                <Plus className="w-4 h-4" /> إضافة دولة
+              </button>
             </div>
 
             <button
