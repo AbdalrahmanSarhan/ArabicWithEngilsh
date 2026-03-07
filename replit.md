@@ -27,12 +27,19 @@ The platform provides course browsing, multi-format lessons (video, audio, text,
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications. A multi-step discovery quiz (`/discover`) assesses user level and preferences, providing smart recommendations for courses, articles, and ebooks on a permanent results page.
 
 ### Registration & Lead Capture
-A 2-phase registration system maximizes lead capture:
-- **Phase 1 (Quick Lead - 2 steps)**: Step 1 collects Name, Phone (with country code), Email immediately. Step 2 optionally collects level, goal, and study time preference. Submits as "interested" lead with `registrationPath: 'wait'`.
-- **Phase 2 (Optional Enrollment)**: After quick registration, users can optionally complete full enrollment with course selection, plan, and payment (`registrationPath: 'now'`).
-- **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email) triggerable from anywhere — homepage hero, scroll CTA, course cards. Tracks source via `registrationSource` param.
-- **WhatsApp Registration**: Alternative registration path via pre-filled WhatsApp message, available on registration page and quick modal. Uses WhatsApp number from site settings.
-- **ScrollTriggeredCTA** opens QuickRegisterModal instead of linking to /register for frictionless capture.
+A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branching:
+- **Step 1** (بيانات التواصل): Name, Phone (with country code selector), Email. Contact data is saved as a lead quietly when advancing to Step 2.
+- **Step 2** (مستواك وهدفك): English level selection + learning dream/goal.
+- **Step 3** (تفاصيل الدورة): Course type + study time + trainer preference (`now` or `wait`). If `wait`, submits immediately as lead (3 total steps). If `now`, continues to Steps 4-5.
+- **Step 4** (الباقة والمدة): Package type (individual/duo/group) + duration + friends info if duo/group.
+- **Step 5** (الدفع والتأكيد): Coupon code + payment method + price summary + terms acceptance.
+- **Success page**: Tailored per path — "wait" shows 24hr contact promise + WhatsApp CTA; "now" shows payment confirmation + next steps.
+- **localStorage persistence**: Key `register_form_draft` with `_version: 'v2'` for draft recovery. Step stored separately.
+- **URL param prefill**: `/register?step=2&name=...&email=...&phone=...&countryCode=...` for continuing from QuickRegisterModal.
+- **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email). After submit, shows "أكمل تفاصيل التسجيل" button navigating to `/register?step=2` with prefilled data. Tracks source via `registrationSource` param.
+- **WhatsApp Registration**: Alternative path via pre-filled WhatsApp message. Uses WhatsApp number from site settings.
+- **ScrollTriggeredCTA** opens QuickRegisterModal for frictionless capture.
+- **Admin Registrations** (`src/pages/admin/pages/Registrations.tsx`): Full edit capabilities for all fields, Arabic-normalized search (أ/إ/آ equivalence, diacritics stripping, Arabic-Indic digit conversion), sortable columns (date/name/amount), quick actions (WhatsApp/approve/reject) in table rows, course visible on mobile, grouped detail modal sections (contact/course/financial), registration path/source visibility.
 - Registration API endpoints (`GET /api/registrations`, `GET /api/registrations/:id`) are admin-auth protected.
 
 ### Marketing & CRM

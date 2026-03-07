@@ -8,6 +8,7 @@ export interface Registration {
   plan: string;
   status: 'pending' | 'approved' | 'rejected';
   date: string;
+  dateRaw: string;
   amount: number;
   level?: string;
   studyTime?: string;
@@ -17,6 +18,13 @@ export interface Registration {
   durationMonths?: number;
   goals?: string;
   registrationPath?: string;
+  registrationSource?: string;
+  rawCourseType?: string;
+  rawLevel?: string;
+  rawStudyTime?: string;
+  rawPackageType?: string;
+  rawPaymentMethod?: string;
+  paymentStatus?: string;
 }
 
 export interface Coupon {

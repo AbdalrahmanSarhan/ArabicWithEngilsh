@@ -12,7 +12,7 @@ import {
   Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper,
   Compass, Phone, Mail, ArrowLeft
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -39,12 +39,18 @@ interface Friend {
 }
 
 const STORAGE_KEY = 'register_form_draft';
+const STORAGE_VERSION = 'v2';
 
 const loadSavedFormData = () => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
+      if (parsed._version !== STORAGE_VERSION) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY + '_step');
+        return null;
+      }
       return {
         ...parsed,
         receiptImage: null as File | null,
@@ -63,7 +69,8 @@ const loadSavedStep = () => {
 };
 
 const Register: React.FC = () => {
-  useNavigate();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { theme } = useTheme();
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
@@ -71,6 +78,7 @@ const Register: React.FC = () => {
   const whatsappNumber = settings?.socialLinks?.whatsapp || '962776812429';
 
   const defaultFormData = {
+    _version: STORAGE_VERSION,
     name: '',
     email: '',
     countryCode: '+962',
@@ -95,16 +103,26 @@ const Register: React.FC = () => {
     receiptImage: null as File | null,
   };
 
-  const [currentStep, setCurrentStep] = useState(() => Math.min(Math.max(loadSavedStep(), 1), 2));
+  const initialStep = () => {
+    const paramStep = searchParams.get('step');
+    if (paramStep) {
+      const s = parseInt(paramStep, 10);
+      if (s >= 1 && s <= 5) return s;
+    }
+    const saved = loadSavedStep();
+    return Math.min(Math.max(saved, 1), 5);
+  };
+
+  const [currentStep, setCurrentStep] = useState(initialStep);
   const [formData, setFormData] = useState(() => loadSavedFormData() || defaultFormData);
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [showFullEnrollment, setShowFullEnrollment] = useState(false);
-  const [enrollmentStep, setEnrollmentStep] = useState(1);
+  const [submittedPath, setSubmittedPath] = useState<'wait' | 'now'>('wait');
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+  const [leadSaved, setLeadSaved] = useState(false);
 
   const countryCodes = [
     { code: '+962', country: 'الأردن', flag: '🇯🇴' },
@@ -136,9 +154,8 @@ const Register: React.FC = () => {
   const isValidPhone = (phone: string) => /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/.test(phone.replace(/\s/g, ''));
   const sanitizeInput = (input: string) => input.trim().replace(/<[^>]*>/g, '').replace(/[<>\"\'`;]/g, '').substring(0, 500);
 
-  const validateForm = () => {
+  const validateContactFields = () => {
     const newErrors: Record<string, string> = {};
-    
     if (!formData.name || formData.name.trim().length < 3) {
       newErrors.name = 'الاسم يجب أن يكون 3 أحرف على الأقل';
     }
@@ -148,7 +165,6 @@ const Register: React.FC = () => {
     if (!formData.phone || !isValidPhone(formData.phone)) {
       newErrors.phone = 'رقم الهاتف غير صالح';
     }
-    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -235,7 +251,28 @@ const Register: React.FC = () => {
     fetchData();
   }, []);
 
-  const totalSteps = 2;
+  useEffect(() => {
+    const prefillName = searchParams.get('name');
+    const prefillEmail = searchParams.get('email');
+    const prefillPhone = searchParams.get('phone');
+    const prefillCountryCode = searchParams.get('countryCode');
+    if (prefillName || prefillEmail || prefillPhone) {
+      setFormData(prev => ({
+        ...prev,
+        ...(prefillName && { name: prefillName }),
+        ...(prefillEmail && { email: prefillEmail }),
+        ...(prefillPhone && { phone: prefillPhone }),
+        ...(prefillCountryCode && { countryCode: prefillCountryCode }),
+      }));
+      setLeadSaved(true);
+    }
+  }, [searchParams]);
+
+  const getTotalSteps = () => {
+    if (formData.trainerPreference === 'wait') return 3;
+    return 5;
+  };
+  const totalSteps = getTotalSteps();
 
   const levels = [
     { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', icon: Sprout, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', students: '+2,500 طالب' },
@@ -252,10 +289,10 @@ const Register: React.FC = () => {
   ];
 
   const studyTimes = [
-    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30' },
-    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30' },
-    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30' },
-    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30' }
+    { id: 'morning', label: 'صباحاً', time: '8-12', icon: Sunrise, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '12 موعد متاح' },
+    { id: 'afternoon', label: 'ظهراً', time: '12-4', icon: Sun, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '8 مواعيد متاحة' },
+    { id: 'evening', label: 'مساءً', time: '4-8', icon: Sunset, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '5 مواعيد فقط!' },
+    { id: 'night', label: 'ليلاً', time: '8-12', icon: Moon, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30', slots: '3 مواعيد فقط!' }
   ];
 
   const courseIconMap: Record<string, any> = {
@@ -309,10 +346,6 @@ const Register: React.FC = () => {
       { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'] },
     ];
   }, [dbCourses]);
-
-  const selectedCourse = useMemo(() => {
-    return courseTypes.find(c => c.id === formData.courseType);
-  }, [courseTypes, formData.courseType]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
@@ -416,6 +449,8 @@ const Register: React.FC = () => {
   };
 
   const canProceedStep1 = formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone);
+  const canProceedStep2 = formData.level && formData.dream;
+  const canProceedStep3 = formData.studyTime && formData.courseType && formData.trainerPreference;
 
   const validateField = (field: string, value: string) => {
     let error = '';
@@ -441,7 +476,56 @@ const Register: React.FC = () => {
     });
   };
 
+  const saveLeadQuietly = async () => {
+    if (leadSaved) return;
+    try {
+      const response = await fetch('/api/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: sanitizeInput(formData.name),
+          email: formData.email.toLowerCase().trim(),
+          phone: `${formData.countryCode}${formData.phone.replace(/[^\d]/g, '')}`.trim(),
+          registrationPath: 'wait',
+          level: null,
+          courseType: null,
+          studyTimes: [],
+          goals: null,
+          packageType: 'individual',
+          durationMonths: 1,
+          friends: [],
+          paymentMethod: 'cliq',
+          basePrice: 0,
+          durationDiscount: 0,
+          couponDiscount: 0,
+          finalPrice: 0,
+          couponCode: null,
+          wantsAssessment: false,
+          utmSource: getUtmSource() || 'register-page',
+        }),
+      });
+      if (response.ok) {
+        setLeadSaved(true);
+      }
+    } catch {}
+  };
+
   const nextStep = () => {
+    if (currentStep === 1) {
+      if (!canProceedStep1) {
+        validateField('name', formData.name);
+        validateField('email', formData.email);
+        validateField('phone', formData.phone);
+        return;
+      }
+      saveLeadQuietly();
+    }
+    
+    if (currentStep === 3 && formData.trainerPreference === 'wait') {
+      handleWaitSubmit();
+      return;
+    }
+    
     if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
   };
 
@@ -449,11 +533,10 @@ const Register: React.FC = () => {
     if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
-  const handleQuickSubmit = async () => {
-    if (!validateForm()) return;
+  const handleWaitSubmit = async () => {
+    if (!validateContactFields()) return;
     
     setIsLoading(true);
-    
     try {
       const registrationData = {
         fullName: sanitizeInput(formData.name),
@@ -482,14 +565,13 @@ const Register: React.FC = () => {
         body: JSON.stringify({ ...registrationData, utmSource: getUtmSource() }),
       });
 
-      if (!response.ok) {
-        throw new Error('فشل في إرسال التسجيل');
-      }
+      if (!response.ok) throw new Error('فشل في إرسال التسجيل');
 
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY + '_step');
       } catch {}
+      setSubmittedPath('wait');
       setIsSubmitted(true);
     } catch (error) {
       console.error('Registration error:', error);
@@ -505,11 +587,9 @@ const Register: React.FC = () => {
 
   const handleFullSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!validateForm()) return;
+    if (!validateContactFields()) return;
     
     setIsLoading(true);
-    
     try {
       const pricing = getOrderPricing();
       const registrationData = {
@@ -539,9 +619,7 @@ const Register: React.FC = () => {
         body: JSON.stringify({ ...registrationData, utmSource: getUtmSource() }),
       });
 
-      if (!response.ok) {
-        throw new Error('فشل في إرسال التسجيل');
-      }
+      if (!response.ok) throw new Error('فشل في إرسال التسجيل');
 
       const registration = await response.json();
 
@@ -585,6 +663,7 @@ const Register: React.FC = () => {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY + '_step');
       } catch {}
+      setSubmittedPath('now');
       setIsSubmitted(true);
     } catch (error) {
       console.error('Registration error:', error);
@@ -600,7 +679,36 @@ const Register: React.FC = () => {
 
   const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد التسجيل في دورة الإنجليزية 🎓')}`;
 
-  const SuccessPage = () => {
+  const stepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
+    1: {
+      title: <span className="flex items-center justify-center gap-2"><Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في 30 ثانية</span>,
+      subtitle: 'تسجيل مجاني — بدون بطاقة ائتمان'
+    },
+    2: {
+      title: <span className="flex items-center justify-center gap-2"><Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> رحلتك تبدأ هنا!</span>,
+      subtitle: 'دقيقة واحدة فقط لنفهم احتياجاتك'
+    },
+    3: {
+      title: <span className="flex items-center justify-center gap-2"><Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> نحجز لك أفضل وقت</span>,
+      subtitle: 'المواعيد تنفد بسرعة!'
+    },
+    4: {
+      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل التعلم؟</span>,
+      subtitle: 'كل صديق = خصم إضافي!'
+    },
+    5: {
+      title: <span className="flex items-center justify-center gap-2"><Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة للانطلاق!</span>,
+      subtitle: 'دفع آمن 100% + ضمان استرداد'
+    },
+  };
+
+  const slideVariants = useMemo(() => ({
+    enter: { x: 50, opacity: 0 },
+    center: { x: 0, opacity: 1 },
+    exit: { x: -50, opacity: 0 }
+  }), []);
+
+  if (isSubmitted) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -608,7 +716,7 @@ const Register: React.FC = () => {
         className="min-h-screen doodle-bg py-8 px-4"
       >
         <PublicNavbar pageContext="register" />
-        <div className="max-w-2xl mx-auto pt-24">
+        <div className="max-w-2xl mx-auto pt-24" dir="rtl">
           <div className="sketch-card p-6 sm:p-8 text-center mb-6">
             <motion.div
               initial={{ scale: 0 }}
@@ -618,8 +726,10 @@ const Register: React.FC = () => {
             >
               <CheckCircle className="w-10 h-10 text-success-600" />
             </motion.div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" /></h2>
-            <p className="text-sketch-pencil">شكراً لك {formData.name}! سنتواصل معك قريباً.</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">
+              تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" />
+            </h2>
+            <p className="text-sketch-pencil">شكراً لك {formData.name}! {submittedPath === 'wait' ? 'سنتواصل معك قريباً.' : 'تم تأكيد تسجيلك!'}</p>
           </div>
 
           <div className="sketch-card p-6 mb-6">
@@ -636,10 +746,22 @@ const Register: React.FC = () => {
                 <span className="text-sketch-pencil">البريد الإلكتروني:</span>
                 <span className="font-bold text-sketch-ink text-sm">{formData.email}</span>
               </div>
-              <div className="flex justify-between items-center py-2">
+              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
                 <span className="text-sketch-pencil">رقم الهاتف:</span>
                 <span className="font-bold text-sketch-ink" dir="ltr">{formData.countryCode} {formData.phone}</span>
               </div>
+              {submittedPath === 'now' && formData.courseType && (
+                <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
+                  <span className="text-sketch-pencil">الدورة:</span>
+                  <span className="font-bold text-sketch-ink">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+                </div>
+              )}
+              {submittedPath === 'now' && (
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-sketch-pencil">المبلغ:</span>
+                  <span className="font-bold text-success-600 text-lg">${calculatePrice()}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -649,27 +771,42 @@ const Register: React.FC = () => {
               ماذا يحدث بعد ذلك؟
             </h2>
             <div className="space-y-3">
-              {[
-                'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
-                'سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك',
-                'ستبدأ رحلتك التعليمية مع أفضل المدربين العرب'
-              ].map((step, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-6 h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
-                    {i + 1}
+              {submittedPath === 'wait' ? (
+                [
+                  'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
+                  'سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك',
+                  'ستبدأ رحلتك التعليمية مع أفضل المدربين العرب'
+                ].map((step, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-6 h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {i + 1}
+                    </div>
+                    <span className="text-sketch-ink">{step}</span>
                   </div>
-                  <span className="text-sketch-ink">{step}</span>
-                </div>
-              ))}
+                ))
+              ) : (
+                [
+                  'سيتم تعيين مدرب متخصص لك خلال 24 ساعة',
+                  'ستتلقى رسالة بموعد أول جلسة عبر واتساب',
+                  'ستحصل على مواد تحضيرية لبداية قوية'
+                ].map((step, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-6 h-6 bg-success-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {i + 1}
+                    </div>
+                    <span className="text-sketch-ink">{step}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
           <div className="sketch-card p-6 mb-6 bg-success-50 border-success-300">
             <div className="flex items-center gap-3 mb-3">
               <MessageCircle className="w-6 h-6 text-success-600" />
-              <h3 className="font-bold text-success-700">تريد البدء فوراً؟</h3>
+              <h3 className="font-bold text-success-700">{submittedPath === 'wait' ? 'تريد البدء فوراً؟' : 'تحتاج مساعدة؟'}</h3>
             </div>
-            <p className="text-sm text-success-600 mb-3">تواصل معنا مباشرة عبر واتساب للبدء الفوري</p>
+            <p className="text-sm text-success-600 mb-3">{submittedPath === 'wait' ? 'تواصل معنا مباشرة عبر واتساب للبدء الفوري' : 'تواصل معنا عبر واتساب لأي استفسار'}</p>
             <a
               href={whatsappRegisterUrl}
               target="_blank"
@@ -680,34 +817,6 @@ const Register: React.FC = () => {
               تواصل عبر واتساب
             </a>
           </div>
-
-          {!showFullEnrollment && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="sketch-card p-6 mb-6 border-2 border-dashed border-primary-300 bg-primary-50/50"
-            >
-              <div className="text-center">
-                <Rocket className="w-8 h-8 text-primary-500 mx-auto mb-2" />
-                <h3 className="font-bold text-lg text-sketch-ink mb-1">تريد الالتحاق فوراً؟</h3>
-                <p className="text-sm text-sketch-pencil mb-4">أكمل اختيار الدورة وخطة الدفع الآن — أو انتظر تواصلنا</p>
-                <button
-                  onClick={() => setShowFullEnrollment(true)}
-                  className="sketch-button py-3 px-8"
-                >
-                  <span className="flex items-center gap-2">
-                    أكمل التسجيل الكامل
-                    <ChevronLeft className="w-4 h-4" />
-                  </span>
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {showFullEnrollment && (
-            <FullEnrollmentSection />
-          )}
 
           <div className="flex flex-col sm:flex-row gap-3">
             <Link to="/" className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2">
@@ -722,244 +831,6 @@ const Register: React.FC = () => {
         </div>
       </motion.div>
     );
-  };
-
-  const FullEnrollmentSection = () => {
-    const courseAccentText: Record<string, string> = {
-      conversation: 'text-primary-600',
-      foundation: 'text-primary-600',
-      ielts: 'text-primary-600',
-      kids: 'text-primary-600',
-      embassy: 'text-primary-600',
-    };
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 'auto' }}
-        className="overflow-hidden mb-6"
-      >
-        <div className="sketch-card p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="font-bold text-lg text-sketch-ink flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-primary-500" />
-              اختر دورتك
-            </h3>
-            <button
-              onClick={() => setShowFullEnrollment(false)}
-              className="text-sketch-pencil hover:text-sketch-ink text-sm flex items-center gap-1"
-            >
-              <X className="w-4 h-4" />
-              أكمل لاحقاً
-            </button>
-          </div>
-
-          {enrollmentStep === 1 && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {courseTypes.map((course) => (
-                  <button
-                    key={course.id}
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
-                    className={`option-sketch flex flex-col items-center text-center p-4 ${formData.courseType === course.id ? 'selected' : ''}`}
-                  >
-                    {course.popular && (
-                      <span className="absolute top-2 right-2 z-10 sketch-badge text-[10px]">الأكثر طلباً</span>
-                    )}
-                    <div className="w-12 h-12 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2">
-                      <course.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <span className="font-bold text-sm text-sketch-ink">{course.label}</span>
-                    <span className="text-xs text-sketch-pencil mt-1">{course.desc}</span>
-                    <div className="mt-2 text-sm font-bold text-primary-600">{course.basePrice}$</div>
-                    {formData.courseType === course.id && (
-                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
-                        <CheckCircle className="w-5 h-5 text-primary-500" />
-                      </motion.div>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-sketch-ink mb-3">اختر المدة</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {durations.map((dur) => (
-                    <button
-                      key={dur.id}
-                      type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                      className={`option-sketch text-center p-3 ${formData.packageDuration === dur.id ? 'selected' : ''}`}
-                    >
-                      <span className="font-bold text-sketch-ink block">{dur.label}</span>
-                      <span className="text-xs text-sketch-pencil">{dur.tag}</span>
-                      {dur.discount > 0 && (
-                        <span className="text-xs text-success-600 font-medium block mt-1">خصم {dur.discount}%</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-sketch-ink mb-3">نوع التعلم</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'individual', friends: [] }))}
-                    className={`option-sketch p-4 text-center ${formData.selectedPlan === 'individual' ? 'selected' : ''}`}
-                  >
-                    <User className="w-6 h-6 mx-auto mb-2 text-primary-500" />
-                    <span className="font-bold text-sketch-ink block">فردي</span>
-                    <span className="text-xs text-sketch-pencil">اهتمام شخصي كامل</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
-                    className={`option-sketch p-4 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''}`}
-                  >
-                    <Users className="w-6 h-6 mx-auto mb-2 text-gold-500" />
-                    <span className="font-bold text-sketch-ink block">مع أصدقاء</span>
-                    <span className="text-xs text-sketch-pencil">خصم 5% لكل صديق</span>
-                  </button>
-                </div>
-              </div>
-
-              {formData.courseType && (
-                <div className="flex justify-between items-center">
-                  <button
-                    onClick={() => setShowFullEnrollment(false)}
-                    className="text-sm text-sketch-pencil hover:text-sketch-ink flex items-center gap-1"
-                  >
-                    أكمل لاحقاً — سنتواصل معك
-                  </button>
-                  <motion.button
-                    whileHover={{ x: -3 }}
-                    type="button"
-                    onClick={() => setEnrollmentStep(2)}
-                    className="sketch-button py-3 px-6"
-                  >
-                    <span className="flex items-center gap-2">
-                      التالي
-                      <ChevronLeft className="w-4 h-4" />
-                    </span>
-                  </motion.button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {enrollmentStep === 2 && (
-            <form onSubmit={handleFullSubmit} className="space-y-6">
-              {formData.couponApplied ? (
-                <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-success-500" />
-                    <span className="font-bold text-success-700 text-sm">{formData.couponCode} — خصم {formData.couponDiscount}%</span>
-                  </div>
-                  <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0 }))} className="text-accent-500 p-1">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={formData.couponCode}
-                      onChange={(e) => setFormData(prev => ({ ...prev, couponCode: e.target.value }))}
-                      placeholder="كود الخصم"
-                      className="flex-1 sketch-input text-sm"
-                      dir="ltr"
-                    />
-                    <button type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50">
-                      تطبيق
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="sketch-frame bg-primary-500 text-white p-5 border-sketch-ink">
-                <div className="flex items-center justify-between">
-                  <span className="text-white/80">المبلغ الإجمالي</span>
-                  <div>
-                    <span className="text-3xl font-bold">{calculatePrice()}</span>
-                    <span className="text-lg mr-1">$</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-sketch-ink mb-3">طريقة الدفع</label>
-                <div className="grid grid-cols-2 gap-3">
-                  {paymentMethods.map((method) => (
-                    <button
-                      key={method.id}
-                      type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}
-                      className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
-                    >
-                      {method.recommended && (
-                        <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
-                      )}
-                      <method.icon className={`w-5 h-5 flex-shrink-0 ${method.recommended ? 'text-success-600' : 'text-primary-600'}`} />
-                      <div className="text-right">
-                        <p className="font-bold text-sm text-sketch-ink">{method.label}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <label className="flex items-start gap-3 cursor-pointer p-3 sketch-card hover:shadow-sketch-lg transition-all">
-                <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
-                <span className="text-sm text-sketch-ink">
-                  أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline font-bold">سياسة الخصوصية</Link>
-                </span>
-              </label>
-
-              <div className="flex gap-3">
-                <button type="button" onClick={() => setEnrollmentStep(1)} className="flex-1 sketch-button-secondary py-3 flex items-center justify-center gap-2">
-                  <ChevronRight className="w-4 h-4" /> السابق
-                </button>
-                <motion.button
-                  whileHover={formData.paymentMethod && acceptTerms ? { x: -3 } : {}}
-                  type="submit"
-                  disabled={!formData.paymentMethod || !acceptTerms || isLoading}
-                  className="flex-1 sketch-button-success py-3 font-bold disabled:opacity-50"
-                >
-                  {isLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
-                    <span className="flex items-center justify-center gap-2">
-                      تأكيد والدفع
-                      <Lock className="w-4 h-4" />
-                    </span>
-                  )}
-                </motion.button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowFullEnrollment(false)}
-                className="w-full text-center text-sm text-sketch-pencil hover:text-sketch-ink py-2"
-              >
-                أكمل لاحقاً — سنتواصل معك
-              </button>
-            </form>
-          )}
-        </div>
-      </motion.div>
-    );
-  };
-
-  const slideVariants = useMemo(() => ({
-    enter: { x: 50, opacity: 0 },
-    center: { x: 0, opacity: 1 },
-    exit: { x: -50, opacity: 0 }
-  }), []);
-
-  if (isSubmitted) {
-    return <SuccessPage />;
   }
 
   return (
@@ -974,356 +845,653 @@ const Register: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
       </svg>
 
-        <PublicNavbar pageContext="register" />
+      <PublicNavbar pageContext="register" />
 
-        <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
+      <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
           <div className="w-full max-w-2xl">
-            <div>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="sketch-card p-5 sm:p-8"
-              >
-                <div className="text-center mb-4 sm:mb-6">
-                  <motion.h2 
-                    key={currentStep}
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
-                  >
-                    {currentStep === 1 && <span className="flex items-center justify-center gap-2"><Rocket className="w-6 h-6 text-primary-500" /> سجّل في 30 ثانية</span>}
-                    {currentStep === 2 && <span className="flex items-center justify-center gap-2"><Target className="w-6 h-6 text-accent-500" /> ساعدنا نفهمك أكثر</span>}
-                  </motion.h2>
-                  <p className="text-sketch-pencil text-xs sm:text-sm">
-                    {currentStep === 1 && 'تسجيل مجاني — بدون بطاقة ائتمان'}
-                    {currentStep === 2 && 'اختياري — يساعدنا نختار لك الدورة المناسبة'}
-                  </p>
-                </div>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="sketch-card p-5 sm:p-8"
+            >
+              <div className="text-center mb-4 sm:mb-6">
+                <motion.h2 
+                  key={currentStep}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
+                >
+                  {stepTitles[currentStep]?.title}
+                </motion.h2>
+                <p className="text-sketch-pencil text-xs sm:text-sm">
+                  {stepTitles[currentStep]?.subtitle}
+                </p>
+              </div>
 
-                <div className="flex items-center justify-center gap-1 mb-6">
-                  {[1, 2].map((step) => (
+              <div className="flex items-center justify-center gap-1 mb-6">
+                {Array.from({ length: totalSteps }).map((_, i) => {
+                  const step = i + 1;
+                  return (
                     <React.Fragment key={step}>
-                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                      <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
                         step < currentStep ? 'bg-success-500 text-white' : step === currentStep ? 'bg-primary-500 text-white shadow-lg scale-110' : 'bg-gray-200 text-gray-500'
                       }`}>
-                        {step < currentStep ? <Check className="w-4 h-4" /> : step}
+                        {step < currentStep ? <Check className="w-3 h-3 sm:w-4 sm:h-4" /> : step}
                       </div>
-                      {step < 2 && (
-                        <div className={`w-8 sm:w-12 h-1 rounded ${step < currentStep ? 'bg-success-400' : 'bg-gray-200'}`} />
+                      {step < totalSteps && (
+                        <div className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? 'bg-success-400' : 'bg-gray-200'}`} />
                       )}
                     </React.Fragment>
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
-                <AnimatePresence mode="wait">
-                  {currentStep === 1 && (
-                    <motion.div key="step1-contact" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-4">
-                      <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
-                        <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-                        <span>تسجيل مجاني — سنتواصل معك خلال 24 ساعة</span>
+              <AnimatePresence mode="wait">
+                {currentStep === 1 && (
+                  <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-4">
+                    <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
+                      <ShieldCheck className="w-5 h-5 flex-shrink-0" />
+                      <span>تسجيل مجاني — سنتواصل معك خلال 24 ساعة</span>
+                    </div>
+
+                    <div>
+                      <label htmlFor="reg-name" className="block text-sm font-bold text-sketch-ink mb-1.5">الاسم الكامل</label>
+                      <div className="relative">
+                        <input
+                          id="reg-name"
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }}
+                          onBlur={() => validateField('name', formData.name)}
+                          className={`sketch-input w-full pr-10 ${errors.name ? 'border-accent-500' : ''}`}
+                          placeholder="أدخل اسمك الكامل"
+                        />
+                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       </div>
+                      {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                    </div>
 
-                      <div>
-                        <label htmlFor="reg-name" className="block text-sm font-bold text-sketch-ink mb-1.5">الاسم الكامل</label>
-                        <div className="relative">
+                    <div>
+                      <label htmlFor="reg-phone" className="block text-sm font-bold text-sketch-ink mb-1.5">رقم الهاتف / واتساب</label>
+                      <div className="flex gap-2" dir="ltr">
+                        <select
+                          value={formData.countryCode}
+                          onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
+                          className="sketch-input w-28 text-sm py-2"
+                          aria-label="رمز الدولة"
+                        >
+                          {countryCodes.map(cc => (
+                            <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
+                          ))}
+                        </select>
+                        <div className="relative flex-1">
                           <input
-                            id="reg-name"
-                            type="text"
-                            value={formData.name}
-                            onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }}
-                            onBlur={() => validateField('name', formData.name)}
-                            className={`sketch-input w-full pr-10 ${errors.name ? 'border-accent-500' : ''}`}
-                            placeholder="أدخل اسمك الكامل"
+                            id="reg-phone"
+                            type="tel"
+                            value={formData.phone}
+                            onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }}
+                            onBlur={() => validateField('phone', formData.phone)}
+                            className={`sketch-input w-full pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
+                            placeholder="7X XXX XXXX"
                           />
-                          <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         </div>
-                        {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                       </div>
+                      {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                    </div>
 
-                      <div>
-                        <label htmlFor="reg-phone" className="block text-sm font-bold text-sketch-ink mb-1.5">رقم الهاتف / واتساب</label>
-                        <div className="flex gap-2" dir="ltr">
-                          <select
-                            value={formData.countryCode}
-                            onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
-                            className="sketch-input w-28 text-sm py-2"
-                            aria-label="رمز الدولة"
+                    <div>
+                      <label htmlFor="reg-email" className="block text-sm font-bold text-sketch-ink mb-1.5">البريد الإلكتروني</label>
+                      <div className="relative">
+                        <input
+                          id="reg-email"
+                          type="email"
+                          value={formData.email}
+                          onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }}
+                          onBlur={() => validateField('email', formData.email)}
+                          className={`sketch-input w-full pr-10 ${errors.email ? 'border-accent-500' : ''}`}
+                          placeholder="example@email.com"
+                          dir="ltr"
+                        />
+                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      </div>
+                      {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
+                      <Users className="w-3.5 h-3.5" />
+                      <span>انضم لأكثر من 2,500 طالب</span>
+                    </div>
+
+                    <motion.button
+                      whileHover={canProceedStep1 ? { y: -2 } : {}}
+                      whileTap={canProceedStep1 ? { y: 1 } : {}}
+                      type="button"
+                      onClick={nextStep}
+                      className={`w-full sketch-button py-3.5 text-base font-bold ${!canProceedStep1 ? 'opacity-60' : ''}`}
+                    >
+                      <span className="flex items-center justify-center gap-2">
+                        التالي
+                        <ChevronLeft className="w-5 h-5" />
+                      </span>
+                    </motion.button>
+
+                    <div className="relative flex items-center justify-center py-2">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-dashed border-gray-300"></div>
+                      </div>
+                      <span className="relative bg-white dark:bg-dark-800 px-3 text-xs text-sketch-pencil">أو</span>
+                    </div>
+
+                    <a
+                      href={whatsappRegisterUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full flex items-center justify-center gap-2 py-3 sketch-border-sm border-success-400 bg-success-50 hover:bg-success-100 text-success-700 font-bold text-sm transition-colors"
+                    >
+                      <MessageCircle className="w-5 h-5" />
+                      سجّل عبر واتساب
+                    </a>
+                  </motion.div>
+                )}
+
+                {currentStep === 2 && (
+                  <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {levels.map((level) => (
+                          <button
+                            key={level.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id }))}
+                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''}`}
                           >
-                            {countryCodes.map(cc => (
-                              <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
-                            ))}
-                          </select>
-                          <div className="relative flex-1">
-                            <input
-                              id="reg-phone"
-                              type="tel"
-                              value={formData.phone}
-                              onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }}
-                              onBlur={() => validateField('phone', formData.phone)}
-                              className={`sketch-input w-full pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
-                              placeholder="7X XXX XXXX"
-                            />
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          </div>
-                        </div>
-                        {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                            <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
+                              <level.icon className={`w-4 h-4 ${level.color}`} />
+                            </div>
+                            <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
+                            <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
+                            {formData.level === level.id && (
+                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
+                                <CheckCircle className="w-4 h-4 text-primary-500" />
+                              </motion.div>
+                            )}
+                          </button>
+                        ))}
                       </div>
+                    </div>
 
-                      <div>
-                        <label htmlFor="reg-email" className="block text-sm font-bold text-sketch-ink mb-1.5">البريد الإلكتروني</label>
-                        <div className="relative">
-                          <input
-                            id="reg-email"
-                            type="email"
-                            value={formData.email}
-                            onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }}
-                            onBlur={() => validateField('email', formData.email)}
-                            className={`sketch-input w-full pr-10 ${errors.email ? 'border-accent-500' : ''}`}
-                            placeholder="example@email.com"
-                            dir="ltr"
-                          />
-                          <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        </div>
-                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {dreams.map((dream) => (
+                          <button
+                            key={dream.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id }))}
+                            className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
+                          >
+                            <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
+                              <dream.icon className="w-5 h-5" />
+                            </div>
+                            <div className="text-right flex-1">
+                              <span className="font-bold text-sketch-ink text-xs block">{dream.label}</span>
+                              <span className="text-[10px] text-sketch-pencil">{dream.desc}</span>
+                            </div>
+                            {formData.dream === dream.id && (
+                              <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                            )}
+                          </button>
+                        ))}
                       </div>
+                    </div>
 
-                      <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
-                        <Users className="w-3.5 h-3.5" />
-                        <span>انضم لأكثر من 2,500 طالب</span>
-                      </div>
-
+                    <div className="flex gap-3 pt-2">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                        <ChevronRight className="w-4 h-4" />
+                        السابق
+                      </button>
                       <motion.button
-                        whileHover={canProceedStep1 ? { y: -2 } : {}}
-                        whileTap={canProceedStep1 ? { y: 1 } : {}}
+                        whileHover={canProceedStep2 ? { y: -2 } : {}}
                         type="button"
-                        onClick={() => {
-                          if (canProceedStep1) {
-                            nextStep();
-                          } else {
-                            validateField('name', formData.name);
-                            validateField('email', formData.email);
-                            validateField('phone', formData.phone);
-                          }
-                        }}
-                        className={`w-full sketch-button py-3.5 text-base font-bold ${!canProceedStep1 ? 'opacity-60' : ''}`}
+                        onClick={nextStep}
+                        disabled={!canProceedStep2}
+                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!canProceedStep2 ? 'opacity-60' : ''}`}
                       >
                         <span className="flex items-center justify-center gap-2">
                           التالي
                           <ChevronLeft className="w-5 h-5" />
                         </span>
                       </motion.button>
+                    </div>
+                  </motion.div>
+                )}
 
-                      <div className="relative flex items-center justify-center py-2">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-dashed border-gray-300"></div>
-                        </div>
-                        <span className="relative bg-white dark:bg-dark-800 px-3 text-xs text-sketch-pencil">أو</span>
+                {currentStep === 3 && (
+                  <motion.div key="step3" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">متى تفضل الدراسة؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {studyTimes.map((time) => (
+                          <button
+                            key={time.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id }))}
+                            className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
+                          >
+                            <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
+                            <p className="font-bold text-xs text-sketch-ink">{time.label}</p>
+                            <p className="text-[10px] text-sketch-pencil">{time.time}</p>
+                            <p className="text-[9px] text-success-600 font-medium mt-0.5">{time.slots}</p>
+                          </button>
+                        ))}
                       </div>
+                    </div>
 
-                      <a
-                        href={whatsappRegisterUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 py-3 sketch-border-sm border-success-400 bg-success-50 hover:bg-success-100 text-success-700 font-bold text-sm transition-colors"
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">اختر الدورة المناسبة</span>
+                      </label>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {courseTypes.map((course) => (
+                          <button
+                            key={course.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
+                            className={`option-sketch flex flex-col items-center text-center p-3 ${formData.courseType === course.id ? 'selected' : ''}`}
+                          >
+                            {course.popular && (
+                              <span className="absolute top-2 right-2 z-10 sketch-badge text-[10px]">الأكثر طلباً</span>
+                            )}
+                            <div className="w-10 h-10 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2">
+                              <course.icon className="w-5 h-5 text-white" />
+                            </div>
+                            <span className="font-bold text-sm text-sketch-ink">{course.label}</span>
+                            <span className="text-xs text-sketch-pencil mt-0.5">{course.desc}</span>
+                            <div className="mt-1 text-sm font-bold text-primary-600">{course.basePrice}$</div>
+                            {formData.courseType === course.id && (
+                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
+                                <CheckCircle className="w-5 h-5 text-primary-500" />
+                              </motion.div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); setShowCourseDetails(course.id); }}
+                              className="mt-1 text-[10px] text-primary-500 hover:underline flex items-center gap-1"
+                            >
+                              <HelpCircle className="w-3 h-3" /> تفاصيل
+                            </button>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">كيف تفضل التسجيل؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'now' }))}
+                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
+                        >
+                          <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
+                          <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
+                          <span className="text-xs text-sketch-pencil mt-1 block">اختر الباقة وادفع فوراً</span>
+                          {formData.trainerPreference === 'now' && (
+                            <span className="text-[10px] text-success-600 font-medium mt-1 block">ابدأ خلال 24 ساعة!</span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'wait' }))}
+                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
+                        >
+                          <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                          <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
+                          <span className="text-xs text-sketch-pencil mt-1 block">سنتصل بك خلال 24 ساعة</span>
+                          {formData.trainerPreference === 'wait' && (
+                            <span className="text-[10px] text-primary-600 font-medium mt-1 block">بدون التزام مالي</span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 pt-2">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                        <ChevronRight className="w-4 h-4" />
+                        السابق
+                      </button>
+                      <motion.button
+                        whileHover={canProceedStep3 ? { y: -2 } : {}}
+                        type="button"
+                        onClick={nextStep}
+                        disabled={!canProceedStep3 || isLoading}
+                        className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedStep3 ? 'opacity-60' : ''}`}
                       >
-                        <MessageCircle className="w-5 h-5" />
-                        سجّل عبر واتساب
-                      </a>
-                    </motion.div>
-                  )}
+                        {isLoading ? (
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                        ) : (
+                          <span className="flex items-center justify-center gap-2">
+                            {formData.trainerPreference === 'wait' ? 'تسجيل — سنتواصل معك' : 'التالي'}
+                            {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+                          </span>
+                        )}
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
 
-                  {currentStep === 2 && (
-                    <motion.div key="step2-qualify" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
-                      <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-2 flex items-center gap-2">
-                          <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
-                          <span className="text-[10px] font-normal text-success-600 bg-success-50 px-2 py-0.5 sketch-border-sm border-success-300">اختياري</span>
-                        </label>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {levels.map((level) => (
+                {currentStep === 4 && (
+                  <motion.div key="step4" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-3">اختر المدة</label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {durations.map((dur) => (
+                          <button
+                            key={dur.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
+                            className={`option-sketch text-center p-3 ${formData.packageDuration === dur.id ? 'selected' : ''}`}
+                          >
+                            <span className="font-bold text-sketch-ink block">{dur.label}</span>
+                            <span className="text-xs text-sketch-pencil">{dur.tag}</span>
+                            {dur.discount > 0 && (
+                              <span className="text-xs text-success-600 font-medium block mt-1">خصم {dur.discount}%</span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-3">نوع التعلم</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'individual', friends: [] }))}
+                          className={`option-sketch p-4 text-center ${formData.selectedPlan === 'individual' || !formData.selectedPlan ? 'selected' : ''}`}
+                        >
+                          <User className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                          <span className="font-bold text-sketch-ink block">فردي</span>
+                          <span className="text-xs text-sketch-pencil">اهتمام شخصي كامل</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
+                          className={`option-sketch p-4 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''}`}
+                        >
+                          <Users className="w-6 h-6 mx-auto mb-2 text-gold-500" />
+                          <span className="font-bold text-sketch-ink block">مع أصدقاء</span>
+                          <span className="text-xs text-sketch-pencil">خصم 5% لكل صديق</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {formData.selectedPlan === 'friends' && (
+                      <div className="space-y-3">
+                        <label className="block text-sm font-bold text-sketch-ink">أضف أصدقاءك</label>
+                        {formData.friends.map((friend, idx) => (
+                          <div key={idx} className="flex gap-2 items-center">
+                            <input
+                              type="text"
+                              value={friend.name}
+                              onChange={(e) => {
+                                const newFriends = [...formData.friends];
+                                newFriends[idx].name = e.target.value;
+                                setFormData(prev => ({ ...prev, friends: newFriends }));
+                              }}
+                              className="sketch-input flex-1 text-sm"
+                              placeholder="اسم الصديق"
+                            />
+                            <input
+                              type="tel"
+                              value={friend.phone}
+                              onChange={(e) => {
+                                const newFriends = [...formData.friends];
+                                newFriends[idx].phone = e.target.value;
+                                setFormData(prev => ({ ...prev, friends: newFriends }));
+                              }}
+                              className="sketch-input w-36 text-sm"
+                              placeholder="رقم الهاتف"
+                              dir="ltr"
+                            />
                             <button
-                              key={level.id}
                               type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id }))}
-                              className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''}`}
+                              onClick={() => {
+                                const newFriends = formData.friends.filter((_, i) => i !== idx);
+                                setFormData(prev => ({ ...prev, friends: newFriends }));
+                              }}
+                              className="p-2 text-accent-500 hover:bg-accent-50 rounded"
                             >
-                              <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
-                                <level.icon className={`w-4 h-4 ${level.color}`} />
-                              </div>
-                              <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
-                              <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
-                              {formData.level === level.id && (
-                                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
-                                  <CheckCircle className="w-4 h-4 text-primary-500" />
-                                </motion.div>
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                        {formData.friends.length < 5 && (
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, friends: [...prev.friends, { name: '', phone: '' }] }))}
+                            className="sketch-button-secondary py-2 px-4 text-sm flex items-center gap-2"
+                          >
+                            <Plus className="w-4 h-4" />
+                            أضف صديق
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {formData.courseType && formData.packageDuration && (
+                      <div className="sketch-frame bg-primary-50 border-primary-200 p-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sketch-pencil text-sm">المبلغ المبدئي</span>
+                          <div>
+                            <span className="text-2xl font-bold text-primary-600">{calculatePrice()}</span>
+                            <span className="text-lg mr-1 text-primary-500">$</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex gap-3 pt-2">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                        <ChevronRight className="w-4 h-4" />
+                        السابق
+                      </button>
+                      <motion.button
+                        whileHover={{ y: -2 }}
+                        type="button"
+                        onClick={nextStep}
+                        disabled={!formData.packageDuration}
+                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!formData.packageDuration ? 'opacity-60' : ''}`}
+                      >
+                        <span className="flex items-center justify-center gap-2">
+                          التالي
+                          <ChevronLeft className="w-5 h-5" />
+                        </span>
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {currentStep === 5 && (
+                  <motion.div key="step5" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
+                    <form onSubmit={handleFullSubmit} className="space-y-5">
+                      {formData.couponApplied ? (
+                        <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="w-5 h-5 text-success-500" />
+                            <span className="font-bold text-success-700 text-sm">{formData.couponCode} — خصم {formData.couponDiscount}%</span>
+                          </div>
+                          <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0 }))} className="text-accent-500 p-1">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={formData.couponCode}
+                              onChange={(e) => setFormData(prev => ({ ...prev, couponCode: e.target.value }))}
+                              placeholder="كود الخصم"
+                              className="flex-1 sketch-input text-sm"
+                              dir="ltr"
+                            />
+                            <button type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50">
+                              تطبيق
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="sketch-frame bg-primary-500 text-white p-5 border-sketch-ink">
+                        <div className="flex items-center justify-between">
+                          <span className="text-white/80">المبلغ الإجمالي</span>
+                          <div>
+                            <span className="text-3xl font-bold">{calculatePrice()}</span>
+                            <span className="text-lg mr-1">$</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-3">طريقة الدفع</label>
+                        <div className="grid grid-cols-2 gap-3">
+                          {paymentMethods.map((method) => (
+                            <button
+                              key={method.id}
+                              type="button"
+                              onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}
+                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
+                            >
+                              {method.recommended && (
+                                <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
                               )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-2">
-                          <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {dreams.map((dream) => (
-                            <button
-                              key={dream.id}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id }))}
-                              className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
-                            >
-                              <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
-                                <dream.icon className="w-5 h-5" />
+                              <method.icon className={`w-5 h-5 flex-shrink-0 ${method.recommended ? 'text-success-600' : 'text-primary-600'}`} />
+                              <div className="text-right">
+                                <p className="font-bold text-sm text-sketch-ink">{method.label}</p>
                               </div>
-                              <div className="text-right flex-1">
-                                <span className="font-bold text-sketch-ink text-xs block">{dream.label}</span>
-                                <span className="text-[10px] text-sketch-pencil">{dream.desc}</span>
-                              </div>
-                              {formData.dream === dream.id && (
-                                <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
-                              )}
                             </button>
                           ))}
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-2">
-                          <span className="sketch-highlight">متى تفضل الدراسة؟</span>
-                        </label>
-                        <div className="grid grid-cols-4 gap-2">
-                          {studyTimes.map((time) => (
-                            <button
-                              key={time.id}
-                              type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id }))}
-                              className={`option-sketch text-center p-2 ${formData.studyTime === time.id ? 'selected' : ''}`}
-                            >
-                              <time.icon className={`w-4 h-4 mx-auto mb-0.5 ${time.color}`} />
-                              <p className="font-bold text-[11px] text-sketch-ink">{time.label}</p>
-                              <p className="text-[9px] text-sketch-pencil">{time.time}</p>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      <label className="flex items-start gap-3 cursor-pointer p-3 sketch-card hover:shadow-sketch-lg transition-all">
+                        <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
+                        <span className="text-sm text-sketch-ink">
+                          أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline font-bold">سياسة الخصوصية</Link>
+                        </span>
+                      </label>
 
-                      <div className="flex gap-3 pt-2">
-                        <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
-                          <ChevronRight className="w-4 h-4" />
-                          السابق
+                      <div className="flex gap-3">
+                        <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-2 text-sm">
+                          <ChevronRight className="w-4 h-4" /> السابق
                         </button>
                         <motion.button
-                          whileHover={{ y: -2 }}
-                          whileTap={{ y: 1 }}
-                          type="button"
-                          onClick={handleQuickSubmit}
-                          disabled={isLoading}
-                          className="flex-1 sketch-button-success py-3.5 text-base font-bold disabled:opacity-50"
+                          whileHover={formData.paymentMethod && acceptTerms ? { y: -2 } : {}}
+                          type="submit"
+                          disabled={!formData.paymentMethod || !acceptTerms || isLoading}
+                          className="flex-1 sketch-button-success py-3.5 font-bold disabled:opacity-50"
                         >
-                          {isLoading ? (
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-                          ) : (
+                          {isLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
                             <span className="flex items-center justify-center gap-2">
-                              تسجيل مجاني
-                              <Sparkles className="w-5 h-5" />
+                              تأكيد والدفع
+                              <Lock className="w-4 h-4" />
                             </span>
                           )}
                         </motion.button>
                       </div>
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
 
+            <AnimatePresence>
+              {showCourseDetails && (() => {
+                const course = courseTypes.find(c => c.id === showCourseDetails);
+                if (!course) return null;
+                return (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+                    onClick={() => setShowCourseDetails(null)}
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                      role="dialog"
+                      aria-modal="true"
+                      className="bg-white dark:bg-gray-800 sketch-card p-6 shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                            <course.icon className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-lg text-sketch-ink dark:text-white">{course.label}</h3>
+                            <p className="text-sm text-sketch-pencil">{course.desc}</p>
+                          </div>
+                        </div>
+                        <button type="button" onClick={() => setShowCourseDetails(null)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+                          <X className="w-4 h-4 text-gray-500" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-4 mb-4 p-3 bg-primary-50 sketch-border-sm border-primary-200 rounded-xl">
+                        <div className="text-center flex-1">
+                          <div className="text-xl font-bold text-primary-600">{course.sessions}</div>
+                          <div className="text-xs text-sketch-pencil">جلسة</div>
+                        </div>
+                        <div className="w-px h-8 bg-primary-200"></div>
+                        <div className="text-center flex-1">
+                          <div className="text-xl font-bold text-primary-600">{course.duration}</div>
+                          <div className="text-xs text-sketch-pencil">دقيقة</div>
+                        </div>
+                        <div className="w-px h-8 bg-primary-200"></div>
+                        <div className="text-center flex-1">
+                          <div className="text-xl font-bold text-primary-600">{course.basePrice}$</div>
+                          <div className="text-xs text-sketch-pencil">السعر</div>
+                        </div>
+                      </div>
+                      <ul className="space-y-2 mb-4">
+                        {course.details.map((detail: string, idx: number) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" />
+                            <span className="text-sm text-sketch-ink">{detail}</span>
+                          </li>
+                        ))}
+                      </ul>
                       <button
                         type="button"
-                        onClick={handleQuickSubmit}
-                        disabled={isLoading}
-                        className="w-full text-center text-sm text-primary-500 hover:text-primary-600 font-medium py-1 disabled:opacity-50"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, courseType: course.id }));
+                          setShowCourseDetails(null);
+                        }}
+                        className="sketch-button w-full justify-center py-2.5"
                       >
-                        تخطي وسجّل الآن
+                        <Check className="w-4 h-4" />
+                        اختيار هذه الدورة
                       </button>
                     </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-
-              <AnimatePresence>
-                {showCourseDetails && (() => {
-                  const course = courseTypes.find(c => c.id === showCourseDetails);
-                  if (!course) return null;
-                  return (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-                      onClick={() => setShowCourseDetails(null)}
-                    >
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        role="dialog"
-                        aria-modal="true"
-                        className="bg-white dark:bg-gray-800 sketch-card p-6 shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
-                              <course.icon className="w-6 h-6 text-white" />
-                            </div>
-                            <div>
-                              <h3 className="font-bold text-lg text-sketch-ink dark:text-white">{course.label}</h3>
-                              <p className="text-sm text-sketch-pencil">{course.desc}</p>
-                            </div>
-                          </div>
-                          <button type="button" onClick={() => setShowCourseDetails(null)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
-                            <X className="w-4 h-4 text-gray-500" />
-                          </button>
-                        </div>
-                        <div className="flex items-center gap-4 mb-4 p-3 bg-primary-50 sketch-border-sm border-primary-200 rounded-xl">
-                          <div className="text-center flex-1">
-                            <div className="text-xl font-bold text-primary-600">{course.sessions}</div>
-                            <div className="text-xs text-sketch-pencil">جلسة</div>
-                          </div>
-                          <div className="w-px h-8 bg-primary-200"></div>
-                          <div className="text-center flex-1">
-                            <div className="text-xl font-bold text-primary-600">{course.duration}</div>
-                            <div className="text-xs text-sketch-pencil">دقيقة</div>
-                          </div>
-                          <div className="w-px h-8 bg-primary-200"></div>
-                          <div className="text-center flex-1">
-                            <div className="text-xl font-bold text-primary-600">{course.basePrice}$</div>
-                            <div className="text-xs text-sketch-pencil">السعر</div>
-                          </div>
-                        </div>
-                        <ul className="space-y-2 mb-4">
-                          {course.details.map((detail: string, idx: number) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" />
-                              <span className="text-sm text-sketch-ink">{detail}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFormData(prev => ({ ...prev, courseType: course.id }));
-                            setShowCourseDetails(null);
-                          }}
-                          className="sketch-button w-full justify-center py-2.5"
-                        >
-                          <Check className="w-4 h-4" />
-                          اختيار هذه الدورة
-                        </button>
-                      </motion.div>
-                    </motion.div>
-                  );
-                })()}
-              </AnimatePresence>
-            </div>
-
+                  </motion.div>
+                );
+              })()}
+            </AnimatePresence>
           </div>
         </div>
       </main>

@@ -16,9 +16,9 @@ export const getStatusBadge = (status: string) => {
     inactive: 'bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-900/30 dark:text-gray-400',
   };
   const labels: Record<string, string> = {
-    pending: 'قيد المراجعة',
-    approved: 'مقبول',
-    rejected: 'مرفوض',
+    pending: 'معلّق',
+    approved: 'مؤكد',
+    rejected: 'ملغي',
     completed: 'مكتمل',
     failed: 'فشل',
     refunded: 'مسترد',

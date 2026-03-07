@@ -4,6 +4,7 @@ import { X, User, Phone, Mail, MessageCircle, Sparkles, ShieldCheck, Users, Chec
 import { useToast } from './ui/ToastContainer';
 import { getUtmSource } from '../utils/utm';
 import { useSiteSettings } from '../hooks/useSiteSettings';
+import { useNavigate } from 'react-router-dom';
 
 interface QuickRegisterModalProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface QuickRegisterModalProps {
 const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose, source = 'modal' }) => {
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
+  const navigate = useNavigate();
   const whatsappNumber = settings?.socialLinks?.whatsapp || '962776812429';
 
   const [formData, setFormData] = useState({
@@ -114,6 +116,18 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleContinueRegistration = () => {
+    const params = new URLSearchParams({
+      step: '2',
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      countryCode: formData.countryCode,
+    });
+    handleClose();
+    navigate(`/register?${params.toString()}`);
   };
 
   const handleClose = () => {
@@ -276,9 +290,14 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
                 </motion.div>
                 <h4 className="font-bold text-lg text-sketch-ink mb-1">تم التسجيل بنجاح!</h4>
                 <p className="text-sm text-sketch-pencil mb-4">سنتواصل معك خلال 24 ساعة</p>
-                <button onClick={handleClose} className="sketch-button-primary py-2 px-6 text-sm">
-                  حسناً
-                </button>
+                <div className="space-y-2">
+                  <button onClick={handleContinueRegistration} className="w-full sketch-button-primary py-2.5 text-sm font-bold">
+                    أكمل تفاصيل التسجيل
+                  </button>
+                  <button onClick={handleClose} className="w-full sketch-button-secondary py-2 text-sm">
+                    حسناً
+                  </button>
+                </div>
               </motion.div>
             )}
           </motion.div>

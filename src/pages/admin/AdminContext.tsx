@@ -112,6 +112,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           plan: planLabels[r.packageType] || r.packageType || 'فردي',
           status: r.status === 'confirmed' ? 'approved' : r.status === 'cancelled' ? 'rejected' : 'pending',
           date: r.createdAt ? new Date(r.createdAt).toISOString().split('T')[0] : '',
+          dateRaw: r.createdAt || '',
           amount: r.finalPrice || 0,
           level: levelLabels[r.level] || r.level || '',
           studyTime: studyTimeLabels[r.studyTimes?.[0]] || r.studyTimes?.[0] || '',
@@ -120,6 +121,13 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           durationMonths: r.durationMonths || 1,
           goals: r.goals || '',
           registrationPath: r.registrationPath || 'now',
+          registrationSource: r.registrationSource || '',
+          rawCourseType: r.courseType || '',
+          rawLevel: r.level || '',
+          rawStudyTime: r.studyTimes?.[0] || '',
+          rawPackageType: r.packageType || '',
+          rawPaymentMethod: r.paymentMethod || '',
+          paymentStatus: r.paymentStatus || 'pending',
         }));
         setRegistrations(mappedRegs);
       }
