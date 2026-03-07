@@ -407,12 +407,28 @@ const Register: React.FC = () => {
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
 
-  const durations = [
-    { id: '1', label: 'شهر', months: 1, discount: 0, tag: 'للتجربة' },
-    { id: '2', label: 'شهرين', months: 2, discount: 5, tag: 'الأكثر شيوعاً' },
-    { id: '3', label: '3 أشهر', months: 3, discount: 10, tag: 'توفير جيد' },
-    { id: '12', label: 'سنة كاملة', months: 12, discount: 25, tag: 'أفضل قيمة!', hasFire: true }
-  ];
+  const regSettings = settings?.registrationSettings;
+  const assessmentFeeAmount = regSettings?.assessmentFee ?? 25;
+  const assessmentDurationMinutes = regSettings?.assessmentDuration ?? 45;
+
+  const durationLabels: Record<number, string> = { 1: 'شهر', 2: 'شهرين', 3: '3 أشهر', 6: '6 أشهر', 12: 'سنة كاملة' };
+  const durationTags: Record<number, string> = { 1: 'للتجربة', 2: 'الأكثر شيوعاً', 3: 'توفير جيد', 6: 'توفير كبير', 12: 'أفضل قيمة!' };
+
+  const durations = useMemo(() => {
+    const discounts = regSettings?.durationDiscounts || [
+      { months: 1, discount: 0 }, { months: 2, discount: 5 }, { months: 3, discount: 10 }, { months: 12, discount: 25 }
+    ];
+    return discounts
+      .sort((a, b) => a.months - b.months)
+      .map((dd, idx, arr) => ({
+        id: String(dd.months),
+        label: durationLabels[dd.months] || `${dd.months} أشهر`,
+        months: dd.months,
+        discount: dd.discount,
+        tag: durationTags[dd.months] || (dd.discount > 0 ? `خصم ${dd.discount}%` : ''),
+        hasFire: idx === arr.length - 1 && dd.discount >= 20,
+      }));
+  }, [regSettings?.durationDiscounts]);
 
   const getOrderPricing = () => {
     const course = courseTypes.find(c => c.id === formData.courseType);
@@ -440,7 +456,7 @@ const Register: React.FC = () => {
     const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
     
     const hasCoursePurchase = formData.trainerPreference === 'now' && formData.courseType;
-    const assessmentFee = formData.wantsAssessment ? (hasCoursePurchase ? 0 : 25) : 0;
+    const assessmentFee = formData.wantsAssessment ? (hasCoursePurchase ? 0 : assessmentFeeAmount) : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
     const totalSavings = friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
@@ -845,7 +861,7 @@ const Register: React.FC = () => {
                 <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
                   <span className="text-sketch-pencil">حصة تحديد المستوى:</span>
                   <span className="font-bold text-success-600 text-sm">
-                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : '$25'}
+                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : `$${assessmentFeeAmount}`}
                   </span>
                 </div>
               )}
@@ -868,12 +884,12 @@ const Register: React.FC = () => {
                 const waitSteps = [
                   'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
                   'سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك',
-                  ...(formData.wantsAssessment ? ['سيتم ترتيب حصة تحديد مستوى (45 دقيقة) مع مدرب متخصص'] : []),
+                  ...(formData.wantsAssessment ? [`سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`] : []),
                   'ستبدأ رحلتك التعليمية مع أفضل المدربين العرب'
                 ];
                 const nowSteps = [
                   'سيتم تعيين مدرب متخصص لك خلال 24 ساعة',
-                  ...(formData.wantsAssessment ? ['سيتم ترتيب حصة تحديد مستوى (45 دقيقة) — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل'] : []),
+                  ...(formData.wantsAssessment ? [`سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل`] : []),
                   'ستتلقى رسالة بموعد أول جلسة عبر واتساب',
                   'ستحصل على مواد تحضيرية لبداية قوية'
                 ];
@@ -1187,12 +1203,12 @@ const Register: React.FC = () => {
                                   <div className="flex-1">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">$25</span>
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
                                       <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
                                     </div>
                                     <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
                                       <Clock className="w-3 h-3 flex-shrink-0" />
-                                      <span>45 دقيقة مع مدرب متخصص</span>
+                                      <span>{assessmentDurationMinutes} دقيقة مع مدرب متخصص</span>
                                     </div>
                                   </div>
                                 </div>
@@ -1241,7 +1257,7 @@ const Register: React.FC = () => {
                                 className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
                               >
                                 <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى (45 دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
+                                سيتم ترتيب حصة تحديد مستوى ({assessmentDurationMinutes} دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
                               </motion.div>
                             )}
                           </motion.div>
@@ -1366,12 +1382,12 @@ const Register: React.FC = () => {
                                   <div className="flex-1">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">$25</span>
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
                                       <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
                                     </div>
                                     <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
                                       <Clock className="w-3 h-3 flex-shrink-0" />
-                                      <span>45 دقيقة مع مدرب متخصص</span>
+                                      <span>{assessmentDurationMinutes} دقيقة مع مدرب متخصص</span>
                                     </div>
                                   </div>
                                 </div>
@@ -1410,7 +1426,7 @@ const Register: React.FC = () => {
                             {formData.wantsAssessment && (
                               <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed">
                                 <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى (45 دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
+                                سيتم ترتيب حصة تحديد مستوى ({assessmentDurationMinutes} دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
                               </motion.div>
                             )}
                           </motion.div>
@@ -1809,15 +1825,15 @@ const Register: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <GraduationCap className="w-4 h-4 text-primary-500" />
                             <span className="text-sm text-sketch-ink dark:text-white font-medium">حصة تحديد المستوى</span>
-                            <span className="text-[10px] text-sketch-pencil">(45 دقيقة)</span>
+                            <span className="text-[10px] text-sketch-pencil">({assessmentDurationMinutes} دقيقة)</span>
                           </div>
                           {formData.trainerPreference === 'now' && formData.courseType ? (
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs text-sketch-pencil line-through">$25</span>
+                              <span className="text-xs text-sketch-pencil line-through">${assessmentFeeAmount}</span>
                               <span className="text-sm font-bold text-success-600">مجانية ✓</span>
                             </div>
                           ) : (
-                            <span className="text-sm font-bold text-primary-600">$25</span>
+                            <span className="text-sm font-bold text-primary-600">${assessmentFeeAmount}</span>
                           )}
                         </div>
                       )}

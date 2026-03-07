@@ -23,11 +23,18 @@ interface ExternalLinks {
   custom: { label: string; url: string; icon: string }[];
 }
 
+export interface RegistrationSettings {
+  assessmentFee: number;
+  assessmentDuration: number;
+  durationDiscounts: { months: number; discount: number }[];
+}
+
 export interface SiteSettingsData {
   showScrollCTA: boolean;
   socialLinks: SocialLinks;
   contactInfo: ContactInfo;
   externalLinks: ExternalLinks;
+  registrationSettings: RegistrationSettings;
 }
 
 const defaultSettings: SiteSettingsData = {
@@ -52,6 +59,16 @@ const defaultSettings: SiteSettingsData = {
     website: '',
     custom: [],
   },
+  registrationSettings: {
+    assessmentFee: 25,
+    assessmentDuration: 45,
+    durationDiscounts: [
+      { months: 1, discount: 0 },
+      { months: 2, discount: 5 },
+      { months: 3, discount: 10 },
+      { months: 12, discount: 25 },
+    ],
+  },
 };
 
 let cachedSettings: SiteSettingsData | null = null;
@@ -70,6 +87,7 @@ function fetchSettings(): Promise<SiteSettingsData> {
         socialLinks: { ...defaultSettings.socialLinks, ...(data.socialLinks || {}) },
         contactInfo: { ...defaultSettings.contactInfo, ...(data.contactInfo || {}) },
         externalLinks: { ...defaultSettings.externalLinks, ...(data.externalLinks || {}) },
+        registrationSettings: { ...defaultSettings.registrationSettings, ...(data.registrationSettings || {}) },
       };
       cachedSettings = merged;
       return merged;

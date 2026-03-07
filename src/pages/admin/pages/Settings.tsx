@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2, Link2, Plus, Trash2 } from 'lucide-react';
+import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2, Link2, Plus, Trash2, Percent } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useToast } from '../../../components/ui/ToastContainer';
 import PaymentSettings from './PaymentSettings';
@@ -29,11 +29,18 @@ interface ExternalLinks {
   custom: { label: string; url: string; icon: string }[];
 }
 
+interface RegistrationSettings {
+  assessmentFee: number;
+  assessmentDuration: number;
+  durationDiscounts: { months: number; discount: number }[];
+}
+
 interface SiteSettingsData {
   showScrollCTA: boolean;
   socialLinks: SocialLinks;
   contactInfo: ContactInfo;
   externalLinks: ExternalLinks;
+  registrationSettings: RegistrationSettings;
 }
 
 const defaultSocialLinks: SocialLinks = {
@@ -48,10 +55,21 @@ const defaultContactInfo: ContactInfo = {
 
 const defaultExternalLinks: ExternalLinks = { website: '', custom: [] };
 
+const defaultRegistrationSettings: RegistrationSettings = {
+  assessmentFee: 25,
+  assessmentDuration: 45,
+  durationDiscounts: [
+    { months: 1, discount: 0 },
+    { months: 2, discount: 5 },
+    { months: 3, discount: 10 },
+    { months: 12, discount: 25 },
+  ],
+};
+
 const Settings: React.FC = () => {
   const { fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, fontSize, setFontSize } = useTheme();
   const { showToast } = useToast();
-  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding' | 'links'>('branding');
+  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding' | 'links' | 'registration'>('branding');
   const [colorInput, setColorInput] = useState(primaryColor);
   const [saved, setSaved] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettingsData>({
@@ -59,6 +77,7 @@ const Settings: React.FC = () => {
     socialLinks: defaultSocialLinks,
     contactInfo: defaultContactInfo,
     externalLinks: defaultExternalLinks,
+    registrationSettings: defaultRegistrationSettings,
   });
   const [siteSettingsLoading, setSiteSettingsLoading] = useState(true);
   const [savingSiteSettings, setSavingSiteSettings] = useState(false);
@@ -73,6 +92,7 @@ const Settings: React.FC = () => {
           socialLinks: { ...defaultSocialLinks, ...(s.socialLinks || {}) },
           contactInfo: { ...defaultContactInfo, ...(s.contactInfo || {}) },
           externalLinks: { ...defaultExternalLinks, ...(s.externalLinks || {}) },
+          registrationSettings: { ...defaultRegistrationSettings, ...(s.registrationSettings || {}) },
         });
       })
       .catch(() => {})
@@ -103,6 +123,7 @@ const Settings: React.FC = () => {
 
   const settingsTabs = [
     { id: 'general', label: 'عام', icon: Globe },
+    { id: 'registration', label: 'التسجيل', icon: Layers },
     { id: 'links', label: 'الروابط', icon: Link2 },
     { id: 'payment', label: 'الدفع', icon: CreditCard },
     { id: 'notifications', label: 'الإشعارات', icon: Bell },
@@ -244,6 +265,143 @@ const Settings: React.FC = () => {
         )}
 
         {settingsTab === 'payment' && <PaymentSettings />}
+
+        {settingsTab === 'registration' && (
+          <div className="space-y-6">
+            <div className="p-4 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-primary-500" />
+                إعدادات حصة تحديد المستوى
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رسوم حصة تحديد المستوى ($)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={siteSettings.registrationSettings.assessmentFee}
+                    onChange={(e) => setSiteSettings(prev => ({
+                      ...prev,
+                      registrationSettings: { ...prev.registrationSettings, assessmentFee: parseInt(e.target.value) || 0 }
+                    }))}
+                    className="sketch-input w-full py-2"
+                    dir="ltr"
+                  />
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">مجانية عند التسجيل مع دورة</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مدة الحصة (دقيقة)</label>
+                  <input
+                    type="number"
+                    min={15}
+                    max={120}
+                    value={siteSettings.registrationSettings.assessmentDuration}
+                    onChange={(e) => setSiteSettings(prev => ({
+                      ...prev,
+                      registrationSettings: { ...prev.registrationSettings, assessmentDuration: parseInt(e.target.value) || 45 }
+                    }))}
+                    className="sketch-input w-full py-2"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <Percent className="w-5 h-5 text-primary-500" />
+                خصومات مدة الاشتراك
+              </h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">نسبة الخصم التي يحصل عليها الطالب عند الاشتراك لمدة أطول</p>
+              <div className="space-y-3">
+                {siteSettings.registrationSettings.durationDiscounts.map((dd, idx) => (
+                  <div key={idx} className="flex items-center gap-3 p-3 sketch-border-sm bg-white dark:bg-dark-600">
+                    <div className="flex-1">
+                      <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المدة (أشهر)</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={24}
+                        value={dd.months}
+                        onChange={(e) => {
+                          const updated = [...siteSettings.registrationSettings.durationDiscounts];
+                          updated[idx] = { ...updated[idx], months: parseInt(e.target.value) || 1 };
+                          setSiteSettings(prev => ({
+                            ...prev,
+                            registrationSettings: { ...prev.registrationSettings, durationDiscounts: updated }
+                          }));
+                        }}
+                        className="sketch-input w-full py-1.5 text-sm"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">نسبة الخصم (%)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={dd.discount}
+                        onChange={(e) => {
+                          const updated = [...siteSettings.registrationSettings.durationDiscounts];
+                          updated[idx] = { ...updated[idx], discount: parseInt(e.target.value) || 0 };
+                          setSiteSettings(prev => ({
+                            ...prev,
+                            registrationSettings: { ...prev.registrationSettings, durationDiscounts: updated }
+                          }));
+                        }}
+                        className="sketch-input w-full py-1.5 text-sm"
+                        dir="ltr"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = siteSettings.registrationSettings.durationDiscounts.filter((_, i) => i !== idx);
+                        setSiteSettings(prev => ({
+                          ...prev,
+                          registrationSettings: { ...prev.registrationSettings, durationDiscounts: updated }
+                        }));
+                      }}
+                      className="mt-5 p-1.5 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/20 sketch-border-sm"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSiteSettings(prev => ({
+                      ...prev,
+                      registrationSettings: {
+                        ...prev.registrationSettings,
+                        durationDiscounts: [...prev.registrationSettings.durationDiscounts, { months: 6, discount: 15 }]
+                      }
+                    }));
+                  }}
+                  className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  إضافة مدة جديدة
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={saveSiteSettings}
+              disabled={savingSiteSettings}
+              className="sketch-button text-sm py-2 px-6 justify-center"
+            >
+              {savingSiteSettings ? (
+                <><Loader2 className="w-4 h-4 animate-spin" /> جاري الحفظ...</>
+              ) : (
+                <><Save className="w-4 h-4" /> حفظ إعدادات التسجيل</>
+              )}
+            </button>
+          </div>
+        )}
 
         {settingsTab === 'links' && (
           <div className="space-y-6">
