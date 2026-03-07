@@ -314,7 +314,7 @@ const TrainerRegistration: React.FC = () => {
   }
 
   const inputClass = useCallback((hasError?: boolean) =>
-    `w-full px-4 py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
+    `w-full px-3.5 sm:px-4 py-3 sm:py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-sm sm:text-base min-h-[44px] ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
 
   const labelClass = "block text-sm font-bold text-sketch-ink dark:text-white mb-2";
   const errorClass = "text-red-500 text-xs mt-1.5 flex items-center gap-1";
@@ -450,7 +450,7 @@ const TrainerRegistration: React.FC = () => {
   );
 
   const selectClass = useCallback((hasError?: boolean) =>
-    `w-full px-4 py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 appearance-none cursor-pointer ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
+    `w-full px-3.5 sm:px-4 py-3 sm:py-3.5 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white rounded-xl border-2 transition-all outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 appearance-none cursor-pointer text-sm sm:text-base min-h-[44px] ${hasError ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-dark-600 hover:border-gray-300 dark:hover:border-dark-500'}`, []);
 
   const renderStep2 = () => (
     <div className="space-y-5">
@@ -522,7 +522,7 @@ const TrainerRegistration: React.FC = () => {
               key={cert}
               type="button"
               onClick={() => toggleArrayField('certifications', cert)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.certifications.includes(cert) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
+              className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border-2 transition-all min-h-[44px] ${formData.certifications.includes(cert) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {formData.certifications.includes(cert) && <Check className="w-3 h-3 inline-block ml-1" />}
               {cert}
@@ -563,7 +563,7 @@ const TrainerRegistration: React.FC = () => {
                 key={spec.id}
                 type="button"
                 onClick={() => toggleArrayField('specializations', spec.id)}
-                className={`rounded-xl border-2 p-3 sm:p-3.5 text-center transition-all ${selected ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
+                className={`rounded-xl border-2 p-3 sm:p-3.5 text-center transition-all min-h-[44px] ${selected ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
               >
                 <span className={`text-xs sm:text-sm font-bold ${selected ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{spec.label}</span>
                 {selected && <Check className="w-4 h-4 text-primary-500 mx-auto mt-1" />}
@@ -581,7 +581,7 @@ const TrainerRegistration: React.FC = () => {
               key={audience}
               type="button"
               onClick={() => toggleArrayField('targetAudience', audience)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.targetAudience.includes(audience) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
+              className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border-2 transition-all min-h-[44px] ${formData.targetAudience.includes(audience) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {audience}
             </button>
@@ -597,7 +597,7 @@ const TrainerRegistration: React.FC = () => {
               key={level}
               type="button"
               onClick={() => toggleArrayField('teachingLevels', level)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.teachingLevels.includes(level) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
+              className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border-2 transition-all min-h-[44px] ${formData.teachingLevels.includes(level) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {level}
             </button>
@@ -669,7 +669,7 @@ const TrainerRegistration: React.FC = () => {
                     key={opt.id}
                     type="button"
                     onClick={() => updateField('canBringStudents', opt.id)}
-                    className={`rounded-xl border-2 p-3 text-center transition-all text-xs sm:text-sm ${formData.canBringStudents === opt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
+                    className={`rounded-xl border-2 p-3 text-center transition-all text-xs sm:text-sm min-h-[44px] ${formData.canBringStudents === opt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 hover:border-gray-300'}`}
                   >
                     <span className={`font-bold ${formData.canBringStudents === opt.id ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>{opt.label}</span>
                   </button>
@@ -732,7 +732,7 @@ const TrainerRegistration: React.FC = () => {
               key={schedule}
               type="button"
               onClick={() => toggleArrayField('preferredSchedule', schedule)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition-all ${formData.preferredSchedule.includes(schedule) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
+              className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold border-2 transition-all min-h-[44px] ${formData.preferredSchedule.includes(schedule) ? 'bg-primary-500 text-white border-primary-500' : 'bg-white dark:bg-dark-700 text-sketch-ink dark:text-white border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
             >
               {schedule}
             </button>
@@ -912,27 +912,27 @@ const TrainerRegistration: React.FC = () => {
               <Logo size="sm" />
               <span className="font-bold text-sketch-ink dark:text-white font-cairo text-sm sm:text-base">عربي مع إنجليزي</span>
             </Link>
-            <Link to="/" className="text-sm text-primary-500 hover:text-primary-600 font-medium flex items-center gap-1">
+            <Link to="/" className="text-sm text-primary-500 hover:text-primary-600 font-medium flex items-center gap-1 min-h-[44px] py-2">
               <ArrowLeft className="w-4 h-4" />
               العودة للموقع
             </Link>
           </div>
         </header>
 
-        <main id="main-content">
+        <main id="main-content" className="touch-manipulation" style={{ overscrollBehavior: 'contain' }}>
           {/* Hero Section */}
-          <section className="pt-20 sm:pt-24 pb-12 sm:pb-16 px-4 relative overflow-hidden">
+          <section className="pt-10 sm:pt-16 md:pt-24 pb-8 sm:pb-12 md:pb-16 px-3 sm:px-4 relative overflow-hidden">
             <div className="absolute inset-0 pointer-events-none">
               <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary-400/5 rounded-full blur-3xl" />
               <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
             </div>
             <div className="max-w-7xl mx-auto relative">
-              <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+              <div className="grid md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
                 <motion.div
                   initial={{ opacity: 0, x: 30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6 }}
-                  className="text-right"
+                  className="text-right order-1"
                 >
                   <motion.div
                     initial={{ opacity: 0, y: -20, scale: 0.9 }}
@@ -948,7 +948,7 @@ const TrainerRegistration: React.FC = () => {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-sketch-ink dark:text-white leading-[1.15] mb-5 font-cairo"
+                    className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-sketch-ink dark:text-white leading-[1.2] sm:leading-[1.15] mb-4 sm:mb-5 font-cairo"
                   >
                     شارك خبرتك وأثّر في حياة{' '}
                     <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">آلاف المتعلمين</span>
@@ -965,7 +965,7 @@ const TrainerRegistration: React.FC = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.5 }}
-                    className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300 mb-8 leading-relaxed max-w-xl"
+                    className="text-sm sm:text-base md:text-lg text-sketch-pencil dark:text-gray-300 mb-6 sm:mb-8 leading-relaxed max-w-xl"
                   >
                     نبحث عن مدربين متميزين للانضمام لمنصة عربي مع إنجليزي. سواء كان لديك طلاب حاليون أو تبحث عن فرصة جديدة، نحن هنا لدعمك.
                   </motion.p>
@@ -979,7 +979,7 @@ const TrainerRegistration: React.FC = () => {
                       whileHover={{ y: -2, scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={scrollToForm}
-                      className="sketch-button text-sm sm:text-lg py-3.5 px-8 inline-flex items-center gap-2"
+                      className="sketch-button text-sm sm:text-lg py-3 sm:py-3.5 px-6 sm:px-8 w-full sm:w-auto justify-center inline-flex items-center gap-2"
                     >
                       <GraduationCap className="w-5 h-5" />
                       <span>سجّل الآن كمدرب</span>
@@ -992,13 +992,13 @@ const TrainerRegistration: React.FC = () => {
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.3 }}
-                  className="relative"
+                  className="relative order-2"
                 >
                   <div className="relative rounded-2xl overflow-hidden sketch-border">
                     <img
                       src="/images/trainer-hero.jpg"
                       alt="مدرب"
-                      className="w-full h-64 sm:h-80 lg:h-96 object-cover"
+                      className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                     <motion.div
@@ -1024,23 +1024,23 @@ const TrainerRegistration: React.FC = () => {
           </section>
 
           {/* Benefits Section */}
-          <section className="py-12 sm:py-16 px-4">
+          <section className="py-8 sm:py-12 md:py-16 px-3 sm:px-4">
             <div className="max-w-7xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-center mb-10"
+                className="text-center mb-6 sm:mb-10"
               >
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3 font-cairo">
                   لماذا تنضم لفريقنا؟
                 </h2>
-                <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300 max-w-2xl mx-auto">
+                <p className="text-sm sm:text-base md:text-lg text-sketch-pencil dark:text-gray-300 max-w-2xl mx-auto">
                   نوفر لك بيئة تدريسية متكاملة تساعدك على التركيز على ما تحبه: التعليم
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {benefits.map((benefit, i) => (
                   <motion.div
                     key={i}
@@ -1048,14 +1048,13 @@ const TrainerRegistration: React.FC = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
-                    whileHover={{ y: -5 }}
-                    className="sketch-card p-4 sm:p-6 text-center"
+                    className="sketch-card p-4 sm:p-5 md:p-6 text-center [@media(pointer:coarse)]:hover:transform-none"
                   >
-                    <div className="w-12 h-12 mx-auto mb-3 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
-                      <benefit.icon className="w-6 h-6 text-primary-500" />
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-2 sm:mb-3 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
+                      <benefit.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" />
                     </div>
                     <h3 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white mb-1">{benefit.title}</h3>
-                    <p className="text-xs text-sketch-pencil dark:text-gray-400">{benefit.desc}</p>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">{benefit.desc}</p>
                   </motion.div>
                 ))}
               </div>
@@ -1063,23 +1062,23 @@ const TrainerRegistration: React.FC = () => {
           </section>
 
           {/* Steps Section */}
-          <section className="py-12 sm:py-16 px-4 bg-primary-50/50 dark:bg-primary-900/10">
+          <section className="py-8 sm:py-12 md:py-16 px-3 sm:px-4 bg-primary-50/50 dark:bg-primary-900/10">
             <div className="max-w-5xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-center mb-10"
+                className="text-center mb-6 sm:mb-10"
               >
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3 font-cairo">
                   كيف تنضم إلينا؟
                 </h2>
-                <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300">
+                <p className="text-sm sm:text-base md:text-lg text-sketch-pencil dark:text-gray-300">
                   عملية بسيطة وسريعة للانضمام لفريق المدربين
                 </p>
               </motion.div>
 
-              <div className="grid sm:grid-cols-3 gap-6">
+              <div className="grid sm:grid-cols-3 gap-4 sm:gap-6">
                 {joinSteps.map((step, i) => (
                   <motion.div
                     key={i}
@@ -1087,16 +1086,16 @@ const TrainerRegistration: React.FC = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.15 }}
-                    className="sketch-card p-6 text-center relative"
+                    className="sketch-card p-5 sm:p-6 text-center relative"
                   >
-                    <div className="absolute -top-4 right-1/2 translate-x-1/2 w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                    <div className="absolute -top-3 sm:-top-4 right-1/2 translate-x-1/2 w-7 h-7 sm:w-8 sm:h-8 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm">
                       {step.num}
                     </div>
-                    <div className="w-14 h-14 mx-auto mb-4 mt-2 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
-                      <step.icon className="w-7 h-7 text-primary-500" />
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4 mt-2 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center">
+                      <step.icon className="w-6 h-6 sm:w-7 sm:h-7 text-primary-500" />
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white mb-2">{step.title}</h3>
-                    <p className="text-sm text-sketch-pencil dark:text-gray-400">{step.desc}</p>
+                    <h3 className="text-sm sm:text-base md:text-lg font-bold text-sketch-ink dark:text-white mb-1.5 sm:mb-2">{step.title}</h3>
+                    <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{step.desc}</p>
                   </motion.div>
                 ))}
               </div>
@@ -1104,18 +1103,19 @@ const TrainerRegistration: React.FC = () => {
           </section>
 
           {/* Remote Teaching Section */}
-          <section className="py-12 sm:py-16 px-4">
+          <section className="py-8 sm:py-12 md:py-16 px-3 sm:px-4">
             <div className="max-w-7xl mx-auto">
-              <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+              <div className="grid md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
                 <motion.div
                   initial={{ opacity: 0, x: 30 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
+                  className="order-1"
                 >
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
+                  <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
                     درّس من أي مكان في العالم
                   </h2>
-                  <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300 mb-6 leading-relaxed">
+                  <p className="text-sm sm:text-base md:text-lg text-sketch-pencil dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed">
                     منصتنا تتيح لك التدريس عن بعد بأدوات تفاعلية متطورة. سواء كنت في السعودية أو أي مكان آخر، يمكنك الوصول لطلابك وتقديم تجربة تعليمية استثنائية.
                   </p>
                   <div className="space-y-3">
@@ -1141,13 +1141,13 @@ const TrainerRegistration: React.FC = () => {
                   initial={{ opacity: 0, x: -30 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  className="relative"
+                  className="relative order-2"
                 >
                   <div className="rounded-2xl overflow-hidden sketch-border">
                     <img
                       src="/images/trainer-online.jpg"
                       alt="التدريس عن بعد"
-                      className="w-full h-64 sm:h-80 object-cover"
+                      className="w-full h-48 sm:h-64 md:h-80 object-cover"
                     />
                   </div>
                 </motion.div>
@@ -1156,7 +1156,7 @@ const TrainerRegistration: React.FC = () => {
           </section>
 
           {/* Community Banner */}
-          <section className="py-16 sm:py-20 px-4 relative overflow-hidden">
+          <section className="py-10 sm:py-14 md:py-20 px-3 sm:px-4 relative overflow-hidden">
             <div className="absolute inset-0">
               <img src="/images/trainer-team.jpg" alt="فريق المدربين" loading="lazy" className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-primary-900/80" />
@@ -1167,10 +1167,10 @@ const TrainerRegistration: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 font-cairo">
+                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3 sm:mb-4 font-cairo">
                   كن جزءاً من فريق متميز
                 </h2>
-                <p className="text-base sm:text-lg text-white/80 leading-relaxed">
+                <p className="text-sm sm:text-base md:text-lg text-white/80 leading-relaxed px-2">
                   انضم لمجتمع من المدربين المحترفين الذين يشاركونك الشغف بالتعليم وتطوير المهارات اللغوية
                 </p>
               </motion.div>
@@ -1178,28 +1178,28 @@ const TrainerRegistration: React.FC = () => {
           </section>
 
           {/* Multi-Step Form */}
-          <section id="registration-form" className="py-12 sm:py-16 px-4">
+          <section id="registration-form" className="py-8 sm:py-12 md:py-16 px-3 sm:px-4">
             <div className="max-w-3xl mx-auto">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-center mb-8"
+                className="text-center mb-6 sm:mb-8"
               >
-                <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-2 font-cairo">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink dark:text-white mb-2 font-cairo">
                   سجّل الآن كمدرب
                 </h2>
-                <p className="text-sketch-pencil dark:text-gray-300">
+                <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-300">
                   أكمل النموذج التالي وسنتواصل معك خلال 48 ساعة
                 </p>
               </motion.div>
 
-              <div className="mb-8">
+              <div className="mb-6 sm:mb-8">
                 <div className="flex items-center justify-between mb-1 sm:mb-2 px-1">
                   <span className="text-xs font-bold text-primary-500">الخطوة {currentStep} من {totalSteps}</span>
                   <span className="text-xs font-bold text-primary-500">{Math.round(((currentStep - 1) / (totalSteps - 1)) * 100)}%</span>
                 </div>
-                <div className="relative h-2 bg-gray-200 dark:bg-dark-600 rounded-full mb-4">
+                <div className="relative h-1.5 sm:h-2 bg-gray-200 dark:bg-dark-600 rounded-full mb-3 sm:mb-4">
                   <motion.div
                     className="absolute top-0 right-0 h-full bg-gradient-to-l from-primary-400 to-primary-600 rounded-full"
                     initial={{ width: '0%' }}
@@ -1211,24 +1211,24 @@ const TrainerRegistration: React.FC = () => {
                   {steps.map((step, i) => (
                     <div key={i} className="flex flex-col items-center flex-1">
                       <div
-                        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all border-2 ${
+                        className={`w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center transition-all border-2 ${
                           i + 1 < currentStep
                             ? 'bg-primary-500 text-white border-primary-500'
                             : i + 1 === currentStep
-                            ? 'bg-primary-500 text-white border-primary-500 ring-4 ring-primary-500/20'
+                            ? 'bg-primary-500 text-white border-primary-500 ring-2 sm:ring-4 ring-primary-500/20'
                             : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 border-gray-200 dark:border-dark-600'
                         }`}
                       >
                         {i + 1 < currentStep ? (
-                          <Check className="w-4 h-4" />
+                          <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         ) : (
-                          <step.icon className="w-4 h-4" />
+                          <step.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         )}
                       </div>
-                      <span className={`text-[10px] sm:text-xs mt-1.5 text-center leading-tight ${i + 1 <= currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'text-sketch-pencil dark:text-gray-500'} hidden sm:block`}>
+                      <span className={`text-[10px] sm:text-xs mt-1 sm:mt-1.5 text-center leading-tight ${i + 1 <= currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'text-sketch-pencil dark:text-gray-500'} hidden sm:block`}>
                         {step.label}
                       </span>
-                      <span className={`text-[10px] mt-1 sm:hidden ${i + 1 === currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'hidden'}`}>
+                      <span className={`text-[10px] mt-0.5 sm:hidden text-center max-w-[56px] leading-tight ${i + 1 === currentStep ? 'text-primary-600 dark:text-primary-400 font-bold' : 'text-sketch-pencil/60 dark:text-gray-600'}`}>
                         {step.label}
                       </span>
                     </div>
@@ -1237,7 +1237,7 @@ const TrainerRegistration: React.FC = () => {
               </div>
 
               {/* Form Content */}
-              <div className="sketch-card p-5 sm:p-8">
+              <div className="sketch-card p-4 sm:p-6 md:p-8">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStep}
@@ -1259,25 +1259,25 @@ const TrainerRegistration: React.FC = () => {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="flex items-center justify-between mt-8 pt-6 border-t-2 border-gray-100 dark:border-dark-600">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t-2 border-gray-100 dark:border-dark-600">
                   {currentStep > 1 ? (
                     <motion.button
                       whileHover={{ y: -1 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={prevStep}
-                      className="py-3 px-5 sm:px-7 rounded-xl border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:border-gray-300 dark:hover:border-dark-500 inline-flex items-center gap-2 text-sm font-bold transition-all"
+                      className="py-3 px-5 sm:px-7 rounded-xl border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sketch-ink dark:text-white hover:border-gray-300 dark:hover:border-dark-500 inline-flex items-center justify-center gap-2 text-sm font-bold transition-all min-h-[44px]"
                     >
                       <ChevronRight className="w-4 h-4" />
                       <span>السابق</span>
                     </motion.button>
-                  ) : <div />}
+                  ) : <div className="hidden sm:block" />}
 
                   {currentStep < totalSteps ? (
                     <motion.button
                       whileHover={{ y: -1 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={nextStep}
-                      className="sketch-button py-3 px-7 sm:px-10 inline-flex items-center gap-2 text-sm sm:text-base"
+                      className="sketch-button py-3 px-7 sm:px-10 inline-flex items-center justify-center gap-2 text-sm sm:text-base min-h-[44px]"
                     >
                       <span>التالي</span>
                       <ChevronLeft className="w-4 h-4" />
@@ -1288,7 +1288,7 @@ const TrainerRegistration: React.FC = () => {
                       whileTap={{ scale: 0.97 }}
                       onClick={handleSubmit}
                       disabled={isLoading}
-                      className="sketch-button py-3 px-8 sm:px-10 inline-flex items-center gap-2 text-sm sm:text-base bg-green-500 hover:bg-green-600 border-green-600 disabled:opacity-50"
+                      className="sketch-button py-3 px-8 sm:px-10 inline-flex items-center justify-center gap-2 text-sm sm:text-base bg-green-500 hover:bg-green-600 border-green-600 disabled:opacity-50 min-h-[44px]"
                     >
                       {isLoading ? (
                         <>
