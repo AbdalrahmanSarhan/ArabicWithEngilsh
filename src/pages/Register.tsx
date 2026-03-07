@@ -439,7 +439,8 @@ const Register: React.FC = () => {
     const couponDiscountAmount = Math.round(afterDurationDiscount * couponDiscountPercent / 100);
     const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
     
-    const assessmentFee = formData.wantsAssessment ? (formData.selectedPlan ? 0 : 25) : 0;
+    const hasCoursePurchase = formData.trainerPreference === 'now' && formData.courseType;
+    const assessmentFee = formData.wantsAssessment ? (hasCoursePurchase ? 0 : 25) : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
     const totalSavings = friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
@@ -834,10 +835,18 @@ const Register: React.FC = () => {
                 <span className="text-sketch-pencil">رقم الهاتف:</span>
                 <span className="font-bold text-sketch-ink" dir="ltr">{formData.countryCode} {formData.phone}</span>
               </div>
-              {submittedPath === 'now' && formData.courseType && (
+              {formData.courseType && (
                 <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
                   <span className="text-sketch-pencil">الدورة:</span>
                   <span className="font-bold text-sketch-ink">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+                </div>
+              )}
+              {formData.wantsAssessment && (
+                <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
+                  <span className="text-sketch-pencil">حصة تحديد المستوى:</span>
+                  <span className="font-bold text-success-600 text-sm">
+                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : '$25'}
+                  </span>
                 </div>
               )}
               {submittedPath === 'now' && (
@@ -855,33 +864,30 @@ const Register: React.FC = () => {
               ماذا يحدث بعد ذلك؟
             </h2>
             <div className="space-y-3">
-              {submittedPath === 'wait' ? (
-                [
+              {(() => {
+                const waitSteps = [
                   'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
                   'سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك',
+                  ...(formData.wantsAssessment ? ['سيتم ترتيب حصة تحديد مستوى (45 دقيقة) مع مدرب متخصص'] : []),
                   'ستبدأ رحلتك التعليمية مع أفضل المدربين العرب'
-                ].map((step, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="w-6 h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
-                      {i + 1}
-                    </div>
-                    <span className="text-sketch-ink">{step}</span>
-                  </div>
-                ))
-              ) : (
-                [
+                ];
+                const nowSteps = [
                   'سيتم تعيين مدرب متخصص لك خلال 24 ساعة',
+                  ...(formData.wantsAssessment ? ['سيتم ترتيب حصة تحديد مستوى (45 دقيقة) — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل'] : []),
                   'ستتلقى رسالة بموعد أول جلسة عبر واتساب',
                   'ستحصل على مواد تحضيرية لبداية قوية'
-                ].map((step, i) => (
+                ];
+                const steps = submittedPath === 'wait' ? waitSteps : nowSteps;
+                const color = submittedPath === 'wait' ? 'bg-primary-500' : 'bg-success-500';
+                return steps.map((step, i) => (
                   <div key={i} className="flex items-center gap-3">
-                    <div className="w-6 h-6 bg-success-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                    <div className={`w-6 h-6 ${color} text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0`}>
                       {i + 1}
                     </div>
                     <span className="text-sketch-ink">{step}</span>
                   </div>
-                ))
-              )}
+                ));
+              })()}
             </div>
           </div>
 
@@ -1180,10 +1186,23 @@ const Register: React.FC = () => {
                                   </div>
                                   <div className="flex-1">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
-                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
-                                      مدرب متخصص يقيّم مستواك بدقة ويحدد نقطة البداية المثالية
-                                    </p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">$25</span>
+                                      <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
+                                    </div>
+                                    <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                      <Clock className="w-3 h-3 flex-shrink-0" />
+                                      <span>45 دقيقة مع مدرب متخصص</span>
+                                    </div>
                                   </div>
+                                </div>
+                                <div className="mt-2.5 pr-[52px] space-y-1">
+                                  {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
+                                    <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                      <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
+                                      <span>{f}</span>
+                                    </div>
+                                  ))}
                                 </div>
                                 {formData.wantsAssessment && (
                                   <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
@@ -1222,7 +1241,7 @@ const Register: React.FC = () => {
                                 className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
                               >
                                 <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى مع مدرب متخصص خلال 24 ساعة من التسجيل
+                                سيتم ترتيب حصة تحديد مستوى (45 دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
                               </motion.div>
                             )}
                           </motion.div>
@@ -1346,10 +1365,23 @@ const Register: React.FC = () => {
                                   </div>
                                   <div className="flex-1">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
-                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
-                                      مدرب متخصص يقيّم مستواك بدقة ويحدد نقطة البداية المثالية
-                                    </p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">$25</span>
+                                      <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
+                                    </div>
+                                    <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                      <Clock className="w-3 h-3 flex-shrink-0" />
+                                      <span>45 دقيقة مع مدرب متخصص</span>
+                                    </div>
                                   </div>
+                                </div>
+                                <div className="mt-2.5 pr-[52px] space-y-1">
+                                  {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
+                                    <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                      <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
+                                      <span>{f}</span>
+                                    </div>
+                                  ))}
                                 </div>
                                 {formData.wantsAssessment && (
                                   <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
@@ -1378,7 +1410,7 @@ const Register: React.FC = () => {
                             {formData.wantsAssessment && (
                               <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed">
                                 <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى مع مدرب متخصص خلال 24 ساعة من التسجيل
+                                سيتم ترتيب حصة تحديد مستوى (45 دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
                               </motion.div>
                             )}
                           </motion.div>
@@ -1769,6 +1801,24 @@ const Register: React.FC = () => {
                               تطبيق
                             </button>
                           </div>
+                        </div>
+                      )}
+
+                      {formData.wantsAssessment && (
+                        <div className="flex items-center justify-between py-2.5 px-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
+                          <div className="flex items-center gap-2">
+                            <GraduationCap className="w-4 h-4 text-primary-500" />
+                            <span className="text-sm text-sketch-ink dark:text-white font-medium">حصة تحديد المستوى</span>
+                            <span className="text-[10px] text-sketch-pencil">(45 دقيقة)</span>
+                          </div>
+                          {formData.trainerPreference === 'now' && formData.courseType ? (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs text-sketch-pencil line-through">$25</span>
+                              <span className="text-sm font-bold text-success-600">مجانية ✓</span>
+                            </div>
+                          ) : (
+                            <span className="text-sm font-bold text-primary-600">$25</span>
+                          )}
                         </div>
                       )}
 
