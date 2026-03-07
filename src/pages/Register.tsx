@@ -118,6 +118,7 @@ const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showUnsureOptions, setShowUnsureOptions] = useState(() => formData?.wantsAssessment || false);
   const [submittedPath, setSubmittedPath] = useState<'wait' | 'now'>('wait');
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -449,7 +450,7 @@ const Register: React.FC = () => {
   };
 
   const canProceedStep1 = formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone);
-  const canProceedStep2 = formData.level && formData.dream;
+  const canProceedStep2 = (formData.level || formData.wantsAssessment) && formData.dream;
   const canProceedStep3 = formData.studyTime && formData.courseType && formData.trainerPreference;
 
   const validateField = (field: string, value: string) => {
@@ -556,7 +557,7 @@ const Register: React.FC = () => {
         couponDiscount: 0,
         finalPrice: 0,
         couponCode: formData.couponApplied ? formData.couponCode : null,
-        wantsAssessment: false,
+        wantsAssessment: formData.wantsAssessment,
       };
 
       const response = await fetch('/api/registrations', {
@@ -1007,15 +1008,18 @@ const Register: React.FC = () => {
                           <button
                             key={level.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id }))}
-                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''}`}
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
+                              setShowUnsureOptions(false);
+                            }}
+                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
                           >
                             <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
                               <level.icon className={`w-4 h-4 ${level.color}`} />
                             </div>
                             <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
                             <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
-                            {formData.level === level.id && (
+                            {formData.level === level.id && !formData.wantsAssessment && (
                               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
                                 <CheckCircle className="w-4 h-4 text-primary-500" />
                               </motion.div>
@@ -1023,6 +1027,96 @@ const Register: React.FC = () => {
                           </button>
                         ))}
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (formData.wantsAssessment) {
+                            return;
+                          }
+                          setShowUnsureOptions(prev => !prev);
+                        }}
+                        className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
+                          showUnsureOptions || formData.wantsAssessment
+                            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300'
+                            : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                        }`}
+                      >
+                        <HelpCircle className="w-4 h-4" />
+                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش متأكد من مستواك؟'}
+                      </button>
+
+                      <AnimatePresence>
+                        {(showUnsureOptions || formData.wantsAssessment) && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }));
+                                }}
+                                className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <GraduationCap className="w-5 h-5 text-primary-600" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
+                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                      مدرب متخصص يقيّم مستواك بدقة ويحدد نقطة البداية المثالية
+                                    </p>
+                                  </div>
+                                </div>
+                                {formData.wantsAssessment && (
+                                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
+                                    <CheckCircle className="w-5 h-5 text-primary-500" />
+                                  </motion.div>
+                                )}
+                              </button>
+
+                              <Link
+                                to="/discover"
+                                target="_blank"
+                                className="option-sketch p-4 text-right block hover:border-primary-300 transition-colors"
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <Compass className="w-5 h-5 text-gold-600" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اكتشف مسارك</h4>
+                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                      اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
+                                  يفتح في صفحة جديدة
+                                  <ArrowLeft className="w-3 h-3" />
+                                </div>
+                              </Link>
+                            </div>
+
+                            {formData.wantsAssessment && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
+                              >
+                                <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
+                                سيتم ترتيب حصة تحديد مستوى مع مدرب متخصص خلال 24 ساعة من التسجيل
+                              </motion.div>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     <div>
