@@ -6,7 +6,8 @@ import {
   Megaphone, UserCheck, Lightbulb, MessageSquare,
   Bot, Trash2, Plus, PanelRightOpen, PanelRightClose,
   Pencil, Check, X, Clock, Copy, CheckCheck,
-  TrendingUp, BookOpen, DollarSign
+  BookOpen, DollarSign, Mail, Share2, FileText,
+  Search, Image, TrendingUp
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -24,12 +25,18 @@ interface ConversationItem {
 }
 
 const QUICK_ACTIONS = [
-  { label: 'ملخص اليوم', icon: BarChart3, prompt: 'قدم ملخصاً سريعاً لأداء المنصة اليوم: عدد التسجيلات، الزيارات، والمدفوعات.', type: 'general' },
-  { label: 'تحليل التسجيلات', icon: Users, prompt: 'حلل اتجاهات التسجيلات وقدم توصيات لزيادتها.', type: 'registrations' },
-  { label: 'تحليل المبيعات', icon: CreditCard, prompt: 'حلل المدفوعات والإيرادات وقدم توصيات لتحسينها.', type: 'payments' },
-  { label: 'أفكار تسويقية', icon: Megaphone, prompt: 'اقترح 5 أفكار تسويقية مبتكرة للمنصة مع خطوات التنفيذ.', type: 'marketing' },
-  { label: 'حالة الطلاب', icon: UserCheck, prompt: 'حلل بيانات CRM وقدم ملخصاً عن حالة العملاء والفرص.', type: 'crm' },
-  { label: 'نصائح نمو', icon: Lightbulb, prompt: 'بناءً على البيانات الحالية، ما هي أهم 3 خطوات يجب اتخاذها لتنمية المنصة خلال الأسبوع القادم؟', type: 'general' },
+  { label: 'ملخص اليوم', icon: BarChart3, prompt: 'قدم ملخصاً سريعاً لأداء المنصة اليوم: عدد التسجيلات، الزيارات، والمدفوعات.', type: 'general', category: 'analysis' },
+  { label: 'تحليل التسجيلات', icon: Users, prompt: 'حلل اتجاهات التسجيلات وقدم توصيات لزيادتها.', type: 'registrations', category: 'analysis' },
+  { label: 'تحليل المبيعات', icon: CreditCard, prompt: 'حلل المدفوعات والإيرادات وقدم توصيات لتحسينها.', type: 'payments', category: 'analysis' },
+  { label: 'أفكار تسويقية', icon: Megaphone, prompt: 'اقترح 5 أفكار تسويقية مبتكرة للمنصة مع خطوات التنفيذ.', type: 'marketing', category: 'marketing' },
+  { label: 'حالة الطلاب', icon: UserCheck, prompt: 'حلل بيانات CRM وقدم ملخصاً عن حالة العملاء والفرص.', type: 'crm', category: 'analysis' },
+  { label: 'نصائح نمو', icon: Lightbulb, prompt: 'بناءً على البيانات الحالية، ما هي أهم 3 خطوات يجب اتخاذها لتنمية المنصة خلال الأسبوع القادم؟', type: 'general', category: 'analysis' },
+  { label: 'إيميل تسويقي', icon: Mail, prompt: 'اكتب إيميل تسويقي احترافي جذاب للمنصة مع عنوان مشوق ودعوة لاتخاذ إجراء.', type: 'email', category: 'content' },
+  { label: 'محتوى سوشيال', icon: Share2, prompt: 'اكتب 5 منشورات سوشيال ميديا متنوعة لمنصة "عربي مع إنجليزي" جاهزة للنشر مع الهاشتاقات.', type: 'social', category: 'content' },
+  { label: 'تقرير أسبوعي', icon: FileText, prompt: 'أعد تقريراً أسبوعياً شاملاً لأداء المنصة مع المؤشرات والتوصيات.', type: 'weekly-report', category: 'analysis' },
+  { label: 'تحليل المنافسين', icon: TrendingUp, prompt: 'قدم تحليلاً للمنافسين في مجال تعليم الإنجليزية للعرب مع استراتيجيات التمييز.', type: 'competitors', category: 'marketing' },
+  { label: 'بحث في الويب', icon: Search, prompt: '', type: 'web-search', category: 'tools' },
+  { label: 'توليد صورة', icon: Image, prompt: '', type: 'image-gen', category: 'tools' },
 ];
 
 function renderMarkdown(text: string) {
@@ -82,13 +89,14 @@ function renderMarkdown(text: string) {
     .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-xs font-mono">$1</code>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<div class="my-3"><img src="$2" alt="$1" class="max-w-full rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm" style="max-height:400px" /></div>')
     .replace(/^\- (.+)/gm, '<li class="mr-4 text-sm">• $1</li>')
     .replace(/^\d+\. (.+)/gm, '<li class="mr-4 text-sm list-decimal list-inside">$1</li>')
     .replace(/\n\n/g, '<br/><br/>')
     .replace(/\n/g, '<br/>');
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ['h1', 'h2', 'h3', 'strong', 'em', 'code', 'li', 'br', 'ul', 'ol', 'p', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
-    ALLOWED_ATTR: ['class'],
+    ALLOWED_TAGS: ['h1', 'h2', 'h3', 'strong', 'em', 'code', 'li', 'br', 'ul', 'ol', 'p', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img'],
+    ALLOWED_ATTR: ['class', 'src', 'alt', 'style'],
   });
 }
 
@@ -114,11 +122,14 @@ export default function AIAssistantPage() {
   const [streamingContent, setStreamingContent] = useState('');
   const [conversationsList, setConversationsList] = useState<ConversationItem[]>([]);
   const [activeConvoId, setActiveConvoId] = useState<number | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
   const [loadingConvos, setLoadingConvos] = useState(true);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [quickStats, setQuickStats] = useState<{ registrations: number; payments: number; courses: number; revenue: number } | null>(null);
+  const [toolDialog, setToolDialog] = useState<{ type: 'web-search' | 'image-gen'; value: string } | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -143,6 +154,46 @@ export default function AIAssistantPage() {
   useEffect(() => {
     fetchConversations();
   }, [fetchConversations]);
+
+  useEffect(() => {
+    const fetchQuickStats = async () => {
+      try {
+        const [regRes, payRes, courseRes] = await Promise.all([
+          fetch('/api/admin/registrations', { credentials: 'include' }).then(r => r.ok ? r.json() : []),
+          fetch('/api/admin/payments', { credentials: 'include' }).then(r => r.ok ? r.json() : []),
+          fetch('/api/admin/courses', { credentials: 'include' }).then(r => r.ok ? r.json() : []),
+        ]);
+        const regs = Array.isArray(regRes) ? regRes : [];
+        const pays = Array.isArray(payRes) ? payRes : [];
+        const courses = Array.isArray(courseRes) ? courseRes : [];
+        const revenue = pays.filter((p: any) => p.status === 'approved').reduce((sum: number, p: any) => sum + (Number(p.amount) || 0), 0);
+        setQuickStats({ registrations: regs.length, payments: pays.length, courses: courses.length, revenue });
+      } catch {
+        setQuickStats(null);
+      }
+    };
+    fetchQuickStats();
+  }, []);
+
+  const copyToClipboard = async (text: string, msgId: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMsgId(msgId);
+      setTimeout(() => setCopiedMsgId(null), 2000);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopiedMsgId(msgId);
+      setTimeout(() => setCopiedMsgId(null), 2000);
+    }
+  };
+
+  const wordCount = input.trim() ? input.trim().split(/\s+/).length : 0;
+  const charCount = input.length;
 
   const loadConversation = async (convoId: number) => {
     if (isLoading) return;
@@ -213,6 +264,54 @@ export default function AIAssistantPage() {
     setEditingId(null);
   };
 
+  const handleStreamResponse = async (response: Response, userContent?: string) => {
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error('No reader');
+
+    const decoder = new TextDecoder();
+    let fullResponse = '';
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.conversationId && !activeConvoId) {
+            setActiveConvoId(data.conversationId);
+          }
+          if (data.content) {
+            fullResponse += data.content;
+            setStreamingContent(fullResponse);
+          }
+          if (data.done) {
+            const assistantMsg: ChatMessage = {
+              id: `ai-${Date.now()}`,
+              role: 'assistant',
+              content: data.fullResponse || fullResponse,
+              timestamp: new Date(),
+            };
+            setChatMessages(prev => [...prev, assistantMsg]);
+            setStreamingContent('');
+            fetchConversations();
+          }
+          if (data.error) {
+            throw new Error(data.error);
+          }
+        } catch (e) {
+          if (!(e instanceof SyntaxError)) throw e;
+        }
+      }
+    }
+  };
+
   const sendMessage = async (content: string) => {
     if (!content.trim() || isLoading) return;
 
@@ -246,64 +345,124 @@ export default function AIAssistantPage() {
       });
 
       if (!response.ok) throw new Error('Failed to get response');
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No reader');
-
-      const decoder = new TextDecoder();
-      let fullResponse = '';
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try {
-            const data = JSON.parse(line.slice(6));
-            if (data.conversationId && !activeConvoId) {
-              setActiveConvoId(data.conversationId);
-            }
-            if (data.content) {
-              fullResponse += data.content;
-              setStreamingContent(fullResponse);
-            }
-            if (data.done) {
-              const assistantMsg: ChatMessage = {
-                id: `ai-${Date.now()}`,
-                role: 'assistant',
-                content: data.fullResponse || fullResponse,
-                timestamp: new Date(),
-              };
-              setChatMessages(prev => [...prev, assistantMsg]);
-              setStreamingContent('');
-              fetchConversations();
-            }
-            if (data.error) {
-              throw new Error(data.error);
-            }
-          } catch (e) {
-            if (!(e instanceof SyntaxError)) throw e;
-          }
-        }
-      }
+      await handleStreamResponse(response);
     } catch (error) {
       console.error('AI chat error:', error);
       const errorMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
-        content: 'عذراً، حدث خطأ أثناء معالجة رسالتك. حاول مرة أخرى.',
+        content: '\u0639\u0630\u0631\u0627\u064b\u060c \u062d\u062f\u062b \u062e\u0637\u0623 \u0623\u062b\u0646\u0627\u0621 \u0645\u0639\u0627\u0644\u062c\u0629 \u0631\u0633\u0627\u0644\u062a\u0643. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.',
         timestamp: new Date(),
       };
       setChatMessages(prev => [...prev, errorMsg]);
       setStreamingContent('');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleWebSearch = async (query: string) => {
+    if (!query.trim() || isLoading) return;
+    setToolDialog(null);
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: `\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0648\u064a\u0628: ${query.trim()}`,
+      timestamp: new Date(),
+    };
+    setChatMessages(prev => [...prev, userMsg]);
+    setIsLoading(true);
+    setStreamingContent('');
+
+    try {
+      const response = await fetch('/api/admin/ai/web-search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ query: query.trim() }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed');
+      }
+      await handleStreamResponse(response);
+    } catch (error: any) {
+      const errorMsg: ChatMessage = {
+        id: `err-${Date.now()}`,
+        role: 'assistant',
+        content: error.message || '\u062e\u062f\u0645\u0629 \u0627\u0644\u0628\u062d\u062b \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629 \u062d\u0627\u0644\u064a\u0627\u064b.',
+        timestamp: new Date(),
+      };
+      setChatMessages(prev => [...prev, errorMsg]);
+      setStreamingContent('');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleImageGen = async (prompt: string) => {
+    if (!prompt.trim() || isLoading) return;
+    setToolDialog(null);
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: `\u062a\u0648\u0644\u064a\u062f \u0635\u0648\u0631\u0629: ${prompt.trim()}`,
+      timestamp: new Date(),
+    };
+    setChatMessages(prev => [...prev, userMsg]);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/admin/ai/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ prompt: prompt.trim() }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed');
+      }
+
+      let content = '';
+      if (data.imageUrl) {
+        content = `\u062a\u0645 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0635\u0648\u0631\u0629 \u0628\u0646\u062c\u0627\u062d!\n\n![${prompt.trim()}](${data.imageUrl})\n\n**\u0627\u0644\u0648\u0635\u0641**: ${prompt.trim()}`;
+      } else {
+        content = `\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0635\u0648\u0631\u0629. \u0627\u0644\u0646\u062a\u064a\u062c\u0629:\n\n\`\`\`\n${data.rawOutput || '\u062c\u0627\u0631\u064a \u0627\u0644\u0645\u0639\u0627\u0644\u062c\u0629...'}\n\`\`\``;
+      }
+
+      const assistantMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
+        role: 'assistant',
+        content,
+        timestamp: new Date(),
+      };
+      setChatMessages(prev => [...prev, assistantMsg]);
+    } catch (error: any) {
+      const errorMsg: ChatMessage = {
+        id: `err-${Date.now()}`,
+        role: 'assistant',
+        content: error.message || '\u062e\u062f\u0645\u0629 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0635\u0648\u0631 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629 \u062d\u0627\u0644\u064a\u0627\u064b.',
+        timestamp: new Date(),
+      };
+      setChatMessages(prev => [...prev, errorMsg]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleQuickAction = (action: typeof QUICK_ACTIONS[0]) => {
+    if (action.type === 'web-search') {
+      setToolDialog({ type: 'web-search', value: '' });
+    } else if (action.type === 'image-gen') {
+      setToolDialog({ type: 'image-gen', value: '' });
+    } else {
+      sendMessage(action.prompt);
     }
   };
 
@@ -466,7 +625,52 @@ export default function AIAssistantPage() {
         </AnimatePresence>
 
         <div className="flex-1 sketch-card overflow-hidden flex flex-col min-w-0">
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {quickStats && (
+            <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-l from-primary-50/50 to-transparent dark:from-primary-900/10">
+              <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-hide">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                    <Users className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-gray-400 leading-none">التسجيلات</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{quickStats.registrations}</span>
+                  </div>
+                </div>
+                <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 shrink-0" />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                    <DollarSign className="w-3 h-3 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-gray-400 leading-none">الإيرادات</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{quickStats.revenue.toLocaleString('ar')} ر.س</span>
+                  </div>
+                </div>
+                <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 shrink-0" />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                    <CreditCard className="w-3 h-3 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-gray-400 leading-none">المدفوعات</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{quickStats.payments}</span>
+                  </div>
+                </div>
+                <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 shrink-0" />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                    <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[9px] text-gray-400 leading-none">الدورات</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{quickStats.courses}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4">
             {chatMessages.length === 0 && !streamingContent && (
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-100 to-purple-100 dark:from-primary-900/30 dark:to-purple-900/30 flex items-center justify-center mb-4">
@@ -476,19 +680,46 @@ export default function AIAssistantPage() {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-6 max-w-md">
                   أنا مساعدك الذكي لإدارة المنصة. اسألني عن التحليلات، التسويق، أو أي شيء يخص "عربي مع إنجليزي"
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full max-w-lg">
-                  {QUICK_ACTIONS.map((action, i) => (
-                    <button
-                      key={i}
-                      onClick={() => sendMessage(action.prompt)}
-                      className="flex items-center gap-2 p-3 rounded-xl sketch-border-sm bg-white dark:bg-dark-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-300 transition-all text-right group"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center shrink-0 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/50 transition-colors">
-                        <action.icon className="w-3.5 h-3.5 text-primary-500" />
-                      </div>
-                      <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300">{action.label}</span>
-                    </button>
-                  ))}
+                <div className="w-full max-w-2xl px-2 space-y-3">
+                  <div>
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1.5 mr-1">التحليلات</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                      {QUICK_ACTIONS.filter(a => a.category === 'analysis').map((action, i) => (
+                        <button key={i} onClick={() => handleQuickAction(action)} className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-xl sketch-border-sm bg-white dark:bg-dark-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-300 transition-all text-right group">
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50 transition-colors">
+                            <action.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500" />
+                          </div>
+                          <span className="text-[10px] sm:text-[11px] font-bold text-gray-700 dark:text-gray-300">{action.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1.5 mr-1">التسويق والمحتوى</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                      {QUICK_ACTIONS.filter(a => a.category === 'marketing' || a.category === 'content').map((action, i) => (
+                        <button key={i} onClick={() => handleQuickAction(action)} className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-xl sketch-border-sm bg-white dark:bg-dark-700 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-300 transition-all text-right group">
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-green-50 dark:bg-green-900/30 flex items-center justify-center shrink-0 group-hover:bg-green-100 dark:group-hover:bg-green-900/50 transition-colors">
+                            <action.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-500" />
+                          </div>
+                          <span className="text-[10px] sm:text-[11px] font-bold text-gray-700 dark:text-gray-300">{action.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1.5 mr-1">أدوات متقدمة</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {QUICK_ACTIONS.filter(a => a.category === 'tools').map((action, i) => (
+                        <button key={i} onClick={() => handleQuickAction(action)} className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-3 rounded-xl sketch-border-sm bg-white dark:bg-dark-700 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:border-purple-300 transition-all text-right group">
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center shrink-0 group-hover:bg-purple-100 dark:group-hover:bg-purple-900/50 transition-colors">
+                            <action.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-purple-500" />
+                          </div>
+                          <span className="text-[10px] sm:text-[11px] font-bold text-gray-700 dark:text-gray-300">{action.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -530,9 +761,30 @@ export default function AIAssistantPage() {
                         </div>
                       )}
                     </div>
-                    <p className={`text-[9px] text-gray-400 mt-1 ${msg.role === 'user' ? 'mr-9' : 'ml-9 text-left'}`}>
-                      {msg.timestamp.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })}
-                    </p>
+                    <div className={`flex items-center gap-2 mt-1 ${msg.role === 'user' ? 'mr-9' : 'ml-9'}`}>
+                      <p className={`text-[9px] text-gray-400 ${msg.role === 'assistant' ? 'text-left' : ''}`}>
+                        {msg.timestamp.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                      {msg.role === 'assistant' && (
+                        <button
+                          onClick={() => copyToClipboard(msg.content, msg.id)}
+                          className="flex items-center gap-1 text-[9px] text-gray-400 hover:text-primary-500 transition-colors"
+                          title="نسخ الرد"
+                        >
+                          {copiedMsgId === msg.id ? (
+                            <>
+                              <CheckCheck className="w-3 h-3 text-green-500" />
+                              <span className="text-green-500">تم النسخ</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>نسخ</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -577,11 +829,21 @@ export default function AIAssistantPage() {
           {chatMessages.length > 0 && !isLoading && (
             <div className="px-4 py-2 border-t border-gray-100 dark:border-gray-800">
               <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-                {QUICK_ACTIONS.slice(0, 4).map((action, i) => (
+                {QUICK_ACTIONS.filter(a => a.category !== 'tools').slice(0, 6).map((action, i) => (
                   <button
                     key={i}
-                    onClick={() => sendMessage(action.prompt)}
+                    onClick={() => handleQuickAction(action)}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-50 dark:bg-dark-700 text-gray-600 dark:text-gray-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <action.icon className="w-3 h-3" />
+                    {action.label}
+                  </button>
+                ))}
+                {QUICK_ACTIONS.filter(a => a.category === 'tools').map((action, i) => (
+                  <button
+                    key={`tool-${i}`}
+                    onClick={() => handleQuickAction(action)}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors whitespace-nowrap shrink-0"
                   >
                     <action.icon className="w-3 h-3" />
                     {action.label}
@@ -591,24 +853,33 @@ export default function AIAssistantPage() {
             </div>
           )}
 
-          <div className="p-3 border-t border-gray-100 dark:border-gray-800">
+          <div className="p-2 sm:p-3 border-t border-gray-100 dark:border-gray-800">
             <div className="flex items-end gap-2">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="اكتب رسالتك هنا... (Enter للإرسال)"
-                rows={1}
-                disabled={isLoading}
-                className="flex-1 resize-none rounded-xl px-4 py-2.5 text-sm bg-gray-50 dark:bg-dark-700 text-gray-800 dark:text-gray-200 placeholder-gray-400 border border-gray-200 dark:border-gray-700 focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors disabled:opacity-50"
-                style={{ minHeight: '42px', maxHeight: '120px' }}
-                onInput={(e) => {
-                  const target = e.target as HTMLTextAreaElement;
-                  target.style.height = '42px';
-                  target.style.height = Math.min(target.scrollHeight, 120) + 'px';
-                }}
-              />
+              <div className="flex-1 relative">
+                <textarea
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="اكتب رسالتك هنا... (Enter للإرسال)"
+                  rows={1}
+                  disabled={isLoading}
+                  className="w-full resize-none rounded-xl px-4 py-2.5 text-sm bg-gray-50 dark:bg-dark-700 text-gray-800 dark:text-gray-200 placeholder-gray-400 border border-gray-200 dark:border-gray-700 focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors disabled:opacity-50"
+                  style={{ minHeight: '42px', maxHeight: '120px' }}
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement;
+                    target.style.height = '42px';
+                    target.style.height = Math.min(target.scrollHeight, 120) + 'px';
+                  }}
+                />
+                {input.length > 0 && (
+                  <div className="absolute left-2 bottom-1 flex items-center gap-2 text-[9px] text-gray-400 pointer-events-none">
+                    <span>{charCount} حرف</span>
+                    <span>·</span>
+                    <span>{wordCount} كلمة</span>
+                  </div>
+                )}
+              </div>
               <button
                 onClick={() => sendMessage(input)}
                 disabled={!input.trim() || isLoading}
@@ -624,6 +895,94 @@ export default function AIAssistantPage() {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {toolDialog && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+            onClick={() => setToolDialog(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white dark:bg-dark-800 rounded-2xl shadow-2xl w-full max-w-md p-5"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  toolDialog.type === 'web-search'
+                    ? 'bg-blue-100 dark:bg-blue-900/30'
+                    : 'bg-purple-100 dark:bg-purple-900/30'
+                }`}>
+                  {toolDialog.type === 'web-search' ? (
+                    <Search className={`w-5 h-5 text-blue-500`} />
+                  ) : (
+                    <Image className={`w-5 h-5 text-purple-500`} />
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-gray-800 dark:text-white">
+                    {toolDialog.type === 'web-search' ? 'بحث في الويب' : 'توليد صورة'}
+                  </h3>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                    {toolDialog.type === 'web-search'
+                      ? 'ابحث عن معلومات حديثة من الإنترنت'
+                      : 'أدخل وصف الصورة التي تريد توليدها'}
+                  </p>
+                </div>
+              </div>
+              <textarea
+                autoFocus
+                value={toolDialog.value}
+                onChange={e => setToolDialog({ ...toolDialog, value: e.target.value })}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (toolDialog.type === 'web-search') handleWebSearch(toolDialog.value);
+                    else handleImageGen(toolDialog.value);
+                  }
+                  if (e.key === 'Escape') setToolDialog(null);
+                }}
+                placeholder={toolDialog.type === 'web-search'
+                  ? 'مثال: أفضل استراتيجيات تسويق منصات التعليم 2026...'
+                  : 'مثال: بانر ترويجي لدورة تعليم الإنجليزية للمبتدئين...'}
+                rows={3}
+                className="w-full resize-none rounded-xl px-4 py-3 text-sm bg-gray-50 dark:bg-dark-700 text-gray-800 dark:text-gray-200 placeholder-gray-400 border border-gray-200 dark:border-gray-700 focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors mb-3"
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    if (toolDialog.type === 'web-search') handleWebSearch(toolDialog.value);
+                    else handleImageGen(toolDialog.value);
+                  }}
+                  disabled={!toolDialog.value.trim()}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-50 ${
+                    toolDialog.type === 'web-search'
+                      ? 'bg-blue-500 hover:bg-blue-600'
+                      : 'bg-purple-500 hover:bg-purple-600'
+                  }`}
+                >
+                  {toolDialog.type === 'web-search' ? (
+                    <><Search className="w-4 h-4" /> بحث</>
+                  ) : (
+                    <><Image className="w-4 h-4" /> توليد</>
+                  )}
+                </button>
+                <button
+                  onClick={() => setToolDialog(null)}
+                  className="px-4 py-2.5 rounded-xl text-sm font-bold bg-gray-100 dark:bg-dark-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-dark-600 transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
