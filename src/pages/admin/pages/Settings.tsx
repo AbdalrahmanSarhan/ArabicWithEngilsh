@@ -157,12 +157,12 @@ const Settings: React.FC = () => {
       });
       if (res.ok) {
         invalidateSiteSettingsCache();
-        showToast('تم حفظ الإعدادات بنجاح', 'success');
+        showToast({ type: 'success', title: 'تم حفظ الإعدادات بنجاح' });
       } else {
-        showToast('فشل حفظ الإعدادات', 'error');
+        showToast({ type: 'error', title: 'فشل حفظ الإعدادات' });
       }
     } catch {
-      showToast('فشل حفظ الإعدادات', 'error');
+      showToast({ type: 'error', title: 'فشل حفظ الإعدادات' });
     } finally {
       setSavingSiteSettings(false);
     }
