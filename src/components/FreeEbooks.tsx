@@ -192,7 +192,7 @@ const FreeEbooks: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 30 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-5xl max-h-[90vh] sm:max-h-[92vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
+              className="bg-white dark:bg-dark-800 rounded-2xl sm:rounded-3xl w-full max-w-[95vw] sm:max-w-2xl lg:max-w-4xl max-h-[85vh] sm:max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border-2 border-gray-200 dark:border-dark-600"
               onClick={(e) => e.stopPropagation()}
             >
               <div className={`bg-gradient-to-br ${selectedBook.bgGradient || 'from-blue-500 to-indigo-600'} px-4 sm:px-6 py-3 sm:py-4 text-white relative flex-shrink-0`}>
@@ -221,8 +221,8 @@ const FreeEbooks: React.FC = () => {
               <div className="flex-1 overflow-y-auto overscroll-contain">
                 <div className="flex flex-col lg:flex-row min-h-0">
                   {selectedBook.pdfPath && (
-                    <div className="lg:w-[48%] xl:w-[45%] p-4 sm:p-5 flex-shrink-0 bg-gray-50/50 dark:bg-dark-900/30 border-b-2 lg:border-b-0 lg:border-l-2 border-gray-100 dark:border-dark-700">
-                      <div className="flex items-center gap-2 mb-3">
+                    <div className="lg:w-[45%] p-3 sm:p-5 flex-shrink-0 bg-gray-50/50 dark:bg-dark-900/30 border-b-2 lg:border-b-0 lg:border-l-2 border-gray-100 dark:border-dark-700">
+                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
                         <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
                           <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-500" />
                         </div>
@@ -231,7 +231,7 @@ const FreeEbooks: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 max-h-[40vh] sm:max-h-none">
+                      <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 max-h-[30vh] sm:max-h-[35vh] lg:max-h-none">
                         <PdfFirstPage
                           pdfUrl={selectedBook.pdfPath}
                           className="w-full"
@@ -249,7 +249,7 @@ const FreeEbooks: React.FC = () => {
                     </div>
                   )}
 
-                  <div className={`${selectedBook.pdfPath ? 'lg:w-[52%] xl:w-[55%]' : 'w-full'} p-4 sm:p-5 flex flex-col`}>
+                  <div className={`${selectedBook.pdfPath ? 'lg:w-[55%]' : 'w-full'} p-3 sm:p-5 flex flex-col`}>
                     {selectedBook.previewContent && selectedBook.previewContent.length > 0 && (
                       <>
                         <div className="flex items-center gap-2 mb-3">
@@ -310,26 +310,26 @@ const FreeEbooks: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.6 }}
-                      className="rounded-2xl bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-dark-700 border-2 border-primary-200 dark:border-primary-800 p-4 sm:p-5 text-center"
+                      className="rounded-xl sm:rounded-2xl bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-dark-700 border-2 border-primary-200 dark:border-primary-800 p-3 sm:p-5 text-center"
                     >
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto mb-2 sm:mb-3 bg-white dark:bg-dark-700 rounded-full flex items-center justify-center shadow-md border-2 border-primary-200 dark:border-primary-700">
-                        <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-primary-500" />
+                      <div className="w-8 h-8 sm:w-12 sm:h-12 mx-auto mb-1.5 sm:mb-3 bg-white dark:bg-dark-700 rounded-full flex items-center justify-center shadow-md border-2 border-primary-200 dark:border-primary-700">
+                        <BookOpen className="w-4 h-4 sm:w-6 sm:h-6 text-primary-500" />
                       </div>
-                      <h4 className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo mb-1 sm:mb-1.5">
+                      <h4 className="font-bold text-xs sm:text-lg text-sketch-ink dark:text-white font-cairo mb-0.5 sm:mb-1.5">
                         سجّل معنا لتحصل عليه مجاناً!
                       </h4>
-                      <p className="text-sketch-pencil dark:text-gray-400 text-[10px] sm:text-xs mb-3 sm:mb-4 leading-relaxed max-w-xs mx-auto">
+                      <p className="text-sketch-pencil dark:text-gray-400 text-[10px] sm:text-xs mb-2 sm:mb-4 leading-relaxed max-w-xs mx-auto hidden sm:block">
                         سجّل الآن واحصل على الكتاب كاملاً مجاناً مع محتوى تعليمي حصري إضافي
                       </p>
                       <Link to={`/ebooks/${selectedBook.slug}`} onClick={closeModal}>
                         <motion.button
                           whileHover={{ y: -2, scale: 1.04 }}
                           whileTap={{ scale: 0.96 }}
-                          className="sketch-button text-xs sm:text-sm py-2.5 sm:py-3 px-5 sm:px-8 mx-auto justify-center inline-flex items-center gap-2 shadow-lg"
+                          className="sketch-button text-[11px] sm:text-sm py-2 sm:py-3 px-4 sm:px-8 mx-auto justify-center inline-flex items-center gap-1.5 sm:gap-2 shadow-lg"
                         >
-                          <Download className="w-4 h-4" />
+                          <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           <span>صفحة الكتاب الكاملة</span>
-                          <ArrowLeft className="w-4 h-4" />
+                          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </motion.button>
                       </Link>
                     </motion.div>
