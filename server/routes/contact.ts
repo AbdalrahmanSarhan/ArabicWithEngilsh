@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 export function registerContactRoutes(app: Express): void {
   app.post("/api/contact", async (req, res) => {
@@ -24,6 +25,8 @@ export function registerContactRoutes(app: Express): void {
         notes: `رسالة تواصل: ${message}${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
         tags: ["نموذج اتصال", ...(utmSource ? [`utm:${utmSource}`] : [])],
       }).catch(err => console.error("CRM auto-add failed:", err));
+
+      notifyAdmin('contact', { name, email, message });
       
       res.json({ success: true, message: "تم إرسال رسالتك بنجاح" });
     } catch (error) {

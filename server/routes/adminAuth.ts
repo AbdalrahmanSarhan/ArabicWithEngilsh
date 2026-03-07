@@ -3,6 +3,7 @@ import { db } from "../db";
 import { adminUsers, defaultPermissions, type AdminPermissions, type AdminRole } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 declare module 'express-session' {
   interface SessionData {
@@ -95,6 +96,8 @@ export function registerAdminAuthRoutes(app: Express): void {
         } catch (updateErr) {
           console.error("Update last login error:", updateErr);
         }
+
+        notifyAdmin('admin_login', { email: user.email, name: user.name, role: user.role });
 
         res.json({
           user: {

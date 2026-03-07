@@ -4,6 +4,7 @@ import { trainerApplications } from "@shared/schema";
 import { desc, eq } from "drizzle-orm";
 import { requirePermission } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 export function registerTrainerApplicationRoutes(app: Express): void {
   app.post("/api/trainer-apply", async (req, res) => {
@@ -81,6 +82,8 @@ export function registerTrainerApplicationRoutes(app: Express): void {
         notes: `طلب تسجيل مدرب - ${country}${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
         tags: ["مدرب محتمل", ...(utmSource ? [`utm:${utmSource}`] : [])],
       }).catch(err => console.error("CRM auto-add failed:", err));
+
+      notifyAdmin('trainer_application', { fullName, email, phone, country, yearsExperience, teachingMethod, specializations });
 
       return res.json({ success: true, id: application.id, name: fullName });
     } catch (error) {

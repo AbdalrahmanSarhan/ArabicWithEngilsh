@@ -4,6 +4,7 @@ import { discoverySubmissions, courses, articles, ebooks, articleCategories, art
 import { desc, eq } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 const validUserTypes = ["student", "employee", "parent", "school", "traveler"];
 const validGoals = ["career", "abroad", "conversation", "ielts", "kids"];
@@ -435,6 +436,8 @@ export function registerDiscoveryRoutes(app: Express): void {
         tags: ["discovery", userType, goal, level],
         notes: `اكتشاف المسار: ${userType} - ${goal} - ${level} - ${learningStyle}`,
       }).catch(() => {});
+
+      notifyAdmin('discovery', { name, email, phone, userType, goal, level, learningStyle, studyTime, quizScore });
 
       res.json({
         success: true,

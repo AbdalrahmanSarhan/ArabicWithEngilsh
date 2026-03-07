@@ -4,6 +4,7 @@ import { feedbackSurveys } from "@shared/schema";
 import { desc, sql } from "drizzle-orm";
 import { getResendClient } from "../utils/emailService";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 function generateCouponCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -149,6 +150,8 @@ export function registerFeedbackRoutes(app: Express): void {
         couponCode,
         couponSent: false,
       }).returning();
+
+      notifyAdmin('feedback', { studentName, studentEmail, overallRating: validOverall, testimonial, wouldRecommend });
 
       let emailSent = false;
       try {

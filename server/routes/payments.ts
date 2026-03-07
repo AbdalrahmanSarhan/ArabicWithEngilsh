@@ -4,6 +4,7 @@ import { payments, type InsertPayment } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validatePayment, isValidUUID } from "../utils/validation";
 import { requireAdminAuth } from "./adminAuth";
+import { notifyAdmin } from "../utils/adminNotifications";
 
 export function registerPaymentRoutes(app: Express): void {
   // Get all payments
@@ -55,6 +56,9 @@ export function registerPaymentRoutes(app: Express): void {
       }
       const data = validation.sanitizedData as InsertPayment;
       const [newPayment] = await db.insert(payments).values(data).returning();
+
+      notifyAdmin('payment', newPayment);
+
       res.status(201).json(newPayment);
     } catch (error) {
       console.error("Error creating payment:", error);

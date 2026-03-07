@@ -4,6 +4,7 @@ import { emailTemplates, emailLogs, emailSettings, registrations } from '@shared
 import { eq, inArray, desc } from 'drizzle-orm';
 import { requireAdminAuth, requirePermission } from './adminAuth';
 import { getResendClient, replaceVariables } from '../utils/emailService';
+import { notifyAdmin } from '../utils/adminNotifications';
 
 const router = Router();
 
@@ -287,11 +288,12 @@ router.post('/send', async (req, res) => {
       }
     }
     
-    res.json({
-      sent: results.filter(r => r.success).length,
-      failed: results.filter(r => !r.success).length,
-      results
-    });
+    const sent = results.filter(r => r.success).length;
+    const failed = results.filter(r => !r.success).length;
+
+    notifyAdmin('email_campaign', { templateName: template?.name, sent, failed });
+
+    res.json({ sent, failed, results });
   } catch (error: any) {
     console.error('Error sending emails:', error);
     res.status(500).json({ error: error.message || 'Failed to send emails' });
