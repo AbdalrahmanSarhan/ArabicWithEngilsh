@@ -36,9 +36,12 @@ export interface RegistrationSettings {
 export interface NotificationSettings {
   whatsappNotificationsEnabled: boolean;
   emailNotificationsEnabled: boolean;
+  telegramNotificationsEnabled: boolean;
   adminNotificationEmail: string;
   callmebotApiKey: string;
   whatsappNotificationNumber: string;
+  telegramBotToken: string;
+  telegramChatId: string;
 }
 
 export interface SiteSettingsData {
@@ -130,9 +133,12 @@ export const defaultRegistrationSettings: RegistrationSettings = {
 export const defaultNotificationSettings: NotificationSettings = {
   whatsappNotificationsEnabled: false,
   emailNotificationsEnabled: false,
+  telegramNotificationsEnabled: false,
   adminNotificationEmail: '',
   callmebotApiKey: '',
   whatsappNotificationNumber: '',
+  telegramBotToken: '',
+  telegramChatId: '',
 };
 
 export const defaultSiteSettings: SiteSettingsData = {

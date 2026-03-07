@@ -42,9 +42,12 @@ interface RegistrationSettings {
 interface NotificationSettings {
   whatsappNotificationsEnabled: boolean;
   emailNotificationsEnabled: boolean;
+  telegramNotificationsEnabled: boolean;
   adminNotificationEmail: string;
   callmebotApiKey: string;
   whatsappNotificationNumber: string;
+  telegramBotToken: string;
+  telegramChatId: string;
 }
 
 interface SiteSettingsData {
@@ -71,9 +74,12 @@ const defaultExternalLinks: ExternalLinks = { website: '', custom: [] };
 const defaultNotificationSettings: NotificationSettings = {
   whatsappNotificationsEnabled: false,
   emailNotificationsEnabled: false,
+  telegramNotificationsEnabled: false,
   adminNotificationEmail: '',
   callmebotApiKey: '',
   whatsappNotificationNumber: '',
+  telegramBotToken: '',
+  telegramChatId: '',
 };
 
 const defaultRegistrationSettings: RegistrationSettings = {
@@ -938,6 +944,74 @@ const Settings: React.FC = () => {
                         <li>ستحصل على رد يحتوي على مفتاح API الخاص بك</li>
                         <li>أدخل المفتاح في الحقل أعلاه</li>
                       </ol>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-sky-50 dark:bg-sky-900/20">
+              <div className="flex items-center gap-3 mb-4">
+                <Send className="w-5 h-5 text-sky-600" />
+                <h4 className="font-bold text-sketch-ink dark:text-white">إشعارات تيليجرام</h4>
+              </div>
+              <div className="space-y-4">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={siteSettings.notificationSettings.telegramNotificationsEnabled}
+                    onChange={(e) => setSiteSettings(prev => ({
+                      ...prev,
+                      notificationSettings: { ...prev.notificationSettings, telegramNotificationsEnabled: e.target.checked }
+                    }))}
+                    className="w-4 h-4 accent-sky-500"
+                  />
+                  <span className="text-sm text-sketch-ink dark:text-white">تفعيل إشعارات تيليجرام عند كل تسجيل جديد</span>
+                </label>
+
+                {siteSettings.notificationSettings.telegramNotificationsEnabled && (
+                  <div className="space-y-3 pr-7">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">Bot Token</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ"
+                        value={siteSettings.notificationSettings.telegramBotToken}
+                        onChange={(e) => setSiteSettings(prev => ({
+                          ...prev,
+                          notificationSettings: { ...prev.notificationSettings, telegramBotToken: e.target.value }
+                        }))}
+                        className="sketch-input w-full py-2 text-left"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">Chat ID</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        placeholder="123456789"
+                        value={siteSettings.notificationSettings.telegramChatId}
+                        onChange={(e) => setSiteSettings(prev => ({
+                          ...prev,
+                          notificationSettings: { ...prev.notificationSettings, telegramChatId: e.target.value }
+                        }))}
+                        className="sketch-input w-full py-2 text-left"
+                      />
+                    </div>
+                    <div className="p-3 bg-sky-100 dark:bg-sky-900/30 rounded-lg text-sm text-sky-800 dark:text-sky-200 space-y-2">
+                      <p className="font-bold">كيفية إعداد بوت تيليجرام:</p>
+                      <ol className="list-decimal list-inside space-y-1 text-xs">
+                        <li>افتح تيليجرام وابحث عن <span className="font-mono">@BotFather</span></li>
+                        <li>أرسل الأمر <span className="font-mono">/newbot</span> واتبع التعليمات لاختيار اسم للبوت</li>
+                        <li>ستحصل على <span className="font-mono">Bot Token</span> — انسخه وضعه في الحقل أعلاه</li>
+                        <li>ابحث عن البوت الذي أنشأته وأرسل له أي رسالة</li>
+                        <li>افتح الرابط التالي في المتصفح (استبدل TOKEN بالتوكن الخاص بك):</li>
+                      </ol>
+                      <code dir="ltr" className="block text-xs bg-sky-200 dark:bg-sky-800 p-2 rounded mt-1 break-all">
+                        https://api.telegram.org/botTOKEN/getUpdates
+                      </code>
+                      <p className="text-xs mt-1">ابحث عن <span className="font-mono">"chat":{"{"}"id":XXXXX{"}"}</span> في النتيجة — هذا هو Chat ID الخاص بك</p>
                     </div>
                   </div>
                 )}

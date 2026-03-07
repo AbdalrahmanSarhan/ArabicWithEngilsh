@@ -36,9 +36,12 @@ export interface RegistrationSettings {
 export interface NotificationSettings {
   whatsappNotificationsEnabled: boolean;
   emailNotificationsEnabled: boolean;
+  telegramNotificationsEnabled: boolean;
   adminNotificationEmail: string;
   callmebotApiKey: string;
   whatsappNotificationNumber: string;
+  telegramBotToken: string;
+  telegramChatId: string;
 }
 
 export interface SiteSettingsData {
@@ -75,9 +78,12 @@ const defaultSettings: SiteSettingsData = {
   notificationSettings: {
     whatsappNotificationsEnabled: false,
     emailNotificationsEnabled: false,
+    telegramNotificationsEnabled: false,
     adminNotificationEmail: '',
     callmebotApiKey: '',
     whatsappNotificationNumber: '',
+    telegramBotToken: '',
+    telegramChatId: '',
   },
   registrationSettings: {
     assessmentFee: 25,

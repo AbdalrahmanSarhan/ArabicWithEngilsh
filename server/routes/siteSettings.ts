@@ -4,6 +4,7 @@ import { db } from "../db";
 import { siteSettings, defaultSiteSettings, type SiteSettingsData } from "@shared/schema";
 import { requirePermission, type AuthenticatedRequest } from "./adminAuth";
 import { sendWhatsAppNotification, formatRegistrationMessage } from "../utils/whatsappNotification";
+import { sendTelegramNotification, formatRegistrationMessageTelegram } from "../utils/telegramNotification";
 import { sendAdminRegistrationNotification } from "../utils/emailService";
 
 function mergeWithDefaults(stored: any): SiteSettingsData {
@@ -127,6 +128,12 @@ export function registerSiteSettingsRoutes(app: Express): void {
         const message = formatRegistrationMessage(testData);
         const sent = await sendWhatsAppNotification(ns.whatsappNotificationNumber, ns.callmebotApiKey, message);
         results.push(sent ? 'تم إرسال واتساب بنجاح' : 'فشل إرسال واتساب');
+      }
+
+      if (ns.telegramNotificationsEnabled && ns.telegramBotToken && ns.telegramChatId) {
+        const telegramMessage = formatRegistrationMessageTelegram(testData);
+        const sent = await sendTelegramNotification(ns.telegramBotToken, ns.telegramChatId, telegramMessage);
+        results.push(sent ? 'تم إرسال تيليجرام بنجاح' : 'فشل إرسال تيليجرام');
       }
 
       if (ns.emailNotificationsEnabled && ns.adminNotificationEmail) {

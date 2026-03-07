@@ -5,6 +5,7 @@ import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
 import { sendWelcomeEmail, sendAdminRegistrationNotification } from "../utils/emailService";
 import { sendWhatsAppNotification, formatRegistrationMessage } from "../utils/whatsappNotification";
+import { sendTelegramNotification, formatRegistrationMessageTelegram } from "../utils/telegramNotification";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { requireAdminAuth } from "./adminAuth";
 
@@ -79,6 +80,12 @@ export function registerRegistrationRoutes(app: Express): void {
             const message = formatRegistrationMessage(newRegistration);
             sendWhatsAppNotification(ns.whatsappNotificationNumber, ns.callmebotApiKey, message)
               .catch(err => console.error("WhatsApp notification failed:", err));
+          }
+
+          if (ns.telegramNotificationsEnabled && ns.telegramBotToken && ns.telegramChatId) {
+            const telegramMessage = formatRegistrationMessageTelegram(newRegistration);
+            sendTelegramNotification(ns.telegramBotToken, ns.telegramChatId, telegramMessage)
+              .catch(err => console.error("Telegram notification failed:", err));
           }
 
           if (ns.emailNotificationsEnabled && ns.adminNotificationEmail) {
