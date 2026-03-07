@@ -60,12 +60,16 @@ const Contact: React.FC = () => {
     }
   };
 
-  const phoneClean = settings.contactInfo.phone.replace(/[\s\-()]/g, '');
+  const phone = settings?.contactInfo?.phone || '+962 77 681 2429';
+  const email = settings?.contactInfo?.email || 'support@arabicwithenglish.com';
+  const address = settings?.contactInfo?.address || 'عمان، الأردن';
+  const whatsapp = settings?.socialLinks?.whatsapp || '';
+  const phoneClean = phone.replace(/[\s\-()]/g, '');
   const contactInfo = [
-    { icon: Phone, label: 'الهاتف', value: settings.contactInfo.phone, href: `tel:${phoneClean}` },
-    ...(settings.socialLinks.whatsapp ? [{ icon: MessageCircle, label: 'واتساب', value: settings.contactInfo.phone, href: `https://wa.me/${settings.socialLinks.whatsapp}` }] : []),
-    { icon: Mail, label: 'البريد الإلكتروني', value: settings.contactInfo.email, href: `mailto:${settings.contactInfo.email}` },
-    { icon: MapPin, label: 'العنوان', value: settings.contactInfo.address, href: '#' },
+    { icon: Phone, label: 'الهاتف', value: phone, href: `tel:${phoneClean}` },
+    ...(whatsapp ? [{ icon: MessageCircle, label: 'واتساب', value: phone, href: `https://wa.me/${whatsapp}` }] : []),
+    { icon: Mail, label: 'البريد الإلكتروني', value: email, href: `mailto:${email}` },
+    { icon: MapPin, label: 'العنوان', value: address, href: '#' },
   ];
 
   const workingHours = [
@@ -158,8 +162,8 @@ const Contact: React.FC = () => {
                   تواصل معنا
                 </h2>
                 <div className="flex items-center gap-3">
-                  {settings.socialLinks.whatsapp && (
-                    <a href={`https://wa.me/${settings.socialLinks.whatsapp}`} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
+                  {whatsapp && (
+                    <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
                       <MessageCircle className="w-6 h-6" />
                     </a>
                   )}

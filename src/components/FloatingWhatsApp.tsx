@@ -5,8 +5,8 @@ import { useSiteSettings } from "../hooks/useSiteSettings";
 
 const FloatingWhatsApp: React.FC = () => {
   const { settings } = useSiteSettings();
-  const phoneNumber = settings.socialLinks.whatsapp || "962776812429";
-  const message = settings.socialLinks.whatsappMessage || "مرحباً، عندي استفسار عن دورات تعلم الإنجليزية";
+  const phoneNumber = settings?.socialLinks?.whatsapp || "962776812429";
+  const message = settings?.socialLinks?.whatsappMessage || "مرحباً، عندي استفسار عن دورات تعلم الإنجليزية";
   const [dismissed, setDismissed] = useState(() => {
     return sessionStorage.getItem("whatsapp-dismissed") === "true";
   });

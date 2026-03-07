@@ -26,9 +26,8 @@ const SocialIcon: React.FC<{ type: string; className?: string }> = ({ type, clas
 
 const PublicFooter: React.FC = () => {
   const { settings } = useSiteSettings();
-  const { socialLinks } = settings;
-
-  const { externalLinks } = settings;
+  const socialLinks = settings?.socialLinks || {};
+  const externalLinks = settings?.externalLinks || { website: '', custom: [] };
 
   const activeSocials = [
     { key: 'instagram', url: socialLinks.instagram },

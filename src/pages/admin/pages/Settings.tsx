@@ -259,8 +259,8 @@ const Settings: React.FC = () => {
                   <input
                     type="tel"
                     dir="ltr"
-                    value={siteSettings.contactInfo.phone}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, phone: e.target.value } }))}
+                    value={siteSettings?.contactInfo?.phone || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...(prev.contactInfo || {}), phone: e.target.value } }))}
                     className="sketch-input w-full py-2 text-left"
                     placeholder="+962 77 681 2429"
                   />
@@ -270,8 +270,8 @@ const Settings: React.FC = () => {
                   <input
                     type="email"
                     dir="ltr"
-                    value={siteSettings.contactInfo.email}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, email: e.target.value } }))}
+                    value={siteSettings?.contactInfo?.email || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...(prev.contactInfo || {}), email: e.target.value } }))}
                     className="sketch-input w-full py-2 text-left"
                     placeholder="support@example.com"
                   />
@@ -280,8 +280,8 @@ const Settings: React.FC = () => {
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">العنوان</label>
                   <input
                     type="text"
-                    value={siteSettings.contactInfo.address}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, address: e.target.value } }))}
+                    value={siteSettings?.contactInfo?.address || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...(prev.contactInfo || {}), address: e.target.value } }))}
                     className="sketch-input w-full py-2"
                     placeholder="عمان، الأردن"
                   />
@@ -300,8 +300,8 @@ const Settings: React.FC = () => {
                   <input
                     type="tel"
                     dir="ltr"
-                    value={siteSettings.socialLinks.whatsapp}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...prev.socialLinks, whatsapp: e.target.value } }))}
+                    value={siteSettings?.socialLinks?.whatsapp || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...(prev.socialLinks || {}), whatsapp: e.target.value } }))}
                     className="sketch-input w-full py-2 text-left"
                     placeholder="962776812429"
                   />
@@ -310,8 +310,8 @@ const Settings: React.FC = () => {
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رسالة واتساب التلقائية</label>
                   <input
                     type="text"
-                    value={siteSettings.socialLinks.whatsappMessage}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...prev.socialLinks, whatsappMessage: e.target.value } }))}
+                    value={siteSettings?.socialLinks?.whatsappMessage || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...(prev.socialLinks || {}), whatsappMessage: e.target.value } }))}
                     className="sketch-input w-full py-2"
                     placeholder="مرحباً، عندي استفسار..."
                   />
@@ -340,10 +340,10 @@ const Settings: React.FC = () => {
                     <input
                       type="url"
                       dir="ltr"
-                      value={siteSettings.socialLinks[social.key]}
+                      value={(siteSettings?.socialLinks as any)?.[social.key] || ''}
                       onChange={(e) => setSiteSettings(prev => ({
                         ...prev,
-                        socialLinks: { ...prev.socialLinks, [social.key]: e.target.value }
+                        socialLinks: { ...(prev.socialLinks || {}), [social.key]: e.target.value }
                       }))}
                       className="sketch-input flex-1 py-2 text-left text-sm"
                       placeholder={social.placeholder}
@@ -365,22 +365,22 @@ const Settings: React.FC = () => {
                   <input
                     type="url"
                     dir="ltr"
-                    value={siteSettings.externalLinks.website}
-                    onChange={(e) => setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, website: e.target.value } }))}
+                    value={siteSettings?.externalLinks?.website || ''}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, externalLinks: { ...(prev.externalLinks || {}), website: e.target.value } }))}
                     className="sketch-input w-full py-2 text-left text-sm"
                     placeholder="https://yourwebsite.com"
                   />
                 </div>
 
-                {siteSettings.externalLinks.custom.map((link, index) => (
+                {(siteSettings?.externalLinks?.custom || []).map((link, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={link.label}
+                      value={link.label || ''}
                       onChange={(e) => {
-                        const custom = [...siteSettings.externalLinks.custom];
+                        const custom = [...(siteSettings?.externalLinks?.custom || [])];
                         custom[index] = { ...custom[index], label: e.target.value };
-                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...(prev.externalLinks || {}), custom } }));
                       }}
                       className="sketch-input py-2 w-32 text-sm"
                       placeholder="الاسم"
@@ -388,11 +388,11 @@ const Settings: React.FC = () => {
                     <input
                       type="url"
                       dir="ltr"
-                      value={link.url}
+                      value={link.url || ''}
                       onChange={(e) => {
-                        const custom = [...siteSettings.externalLinks.custom];
+                        const custom = [...(siteSettings?.externalLinks?.custom || [])];
                         custom[index] = { ...custom[index], url: e.target.value };
-                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...(prev.externalLinks || {}), custom } }));
                       }}
                       className="sketch-input flex-1 py-2 text-left text-sm"
                       placeholder="https://..."
@@ -400,8 +400,8 @@ const Settings: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        const custom = siteSettings.externalLinks.custom.filter((_, i) => i !== index);
-                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                        const custom = (siteSettings?.externalLinks?.custom || []).filter((_, i) => i !== index);
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...(prev.externalLinks || {}), custom } }));
                       }}
                       className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
                     >
@@ -413,8 +413,8 @@ const Settings: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    const custom = [...siteSettings.externalLinks.custom, { label: '', url: '', icon: 'link' }];
-                    setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                    const custom = [...(siteSettings?.externalLinks?.custom || []), { label: '', url: '', icon: 'link' }];
+                    setSiteSettings(prev => ({ ...prev, externalLinks: { ...(prev.externalLinks || {}), custom } }));
                   }}
                   className="flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 transition-colors"
                 >
