@@ -584,9 +584,12 @@ export default function AIAssistantPage() {
                               </button>
                             </div>
                           ) : (
-                            <button
+                            <div
                               onClick={() => loadConversation(convo.id)}
-                              className="w-full text-right p-2.5 block"
+                              className="w-full text-right p-2.5 block cursor-pointer"
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') loadConversation(convo.id); }}
                             >
                               <p className={`text-xs font-bold truncate ${
                                 activeConvoId === convo.id
@@ -615,7 +618,7 @@ export default function AIAssistantPage() {
                                   <Trash2 className="w-3 h-3" />
                                 </button>
                               </div>
-                            </button>
+                            </div>
                           )}
                         </div>
                       ))}
