@@ -185,10 +185,10 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
                       value={formData.name}
                       onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const n = { ...prev }; delete n.name; return n; }); }}
                       onBlur={() => validateField('name', formData.name)}
-                      className={`sketch-input w-full pr-9 text-sm ${errors.name ? 'border-accent-500' : ''}`}
+                      className={`sketch-input w-full !pr-9 text-sm ${errors.name ? 'border-accent-500' : ''}`}
                       placeholder="الاسم الكامل"
                     />
-                    <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                   </div>
                   {errors.name && <p className="text-[11px] text-red-500 mt-0.5">{errors.name}</p>}
                 </div>
@@ -210,10 +210,10 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
                         value={formData.phone}
                         onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const n = { ...prev }; delete n.phone; return n; }); }}
                         onBlur={() => validateField('phone', formData.phone)}
-                        className={`sketch-input w-full pl-9 text-sm ${errors.phone ? 'border-accent-500' : ''}`}
+                        className={`sketch-input w-full !pl-9 text-sm ${errors.phone ? 'border-accent-500' : ''}`}
                         placeholder="7X XXX XXXX"
                       />
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     </div>
                   </div>
                   {errors.phone && <p className="text-[11px] text-red-500 mt-0.5">{errors.phone}</p>}
@@ -226,11 +226,11 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
                       value={formData.email}
                       onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const n = { ...prev }; delete n.email; return n; }); }}
                       onBlur={() => validateField('email', formData.email)}
-                      className={`sketch-input w-full pr-9 text-sm ${errors.email ? 'border-accent-500' : ''}`}
+                      className={`sketch-input w-full !pr-9 text-sm ${errors.email ? 'border-accent-500' : ''}`}
                       placeholder="البريد الإلكتروني"
                       dir="ltr"
                     />
-                    <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                   </div>
                   {errors.email && <p className="text-[11px] text-red-500 mt-0.5">{errors.email}</p>}
                 </div>

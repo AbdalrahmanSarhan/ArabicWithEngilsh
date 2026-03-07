@@ -1166,13 +1166,13 @@ const Register: React.FC = () => {
                           value={formData.name}
                           onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }}
                           onBlur={() => validateField('name', formData.name)}
-                          className={`sketch-input w-full pr-10 ${errors.name ? 'border-accent-500' : ''}`}
+                          className={`sketch-input w-full !pr-10 ${errors.name ? 'border-accent-500' : ''}`}
                           placeholder="أدخل اسمك الكامل"
                           aria-invalid={!!errors.name}
                           aria-describedby={errors.name ? 'reg-name-error' : undefined}
                           autoComplete="name"
                         />
-                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
                       </div>
                       {errors.name && <p id="reg-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.name}</p>}
                     </div>
@@ -1197,13 +1197,13 @@ const Register: React.FC = () => {
                             value={formData.phone}
                             onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }}
                             onBlur={() => validateField('phone', formData.phone)}
-                            className={`sketch-input w-full pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
+                            className={`sketch-input w-full !pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
                             placeholder="7X XXX XXXX"
                             aria-invalid={!!errors.phone}
                             aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
                             autoComplete="tel"
                           />
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
                         </div>
                       </div>
                       {errors.phone && <p id="reg-phone-error" role="alert" className="text-xs text-red-500 mt-1">{errors.phone}</p>}
@@ -1218,14 +1218,14 @@ const Register: React.FC = () => {
                           value={formData.email}
                           onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }}
                           onBlur={() => validateField('email', formData.email)}
-                          className={`sketch-input w-full pr-10 ${errors.email ? 'border-accent-500' : ''}`}
+                          className={`sketch-input w-full !pr-10 ${errors.email ? 'border-accent-500' : ''}`}
                           placeholder="example@email.com"
                           dir="ltr"
                           aria-invalid={!!errors.email}
                           aria-describedby={errors.email ? 'reg-email-error' : undefined}
                           autoComplete="email"
                         />
-                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
                       </div>
                       {errors.email && <p id="reg-email-error" role="alert" className="text-xs text-red-500 mt-1">{errors.email}</p>}
                     </div>
