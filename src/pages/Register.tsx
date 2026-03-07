@@ -10,7 +10,7 @@ import {
   Smartphone, Building, Wallet, Lock, Target,
   Rocket, HelpCircle, X, Globe, ShieldCheck,
   Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper,
-  Compass, Phone, Mail, ArrowLeft
+  Compass, Phone, Mail, ArrowLeft, Upload, Image, Copy, FileText
 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -132,6 +132,9 @@ const Register: React.FC = () => {
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
   const [leadSaved, setLeadSaved] = useState(false);
   const [condensedMode, setCondensedMode] = useState(!!courseSlugParam);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const defaultCountryCodes = [
     { code: '+962', country: 'الأردن', flag: '🇯🇴' },
@@ -234,6 +237,15 @@ const Register: React.FC = () => {
               desc: m.description || '',
               icon: iconMap[m.icon] || CreditCard,
               recommended: m.methodId === 'cliq',
+              cliqAlias: m.cliqAlias || '',
+              walletNumber: m.walletNumber || '',
+              accountName: m.accountName || '',
+              accountNumber: m.accountNumber || '',
+              bankName: m.bankName || '',
+              iban: m.iban || '',
+              instructions: m.instructions || '',
+              processingTime: m.processingTime || '',
+              fees: m.fees || '',
             }));
           setPaymentMethods(transformedMethods);
         }
@@ -829,7 +841,43 @@ const Register: React.FC = () => {
     }
   };
 
+  const handleReceiptSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      showToast({ type: 'error', title: 'حجم الملف كبير جداً', message: 'الحد الأقصى 5 ميجابايت' });
+      return;
+    }
+    setFormData(prev => ({ ...prev, receiptImage: file }));
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (ev) => setReceiptPreview(ev.target?.result as string);
+      reader.readAsDataURL(file);
+    } else {
+      setReceiptPreview(null);
+    }
+  };
+
+  const removeReceipt = () => {
+    setFormData(prev => ({ ...prev, receiptImage: null }));
+    setReceiptPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    }).catch(() => {});
+  };
+
+  const selectedMethodData = paymentMethods.find(m => m.id === formData.paymentMethod);
+  const isManualPayment = ['cliq', 'wallet'].includes(formData.paymentMethod);
+  const isBankTransfer = formData.paymentMethod === 'bank';
+
   const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد التسجيل في دورة الإنجليزية 🎓')}`;
+  const whatsappBankUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد معلومات الحساب البنكي للتحويل 🏦')}`;
 
   const normalStepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
     1: {
@@ -1981,8 +2029,12 @@ const Register: React.FC = () => {
                             <button
                               key={method.id}
                               type="button"
-                              onClick={() => setFormData(prev => ({ ...prev, paymentMethod: method.id }))}
-                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
+                              onClick={() => {
+                                setFormData(prev => ({ ...prev, paymentMethod: method.id, receiptImage: null }));
+                                setReceiptPreview(null);
+                                if (fileInputRef.current) fileInputRef.current.value = '';
+                              }}
+                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`
                             >
                               {method.recommended && (
                                 <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
@@ -1995,6 +2047,150 @@ const Register: React.FC = () => {
                           ))}
                         </div>
                       </div>
+
+                      <AnimatePresence mode="wait">
+                        {selectedMethodData && isManualPayment && (
+                          <motion.div
+                            key={`details-${formData.paymentMethod}`}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-4 space-y-4">
+                              <div className="flex items-center gap-2 mb-1">
+                                <selectedMethodData.icon className="w-5 h-5 text-primary-600" />
+                                <h4 className="font-bold text-sm text-sketch-ink dark:text-white">معلومات {selectedMethodData.label}</h4>
+                              </div>
+
+                              {formData.paymentMethod === 'cliq' && selectedMethodData.cliqAlias && (
+                                <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
+                                  <div>
+                                    <p className="text-[10px] text-sketch-pencil mb-0.5">الاسم المستعار (Alias)</p>
+                                    <p className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider" dir="ltr">{selectedMethodData.cliqAlias}</p>
+                                  </div>
+                                  <button type="button" onClick={() => copyToClipboard(selectedMethodData.cliqAlias, 'cliq')} className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors" aria-label="نسخ الاسم المستعار" title="نسخ">
+                                    {copiedField === 'cliq' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4 text-primary-500" />}
+                                  </button>
+                                </div>
+                              )}
+
+                              {formData.paymentMethod === 'wallet' && selectedMethodData.walletNumber && (
+                                <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
+                                  <div>
+                                    <p className="text-[10px] text-sketch-pencil mb-0.5">رقم المحفظة</p>
+                                    <p className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider" dir="ltr">{selectedMethodData.walletNumber}</p>
+                                  </div>
+                                  <button type="button" onClick={() => copyToClipboard(selectedMethodData.walletNumber, 'wallet')} className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors" aria-label="نسخ رقم المحفظة" title="نسخ">
+                                    {copiedField === 'wallet' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4 text-primary-500" />}
+                                  </button>
+                                </div>
+                              )}
+
+                              {selectedMethodData.accountName && (
+                                <div className="text-xs text-sketch-pencil">
+                                  <span className="font-medium">اسم الحساب:</span> {selectedMethodData.accountName}
+                                </div>
+                              )}
+
+                              {selectedMethodData.instructions && (
+                                <p className="text-xs text-sketch-pencil leading-relaxed">{selectedMethodData.instructions}</p>
+                              )}
+
+                              {selectedMethodData.processingTime && (
+                                <div className="flex items-center gap-1.5 text-[10px] text-sketch-pencil">
+                                  <Clock className="w-3 h-3 flex-shrink-0" />
+                                  <span>وقت المعالجة: {selectedMethodData.processingTime}</span>
+                                </div>
+                              )}
+
+                              <div>
+                                <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">
+                                  <Upload className="w-4 h-4 inline-block ml-1.5" />
+                                  ارفق صورة الإيصال
+                                </label>
+                                <input
+                                  ref={fileInputRef}
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                                  onChange={handleReceiptSelect}
+                                  className="hidden"
+                                />
+
+                                {formData.receiptImage ? (
+                                  <div className="sketch-border-sm bg-white dark:bg-dark-700 p-3">
+                                    <div className="flex items-center gap-3">
+                                      {receiptPreview ? (
+                                        <img src={receiptPreview} alt="معاينة الإيصال" className="w-16 h-16 object-cover sketch-border-sm flex-shrink-0" />
+                                      ) : (
+                                        <div className="w-16 h-16 bg-primary-50 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                          <FileText className="w-6 h-6 text-primary-500" />
+                                        </div>
+                                      )}
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium text-sketch-ink dark:text-white truncate">{formData.receiptImage.name}</p>
+                                        <p className="text-[10px] text-sketch-pencil">{(formData.receiptImage.size / 1024).toFixed(0)} KB</p>
+                                      </div>
+                                      <button type="button" onClick={removeReceipt} className="p-1.5 text-accent-500 hover:bg-accent-50 rounded flex-shrink-0" aria-label="حذف الإيصال" title="حذف">
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="w-full border-2 border-dashed border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white/50 dark:bg-dark-700/50 p-5 text-center transition-colors group cursor-pointer sketch-border-sm"
+                                  >
+                                    <div className="flex flex-col items-center gap-2">
+                                      <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <Image className="w-5 h-5 text-primary-500" />
+                                      </div>
+                                      <p className="text-sm font-medium text-sketch-ink dark:text-white">اضغط لرفع صورة الإيصال</p>
+                                      <p className="text-[10px] text-sketch-pencil">JPG, PNG أو PDF — حد أقصى 5 ميجابايت</p>
+                                    </div>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {selectedMethodData && isBankTransfer && (
+                          <motion.div
+                            key="details-bank"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-5 text-center space-y-3">
+                              <div className="w-12 h-12 mx-auto bg-primary-100 dark:bg-primary-900/30 sketch-border-sm rounded-full flex items-center justify-center">
+                                <Building className="w-6 h-6 text-primary-600" />
+                              </div>
+                              <h4 className="font-bold text-sm text-sketch-ink dark:text-white">تواصل معنا لنزوّدك بمعلومات الحساب البنكي</h4>
+                              <p className="text-xs text-sketch-pencil leading-relaxed">سنرسل لك تفاصيل الحساب البنكي عبر واتساب لإتمام التحويل</p>
+                              <a
+                                href={whatsappBankUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 bg-success-500 text-white px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
+                              >
+                                <MessageCircle className="w-4 h-4" />
+                                تواصل عبر واتساب
+                              </a>
+                              {selectedMethodData.processingTime && (
+                                <p className="text-[10px] text-sketch-pencil flex items-center justify-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  وقت المعالجة: {selectedMethodData.processingTime}
+                                </p>
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       <div className="relative overflow-hidden sketch-border-sm border-success-200 dark:border-success-800 bg-gradient-to-br from-success-50 via-emerald-50/50 to-teal-50/30 dark:from-success-900/20 dark:via-emerald-900/10 dark:to-teal-900/5 p-4">
                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-success-400 via-emerald-400 to-teal-400"></div>
@@ -2033,7 +2229,7 @@ const Register: React.FC = () => {
                         >
                           {isLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
                             <span className="flex items-center justify-center gap-2">
-                              تأكيد والدفع
+                              {isBankTransfer ? 'تأكيد التسجيل' : isManualPayment ? 'تأكيد وإرسال الإيصال' : 'تأكيد والدفع'}
                               <Lock className="w-4 h-4" />
                             </span>
                           )}
