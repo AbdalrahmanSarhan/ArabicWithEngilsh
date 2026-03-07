@@ -103,18 +103,24 @@ const Register: React.FC = () => {
     receiptImage: null as File | null,
   };
 
+  const courseSlugParam = searchParams.get('course');
+
   const initialStep = () => {
     const paramStep = searchParams.get('step');
     if (paramStep) {
       const s = parseInt(paramStep, 10);
       if (s >= 1 && s <= 5) return s;
     }
+    if (courseSlugParam) return 1;
     const saved = loadSavedStep();
     return Math.min(Math.max(saved, 1), 5);
   };
 
   const [currentStep, setCurrentStep] = useState(initialStep);
-  const [formData, setFormData] = useState(() => loadSavedFormData() || defaultFormData);
+  const [formData, setFormData] = useState(() => {
+    if (courseSlugParam) return defaultFormData;
+    return loadSavedFormData() || defaultFormData;
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -124,6 +130,7 @@ const Register: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
   const [leadSaved, setLeadSaved] = useState(false);
+  const [condensedMode, setCondensedMode] = useState(!!courseSlugParam);
 
   const countryCodes = [
     { code: '+962', country: 'الأردن', flag: '🇯🇴' },
@@ -291,7 +298,7 @@ const Register: React.FC = () => {
         && prefillPhone && isValidPhone(prefillPhone);
       const hasStep2 = prefillLevel && prefillDream;
 
-      if (hasContact && hasStep2) {
+      if (hasContact && hasStep2 && !prefillCourse) {
         setCurrentStep(3);
       } else if (hasContact) {
         setCurrentStep(2);
@@ -300,8 +307,10 @@ const Register: React.FC = () => {
   }, [searchParams]);
 
   const getTotalSteps = () => {
-    if (formData.trainerPreference === 'wait') return 3;
-    return 5;
+    if (condensedMode) {
+      return formData.trainerPreference === 'wait' ? 2 : 4;
+    }
+    return formData.trainerPreference === 'wait' ? 3 : 5;
   };
   const totalSteps = getTotalSteps();
 
@@ -378,6 +387,11 @@ const Register: React.FC = () => {
     ];
   }, [dbCourses]);
 
+  const prefilledCourse = useMemo(() => {
+    if (!condensedMode || courseTypes.length === 0) return null;
+    return courseTypes.find((c: any) => c.courseType === courseSlugParam || c.id === courseSlugParam || c.id === formData.courseType) || null;
+  }, [condensedMode, courseTypes, courseSlugParam, formData.courseType]);
+
   useEffect(() => {
     const slug = pendingCourseSlugRef.current;
     if (!slug || courseTypes.length === 0) return;
@@ -385,6 +399,8 @@ const Register: React.FC = () => {
     if (match) {
       pendingCourseSlugRef.current = null;
       setFormData(prev => prev.courseType !== match.id ? { ...prev, courseType: match.id } : prev);
+    } else if (condensedMode) {
+      setCondensedMode(false);
     }
   }, [courseTypes]);
 
@@ -492,6 +508,7 @@ const Register: React.FC = () => {
   const canProceedStep1 = formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone);
   const canProceedStep2 = (formData.level || formData.wantsAssessment) && formData.dream;
   const canProceedStep3 = formData.studyTime && formData.courseType && formData.trainerPreference;
+  const canProceedCondensedStep2 = (formData.level || formData.wantsAssessment) && formData.dream && formData.studyTime && formData.trainerPreference && formData.courseType;
 
   const validateField = (field: string, value: string) => {
     let error = '';
@@ -561,8 +578,13 @@ const Register: React.FC = () => {
       }
       saveLeadQuietly();
     }
+
+    if (condensedMode && currentStep === 2 && formData.trainerPreference === 'wait') {
+      handleWaitSubmit();
+      return;
+    }
     
-    if (currentStep === 3 && formData.trainerPreference === 'wait') {
+    if (!condensedMode && currentStep === 3 && formData.trainerPreference === 'wait') {
       handleWaitSubmit();
       return;
     }
@@ -720,7 +742,7 @@ const Register: React.FC = () => {
 
   const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد التسجيل في دورة الإنجليزية 🎓')}`;
 
-  const stepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
+  const normalStepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
     1: {
       title: <span className="flex items-center justify-center gap-2"><Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في 30 ثانية</span>,
       subtitle: 'تسجيل مجاني — بدون بطاقة ائتمان'
@@ -742,6 +764,27 @@ const Register: React.FC = () => {
       subtitle: 'دفع آمن 100% + ضمان استرداد'
     },
   };
+
+  const condensedStepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
+    1: {
+      title: <span className="flex items-center justify-center gap-2"><Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في 30 ثانية</span>,
+      subtitle: 'تسجيل مجاني — بدون بطاقة ائتمان'
+    },
+    2: {
+      title: <span className="flex items-center justify-center gap-2"><Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> خصّص رحلتك</span>,
+      subtitle: 'حدد مستواك ووقتك المفضل — وننطلق!'
+    },
+    3: {
+      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل التعلم؟</span>,
+      subtitle: 'كل صديق = خصم إضافي!'
+    },
+    4: {
+      title: <span className="flex items-center justify-center gap-2"><Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة للانطلاق!</span>,
+      subtitle: 'دفع آمن 100% + ضمان استرداد'
+    },
+  };
+
+  const stepTitles = condensedMode ? condensedStepTitles : normalStepTitles;
 
   const slideVariants = useMemo(() => ({
     enter: { x: 50, opacity: 0 },
@@ -910,7 +953,7 @@ const Register: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center justify-center gap-1 mb-6">
+              <div className="flex items-center justify-center gap-1 mb-4">
                 {Array.from({ length: totalSteps }).map((_, i) => {
                   const step = i + 1;
                   return (
@@ -927,6 +970,34 @@ const Register: React.FC = () => {
                   );
                 })}
               </div>
+
+              {condensedMode && prefilledCourse && (() => {
+                const CourseIcon = prefilledCourse.icon;
+                return (
+                <div className="mb-5 flex items-center justify-between gap-3 p-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <CourseIcon className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-primary-600 dark:text-primary-400 font-medium">تسجّل في</p>
+                      <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{prefilledCourse.label}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCondensedMode(false);
+                      setFormData(prev => ({ ...prev, courseType: '' }));
+                      setCurrentStep(3);
+                    }}
+                    className="text-xs text-primary-500 hover:text-primary-700 font-medium flex-shrink-0 hover:underline"
+                  >
+                    تغيير
+                  </button>
+                </div>
+                );
+              })()}
 
               <AnimatePresence mode="wait">
                 {currentStep === 1 && (
@@ -1037,7 +1108,7 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {currentStep === 2 && (
+                {currentStep === 2 && !condensedMode && (
                   <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
@@ -1207,7 +1278,220 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {currentStep === 3 && (
+                {currentStep === 2 && condensedMode && (
+                  <motion.div key="step2-condensed" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {levels.map((level) => (
+                          <button
+                            key={level.id}
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
+                              setShowUnsureOptions(false);
+                            }}
+                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
+                          >
+                            <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
+                              <level.icon className={`w-4 h-4 ${level.color}`} />
+                            </div>
+                            <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
+                            <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
+                            {formData.level === level.id && !formData.wantsAssessment && (
+                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
+                                <CheckCircle className="w-4 h-4 text-primary-500" />
+                              </motion.div>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (formData.wantsAssessment) return;
+                          setShowUnsureOptions(prev => !prev);
+                        }}
+                        className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
+                          showUnsureOptions || formData.wantsAssessment
+                            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300'
+                            : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+                        }`}
+                      >
+                        <HelpCircle className="w-4 h-4" />
+                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش متأكد من مستواك؟'}
+                      </button>
+
+                      <AnimatePresence>
+                        {(showUnsureOptions || formData.wantsAssessment) && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                              <button
+                                type="button"
+                                onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }))}
+                                className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <GraduationCap className="w-5 h-5 text-primary-600" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
+                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                      مدرب متخصص يقيّم مستواك بدقة ويحدد نقطة البداية المثالية
+                                    </p>
+                                  </div>
+                                </div>
+                                {formData.wantsAssessment && (
+                                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
+                                    <CheckCircle className="w-5 h-5 text-primary-500" />
+                                  </motion.div>
+                                )}
+                              </button>
+                              <Link to="/discover" target="_blank" className="option-sketch p-4 text-right block hover:border-primary-300 transition-colors">
+                                <div className="flex items-start gap-3">
+                                  <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <Compass className="w-5 h-5 text-gold-600" />
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اكتشف مسارك</h4>
+                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                      اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
+                                  يفتح في صفحة جديدة
+                                  <ArrowLeft className="w-3 h-3" />
+                                </div>
+                              </Link>
+                            </div>
+                            {formData.wantsAssessment && (
+                              <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed">
+                                <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
+                                سيتم ترتيب حصة تحديد مستوى مع مدرب متخصص خلال 24 ساعة من التسجيل
+                              </motion.div>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {dreams.map((dream) => (
+                          <button
+                            key={dream.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id }))}
+                            className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
+                          >
+                            <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
+                              <dream.icon className="w-5 h-5" />
+                            </div>
+                            <div className="text-right flex-1">
+                              <span className="font-bold text-sketch-ink text-xs block">{dream.label}</span>
+                              <span className="text-[10px] text-sketch-pencil">{dream.desc}</span>
+                            </div>
+                            {formData.dream === dream.id && (
+                              <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">متى تفضل الدراسة؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {studyTimes.map((time) => (
+                          <button
+                            key={time.id}
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id }))}
+                            className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
+                          >
+                            <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
+                            <p className="font-bold text-xs text-sketch-ink">{time.label}</p>
+                            <p className="text-[10px] text-sketch-pencil">{time.time}</p>
+                            <p className="text-[9px] text-success-600 font-medium mt-0.5">{time.slots}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-sketch-ink mb-2">
+                        <span className="sketch-highlight">كيف تفضل التسجيل؟</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'now' }))}
+                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
+                        >
+                          <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
+                          <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
+                          <span className="text-xs text-sketch-pencil mt-1 block">اختر الباقة وادفع فوراً</span>
+                          {formData.trainerPreference === 'now' && (
+                            <span className="text-[10px] text-success-600 font-medium mt-1 block">ابدأ خلال 24 ساعة!</span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'wait' }))}
+                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
+                        >
+                          <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                          <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
+                          <span className="text-xs text-sketch-pencil mt-1 block">سنتصل بك خلال 24 ساعة</span>
+                          {formData.trainerPreference === 'wait' && (
+                            <span className="text-[10px] text-primary-600 font-medium mt-1 block">بدون التزام مالي</span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3 pt-2">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                        <ChevronRight className="w-4 h-4" />
+                        السابق
+                      </button>
+                      <motion.button
+                        whileHover={canProceedCondensedStep2 ? { y: -2 } : {}}
+                        type="button"
+                        onClick={nextStep}
+                        disabled={!canProceedCondensedStep2 || isLoading}
+                        className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedCondensedStep2 ? 'opacity-60' : ''}`}
+                      >
+                        {isLoading ? (
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                        ) : (
+                          <span className="flex items-center justify-center gap-2">
+                            {formData.trainerPreference === 'wait' ? 'تسجيل — سنتواصل معك' : 'التالي'}
+                            {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+                          </span>
+                        )}
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                )}
+
+                {currentStep === 3 && !condensedMode && (
                   <motion.div key="step3" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
@@ -1325,7 +1609,7 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {currentStep === 4 && (
+                {((currentStep === 4 && !condensedMode) || (currentStep === 3 && condensedMode)) && (
                   <motion.div key="step4" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-3">اختر المدة</label>
@@ -1457,7 +1741,7 @@ const Register: React.FC = () => {
                   </motion.div>
                 )}
 
-                {currentStep === 5 && (
+                {((currentStep === 5 && !condensedMode) || (currentStep === 4 && condensedMode)) && (
                   <motion.div key="step5" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
                     <form onSubmit={handleFullSubmit} className="space-y-5">
                       {formData.couponApplied ? (

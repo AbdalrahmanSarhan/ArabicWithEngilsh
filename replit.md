@@ -27,16 +27,27 @@ The platform provides course browsing, multi-format lessons (video, audio, text,
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications. A multi-step discovery quiz (`/discover`) assesses user level and preferences, providing smart recommendations for courses, articles, and ebooks on a permanent results page.
 
 ### Registration & Lead Capture
-A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branching:
-- **Step 1** (بيانات التواصل): Name, Phone (with country code selector), Email. Contact data is saved as a lead quietly when advancing to Step 2.
-- **Step 2** (مستواك وهدفك): English level selection + learning dream/goal.
-- **Step 3** (تفاصيل الدورة): Course type + study time + trainer preference (`now` or `wait`). If `wait`, submits immediately as lead (3 total steps). If `now`, continues to Steps 4-5.
-- **Step 4** (الباقة والمدة): Package type (individual/duo/group) + duration + friends info if duo/group.
-- **Step 5** (الدفع والتأكيد): Coupon code + payment method + price summary + terms acceptance.
+A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branching and a **condensed mode**:
+- **Normal Flow (5 steps or 3 for "wait")**:
+  - **Step 1** (بيانات التواصل): Name, Phone (with country code selector), Email. Contact data is saved as a lead quietly when advancing to Step 2.
+  - **Step 2** (مستواك وهدفك): English level selection + learning dream/goal.
+  - **Step 3** (تفاصيل الدورة): Course type + study time + trainer preference (`now` or `wait`). If `wait`, submits immediately as lead (3 total steps). If `now`, continues to Steps 4-5.
+  - **Step 4** (الباقة والمدة): Package type (individual/duo/group) + duration + friends info if duo/group.
+  - **Step 5** (الدفع والتأكيد): Coupon code + payment method + price summary + terms acceptance.
+- **Condensed Flow (4 steps or 2 for "wait")**: Activated when arriving via `/register?course={slug}` (e.g., from CoursePage). Course is pre-selected, so course selection is skipped.
+  - **Condensed Step 1**: Same as normal Step 1 (contact info).
+  - **Condensed Step 2**: Merged — level + dream + study time + trainer preference (no course grid). If `wait`, submits immediately (2 total steps). If `now`, continues.
+  - **Condensed Step 3**: Same as normal Step 4 (package/duration).
+  - **Condensed Step 4**: Same as normal Step 5 (payment).
+  - A **course context banner** shows the pre-selected course name/icon at the top, with a "تغيير" link to switch back to normal flow (navigates to normal Step 3 for course selection).
+  - Invalid course slugs automatically fall back to normal mode.
+  - `condensedMode` state: `useState(!!courseSlugParam)`. `prefilledCourse` useMemo resolves the course from `courseTypes`.
+  - `canProceedCondensedStep2` requires: (level OR wantsAssessment) AND dream AND studyTime AND trainerPreference AND courseType.
+  - localStorage is bypassed when `courseSlugParam` is present (fresh form data).
 - **Success page**: Tailored per path — "wait" shows 24hr contact promise + WhatsApp CTA; "now" shows payment confirmation + next steps.
 - **localStorage persistence**: Key `register_form_draft` with `_version: 'v2'` for draft recovery. Step stored separately.
 - **URL param prefill**: `/register?step=2&name=...&email=...&phone=...&countryCode=...` for continuing from QuickRegisterModal. Also supports `course` (courseType slug like `conversation`, `ielts`), `level`, and `dream` params. Course slug is resolved to DB course ID after courses load. Smart auto-jump: skips to the earliest incomplete step when prior steps have valid data (validates email/phone format, requires both level AND dream for Step 2 completeness).
-- **Context-aware registration links**: CoursePage CTAs link to `/register?course={courseType}` to pre-select the course. DiscoveryResults passes `level` and `course` params.
+- **Context-aware registration links**: CoursePage CTAs link to `/register?course={courseType}` to pre-select the course and trigger condensed mode. DiscoveryResults passes `level` and `course` params.
 - **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email). After submit, shows "أكمل تفاصيل التسجيل" button navigating to `/register?step=2` with prefilled data. Tracks source via `registrationSource` param.
 - **WhatsApp Registration**: Alternative path via pre-filled WhatsApp message. Uses WhatsApp number from site settings.
 - **ScrollTriggeredCTA** opens QuickRegisterModal for frictionless capture.
