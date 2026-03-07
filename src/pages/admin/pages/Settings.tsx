@@ -1086,7 +1086,7 @@ const Settings: React.FC = () => {
                     setSendingTestNotification(false);
                   }
                 }}
-                disabled={sendingTestNotification || (!siteSettings.notificationSettings.whatsappNotificationsEnabled && !siteSettings.notificationSettings.emailNotificationsEnabled)}
+                disabled={sendingTestNotification || (!siteSettings.notificationSettings.whatsappNotificationsEnabled && !siteSettings.notificationSettings.emailNotificationsEnabled && !siteSettings.notificationSettings.telegramNotificationsEnabled)}
                 className="sketch-button-secondary px-6 py-2 flex items-center gap-2"
               >
                 {sendingTestNotification ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
