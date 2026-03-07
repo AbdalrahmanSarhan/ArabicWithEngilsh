@@ -121,15 +121,43 @@ const GuidePage: React.FC = () => {
       description: 'دليلك الشامل لتعلم اللغة الإنجليزية — مقالات تعليمية، نصائح عملية، قواعد، محادثة، ومفردات. محتوى عربي متخصص لكل المستويات.',
       canonical: `${base}/guide`,
       keywords: ['دليل تعلم الإنجليزية', 'مقالات إنجليزي', 'نصائح تعلم الإنجليزية', 'قواعد إنجليزي', 'محادثة إنجليزية', 'مفردات إنجليزية'],
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: 'الدليل الشامل لتعلم الإنجليزية',
-        description: 'مجموعة مقالات ودروس تعليمية لتعلم اللغة الإنجليزية للعرب',
-        url: `${base}/guide`,
-        inLanguage: 'ar',
-        isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
-      },
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'الدليل الشامل لتعلم الإنجليزية',
+          description: 'مجموعة مقالات ودروس تعليمية لتعلم اللغة الإنجليزية للعرب',
+          url: `${base}/guide`,
+          inLanguage: 'ar',
+          isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'مقالات الدليل الشامل',
+          url: `${base}/guide`,
+          numberOfItems: 0,
+          itemListElement: [],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'الرئيسية',
+              item: base,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'الدليل الشامل',
+              item: `${base}/guide`,
+            },
+          ],
+        },
+      ],
     });
 
     return () => cleanupSEO();

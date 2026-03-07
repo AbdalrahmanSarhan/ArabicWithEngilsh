@@ -22,6 +22,7 @@ import { useTheme } from "../context/ThemeContext";
 import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import PublicFooter from "../components/layout/PublicFooter";
+import Breadcrumbs from "../components/ui/Breadcrumbs";
 
 const About: React.FC = () => {
   const { theme } = useTheme();
@@ -29,11 +30,73 @@ const About: React.FC = () => {
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
+    const aboutJsonLd: Record<string, any>[] = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: 'من نحن | عربي مع إنجليزي',
+        description: 'تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
+        url: `${baseUrl}/about`,
+        mainEntity: {
+          '@type': 'EducationalOrganization',
+          name: 'عربي مع إنجليزي',
+          url: baseUrl,
+          description: 'منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
+          foundingDate: '2024',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'عمان',
+            addressCountry: 'JO',
+          },
+          numberOfEmployees: {
+            '@type': 'QuantitativeValue',
+            value: 50,
+          },
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: '4.9',
+            reviewCount: '6100',
+            bestRating: '5',
+          },
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.a,
+          },
+        })),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'الرئيسية',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'من نحن',
+            item: `${baseUrl}/about`,
+          },
+        ],
+      },
+    ];
     setPageSEO({
-      title: 'من نحن | عربي مع إنجليزي',
+      title: 'من نحن - تعرف على منصة عربي مع إنجليزي التعليمية | عربي مع إنجليزي',
       description: 'تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
       canonical: `${baseUrl}/about`,
       keywords: ['من نحن', 'عربي مع إنجليزي', 'تعليم الإنجليزية', 'منصة تعليمية'],
+      jsonLd: aboutJsonLd,
     });
     return () => cleanupSEO();
   }, []);
@@ -155,6 +218,10 @@ const About: React.FC = () => {
         <PublicNavbar pageContext="about" />
 
         <main id="main-content" className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8">
+          <Breadcrumbs items={[
+            { label: 'الرئيسية', href: '/' },
+            { label: 'من نحن' },
+          ]} />
           {/* Hero Section - Creative Design */}
           <motion.section
             initial={{ opacity: 0 }}
@@ -225,7 +292,7 @@ const About: React.FC = () => {
               </motion.div>
 
               {/* Main Title with Animation */}
-              <motion.h2
+              <motion.h1
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
@@ -235,7 +302,7 @@ const About: React.FC = () => {
                 <span className="block text-primary-500 mt-1 sm:mt-2">
                   ونبني جسور المستقبل
                 </span>
-              </motion.h2>
+              </motion.h1>
 
               {/* Animated Underline */}
               <motion.div

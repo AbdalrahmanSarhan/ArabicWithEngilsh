@@ -30,6 +30,7 @@ import { registerAIAssistantRoutes } from "./routes/aiAssistant";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerDiscoveryRoutes } from "./routes/discovery";
 import { registerSiteSettingsRoutes } from "./routes/siteSettings";
+import { registerSitemapRoutes } from "./routes/sitemap";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -37,6 +38,8 @@ import { seedDefaultAdmin } from "./utils/seedAdmin";
 import { seedAllData } from "./utils/seedData";
 import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
 import { botProtectionMiddleware, getProtectionSettings } from "./middleware/botProtection";
+import { isBot, resolvePageMeta, injectMetaIntoHtml } from "./seoMeta";
+import fs from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,6 +66,9 @@ app.use(express.json());
 app.use(async (_req, res, next) => {
   res.setHeader("X-Robots-Tag", "noai, noimageai");
   res.setHeader("Permissions-Policy", "interest-cohort=()");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
   try {
     const settings = await getProtectionSettings();
@@ -162,6 +168,7 @@ async function setupRoutes() {
   registerFeedbackRoutes(app);
   registerDiscoveryRoutes(app);
   registerSiteSettingsRoutes(app);
+  registerSitemapRoutes(app);
   registerObjectStorageRoutes(app);
 
   // Serve static files in production
@@ -179,13 +186,29 @@ async function setupRoutes() {
       }
     }));
     
-    // SPA fallback - serve index.html for all non-API routes
-    app.use((req, res, _next) => {
+    let cachedHtml: string | null = null;
+    const indexPath = path.join(__dirname, "../dist/index.html");
+    
+    app.use(async (req, res, _next) => {
       if (req.path.startsWith("/api/")) {
         return res.status(404).json({ message: "API endpoint not found" });
       }
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.sendFile(path.join(__dirname, "../dist/index.html"));
+
+      if (isBot(req.headers['user-agent'])) {
+        try {
+          if (!cachedHtml) {
+            cachedHtml = fs.readFileSync(indexPath, 'utf-8');
+          }
+          const meta = await resolvePageMeta(req.path);
+          const injectedHtml = injectMetaIntoHtml(cachedHtml, meta);
+          return res.type('html').send(injectedHtml);
+        } catch (err) {
+          console.error("SEO meta injection error:", err);
+        }
+      }
+
+      res.sendFile(indexPath);
     });
   }
 }

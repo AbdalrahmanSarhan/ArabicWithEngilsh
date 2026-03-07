@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 
 const Contact: React.FC = () => {
@@ -15,11 +16,85 @@ const Contact: React.FC = () => {
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
+    const contactJsonLd: Record<string, any>[] = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: 'تواصل معنا',
+        description: 'تواصل مع فريق عربي مع إنجليزي للاستفسارات والدعم',
+        url: `${baseUrl}/contact`,
+        mainEntity: {
+          '@type': 'Organization',
+          name: 'عربي مع إنجليزي',
+          url: baseUrl,
+          contactPoint: {
+            '@type': 'ContactPoint',
+            telephone: '+962776812429',
+            contactType: 'customer service',
+            availableLanguage: ['Arabic', 'English'],
+          },
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'عمان',
+            addressCountry: 'JO',
+          },
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'كيف يمكنني حجز جلسة تجريبية؟',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'يمكنك التسجيل والحصول على جلسة استشارية مع أحد مدربينا.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'ما هي طرق الدفع المتاحة؟',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'نقبل الدفع النقدي، التحويل البنكي، والمحافظ الإلكترونية.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'هل يمكنني استرداد أموالي؟',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'نعم، نقدم ضمان استرداد 100% خلال 7 أيام من بدء الاشتراك.',
+            },
+          },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'الرئيسية',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'تواصل معنا',
+            item: `${baseUrl}/contact`,
+          },
+        ],
+      },
+    ];
     setPageSEO({
-      title: 'تواصل معنا | عربي مع إنجليزي',
+      title: 'تواصل معنا - استفسارات ودعم | عربي مع إنجليزي',
       description: 'تواصل مع فريق عربي مع إنجليزي للاستفسارات والدعم',
       canonical: `${baseUrl}/contact`,
       keywords: ['تواصل معنا', 'دعم', 'استفسارات', 'عربي مع إنجليزي'],
+      jsonLd: contactJsonLd,
     });
     return () => cleanupSEO();
   }, []);
@@ -98,6 +173,10 @@ const Contact: React.FC = () => {
         <PublicNavbar pageContext="utility" />
 
         <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
+        <Breadcrumbs items={[
+          { label: 'الرئيسية', href: '/' },
+          { label: 'تواصل معنا' },
+        ]} className="max-w-6xl mx-auto" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -163,7 +242,7 @@ const Contact: React.FC = () => {
                 </h2>
                 <div className="flex items-center gap-3">
                   {whatsapp && (
-                    <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
+                    <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا عبر واتساب" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
                       <MessageCircle className="w-6 h-6" />
                     </a>
                   )}

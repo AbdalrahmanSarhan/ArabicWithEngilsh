@@ -1,0 +1,308 @@
+import { db } from "./db";
+import { courses, services, articles, ebooks, articleCategories } from "../shared/schema";
+import { eq, and } from "drizzle-orm";
+
+const BASE_URL = "https://arabwithenglish.com";
+const SITE_NAME = "عربي مع إنجليزي";
+const DEFAULT_OG_IMAGE = `${BASE_URL}/images/og-image.png`;
+
+interface PageMeta {
+  title: string;
+  description: string;
+  canonical: string;
+  ogType?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, any> | Record<string, any>[];
+}
+
+const staticPages: Record<string, PageMeta> = {
+  "/": {
+    title: "عربي مع إنجليزي | تعلم الإنجليزية بطريقة عربية",
+    description: "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين. دورات محادثة، تأسيس، IELTS، وأكثر. ابدأ رحلتك الآن!",
+    canonical: BASE_URL + "/",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": SITE_NAME,
+      "url": BASE_URL,
+      "description": "منصة تعليمية متكاملة لتعلم الإنجليزية للعرب",
+      "logo": `${BASE_URL}/ازرق.svg`,
+      "inLanguage": ["ar", "en"]
+    }
+  },
+  "/about": {
+    title: "من نحن | عربي مع إنجليزي",
+    description: "تعرف على فريق عربي مع إنجليزي ورسالتنا في تعليم الإنجليزية للعرب بطريقة مبتكرة وفعالة. مدربون متخصصون وخبرة واسعة.",
+    canonical: BASE_URL + "/about",
+    ogType: "profile"
+  },
+  "/contact": {
+    title: "تواصل معنا | عربي مع إنجليزي",
+    description: "تواصل مع فريق عربي مع إنجليزي. نحن هنا لمساعدتك في رحلة تعلم الإنجليزية. راسلنا عبر البريد أو واتساب.",
+    canonical: BASE_URL + "/contact",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "ContactPage",
+      "name": "تواصل معنا",
+      "url": BASE_URL + "/contact"
+    }
+  },
+  "/services": {
+    title: "خدماتنا | عربي مع إنجليزي",
+    description: "اكتشف خدمات عربي مع إنجليزي: دورات محادثة، تأسيس، IELTS، إنجليزي أعمال، وأكثر. خدمات مصممة لتناسب احتياجاتك.",
+    canonical: BASE_URL + "/services"
+  },
+  "/register": {
+    title: "سجل الآن | عربي مع إنجليزي",
+    description: "سجل الآن في منصة عربي مع إنجليزي وابدأ رحلة تعلم الإنجليزية. دورات تفاعلية مع مدربين متخصصين.",
+    canonical: BASE_URL + "/register"
+  },
+  "/guide": {
+    title: "دليل التعلم | عربي مع إنجليزي",
+    description: "مقالات ودروس مجانية لتعلم الإنجليزية. نصائح عملية، قواعد، مفردات، ومحادثات يومية للمبتدئين والمتقدمين.",
+    canonical: BASE_URL + "/guide"
+  },
+  "/discover": {
+    title: "اكتشف مستواك | عربي مع إنجليزي",
+    description: "اختبر مستواك في الإنجليزية واكتشف المسار المناسب لك. اختبار مجاني وسريع مع توصيات مخصصة.",
+    canonical: BASE_URL + "/discover"
+  },
+  "/feedback": {
+    title: "آراء الطلاب | عربي مع إنجليزي",
+    description: "شاركنا رأيك وتجربتك مع منصة عربي مع إنجليزي. ملاحظاتك تساعدنا على التطوير المستمر.",
+    canonical: BASE_URL + "/feedback"
+  },
+  "/trainers": {
+    title: "انضم كمدرب | عربي مع إنجليزي",
+    description: "انضم لفريق مدربي عربي مع إنجليزي. فرصة لمدربي الإنجليزية المتميزين للعمل مع طلاب من جميع أنحاء الوطن العربي.",
+    canonical: BASE_URL + "/trainers"
+  },
+  "/privacy": {
+    title: "سياسة الخصوصية | عربي مع إنجليزي",
+    description: "سياسة الخصوصية لمنصة عربي مع إنجليزي. تعرف على كيفية حماية بياناتك الشخصية.",
+    canonical: BASE_URL + "/privacy"
+  },
+  "/terms": {
+    title: "شروط الاستخدام | عربي مع إنجليزي",
+    description: "شروط وأحكام استخدام منصة عربي مع إنجليزي التعليمية.",
+    canonical: BASE_URL + "/terms"
+  },
+  "/business-model": {
+    title: "نموذج العمل | عربي مع إنجليزي",
+    description: "تعرف على نموذج عمل منصة عربي مع إنجليزي وكيف نقدم خدمات تعليمية متميزة لتعلم الإنجليزية.",
+    canonical: BASE_URL + "/business-model"
+  },
+  "/marketing-plan": {
+    title: "خطة التسويق | عربي مع إنجليزي",
+    description: "خطة التسويق والاستراتيجية لمنصة عربي مع إنجليزي التعليمية.",
+    canonical: BASE_URL + "/marketing-plan"
+  }
+};
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function getDynamicMeta(path: string): Promise<PageMeta | null> {
+  try {
+    const courseMatch = path.match(/^\/courses\/(.+)$/);
+    if (courseMatch) {
+      const slug = decodeURIComponent(courseMatch[1]);
+      const [course] = await db.select().from(courses).where(eq(courses.slug, slug)).limit(1);
+      if (course) {
+        const title = course.nameAr;
+        const desc = course.descriptionAr?.substring(0, 160) || `دورة ${title} من ${SITE_NAME}`;
+        return {
+          title: `${title} | ${SITE_NAME}`,
+          description: desc,
+          canonical: `${BASE_URL}/courses/${course.slug}`,
+          ogType: "product",
+          ogImage: course.thumbnailUrl || DEFAULT_OG_IMAGE,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Course",
+            "name": title,
+            "description": course.descriptionAr?.substring(0, 300) || desc,
+            "provider": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+            "url": `${BASE_URL}/courses/${course.slug}`,
+            "inLanguage": "ar"
+          }
+        };
+      }
+    }
+
+    const serviceMatch = path.match(/^\/services\/(.+)$/);
+    if (serviceMatch) {
+      const slug = decodeURIComponent(serviceMatch[1]);
+      const [service] = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
+      if (service) {
+        const title = service.nameAr;
+        const desc = service.shortDescriptionAr || service.descriptionAr?.substring(0, 160) || `خدمة ${title} من ${SITE_NAME}`;
+        return {
+          title: `${title} | ${SITE_NAME}`,
+          description: desc,
+          canonical: `${BASE_URL}/services/${service.slug}`,
+          ogType: "product",
+          ogImage: service.thumbnailUrl || DEFAULT_OG_IMAGE,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            "name": title,
+            "description": service.shortDescriptionAr || service.descriptionAr?.substring(0, 300) || desc,
+            "provider": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+            "url": `${BASE_URL}/services/${service.slug}`
+          }
+        };
+      }
+    }
+
+    const articleMatch = path.match(/^\/guide\/(?!category\/)(.+)$/);
+    if (articleMatch) {
+      const slug = decodeURIComponent(articleMatch[1]);
+      const [article] = await db.select().from(articles).where(
+        and(eq(articles.slug, slug), eq(articles.status, "published"))
+      ).limit(1);
+      if (article) {
+        const title = article.seoTitle || article.titleAr;
+        const desc = article.seoDescription || article.excerptAr || article.contentAr?.substring(0, 160) || `${title} - مقال تعليمي من ${SITE_NAME}`;
+        return {
+          title: `${title} | ${SITE_NAME}`,
+          description: desc,
+          canonical: `${BASE_URL}/guide/${article.slug}`,
+          ogType: "article",
+          ogImage: article.ogImage || article.coverImage || DEFAULT_OG_IMAGE,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": title,
+            "description": desc,
+            "image": article.ogImage || article.coverImage || DEFAULT_OG_IMAGE,
+            "datePublished": article.publishedAt || article.createdAt,
+            "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+            "url": `${BASE_URL}/guide/${article.slug}`,
+            "inLanguage": "ar"
+          }
+        };
+      }
+    }
+
+    const categoryMatch = path.match(/^\/guide\/category\/(.+)$/);
+    if (categoryMatch) {
+      const slug = decodeURIComponent(categoryMatch[1]);
+      const [category] = await db.select().from(articleCategories).where(eq(articleCategories.slug, slug)).limit(1);
+      if (category) {
+        return {
+          title: `${category.nameAr} | دليل التعلم | ${SITE_NAME}`,
+          description: category.descriptionAr || `مقالات ودروس في ${category.nameAr} من ${SITE_NAME}`,
+          canonical: `${BASE_URL}/guide/category/${category.slug}`
+        };
+      }
+    }
+
+    const ebookMatch = path.match(/^\/ebooks\/(.+)$/);
+    if (ebookMatch) {
+      const slug = decodeURIComponent(ebookMatch[1]);
+      const [ebook] = await db.select().from(ebooks).where(eq(ebooks.slug, slug)).limit(1);
+      if (ebook) {
+        const title = ebook.seoTitleAr || ebook.titleAr;
+        const desc = ebook.seoDescriptionAr || ebook.descriptionAr?.substring(0, 160) || `كتاب ${title} من ${SITE_NAME}`;
+        return {
+          title: `${title} | ${SITE_NAME}`,
+          description: desc,
+          canonical: `${BASE_URL}/ebooks/${ebook.slug}`,
+          ogType: "book",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Book",
+            "name": title,
+            "description": ebook.seoDescriptionAr || ebook.descriptionAr?.substring(0, 300) || desc,
+            "publisher": { "@type": "Organization", "name": SITE_NAME },
+            "url": `${BASE_URL}/ebooks/${ebook.slug}`,
+            "inLanguage": "ar"
+          }
+        };
+      }
+    }
+  } catch (err) {
+    console.error("Error fetching dynamic SEO meta:", err);
+  }
+  return null;
+}
+
+export function getPageMeta(path: string): PageMeta | null {
+  return staticPages[path] || null;
+}
+
+export async function resolvePageMeta(path: string): Promise<PageMeta> {
+  const staticMeta = staticPages[path];
+  if (staticMeta) return staticMeta;
+
+  const dynamicMeta = await getDynamicMeta(path);
+  if (dynamicMeta) return dynamicMeta;
+
+  return {
+    title: `${SITE_NAME} | تعلم الإنجليزية بطريقة عربية`,
+    description: "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين.",
+    canonical: BASE_URL + path,
+  };
+}
+
+export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
+  const ogImage = meta.ogImage || DEFAULT_OG_IMAGE;
+  const ogType = meta.ogType || "website";
+
+  let metaTags = `
+    <title>${escapeHtml(meta.title)}</title>
+    <meta name="description" content="${escapeHtml(meta.description)}" />
+    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />
+    <meta property="og:title" content="${escapeHtml(meta.title)}" />
+    <meta property="og:description" content="${escapeHtml(meta.description)}" />
+    <meta property="og:type" content="${ogType}" />
+    <meta property="og:url" content="${escapeHtml(meta.canonical)}" />
+    <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:site_name" content="${SITE_NAME}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />`;
+
+  if (meta.jsonLd) {
+    const ldArray = Array.isArray(meta.jsonLd) ? meta.jsonLd : [meta.jsonLd];
+    for (const ld of ldArray) {
+      metaTags += `\n    <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+    }
+  }
+
+  html = html.replace(/<title>[^<]*<\/title>/, '');
+  html = html.replace(/<meta name="description"[^>]*\/>/, '');
+  html = html.replace(/<link rel="canonical"[^>]*\/>/, '');
+  html = html.replace(/<meta property="og:[^"]*"[^>]*\/>/g, '');
+  html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, '');
+
+  html = html.replace('</head>', `${metaTags}\n  </head>`);
+
+  return html;
+}
+
+const BOT_UA_PATTERNS = [
+  /googlebot/i, /bingbot/i, /yandexbot/i, /baiduspider/i,
+  /duckduckbot/i, /slurp/i, /facebookexternalhit/i,
+  /twitterbot/i, /linkedinbot/i, /whatsapp/i, /telegrambot/i,
+  /discordbot/i, /slackbot/i, /pinterest/i, /embedly/i,
+  /redditbot/i, /applebot/i, /seznambot/i, /ia_archiver/i,
+  /semrushbot/i, /ahrefsbot/i, /mj12bot/i, /dotbot/i,
+  /rogerbot/i, /screaming frog/i
+];
+
+export function isBot(userAgent: string | undefined): boolean {
+  if (!userAgent) return false;
+  return BOT_UA_PATTERNS.some(pattern => pattern.test(userAgent));
+}

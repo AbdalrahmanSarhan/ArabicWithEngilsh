@@ -14,6 +14,7 @@ import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 
 interface PricingPackage {
   planType: string;
@@ -113,12 +114,62 @@ const CoursePage: React.FC = () => {
           if (planTypes.length > 0) setActivePlan(planTypes[0] as string);
 
           const baseUrl = getBaseUrl();
+          const courseJsonLd: Record<string, any>[] = [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Course',
+              name: data.nameAr,
+              description: data.descriptionAr || `تعلم الإنجليزية مع دورة ${data.nameAr}`,
+              provider: {
+                '@type': 'Organization',
+                name: 'عربي مع إنجليزي',
+                url: baseUrl,
+              },
+              url: `${baseUrl}/courses/${slug}`,
+              inLanguage: 'ar',
+              ...(data.nameEn ? { alternateName: data.nameEn } : {}),
+              ...(data.individualPrice ? {
+                offers: {
+                  '@type': 'Offer',
+                  price: data.individualPrice,
+                  priceCurrency: 'USD',
+                  availability: 'https://schema.org/InStock',
+                  url: `${baseUrl}/register`,
+                },
+              } : {}),
+              ...(data.tags && data.tags.length > 0 ? {
+                syllabusSections: data.tags.map((tag: string) => ({
+                  '@type': 'Syllabus',
+                  name: tag,
+                })),
+              } : {}),
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'الرئيسية',
+                  item: baseUrl,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: data.nameAr,
+                  item: `${baseUrl}/courses/${slug}`,
+                },
+              ],
+            },
+          ];
           setPageSEO({
             title: `${data.nameAr} | عربي مع إنجليزي`,
             description: data.descriptionAr || `تعلم الإنجليزية مع دورة ${data.nameAr} - عربي مع إنجليزي`,
             canonical: `${baseUrl}/courses/${slug}`,
             keywords: [`تعلم الإنجليزية`, data.nameAr, data.nameEn || '', `دورات إنجليزي`, `عربي مع إنجليزي`].filter(Boolean),
             ogType: 'website',
+            jsonLd: courseJsonLd,
           });
         } else if (res.status === 404) {
           setError('الدورة غير موجودة');
@@ -191,9 +242,9 @@ const CoursePage: React.FC = () => {
                 <div className="w-20 h-20 mx-auto mb-6 bg-red-50 dark:bg-red-900/20 rounded-2xl flex items-center justify-center">
                   <AlertCircle className="w-10 h-10 text-red-400" />
                 </div>
-                <h1 className="text-2xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
+                <h2 className="text-2xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo">
                   الصفحة غير موجودة
-                </h1>
+                </h2>
                 <p className="text-sketch-pencil dark:text-gray-400 mb-8 text-sm">
                   {error || 'الدورة التي تبحث عنها غير موجودة أو تم إيقافها'}
                 </p>
@@ -233,18 +284,11 @@ const CoursePage: React.FC = () => {
         <main id="main-content" className="pt-24 pb-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
-            <motion.nav
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-sm text-sketch-pencil dark:text-gray-400 mb-6"
-            >
-              <Link to="/" className="hover:text-primary-500 transition-colors flex items-center gap-1">
-                <ArrowRight className="w-3.5 h-3.5" />
-                الرئيسية
-              </Link>
-              <span className="text-sketch-pencil/40">/</span>
-              <span className="text-sketch-ink dark:text-white font-medium">{course.nameAr}</span>
-            </motion.nav>
+            <Breadcrumbs items={[
+              { label: 'الرئيسية', href: '/' },
+              { label: 'الدورات', href: '/services' },
+              { label: course.nameAr },
+            ]} />
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -287,7 +331,7 @@ const CoursePage: React.FC = () => {
                       {course.nameAr}
                     </h1>
                     {course.nameEn && (
-                      <p className="text-white/45 text-sm sm:text-base font-inter tracking-wider mb-5 font-medium">
+                      <p className="text-white/45 text-sm sm:text-base font-inter tracking-wider mb-5 font-medium" lang="en">
                         {course.nameEn}
                       </p>
                     )}

@@ -18,7 +18,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'md', className = '' }) => {
   return (
     <img 
       src={theme === 'dark' ? '/ابيض.svg' : '/ازرق.svg'} 
-      alt="Logo" 
+      alt="شعار عربي مع إنجليزي" 
       className={`${sizeClasses[size]} ${className}`}
     />
   );

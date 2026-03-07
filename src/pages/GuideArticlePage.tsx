@@ -671,7 +671,7 @@ const GuideArticlePage: React.FC = () => {
                 <div className="w-24 h-24 mx-auto mb-6 rounded-2xl flex items-center justify-center border-2 border-dark-800/20 dark:border-dark-600 bg-white dark:bg-dark-800 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] dark:shadow-[4px_4px_0px_0px_rgba(100,116,139,0.2)]">
                   <BookOpen className="w-12 h-12 text-sketch-pencil dark:text-gray-400" />
                 </div>
-                <h1 className="text-2xl font-bold font-cairo mb-3 text-sketch-ink dark:text-white">المقال غير موجود</h1>
+                <h2 className="text-2xl font-bold font-cairo mb-3 text-sketch-ink dark:text-white">المقال غير موجود</h2>
                 <p className="mb-6 text-sketch-pencil dark:text-gray-400">لم يتم العثور على المقال المطلوب</p>
                 <Link to="/guide" className="sketch-button focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2" aria-label="العودة إلى صفحة الدليل">
                   <ArrowRight className="w-4 h-4" /> العودة للدليل

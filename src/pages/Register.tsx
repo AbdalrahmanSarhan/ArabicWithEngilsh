@@ -164,7 +164,7 @@ const Register: React.FC = () => {
   useEffect(() => {
     const baseUrl = getBaseUrl();
     setPageSEO({
-      title: 'التسجيل | عربي مع إنجليزي',
+      title: 'سجل الآن في دورات الإنجليزية | عربي مع إنجليزي',
       description: 'سجّل الآن في كورسات تعلم اللغة الإنجليزية مع أفضل المدربين العرب',
       canonical: `${baseUrl}/register`,
       keywords: ['تسجيل', 'كورسات إنجليزي', 'تعلم الإنجليزية', 'مدربين عرب'],
@@ -613,7 +613,7 @@ const Register: React.FC = () => {
             >
               <CheckCircle className="w-10 h-10 text-success-600" />
             </motion.div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" /></h1>
+            <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" /></h2>
             <p className="text-sketch-pencil">شكراً لك على التسجيل! لقد استلمنا معلوماتك واختيار الدورة.</p>
           </div>
 

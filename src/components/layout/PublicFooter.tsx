@@ -68,7 +68,7 @@ const PublicFooter: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 sm:w-10 sm:h-10 bg-white/10 hover:bg-primary-500 rounded-lg flex items-center justify-center transition-all duration-200 hover:scale-110"
-                  aria-label={social.key}
+                  aria-label={`تابعنا على ${social.key === 'instagram' ? 'إنستغرام' : social.key === 'facebook' ? 'فيسبوك' : social.key === 'twitter' ? 'إكس (تويتر)' : social.key === 'youtube' ? 'يوتيوب' : social.key === 'tiktok' ? 'تيك توك' : social.key === 'linkedin' ? 'لينكد إن' : social.key === 'telegram' ? 'تيليغرام' : social.key}`}
                 >
                   <SocialIcon type={social.key} className="w-4 h-4 sm:w-5 sm:h-5" />
                 </a>

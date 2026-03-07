@@ -7,9 +7,10 @@ import {
   Sparkles, GraduationCap, Award, Zap, Gift
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 
 interface CourseService {
   id: string;
@@ -119,9 +120,56 @@ const Services: React.FC = () => {
       description: 'اكتشف خدماتنا التعليمية المتنوعة لتعلم اللغة الإنجليزية - كورسات فردية وجماعية ومحادثة',
       canonical: `${baseUrl}/services`,
       keywords: ['خدمات تعليمية', 'كورسات إنجليزي', 'دروس فردية', 'دروس جماعية', 'محادثة إنجليزي'],
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'الرئيسية',
+              item: baseUrl,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'خدماتنا',
+              item: `${baseUrl}/services`,
+            },
+          ],
+        },
+      ],
     });
     return () => cleanupSEO();
   }, []);
+
+  useEffect(() => {
+    if (services.length === 0 && dynamicServices.length === 0) return;
+    const baseUrl = getBaseUrl();
+    const itemListElements = [
+      ...services.map((s, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: s.nameAr,
+        url: `${baseUrl}/register`,
+      })),
+      ...dynamicServices.map((s, i) => ({
+        '@type': 'ListItem',
+        position: services.length + i + 1,
+        name: s.nameAr,
+        url: `${baseUrl}/services/${s.slug}`,
+      })),
+    ];
+    setJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'خدماتنا التعليمية',
+      url: `${baseUrl}/services`,
+      numberOfItems: itemListElements.length,
+      itemListElement: itemListElements,
+    }, 'seo-jsonld-services-itemlist');
+  }, [services, dynamicServices]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -165,6 +213,10 @@ const Services: React.FC = () => {
         
         <main id="main-content" className="pt-20 sm:pt-24 pb-16 relative z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Breadcrumbs items={[
+              { label: 'الرئيسية', href: '/' },
+              { label: 'الخدمات والدورات' },
+            ]} />
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

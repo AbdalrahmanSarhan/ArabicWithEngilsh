@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 
 interface ArticleCategory {
   id: string;
@@ -180,20 +181,11 @@ const GuideCategoryPage: React.FC = () => {
           </section>
 
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-              <nav role="navigation" aria-label="مسار التنقل" className="flex items-center gap-2 text-sm text-sketch-pencil dark:text-gray-400 mb-6">
-                <Link
-                  to="/guide"
-                  className="hover:text-primary-500 transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 rounded-lg px-1 py-0.5"
-                  aria-label="العودة إلى الدليل الشامل"
-                >
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  الدليل الشامل
-                </Link>
-                <span>/</span>
-                <span className="text-sketch-ink dark:text-white font-medium">{category?.nameAr || '...'}</span>
-              </nav>
-            </motion.div>
+            <Breadcrumbs items={[
+              { label: 'الرئيسية', href: '/' },
+              { label: 'الدليل الشامل', href: '/guide' },
+              { label: category?.nameAr || '...' },
+            ]} />
           </div>
 
           <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-10" aria-labelledby="articles-section-title">

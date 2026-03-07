@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
+Crawl-delay: 1
+Request-rate: 30/60
 
 User-agent: GPTBot
 Disallow: /

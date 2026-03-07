@@ -9,6 +9,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 
 interface Service {
   id: string;
@@ -101,6 +102,55 @@ const ServicePage: React.FC = () => {
           }
           
           const baseUrl = getBaseUrl();
+          const serviceJsonLd: Record<string, any>[] = [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: data.nameAr,
+              description: data.descriptionAr || data.shortDescriptionAr || '',
+              provider: {
+                '@type': 'Organization',
+                name: 'عربي مع إنجليزي',
+                url: baseUrl,
+              },
+              url: `${baseUrl}/services/${slug}`,
+              ...(data.nameEn ? { alternateName: data.nameEn } : {}),
+              ...(data.category ? { category: data.category } : {}),
+              ...(data.showPricing && data.priceFrom ? {
+                offers: {
+                  '@type': 'Offer',
+                  price: data.priceFrom,
+                  ...(data.priceTo && data.priceTo !== data.priceFrom ? { highPrice: data.priceTo } : {}),
+                  priceCurrency: data.currency || 'USD',
+                  availability: 'https://schema.org/InStock',
+                },
+              } : {}),
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'الرئيسية',
+                  item: baseUrl,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'الخدمات',
+                  item: `${baseUrl}/services`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: data.nameAr,
+                  item: `${baseUrl}/services/${slug}`,
+                },
+              ],
+            },
+          ];
           setPageSEO({
             title: data.seoTitleAr || `${data.nameAr} | عربي مع إنجليزي`,
             description: data.seoDescriptionAr || data.shortDescriptionAr || data.descriptionAr || '',
@@ -108,6 +158,7 @@ const ServicePage: React.FC = () => {
             keywords: data.seoKeywords || [],
             ogImage: data.thumbnailUrl || data.bannerUrl,
             ogType: 'website',
+            jsonLd: serviceJsonLd,
           });
         } else if (res.status === 404) {
           setError('الخدمة غير موجودة');
@@ -178,9 +229,9 @@ const ServicePage: React.FC = () => {
                 <div className="w-24 h-24 mx-auto mb-6 bg-red-100 dark:bg-red-900/30 sketch-border-sm flex items-center justify-center">
                   <AlertCircle className="w-12 h-12 text-red-500" />
                 </div>
-                <h1 className="text-3xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
+                <h2 className="text-3xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
                   404 - الصفحة غير موجودة
-                </h1>
+                </h2>
                 <p className="text-sketch-pencil dark:text-gray-400 mb-8">
                   {error || 'الخدمة التي تبحث عنها غير موجودة أو تم إيقافها'}
                 </p>
@@ -229,20 +280,11 @@ const ServicePage: React.FC = () => {
         
         <main id="main-content" className="pt-24 pb-16 relative z-10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            {/* Breadcrumb */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6"
-            >
-              <nav className="flex items-center gap-2 text-sm text-sketch-pencil dark:text-gray-400">
-                <Link to="/" className="hover:text-primary-500 transition-colors">الرئيسية</Link>
-                <span>/</span>
-                <Link to="/services" className="hover:text-primary-500 transition-colors">الخدمات</Link>
-                <span>/</span>
-                <span className="text-sketch-ink dark:text-white font-medium">{service.nameAr}</span>
-              </nav>
-            </motion.div>
+            <Breadcrumbs items={[
+              { label: 'الرئيسية', href: '/' },
+              { label: 'الخدمات', href: '/services' },
+              { label: service.nameAr },
+            ]} />
 
             {/* Service Header */}
             <motion.div
@@ -273,7 +315,7 @@ const ServicePage: React.FC = () => {
                       {service.nameAr}
                     </h1>
                     {service.nameEn && (
-                      <p className="text-sm text-sketch-pencil dark:text-gray-400 font-inter">
+                      <p className="text-sm text-sketch-pencil dark:text-gray-400 font-inter" lang="en">
                         {service.nameEn}
                       </p>
                     )}

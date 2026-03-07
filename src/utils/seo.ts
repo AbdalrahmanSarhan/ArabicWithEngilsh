@@ -67,16 +67,16 @@ export function setPageSEO(opts: PageSEOOptions): void {
   setMetaTag('og:url', url, true);
   setCanonical(url);
 
-  if (opts.ogImage) {
-    setMetaTag('og:image', opts.ogImage, true);
-  }
+  const ogImage = opts.ogImage || `${window.location.origin}/images/og-image.png`;
+  setMetaTag('og:image', ogImage, true);
+  setMetaTag('og:image:width', '1200', true);
+  setMetaTag('og:image:height', '630', true);
+  setMetaTag('og:image:type', 'image/png', true);
 
   setMetaTag('twitter:card', 'summary_large_image');
   setMetaTag('twitter:title', opts.title);
   setMetaTag('twitter:description', opts.description);
-  if (opts.ogImage) {
-    setMetaTag('twitter:image', opts.ogImage);
-  }
+  setMetaTag('twitter:image', ogImage);
 
   if (opts.jsonLd) {
     if (Array.isArray(opts.jsonLd)) {

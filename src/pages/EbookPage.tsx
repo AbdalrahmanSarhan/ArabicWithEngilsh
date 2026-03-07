@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 import PdfFirstPage from '../components/PdfFirstPage';
 import SpeakButton from '../components/SpeakButton';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
@@ -160,9 +161,9 @@ const EbookPage: React.FC = () => {
                 <div className="w-24 h-24 mx-auto mb-6 bg-red-100 dark:bg-red-900/30 sketch-border-sm flex items-center justify-center">
                   <AlertCircle className="w-12 h-12 text-red-500" />
                 </div>
-                <h1 className="text-3xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
+                <h2 className="text-3xl font-bold text-sketch-ink dark:text-white mb-4 font-cairo">
                   404 - الصفحة غير موجودة
-                </h1>
+                </h2>
                 <p className="text-sketch-pencil dark:text-gray-400 mb-8">
                   {error || 'الكتاب الذي تبحث عنه غير موجود أو تم إيقافه'}
                 </p>
@@ -210,20 +211,10 @@ const EbookPage: React.FC = () => {
         
         <main id="main-content" className="pt-24 pb-16 relative z-10">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-5"
-            >
-              <nav className="flex items-center gap-2 text-sm text-sketch-pencil dark:text-gray-400">
-                <Link to="/" className="hover:text-primary-500 transition-colors flex items-center gap-1">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  الرئيسية
-                </Link>
-                <span>/</span>
-                <span className="text-sketch-ink dark:text-white font-medium">{ebook.titleAr}</span>
-              </nav>
-            </motion.div>
+            <Breadcrumbs items={[
+              { label: 'الرئيسية', href: '/' },
+              { label: ebook.titleAr },
+            ]} />
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -267,7 +258,7 @@ const EbookPage: React.FC = () => {
                       {ebook.titleAr}
                     </h1>
                     {ebook.titleEn && (
-                      <p className="text-white/75 text-sm sm:text-base font-inter tracking-wide">
+                      <p className="text-white/75 text-sm sm:text-base font-inter tracking-wide" lang="en">
                         {ebook.titleEn}
                       </p>
                     )}

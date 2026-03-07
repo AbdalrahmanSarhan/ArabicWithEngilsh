@@ -80,7 +80,7 @@ const Feedback: React.FC = () => {
   useEffect(() => {
     const baseUrl = getBaseUrl();
     setPageSEO({
-      title: 'تقييم تجربتك | عربي مع إنجليزي',
+      title: 'شاركنا رأيك - تقييم تجربتك التعليمية | عربي مع إنجليزي',
       description: 'شاركنا رأيك في تجربتك مع منصة عربي مع إنجليزي واحصل على هدية خاصة - كوبون خصم 40% وقسيمة 10 دولار',
       canonical: `${baseUrl}/feedback`,
       keywords: ['تقييم', 'رأي الطلاب', 'عربي مع إنجليزي', 'كوبون خصم'],
@@ -157,9 +157,9 @@ const Feedback: React.FC = () => {
                   <Gift className="w-10 h-10 text-white" />
                 </motion.div>
 
-                <h1 className="text-3xl md:text-4xl font-bold font-cairo text-sketch-ink dark:text-white mb-4">
+                <h2 className="text-3xl md:text-4xl font-bold font-cairo text-sketch-ink dark:text-white mb-4">
                   شكراً لك! 🎉
-                </h1>
+                </h2>
                 <p className="text-lg text-sketch-pencil dark:text-gray-300 mb-8">
                   تقييمك يعني لنا الكثير ويساعدنا على التطوير المستمر
                 </p>
