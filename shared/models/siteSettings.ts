@@ -33,12 +33,21 @@ export interface RegistrationSettings {
   countryCodes: { code: string; country: string; flag: string }[];
 }
 
+export interface NotificationSettings {
+  whatsappNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  adminNotificationEmail: string;
+  callmebotApiKey: string;
+  whatsappNotificationNumber: string;
+}
+
 export interface SiteSettingsData {
   showScrollCTA: boolean;
   socialLinks: SocialLinks;
   contactInfo: ContactInfo;
   externalLinks: ExternalLinks;
   registrationSettings: RegistrationSettings;
+  notificationSettings: NotificationSettings;
 }
 
 export const defaultSocialLinks: SocialLinks = {
@@ -118,12 +127,21 @@ export const defaultRegistrationSettings: RegistrationSettings = {
   ],
 };
 
+export const defaultNotificationSettings: NotificationSettings = {
+  whatsappNotificationsEnabled: false,
+  emailNotificationsEnabled: false,
+  adminNotificationEmail: '',
+  callmebotApiKey: '',
+  whatsappNotificationNumber: '',
+};
+
 export const defaultSiteSettings: SiteSettingsData = {
   showScrollCTA: true,
   socialLinks: defaultSocialLinks,
   contactInfo: defaultContactInfo,
   externalLinks: defaultExternalLinks,
   registrationSettings: defaultRegistrationSettings,
+  notificationSettings: defaultNotificationSettings,
 };
 
 export const siteSettings = pgTable("site_settings", {

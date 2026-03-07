@@ -33,12 +33,21 @@ export interface RegistrationSettings {
   countryCodes: { code: string; country: string; flag: string }[];
 }
 
+export interface NotificationSettings {
+  whatsappNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  adminNotificationEmail: string;
+  callmebotApiKey: string;
+  whatsappNotificationNumber: string;
+}
+
 export interface SiteSettingsData {
   showScrollCTA: boolean;
   socialLinks: SocialLinks;
   contactInfo: ContactInfo;
   externalLinks: ExternalLinks;
   registrationSettings: RegistrationSettings;
+  notificationSettings: NotificationSettings;
 }
 
 const defaultSettings: SiteSettingsData = {
@@ -62,6 +71,13 @@ const defaultSettings: SiteSettingsData = {
   externalLinks: {
     website: '',
     custom: [],
+  },
+  notificationSettings: {
+    whatsappNotificationsEnabled: false,
+    emailNotificationsEnabled: false,
+    adminNotificationEmail: '',
+    callmebotApiKey: '',
+    whatsappNotificationNumber: '',
   },
   registrationSettings: {
     assessmentFee: 25,
@@ -135,6 +151,7 @@ function fetchSettings(): Promise<SiteSettingsData> {
         contactInfo: { ...defaultSettings.contactInfo, ...(data.contactInfo || {}) },
         externalLinks: { ...defaultSettings.externalLinks, ...(data.externalLinks || {}) },
         registrationSettings: { ...defaultSettings.registrationSettings, ...(data.registrationSettings || {}) },
+        notificationSettings: { ...defaultSettings.notificationSettings, ...(data.notificationSettings || {}) },
       };
       cachedSettings = merged;
       return merged;

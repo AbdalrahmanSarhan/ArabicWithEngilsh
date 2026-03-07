@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2, Link2, Plus, Trash2, Percent } from 'lucide-react';
+import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2, Link2, Plus, Trash2, Percent, MessageSquare, Mail, Send } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useToast } from '../../../components/ui/ToastContainer';
 import PaymentSettings from './PaymentSettings';
@@ -39,12 +39,21 @@ interface RegistrationSettings {
   countryCodes: { code: string; country: string; flag: string }[];
 }
 
+interface NotificationSettings {
+  whatsappNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
+  adminNotificationEmail: string;
+  callmebotApiKey: string;
+  whatsappNotificationNumber: string;
+}
+
 interface SiteSettingsData {
   showScrollCTA: boolean;
   socialLinks: SocialLinks;
   contactInfo: ContactInfo;
   externalLinks: ExternalLinks;
   registrationSettings: RegistrationSettings;
+  notificationSettings: NotificationSettings;
 }
 
 const defaultSocialLinks: SocialLinks = {
@@ -58,6 +67,14 @@ const defaultContactInfo: ContactInfo = {
 };
 
 const defaultExternalLinks: ExternalLinks = { website: '', custom: [] };
+
+const defaultNotificationSettings: NotificationSettings = {
+  whatsappNotificationsEnabled: false,
+  emailNotificationsEnabled: false,
+  adminNotificationEmail: '',
+  callmebotApiKey: '',
+  whatsappNotificationNumber: '',
+};
 
 const defaultRegistrationSettings: RegistrationSettings = {
   assessmentFee: 25,
@@ -119,12 +136,14 @@ const Settings: React.FC = () => {
   const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding' | 'links' | 'registration'>('branding');
   const [colorInput, setColorInput] = useState(primaryColor);
   const [saved, setSaved] = useState(false);
+  const [sendingTestNotification, setSendingTestNotification] = useState(false);
   const [siteSettings, setSiteSettings] = useState<SiteSettingsData>({
     showScrollCTA: true,
     socialLinks: defaultSocialLinks,
     contactInfo: defaultContactInfo,
     externalLinks: defaultExternalLinks,
     registrationSettings: defaultRegistrationSettings,
+    notificationSettings: defaultNotificationSettings,
   });
   const [siteSettingsLoading, setSiteSettingsLoading] = useState(true);
   const [savingSiteSettings, setSavingSiteSettings] = useState(false);
@@ -140,6 +159,7 @@ const Settings: React.FC = () => {
           contactInfo: { ...defaultContactInfo, ...(s.contactInfo || {}) },
           externalLinks: { ...defaultExternalLinks, ...(s.externalLinks || {}) },
           registrationSettings: { ...defaultRegistrationSettings, ...(s.registrationSettings || {}) },
+          notificationSettings: { ...defaultNotificationSettings, ...(s.notificationSettings || {}) },
         });
       })
       .catch(() => {})
@@ -861,27 +881,143 @@ const Settings: React.FC = () => {
 
         {settingsTab === 'notifications' && (
           <div className="space-y-6">
-            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-              <h4 className="font-bold text-sketch-ink dark:text-white mb-3">إشعارات البريد الإلكتروني</h4>
-              <div className="space-y-2">
-                {['تسجيل جديد', 'دفعة جديدة', 'استخدام كوبون', 'تقارير أسبوعية'].map(item => (
-                  <label key={item} className="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="w-4 h-4 accent-primary-500" />
-                    <span className="text-sm text-sketch-ink dark:text-white">{item}</span>
-                  </label>
-                ))}
+            <div className="p-4 sketch-border-sm bg-green-50 dark:bg-green-900/20">
+              <div className="flex items-center gap-3 mb-4">
+                <MessageSquare className="w-5 h-5 text-green-600" />
+                <h4 className="font-bold text-sketch-ink dark:text-white">إشعارات واتساب</h4>
+              </div>
+              <div className="space-y-4">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={siteSettings.notificationSettings.whatsappNotificationsEnabled}
+                    onChange={(e) => setSiteSettings(prev => ({
+                      ...prev,
+                      notificationSettings: { ...prev.notificationSettings, whatsappNotificationsEnabled: e.target.checked }
+                    }))}
+                    className="w-4 h-4 accent-green-500"
+                  />
+                  <span className="text-sm text-sketch-ink dark:text-white">تفعيل إشعارات واتساب عند كل تسجيل جديد</span>
+                </label>
+
+                {siteSettings.notificationSettings.whatsappNotificationsEnabled && (
+                  <div className="space-y-3 pr-7">
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رقم واتساب (مع رمز الدولة)</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        placeholder="962776812429"
+                        value={siteSettings.notificationSettings.whatsappNotificationNumber}
+                        onChange={(e) => setSiteSettings(prev => ({
+                          ...prev,
+                          notificationSettings: { ...prev.notificationSettings, whatsappNotificationNumber: e.target.value.replace(/[^0-9]/g, '') }
+                        }))}
+                        className="sketch-input w-full py-2 text-left"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">مفتاح API الخاص بـ CallMeBot</label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        placeholder="123456"
+                        value={siteSettings.notificationSettings.callmebotApiKey}
+                        onChange={(e) => setSiteSettings(prev => ({
+                          ...prev,
+                          notificationSettings: { ...prev.notificationSettings, callmebotApiKey: e.target.value }
+                        }))}
+                        className="sketch-input w-full py-2 text-left"
+                      />
+                    </div>
+                    <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-sm text-green-800 dark:text-green-200 space-y-2">
+                      <p className="font-bold">كيفية الحصول على مفتاح API:</p>
+                      <ol className="list-decimal list-inside space-y-1 text-xs">
+                        <li>أضف الرقم <span dir="ltr" className="font-mono">+34 644 71 84 61</span> إلى جهات اتصالك</li>
+                        <li>أرسل الرسالة التالية عبر واتساب: <span className="font-mono">I allow callmebot to send me messages</span></li>
+                        <li>ستحصل على رد يحتوي على مفتاح API الخاص بك</li>
+                        <li>أدخل المفتاح في الحقل أعلاه</li>
+                      </ol>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-              <h4 className="font-bold text-sketch-ink dark:text-white mb-3">إشعارات النظام</h4>
-              <div className="space-y-2">
-                {['تنبيهات الأمان', 'تحديثات النظام', 'تذكيرات المهام'].map(item => (
-                  <label key={item} className="flex items-center gap-3 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="w-4 h-4 accent-primary-500" />
-                    <span className="text-sm text-sketch-ink dark:text-white">{item}</span>
-                  </label>
-                ))}
+
+            <div className="p-4 sketch-border-sm bg-blue-50 dark:bg-blue-900/20">
+              <div className="flex items-center gap-3 mb-4">
+                <Mail className="w-5 h-5 text-blue-600" />
+                <h4 className="font-bold text-sketch-ink dark:text-white">إشعارات البريد الإلكتروني</h4>
               </div>
+              <div className="space-y-4">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={siteSettings.notificationSettings.emailNotificationsEnabled}
+                    onChange={(e) => setSiteSettings(prev => ({
+                      ...prev,
+                      notificationSettings: { ...prev.notificationSettings, emailNotificationsEnabled: e.target.checked }
+                    }))}
+                    className="w-4 h-4 accent-blue-500"
+                  />
+                  <span className="text-sm text-sketch-ink dark:text-white">تفعيل إشعار بريد إلكتروني للأدمن عند كل تسجيل جديد</span>
+                </label>
+
+                {siteSettings.notificationSettings.emailNotificationsEnabled && (
+                  <div className="pr-7">
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">بريد الأدمن الإلكتروني</label>
+                    <input
+                      type="email"
+                      dir="ltr"
+                      placeholder="admin@example.com"
+                      value={siteSettings.notificationSettings.adminNotificationEmail}
+                      onChange={(e) => setSiteSettings(prev => ({
+                        ...prev,
+                        notificationSettings: { ...prev.notificationSettings, adminNotificationEmail: e.target.value }
+                      }))}
+                      className="sketch-input w-full py-2 text-left"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={saveSiteSettings}
+                disabled={savingSiteSettings}
+                className="sketch-button-primary px-6 py-2 flex items-center gap-2"
+              >
+                {savingSiteSettings ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                حفظ إعدادات الإشعارات
+              </button>
+              <button
+                onClick={async () => {
+                  setSendingTestNotification(true);
+                  try {
+                    const res = await fetch('/api/admin/test-notification', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                      showToast({ type: 'success', title: data.message || 'تم إرسال إشعار تجريبي بنجاح' });
+                    } else {
+                      showToast({ type: 'error', title: data.message || 'فشل إرسال الإشعار التجريبي' });
+                    }
+                  } catch {
+                    showToast({ type: 'error', title: 'فشل إرسال الإشعار التجريبي' });
+                  } finally {
+                    setSendingTestNotification(false);
+                  }
+                }}
+                disabled={sendingTestNotification || (!siteSettings.notificationSettings.whatsappNotificationsEnabled && !siteSettings.notificationSettings.emailNotificationsEnabled)}
+                className="sketch-button-secondary px-6 py-2 flex items-center gap-2"
+              >
+                {sendingTestNotification ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                إرسال إشعار تجريبي
+              </button>
             </div>
           </div>
         )}

@@ -69,6 +69,82 @@ export function replaceVariables(text: string, data: Record<string, string>): st
   return result;
 }
 
+export async function sendAdminRegistrationNotification(
+  adminEmail: string,
+  registrationData: {
+    fullName: string;
+    email: string;
+    phone?: string | null;
+    whatsapp?: string | null;
+    level?: string | null;
+    dream?: string | null;
+    studyTime?: string | null;
+    registrationPath?: string | null;
+    createdAt?: Date | null;
+  }
+): Promise<boolean> {
+  try {
+    const { client, fromEmail } = await getResendClient();
+
+    const levelMap: Record<string, string> = {
+      beginner: 'مبتدئ', elementary: 'أساسي', intermediate: 'متوسط', advanced: 'متقدم',
+    };
+    const dreamMap: Record<string, string> = {
+      career: 'التطور الوظيفي', study_abroad: 'الدراسة بالخارج',
+      personal: 'التطوير الشخصي', travel: 'السفر والهجرة',
+    };
+    const timeMap: Record<string, string> = {
+      morning: 'صباحاً', afternoon: 'ظهراً', evening: 'مساءً', night: 'ليلاً',
+    };
+    const pathMap: Record<string, string> = {
+      now: 'سجل الآن', wait: 'في الانتظار',
+    };
+
+    const d = registrationData;
+    const now = d.createdAt ? new Date(d.createdAt) : new Date();
+
+    const rows = [
+      { label: 'الاسم', value: d.fullName },
+      { label: 'الإيميل', value: d.email },
+      d.phone ? { label: 'الهاتف', value: d.phone } : null,
+      d.whatsapp ? { label: 'واتساب', value: d.whatsapp } : null,
+      d.level ? { label: 'المستوى', value: levelMap[d.level] || d.level } : null,
+      d.dream ? { label: 'الهدف', value: dreamMap[d.dream] || d.dream } : null,
+      d.studyTime ? { label: 'وقت الدراسة', value: timeMap[d.studyTime] || d.studyTime } : null,
+      d.registrationPath ? { label: 'نوع التسجيل', value: pathMap[d.registrationPath] || d.registrationPath } : null,
+      { label: 'التاريخ', value: now.toLocaleString('ar-EG', { dateStyle: 'long', timeStyle: 'short' }) },
+    ].filter(Boolean) as { label: string; value: string }[];
+
+    const tableRows = rows.map(r =>
+      `<tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">${r.label}</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${r.value}</td></tr>`
+    ).join('');
+
+    const html = `
+      <div dir="rtl" style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+        <h2 style="color:#1e40af;border-bottom:2px solid #1e40af;padding-bottom:8px;">📋 تسجيل جديد!</h2>
+        <table style="width:100%;border-collapse:collapse;margin-top:16px;">${tableRows}</table>
+        <p style="margin-top:16px;color:#6b7280;font-size:12px;">هذا إشعار تلقائي من نظام التسجيل</p>
+      </div>
+    `;
+
+    const textContent = rows.map(r => `${r.label}: ${r.value}`).join('\n');
+
+    const result = await client.emails.send({
+      from: `إشعار تسجيل <${fromEmail}>`,
+      to: adminEmail,
+      subject: `📋 تسجيل جديد: ${d.fullName}`,
+      html,
+      text: textContent,
+    });
+
+    console.log(`Admin notification email sent to ${adminEmail}: ${result.error ? 'failed' : 'success'}`);
+    return !result.error;
+  } catch (error) {
+    console.error('Error sending admin notification email:', error);
+    return false;
+  }
+}
+
 export async function sendWelcomeEmail(recipientEmail: string, recipientName: string): Promise<boolean> {
   try {
     const [welcomeTemplate] = await db.select().from(emailTemplates)

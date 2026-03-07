@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { siteSettings, defaultSiteSettings, type SiteSettingsData } from "@shared/schema";
 import { requirePermission, type AuthenticatedRequest } from "./adminAuth";
+import { sendWhatsAppNotification, formatRegistrationMessage } from "../utils/whatsappNotification";
+import { sendAdminRegistrationNotification } from "../utils/emailService";
 
 function mergeWithDefaults(stored: any): SiteSettingsData {
   if (!stored) return defaultSiteSettings;
@@ -13,6 +15,7 @@ function mergeWithDefaults(stored: any): SiteSettingsData {
     contactInfo: { ...defaultSiteSettings.contactInfo, ...(stored.contactInfo || {}) },
     externalLinks: { ...defaultSiteSettings.externalLinks, ...(stored.externalLinks || {}) },
     registrationSettings: { ...defaultSiteSettings.registrationSettings, ...(stored.registrationSettings || {}) },
+    notificationSettings: { ...defaultSiteSettings.notificationSettings, ...(stored.notificationSettings || {}) },
   };
 }
 
@@ -20,13 +23,13 @@ export function registerSiteSettingsRoutes(app: Express): void {
   app.get("/api/site-settings", async (_req, res) => {
     try {
       const rows = await db.select().from(siteSettings).limit(1);
-      if (rows.length === 0) {
-        return res.json(defaultSiteSettings);
-      }
-      return res.json(mergeWithDefaults(rows[0].settings));
+      const merged = rows.length === 0 ? defaultSiteSettings : mergeWithDefaults(rows[0].settings);
+      const { notificationSettings, ...publicSettings } = merged;
+      return res.json(publicSettings);
     } catch (error) {
       console.error("Error fetching site settings:", error);
-      return res.json(defaultSiteSettings);
+      const { notificationSettings, ...publicSettings } = defaultSiteSettings;
+      return res.json(publicSettings);
     }
   });
 
@@ -93,6 +96,52 @@ export function registerSiteSettingsRoutes(app: Express): void {
     } catch (error) {
       console.error("Error saving site settings:", error);
       return res.status(500).json({ message: "Failed to save settings" });
+    }
+  });
+
+  app.post("/api/admin/test-notification", requirePermission("settings"), async (_req, res) => {
+    try {
+      const rows = await db.select().from(siteSettings).limit(1);
+      const settings = rows[0]?.settings;
+      const ns = settings?.notificationSettings;
+
+      if (!ns) {
+        return res.status(400).json({ message: "لم يتم العثور على إعدادات الإشعارات" });
+      }
+
+      const testData = {
+        fullName: 'اختبار - أحمد محمد',
+        email: 'test@example.com',
+        phone: '+962776812429',
+        whatsapp: '+962776812429',
+        level: 'intermediate',
+        dream: 'career',
+        studyTime: 'evening',
+        registrationPath: 'now',
+        createdAt: new Date(),
+      };
+
+      const results: string[] = [];
+
+      if (ns.whatsappNotificationsEnabled && ns.whatsappNotificationNumber && ns.callmebotApiKey) {
+        const message = formatRegistrationMessage(testData);
+        const sent = await sendWhatsAppNotification(ns.whatsappNotificationNumber, ns.callmebotApiKey, message);
+        results.push(sent ? 'تم إرسال واتساب بنجاح' : 'فشل إرسال واتساب');
+      }
+
+      if (ns.emailNotificationsEnabled && ns.adminNotificationEmail) {
+        const sent = await sendAdminRegistrationNotification(ns.adminNotificationEmail, testData);
+        results.push(sent ? 'تم إرسال الإيميل بنجاح' : 'فشل إرسال الإيميل');
+      }
+
+      if (results.length === 0) {
+        return res.status(400).json({ message: "لا توجد إشعارات مفعّلة. فعّل واتساب أو الإيميل أولاً ثم احفظ الإعدادات" });
+      }
+
+      return res.json({ message: results.join(' | ') });
+    } catch (error) {
+      console.error("Error sending test notification:", error);
+      return res.status(500).json({ message: "فشل إرسال الإشعار التجريبي" });
     }
   });
 }

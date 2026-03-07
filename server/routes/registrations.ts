@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { registrations, type InsertRegistration } from "@shared/schema";
+import { registrations, siteSettings, type InsertRegistration } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
-import { sendWelcomeEmail } from "../utils/emailService";
+import { sendWelcomeEmail, sendAdminRegistrationNotification } from "../utils/emailService";
+import { sendWhatsAppNotification, formatRegistrationMessage } from "../utils/whatsappNotification";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { requireAdminAuth } from "./adminAuth";
 
@@ -66,6 +67,28 @@ export function registerRegistrationRoutes(app: Express): void {
         notes: `تسجيل جديد من الموقع${utmSource ? ` (المصدر: ${utmSource})` : ""}`,
         tags: ["تسجيل من الموقع", ...(utmSource ? [`utm:${utmSource}`] : [])],
       }).catch(err => console.error("CRM auto-add failed:", err));
+
+      (async () => {
+        try {
+          const rows = await db.select().from(siteSettings).limit(1);
+          const settings = rows[0]?.settings;
+          const ns = settings?.notificationSettings;
+          if (!ns) return;
+
+          if (ns.whatsappNotificationsEnabled && ns.whatsappNotificationNumber && ns.callmebotApiKey) {
+            const message = formatRegistrationMessage(newRegistration);
+            sendWhatsAppNotification(ns.whatsappNotificationNumber, ns.callmebotApiKey, message)
+              .catch(err => console.error("WhatsApp notification failed:", err));
+          }
+
+          if (ns.emailNotificationsEnabled && ns.adminNotificationEmail) {
+            sendAdminRegistrationNotification(ns.adminNotificationEmail, newRegistration)
+              .catch(err => console.error("Admin email notification failed:", err));
+          }
+        } catch (err) {
+          console.error("Failed to check notification settings:", err);
+        }
+      })();
 
       res.status(201).json(newRegistration);
     } catch (error) {

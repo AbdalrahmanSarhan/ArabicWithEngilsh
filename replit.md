@@ -38,6 +38,9 @@ All file uploads use Replit's persistent Object Storage.
 ### Email Management
 A robust email system allows customizable templates, recipient filtering, and tracking using Resend for delivery.
 
+### Admin Notifications
+Automatic notification system triggers on every new registration. Supports two channels: WhatsApp (via CallMeBot API) and email (via Resend). Both are configurable from the admin Settings panel under the "الإشعارات" tab, including enable/disable toggles, WhatsApp number, CallMeBot API key, and admin email. A test notification button allows verifying the setup. Notifications run in the background (fire-and-forget) and never block the registration response. Key files: `server/utils/whatsappNotification.ts`, `server/utils/emailService.ts` (sendAdminRegistrationNotification), `server/routes/siteSettings.ts` (test endpoint), `server/routes/registrations.ts` (integration), `shared/models/siteSettings.ts` (NotificationSettings interface).
+
 ### Dynamic Services & Site Settings
 A dynamic service page system enables creation and management of SEO-friendly service pages via an admin panel. Admin-controllable site settings are stored in the database, allowing dynamic control over features like a scroll-triggered CTA bar, social media links, WhatsApp number/message, contact info, and registration settings (assessment fee, duration, discounts).
 
