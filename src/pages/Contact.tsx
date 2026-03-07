@@ -172,7 +172,7 @@ const Contact: React.FC = () => {
 
         <PublicNavbar pageContext="utility" />
 
-        <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24">
+        <main id="main-content" className="relative z-10 container mx-auto px-3 sm:px-4 pt-20 sm:pt-24">
         <Breadcrumbs items={[
           { label: 'الرئيسية', href: '/' },
           { label: 'تواصل معنا' },
@@ -182,12 +182,12 @@ const Contact: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="max-w-6xl mx-auto"
         >
-          <div className="text-center mb-6 sm:mb-10">
-            <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3 flex items-center justify-center gap-3">
+          <div className="text-center mb-6 sm:mb-10 px-1">
+            <h1 className="font-cairo text-2xl sm:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-2 sm:mb-3 flex items-center justify-center gap-2 sm:gap-3">
               تواصل معنا
-              <MessageCircle className="w-8 h-8 text-primary-500" />
+              <MessageCircle className="w-6 h-6 sm:w-8 sm:h-8 text-primary-500 flex-shrink-0" aria-hidden="true" />
             </h1>
-            <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto">
+            <p className="text-sketch-pencil dark:text-gray-400 text-sm sm:text-lg max-w-2xl mx-auto px-2">
               نحن هنا لمساعدتك! تواصل معنا عبر أي من القنوات التالية
             </p>
           </div>
@@ -204,17 +204,19 @@ const Contact: React.FC = () => {
                     <motion.a
                       key={index}
                       href={item.href}
+                      {...(item.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
-                      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 option-sketch hover:border-primary-400 dark:bg-dark-700 dark:border-dark-500"
+                      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 option-sketch hover:border-primary-400 dark:bg-dark-700 dark:border-dark-500 overflow-hidden"
+                      aria-label={`${item.label}: ${item.value}`}
                     >
                       <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary-100 dark:bg-primary-900 sketch-border-sm border-primary-300 flex items-center justify-center flex-shrink-0">
-                        <item.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600" />
+                        <item.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600" aria-hidden="true" />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400">{item.label}</p>
-                        <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white">{item.value}</p>
+                        <p className="font-bold text-sm sm:text-base text-sketch-ink dark:text-white truncate" dir="ltr">{item.value}</p>
                       </div>
                     </motion.a>
                   ))}
