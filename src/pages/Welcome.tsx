@@ -300,8 +300,8 @@ const Welcome: React.FC = () => {
   const trustSignals = useMemo(() => [
     { 
       icon: Gift, 
-      title: "ضمان استرداد الأموال",
-      desc: "خلال 7 أيام من الاشتراك",
+      title: "ضمان استرجاع 100%",
+      desc: "استرجع أموالك خلال 7 أيام (قبل إكمال 3 جلسات)",
       color: "primary"
     },
     { 

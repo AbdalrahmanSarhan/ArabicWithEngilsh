@@ -614,7 +614,19 @@ const CoursePage: React.FC = () => {
                           </motion.div>
                         </AnimatePresence>
 
-                        <div className="mt-6 space-y-2.5">
+                        <div className="mt-5 p-3 sketch-border-sm border-success-200 dark:border-success-800 bg-success-50/60 dark:bg-success-900/15">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-success-400 to-emerald-500 flex items-center justify-center flex-shrink-0">
+                              <Shield className="w-4 h-4 text-white" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-success-700 dark:text-success-400">ضمان استرجاع 100% خلال 7 أيام</p>
+                              <p className="text-[10px] text-sketch-pencil dark:text-gray-500 leading-relaxed mt-0.5">غير راضٍ؟ استرجع أموالك بالكامل (قبل إكمال 3 جلسات).</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 space-y-2.5">
                           <Link to={`/register?course=${course?.courseType || ''}`} className="block">
                             <motion.button
                               whileHover={{ y: -2 }}

@@ -1885,6 +1885,24 @@ const Register: React.FC = () => {
                         </div>
                       </div>
 
+                      <div className="relative overflow-hidden sketch-border-sm border-success-200 dark:border-success-800 bg-gradient-to-br from-success-50 via-emerald-50/50 to-teal-50/30 dark:from-success-900/20 dark:via-emerald-900/10 dark:to-teal-900/5 p-4">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-success-400 via-emerald-400 to-teal-400"></div>
+                        <div className="flex items-start gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-success-400 to-emerald-500 flex items-center justify-center flex-shrink-0 shadow-sm">
+                            <ShieldCheck className="w-5 h-5 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm font-bold text-success-700 dark:text-success-400 mb-1">ضمان استرجاع الأموال خلال 7 أيام</h4>
+                            <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                              جودة التعلّم أولاً — إذا لم تناسبك التجربة، استرجع أموالك بالكامل خلال 7 أيام. بدون أسئلة، بدون تعقيد.
+                            </p>
+                            <p className="text-[10px] text-sketch-pencil/70 dark:text-gray-500 mt-1.5">
+                              * يسري الضمان في حال عدم إكمال أكثر من 3 جلسات مباشرة من الدورة.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
                       <label className="flex items-start gap-3 cursor-pointer p-3 sketch-card hover:shadow-sketch-lg transition-all">
                         <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
                         <span className="text-sm text-sketch-ink">
