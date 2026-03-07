@@ -541,6 +541,47 @@ const Register: React.FC = () => {
   const canProceedStep2 = (formData.level || formData.wantsAssessment) && formData.dream;
   const canProceedStep3 = formData.studyTime && formData.courseType && formData.trainerPreference;
   const canProceedCondensedStep2 = (formData.level || formData.wantsAssessment) && formData.dream && formData.studyTime && formData.trainerPreference && formData.courseType;
+  const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
+
+  const validateStep2 = () => {
+    const errs: Record<string, string> = {};
+    if (!formData.level && !formData.wantsAssessment) errs.level = 'اختر مستواك أو حدد حصة تحديد مستوى';
+    if (!formData.dream) errs.dream = 'اختر هدفك من تعلم الإنجليزية';
+    setStepErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateStep3 = () => {
+    const errs: Record<string, string> = {};
+    if (!formData.studyTime) errs.studyTime = 'اختر وقت الدراسة المفضل';
+    if (!formData.courseType) errs.courseType = 'اختر الدورة المناسبة';
+    if (!formData.trainerPreference) errs.trainerPreference = 'اختر طريقة التسجيل';
+    setStepErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateCondensedStep2 = () => {
+    const errs: Record<string, string> = {};
+    if (!formData.level && !formData.wantsAssessment) errs.level = 'اختر مستواك أو حدد حصة تحديد مستوى';
+    if (!formData.dream) errs.dream = 'اختر هدفك من تعلم الإنجليزية';
+    if (!formData.studyTime) errs.studyTime = 'اختر وقت الدراسة المفضل';
+    if (!formData.courseType) errs.courseType = 'اختر الدورة المناسبة';
+    if (!formData.trainerPreference) errs.trainerPreference = 'اختر طريقة التسجيل';
+    setStepErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateFriends = () => {
+    if (formData.selectedPlan !== 'friends') return true;
+    const errs: Record<string, string> = {};
+    formData.friends.forEach((f, i) => {
+      if (!f.name || f.name.trim().length < 2) errs[`friend_name_${i}`] = 'اسم الصديق مطلوب';
+      if (!f.phone || !isValidPhone(f.phone)) errs[`friend_phone_${i}`] = 'رقم هاتف صالح مطلوب';
+    });
+    if (formData.friends.length === 0) errs.friends = 'أضف صديق واحد على الأقل';
+    setStepErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const validateField = (field: string, value: string) => {
     let error = '';
@@ -601,6 +642,7 @@ const Register: React.FC = () => {
   };
 
   const nextStep = () => {
+    setStepErrors({});
     if (currentStep === 1) {
       if (!canProceedStep1) {
         validateField('name', formData.name);
@@ -611,20 +653,35 @@ const Register: React.FC = () => {
       saveLeadQuietly();
     }
 
-    if (condensedMode && currentStep === 2 && formData.trainerPreference === 'wait') {
-      handleWaitSubmit();
-      return;
+    if (!condensedMode && currentStep === 2) {
+      if (!validateStep2()) return;
     }
-    
-    if (!condensedMode && currentStep === 3 && formData.trainerPreference === 'wait') {
-      handleWaitSubmit();
-      return;
+
+    if (!condensedMode && currentStep === 3) {
+      if (!validateStep3()) return;
+      if (formData.trainerPreference === 'wait') {
+        handleWaitSubmit();
+        return;
+      }
+    }
+
+    if (condensedMode && currentStep === 2) {
+      if (!validateCondensedStep2()) return;
+      if (formData.trainerPreference === 'wait') {
+        handleWaitSubmit();
+        return;
+      }
+    }
+
+    if ((!condensedMode && currentStep === 4) || (condensedMode && currentStep === 3)) {
+      if (!validateFriends()) return;
     }
     
     if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
   };
 
   const prevStep = () => {
+    setStepErrors({});
     if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
@@ -1159,6 +1216,7 @@ const Register: React.FC = () => {
                             onClick={() => {
                               setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
                               setShowUnsureOptions(false);
+                              setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
                             }}
                             className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
                           >
@@ -1208,6 +1266,7 @@ const Register: React.FC = () => {
                                 type="button"
                                 onClick={() => {
                                   setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }));
+                                  setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
                                 }}
                                 className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
                               >
@@ -1280,16 +1339,20 @@ const Register: React.FC = () => {
                       </AnimatePresence>
                     </div>
 
+                    {stepErrors.level && (
+                      <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.level}</p>
+                    )}
+
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
                         <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {dreams.map((dream) => (
                           <button
                             key={dream.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id })); setStepErrors(prev => { const next = { ...prev }; delete next.dream; return next; }); }}
                             className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
                           >
                             <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
@@ -1305,6 +1368,9 @@ const Register: React.FC = () => {
                           </button>
                         ))}
                       </div>
+                      {stepErrors.dream && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.dream}</p>
+                      )}
                     </div>
 
                     <div className="flex gap-3 pt-2">
@@ -1316,7 +1382,6 @@ const Register: React.FC = () => {
                         whileHover={canProceedStep2 ? { y: -2 } : {}}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep2}
                         className={`flex-1 sketch-button py-3.5 text-base font-bold ${!canProceedStep2 ? 'opacity-60' : ''}`}
                       >
                         <span className="flex items-center justify-center gap-2">
@@ -1342,6 +1407,7 @@ const Register: React.FC = () => {
                             onClick={() => {
                               setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
                               setShowUnsureOptions(false);
+                              setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
                             }}
                             className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
                           >
@@ -1387,7 +1453,7 @@ const Register: React.FC = () => {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
                               <button
                                 type="button"
-                                onClick={() => setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }))}
+                                onClick={() => { setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' })); setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; }); }}
                                 className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
                               >
                                 <div className="flex items-start gap-3">
@@ -1449,16 +1515,20 @@ const Register: React.FC = () => {
                       </AnimatePresence>
                     </div>
 
+                    {stepErrors.level && (
+                      <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.level}</p>
+                    )}
+
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
                         <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {dreams.map((dream) => (
                           <button
                             key={dream.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id })); setStepErrors(prev => { const next = { ...prev }; delete next.dream; return next; }); }}
                             className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
                           >
                             <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
@@ -1474,6 +1544,9 @@ const Register: React.FC = () => {
                           </button>
                         ))}
                       </div>
+                      {stepErrors.dream && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.dream}</p>
+                      )}
                     </div>
 
                     <div>
@@ -1485,7 +1558,7 @@ const Register: React.FC = () => {
                           <button
                             key={time.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id })); setStepErrors(prev => { const next = { ...prev }; delete next.studyTime; return next; }); }}
                             className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
                           >
                             <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
@@ -1495,6 +1568,9 @@ const Register: React.FC = () => {
                           </button>
                         ))}
                       </div>
+                      {stepErrors.studyTime && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.studyTime}</p>
+                      )}
                     </div>
 
                     <div>
@@ -1504,7 +1580,7 @@ const Register: React.FC = () => {
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'now' }))}
+                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
                           className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
                         >
                           <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
@@ -1516,7 +1592,7 @@ const Register: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'wait' }))}
+                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
                           className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
                         >
                           <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
@@ -1527,6 +1603,9 @@ const Register: React.FC = () => {
                           )}
                         </button>
                       </div>
+                      {stepErrors.trainerPreference && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.trainerPreference}</p>
+                      )}
                     </div>
 
                     <div className="flex gap-3 pt-2">
@@ -1538,7 +1617,7 @@ const Register: React.FC = () => {
                         whileHover={canProceedCondensedStep2 ? { y: -2 } : {}}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedCondensedStep2 || isLoading}
+                        disabled={isLoading}
                         className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedCondensedStep2 ? 'opacity-60' : ''}`}
                       >
                         {isLoading ? (
@@ -1565,7 +1644,7 @@ const Register: React.FC = () => {
                           <button
                             key={time.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id })); setStepErrors(prev => { const next = { ...prev }; delete next.studyTime; return next; }); }}
                             className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
                           >
                             <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
@@ -1575,18 +1654,21 @@ const Register: React.FC = () => {
                           </button>
                         ))}
                       </div>
+                      {stepErrors.studyTime && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.studyTime}</p>
+                      )}
                     </div>
 
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
                         <span className="sketch-highlight">اختر الدورة المناسبة</span>
                       </label>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         {courseTypes.map((course) => (
                           <button
                             key={course.id}
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, courseType: course.id }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, courseType: course.id })); setStepErrors(prev => { const next = { ...prev }; delete next.courseType; return next; }); }}
                             className={`option-sketch flex flex-col items-center text-center p-3 ${formData.courseType === course.id ? 'selected' : ''}`}
                           >
                             {course.popular && (
@@ -1603,16 +1685,21 @@ const Register: React.FC = () => {
                                 <CheckCircle className="w-5 h-5 text-primary-500" />
                               </motion.div>
                             )}
-                            <button
-                              type="button"
+                            <span
+                              role="button"
+                              tabIndex={0}
                               onClick={(e) => { e.stopPropagation(); setShowCourseDetails(course.id); }}
-                              className="mt-1 text-[10px] text-primary-500 hover:underline flex items-center gap-1"
+                              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); setShowCourseDetails(course.id); } }}
+                              className="mt-1 text-[10px] text-primary-500 hover:underline flex items-center gap-1 cursor-pointer"
                             >
                               <HelpCircle className="w-3 h-3" /> تفاصيل
-                            </button>
+                            </span>
                           </button>
                         ))}
                       </div>
+                      {stepErrors.courseType && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.courseType}</p>
+                      )}
                     </div>
 
                     <div>
@@ -1622,7 +1709,7 @@ const Register: React.FC = () => {
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'now' }))}
+                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
                           className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
                         >
                           <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
@@ -1634,7 +1721,7 @@ const Register: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, trainerPreference: 'wait' }))}
+                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
                           className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
                         >
                           <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
@@ -1645,6 +1732,9 @@ const Register: React.FC = () => {
                           )}
                         </button>
                       </div>
+                      {stepErrors.trainerPreference && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.trainerPreference}</p>
+                      )}
                     </div>
 
                     <div className="flex gap-3 pt-2">
@@ -1656,7 +1746,7 @@ const Register: React.FC = () => {
                         whileHover={canProceedStep3 ? { y: -2 } : {}}
                         type="button"
                         onClick={nextStep}
-                        disabled={!canProceedStep3 || isLoading}
+                        disabled={isLoading}
                         className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedStep3 ? 'opacity-60' : ''}`}
                       >
                         {isLoading ? (
@@ -1721,47 +1811,68 @@ const Register: React.FC = () => {
                     {formData.selectedPlan === 'friends' && (
                       <div className="space-y-3">
                         <label className="block text-sm font-bold text-sketch-ink">أضف أصدقاءك</label>
+                        {stepErrors.friends && (
+                          <p className="text-xs text-red-500 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.friends}</p>
+                        )}
                         {formData.friends.map((friend, idx) => (
-                          <div key={idx} className="flex gap-2 items-center">
-                            <input
-                              type="text"
-                              value={friend.name}
-                              onChange={(e) => {
-                                const newFriends = [...formData.friends];
-                                newFriends[idx].name = e.target.value;
-                                setFormData(prev => ({ ...prev, friends: newFriends }));
-                              }}
-                              className="sketch-input flex-1 text-sm"
-                              placeholder="اسم الصديق"
-                            />
-                            <input
-                              type="tel"
-                              value={friend.phone}
-                              onChange={(e) => {
-                                const newFriends = [...formData.friends];
-                                newFriends[idx].phone = e.target.value;
-                                setFormData(prev => ({ ...prev, friends: newFriends }));
-                              }}
-                              className="sketch-input w-36 text-sm"
-                              placeholder="رقم الهاتف"
-                              dir="ltr"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const newFriends = formData.friends.filter((_, i) => i !== idx);
-                                setFormData(prev => ({ ...prev, friends: newFriends }));
-                              }}
-                              className="p-2 text-accent-500 hover:bg-accent-50 rounded"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                          <div key={idx} className="sketch-border-sm p-3 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-sketch-pencil">صديق {idx + 1}</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newFriends = formData.friends.filter((_, i) => i !== idx);
+                                  setFormData(prev => ({ ...prev, friends: newFriends }));
+                                  setStepErrors(prev => { const next = { ...prev }; delete next[`friend_name_${idx}`]; delete next[`friend_phone_${idx}`]; return next; });
+                                }}
+                                className="p-1.5 text-accent-500 hover:bg-accent-50 rounded"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <div className="flex-1">
+                                <input
+                                  type="text"
+                                  value={friend.name}
+                                  onChange={(e) => {
+                                    const newFriends = [...formData.friends];
+                                    newFriends[idx].name = e.target.value;
+                                    setFormData(prev => ({ ...prev, friends: newFriends }));
+                                    setStepErrors(prev => { const next = { ...prev }; delete next[`friend_name_${idx}`]; return next; });
+                                  }}
+                                  className={`sketch-input w-full text-sm ${stepErrors[`friend_name_${idx}`] ? 'border-accent-500' : ''}`}
+                                  placeholder="اسم الصديق"
+                                />
+                                {stepErrors[`friend_name_${idx}`] && (
+                                  <p className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_name_${idx}`]}</p>
+                                )}
+                              </div>
+                              <div className="sm:w-40">
+                                <input
+                                  type="tel"
+                                  value={friend.phone}
+                                  onChange={(e) => {
+                                    const newFriends = [...formData.friends];
+                                    newFriends[idx].phone = e.target.value;
+                                    setFormData(prev => ({ ...prev, friends: newFriends }));
+                                    setStepErrors(prev => { const next = { ...prev }; delete next[`friend_phone_${idx}`]; return next; });
+                                  }}
+                                  className={`sketch-input w-full text-sm ${stepErrors[`friend_phone_${idx}`] ? 'border-accent-500' : ''}`}
+                                  placeholder="رقم الهاتف"
+                                  dir="ltr"
+                                />
+                                {stepErrors[`friend_phone_${idx}`] && (
+                                  <p className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_phone_${idx}`]}</p>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         ))}
                         {formData.friends.length < 5 && (
                           <button
                             type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, friends: [...prev.friends, { name: '', phone: '' }] }))}
+                            onClick={() => { setFormData(prev => ({ ...prev, friends: [...prev.friends, { name: '', phone: '' }] })); setStepErrors(prev => { const next = { ...prev }; delete next.friends; return next; }); }}
                             className="sketch-button-secondary py-2 px-4 text-sm flex items-center gap-2"
                           >
                             <Plus className="w-4 h-4" />
