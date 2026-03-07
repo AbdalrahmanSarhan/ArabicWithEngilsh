@@ -5,7 +5,8 @@ import {
   Sparkles, Send, Loader2, BarChart3, Users, CreditCard,
   Megaphone, UserCheck, Lightbulb, MessageSquare,
   Bot, Trash2, Plus, PanelRightOpen, PanelRightClose,
-  Pencil, Check, X, Clock
+  Pencil, Check, X, Clock, Copy, CheckCheck,
+  TrendingUp, BookOpen, DollarSign
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -32,7 +33,49 @@ const QUICK_ACTIONS = [
 ];
 
 function renderMarkdown(text: string) {
-  let html = text
+  const lines = text.split('\n');
+  const outputLines: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    if (lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+      const tableLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+        tableLines.push(lines[i].trim());
+        i++;
+      }
+      if (tableLines.length >= 2) {
+        const headerCells = tableLines[0].split('|').filter(c => c.trim() !== '');
+        let bodyStart = 1;
+        if (tableLines[1] && /^[\s|:-]+$/.test(tableLines[1])) {
+          bodyStart = 2;
+        }
+        let tableHtml = '<div class="overflow-x-auto my-3 rounded-lg border border-gray-200 dark:border-gray-700"><table class="w-full text-sm border-collapse">';
+        tableHtml += '<thead><tr class="bg-gray-100 dark:bg-gray-800">';
+        headerCells.forEach(cell => {
+          tableHtml += `<th class="px-3 py-2 text-right font-bold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">${cell.trim()}</th>`;
+        });
+        tableHtml += '</tr></thead><tbody>';
+        for (let r = bodyStart; r < tableLines.length; r++) {
+          const cells = tableLines[r].split('|').filter(c => c.trim() !== '');
+          tableHtml += `<tr class="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50">`;
+          cells.forEach(cell => {
+            tableHtml += `<td class="px-3 py-2 text-gray-600 dark:text-gray-400">${cell.trim()}</td>`;
+          });
+          tableHtml += '</tr>';
+        }
+        tableHtml += '</tbody></table></div>';
+        outputLines.push(tableHtml);
+      } else {
+        tableLines.forEach(l => outputLines.push(l));
+      }
+    } else {
+      outputLines.push(lines[i]);
+      i++;
+    }
+  }
+
+  let html = outputLines.join('\n')
     .replace(/### (.+)/g, '<h3 class="text-base font-bold text-gray-800 dark:text-white mt-4 mb-2">$1</h3>')
     .replace(/## (.+)/g, '<h2 class="text-lg font-bold text-gray-800 dark:text-white mt-4 mb-2">$1</h2>')
     .replace(/# (.+)/g, '<h1 class="text-xl font-bold text-gray-800 dark:text-white mt-4 mb-2">$1</h1>')
