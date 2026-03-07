@@ -51,7 +51,7 @@ A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branchi
 - **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email). After submit, shows "أكمل تفاصيل التسجيل" button navigating to `/register?step=2` with prefilled data. Tracks source via `registrationSource` param.
 - **WhatsApp Registration**: Alternative path via pre-filled WhatsApp message. Uses WhatsApp number from site settings.
 - **ScrollTriggeredCTA** opens QuickRegisterModal for frictionless capture.
-- **Admin Registrations** (`src/pages/admin/pages/Registrations.tsx`): Full edit capabilities for all fields, Arabic-normalized search (أ/إ/آ equivalence, diacritics stripping, Arabic-Indic digit conversion), sortable columns (date/name/amount), quick actions (WhatsApp/approve/reject) in table rows, course visible on mobile, grouped detail modal sections (contact/course/financial), registration path/source visibility.
+- **Admin Registrations** (`src/pages/admin/pages/Registrations.tsx`): Full edit capabilities for all registration fields including goals, wantsAssessment, assessmentPaid, and registrationPath. Arabic-normalized search (أ/إ/آ equivalence, diacritics stripping, Arabic-Indic digit conversion), sortable columns (date/name/amount), quick actions (WhatsApp/approve/reject) in table rows, course visible on mobile with assessment indicator, grouped detail modal sections (contact/course details with goals and assessment status/financial), registration path/source visibility. CSV export includes all fields.
 - Registration API endpoints (`GET /api/registrations`, `GET /api/registrations/:id`) are admin-auth protected.
 
 ### Marketing & CRM

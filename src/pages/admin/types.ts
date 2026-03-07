@@ -19,6 +19,8 @@ export interface Registration {
   goals?: string;
   registrationPath?: string;
   registrationSource?: string;
+  wantsAssessment?: boolean;
+  assessmentPaid?: boolean;
   rawCourseType?: string;
   rawLevel?: string;
   rawStudyTime?: string;

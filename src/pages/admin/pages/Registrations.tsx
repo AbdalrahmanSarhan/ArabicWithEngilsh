@@ -74,6 +74,18 @@ function getWhatsAppLink(phone: string): string {
   return `https://wa.me/${cleaned}`;
 }
 
+const dreamOptions = [
+  { value: 'career', label: 'تطوير مهني' },
+  { value: 'study_abroad', label: 'دراسة بالخارج' },
+  { value: 'personal', label: 'تطوير شخصي' },
+  { value: 'travel', label: 'سفر' },
+];
+
+const registrationPathOptions = [
+  { value: 'now', label: 'تسجيل فوري' },
+  { value: 'wait', label: 'انتظار' },
+];
+
 interface EditFormState {
   fullName: string;
   email: string;
@@ -87,6 +99,10 @@ interface EditFormState {
   paymentMethod: string;
   status: string;
   paymentStatus: string;
+  goals: string;
+  wantsAssessment: boolean;
+  assessmentPaid: boolean;
+  registrationPath: string;
 }
 
 const Registrations: React.FC = () => {
@@ -106,6 +122,10 @@ const Registrations: React.FC = () => {
     paymentMethod: '',
     status: 'pending',
     paymentStatus: 'pending',
+    goals: '',
+    wantsAssessment: false,
+    assessmentPaid: false,
+    registrationPath: 'now',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [sortBy, setSortBy] = useState<'date' | 'name' | 'amount'>('date');
@@ -181,6 +201,10 @@ const Registrations: React.FC = () => {
       paymentMethod: reg.rawPaymentMethod || '',
       status: reg.status === 'approved' ? 'confirmed' : reg.status === 'rejected' ? 'cancelled' : 'pending',
       paymentStatus: reg.paymentStatus || 'pending',
+      goals: reg.goals || '',
+      wantsAssessment: reg.wantsAssessment || false,
+      assessmentPaid: reg.assessmentPaid || false,
+      registrationPath: reg.registrationPath || 'now',
     });
     setIsEditing(true);
   };
@@ -205,6 +229,10 @@ const Registrations: React.FC = () => {
           paymentMethod: editForm.paymentMethod,
           status: editForm.status,
           paymentStatus: editForm.paymentStatus,
+          goals: editForm.goals,
+          wantsAssessment: editForm.wantsAssessment,
+          assessmentPaid: editForm.assessmentPaid,
+          registrationPath: editForm.registrationPath,
         }),
       });
       if (response.ok) {
@@ -238,7 +266,7 @@ const Registrations: React.FC = () => {
   };
 
   const exportToCSV = () => {
-    const headers = ['الاسم', 'البريد', 'الهاتف', 'الدورة', 'الخطة', 'المبلغ', 'الحالة', 'المسار', 'التاريخ'];
+    const headers = ['الاسم', 'البريد', 'الهاتف', 'الدورة', 'الخطة', 'المبلغ', 'الحالة', 'المسار', 'الهدف', 'تحديد مستوى', 'رسوم التحديد', 'التاريخ'];
     const rows = filteredRegistrations.map(r => [
       r.name,
       r.email,
@@ -248,6 +276,9 @@ const Registrations: React.FC = () => {
       r.amount,
       r.status === 'approved' ? 'مؤكد' : r.status === 'rejected' ? 'ملغي' : 'معلّق',
       pathLabels[r.registrationPath || 'now'] || r.registrationPath,
+      dreamOptions.find(d => d.value === r.goals)?.label || r.goals || '',
+      r.wantsAssessment ? 'نعم' : 'لا',
+      r.assessmentPaid ? 'مدفوع' : 'غير مدفوع',
       r.date,
     ]);
     const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\n');
@@ -345,7 +376,10 @@ const Registrations: React.FC = () => {
                       <div className="text-xs text-sketch-pencil dark:text-gray-400">{reg.email}</div>
                       {reg.course && <div className="text-xs text-primary-600 dark:text-primary-400 md:hidden mt-0.5">{reg.course}</div>}
                     </td>
-                    <td className="p-3 hidden md:table-cell text-sm text-sketch-pencil dark:text-gray-400">{reg.course}</td>
+                    <td className="p-3 hidden md:table-cell text-sm text-sketch-pencil dark:text-gray-400">
+                      {reg.course}
+                      {reg.wantsAssessment && <span className="mr-1 text-xs text-gold-600" title="يريد تحديد مستوى">📋</span>}
+                    </td>
                     <td className="p-3 font-bold text-success-600">${reg.amount}</td>
                     <td className="p-3 hidden sm:table-cell">
                       <span className={`px-2 py-0.5 text-xs font-bold sketch-border-sm ${
@@ -572,6 +606,53 @@ const Registrations: React.FC = () => {
                           <option value="failed">فشل</option>
                         </select>
                       </div>
+                      <div>
+                        <label className="block text-sm text-sketch-pencil dark:text-gray-400 mb-1">مسار التسجيل</label>
+                        <select
+                          value={editForm.registrationPath}
+                          onChange={(e) => setEditForm({ ...editForm, registrationPath: e.target.value })}
+                          className="sketch-input w-full"
+                        >
+                          {registrationPathOptions.map(o => (
+                            <option key={o.value} value={o.value}>{o.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm text-sketch-pencil dark:text-gray-400 mb-1">الهدف</label>
+                        <select
+                          value={editForm.goals}
+                          onChange={(e) => setEditForm({ ...editForm, goals: e.target.value })}
+                          className="sketch-input w-full"
+                        >
+                          <option value="">غير محدد</option>
+                          {dreamOptions.map(o => (
+                            <option key={o.value} value={o.value}>{o.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editForm.wantsAssessment}
+                            onChange={(e) => setEditForm({ ...editForm, wantsAssessment: e.target.checked })}
+                            className="w-4 h-4 accent-primary-500"
+                          />
+                          <span className="text-sm text-sketch-ink dark:text-white">يريد تحديد مستوى</span>
+                        </label>
+                      </div>
+                      <div>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editForm.assessmentPaid}
+                            onChange={(e) => setEditForm({ ...editForm, assessmentPaid: e.target.checked })}
+                            className="w-4 h-4 accent-success-500"
+                          />
+                          <span className="text-sm text-sketch-ink dark:text-white">دفع رسوم التحديد</span>
+                        </label>
+                      </div>
                     </div>
                     <div className="flex gap-3 pt-2">
                       <button
@@ -666,6 +747,34 @@ const Registrations: React.FC = () => {
                           <div className="p-2.5 sketch-border-sm bg-gray-50 dark:bg-dark-700">
                             <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-0.5">المدة</div>
                             <div className="text-sm text-sketch-ink dark:text-white">{selectedRegistration.durationMonths} شهر</div>
+                          </div>
+                        )}
+                        <div className="p-2.5 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                          <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-0.5">الهدف</div>
+                          <div className="text-sm text-sketch-ink dark:text-white">
+                            {dreamOptions.find(d => d.value === selectedRegistration.goals)?.label || selectedRegistration.goals || '—'}
+                          </div>
+                        </div>
+                        <div className="p-2.5 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                          <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-0.5">تحديد المستوى</div>
+                          <div className="text-sm text-sketch-ink dark:text-white">
+                            {selectedRegistration.wantsAssessment ? (
+                              <span className="text-success-600 dark:text-success-400 font-bold">نعم</span>
+                            ) : (
+                              <span className="text-sketch-pencil dark:text-gray-500">لا</span>
+                            )}
+                          </div>
+                        </div>
+                        {selectedRegistration.wantsAssessment && (
+                          <div className="p-2.5 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                            <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-0.5">رسوم التحديد</div>
+                            <div className="text-sm text-sketch-ink dark:text-white">
+                              {selectedRegistration.assessmentPaid ? (
+                                <span className="text-success-600 dark:text-success-400 font-bold">مدفوع</span>
+                              ) : (
+                                <span className="text-gold-600 dark:text-gold-400">غير مدفوع</span>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>

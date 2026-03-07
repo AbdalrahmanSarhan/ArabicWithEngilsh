@@ -122,6 +122,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           goals: r.goals || '',
           registrationPath: r.registrationPath || 'now',
           registrationSource: r.registrationSource || '',
+          wantsAssessment: r.wantsAssessment || false,
+          assessmentPaid: r.assessmentPaid || false,
           rawCourseType: r.courseType || '',
           rawLevel: r.level || '',
           rawStudyTime: r.studyTimes?.[0] || '',
