@@ -12,6 +12,7 @@ function mergeWithDefaults(stored: any): SiteSettingsData {
     socialLinks: { ...defaultSiteSettings.socialLinks, ...(stored.socialLinks || {}) },
     contactInfo: { ...defaultSiteSettings.contactInfo, ...(stored.contactInfo || {}) },
     externalLinks: { ...defaultSiteSettings.externalLinks, ...(stored.externalLinks || {}) },
+    registrationSettings: { ...defaultSiteSettings.registrationSettings, ...(stored.registrationSettings || {}) },
   };
 }
 
