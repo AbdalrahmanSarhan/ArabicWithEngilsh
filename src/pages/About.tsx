@@ -640,7 +640,7 @@ const About: React.FC = () => {
               جاهز لبدء الخطوة الأولى؟
             </h3>
             <p className="text-primary-100 mb-4 sm:mb-6 text-responsive-sm">
-              انضم لأكثر من 6,100 طالب حققوا أهدافهم معنا
+             انضم لأكثر من 2,500 طالب حققوا أهدافهم مع مدربينا
             </p>
             <Link
               to="/register"

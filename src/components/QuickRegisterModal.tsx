@@ -237,7 +237,7 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
 
                 <div className="flex items-center justify-center gap-2 text-[11px] text-sketch-pencil">
                   <Users className="w-3 h-3" />
-                  <span>انضم لأكثر من 2,500 طالب</span>
+                  <span> انضم لأكثر من 2,500 طالب حققوا أهدافهم مع مدربينا </span>
                 </div>
 
                 <motion.button

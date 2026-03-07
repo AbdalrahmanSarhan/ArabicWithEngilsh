@@ -934,72 +934,73 @@ const Register: React.FC = () => {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="min-h-screen doodle-bg py-8 px-4"
+        className="min-h-screen doodle-bg py-6 sm:py-8 px-3 sm:px-4"
       >
         <PublicNavbar pageContext="register" />
-        <div className="max-w-2xl mx-auto pt-24" dir="rtl">
-          <div className="sketch-card p-6 sm:p-8 text-center mb-6">
+        <div className="max-w-2xl mx-auto pt-16 sm:pt-24" dir="rtl">
+          <div className="sketch-card p-4 sm:p-6 md:p-8 text-center mb-4 sm:mb-6">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", delay: 0.2 }}
-              className="w-20 h-20 bg-success-100 sketch-border border-success-500 rounded-full flex items-center justify-center mx-auto mb-4"
+              className="w-16 h-16 sm:w-20 sm:h-20 bg-success-100 sketch-border border-success-500 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4"
             >
-              <CheckCircle className="w-10 h-10 text-success-600" />
+              <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-success-600" />
             </motion.div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-2">
-              تم التسجيل بنجاح! <PartyPopper className="w-7 h-7 text-gold-500" />
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+              <span>تم التسجيل بنجاح!</span>
+              <PartyPopper className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500" />
             </h2>
-            <p className="text-sketch-pencil">شكراً لك {formData.name}! {submittedPath === 'wait' ? 'سنتواصل معك قريباً.' : 'تم تأكيد تسجيلك!'}</p>
+            <p className="text-sm sm:text-base text-sketch-pencil">شكراً لك {formData.name}! {submittedPath === 'wait' ? 'سنتواصل معك قريباً.' : 'تم تأكيد تسجيلك!'}</p>
           </div>
 
-          <div className="sketch-card p-6 mb-6">
-            <h2 className="font-bold text-lg text-sketch-ink mb-4 flex items-center gap-2">
-              <User className="w-5 h-5 text-primary-500" />
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
+              <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" />
               معلوماتك
             </h2>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil">الاسم:</span>
-                <span className="font-bold text-sketch-ink">{formData.name}</span>
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
+                <span className="text-sketch-pencil text-sm flex-shrink-0">الاسم:</span>
+                <span className="font-bold text-sketch-ink text-sm min-w-0 truncate">{formData.name}</span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil">البريد الإلكتروني:</span>
-                <span className="font-bold text-sketch-ink text-sm">{formData.email}</span>
+              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
+                <span className="text-sketch-pencil text-sm flex-shrink-0">البريد:</span>
+                <span className="font-bold text-sketch-ink text-xs sm:text-sm min-w-0 truncate">{formData.email}</span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil">رقم الهاتف:</span>
-                <span className="font-bold text-sketch-ink" dir="ltr">{formData.countryCode} {formData.phone}</span>
+              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
+                <span className="text-sketch-pencil text-sm flex-shrink-0">الهاتف:</span>
+                <span className="font-bold text-sketch-ink text-sm" dir="ltr">{formData.countryCode} {formData.phone}</span>
               </div>
               {formData.courseType && (
-                <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
-                  <span className="text-sketch-pencil">الدورة:</span>
-                  <span className="font-bold text-sketch-ink">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
+                  <span className="text-sketch-pencil text-sm flex-shrink-0">الدورة:</span>
+                  <span className="font-bold text-sketch-ink text-sm min-w-0 truncate">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
                 </div>
               )}
               {formData.wantsAssessment && (
-                <div className="flex justify-between items-center py-2 border-b border-dashed border-sketch-pencil/30">
-                  <span className="text-sketch-pencil">حصة تحديد المستوى:</span>
+                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
+                  <span className="text-sketch-pencil text-sm flex-shrink-0">تحديد المستوى:</span>
                   <span className="font-bold text-success-600 text-sm">
                     {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : `$${assessmentFeeAmount}`}
                   </span>
                 </div>
               )}
               {submittedPath === 'now' && (
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-sketch-pencil">المبلغ:</span>
+                <div className="flex justify-between items-center gap-2 py-2">
+                  <span className="text-sketch-pencil text-sm flex-shrink-0">المبلغ:</span>
                   <span className="font-bold text-success-600 text-lg">${calculatePrice()}</span>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="sketch-card p-6 mb-6 bg-gradient-to-br from-primary-50 to-secondary-50">
-            <h2 className="font-bold text-lg text-sketch-ink mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-primary-500" />
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50">
+            <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" />
               ماذا يحدث بعد ذلك؟
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
               {(() => {
                 const waitSteps = [
                   'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
@@ -1016,41 +1017,41 @@ const Register: React.FC = () => {
                 const steps = submittedPath === 'wait' ? waitSteps : nowSteps;
                 const color = submittedPath === 'wait' ? 'bg-primary-500' : 'bg-success-500';
                 return steps.map((step, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className={`w-6 h-6 ${color} text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0`}>
+                  <div key={i} className="flex items-start gap-2 sm:gap-3">
+                    <div className={`w-5 h-5 sm:w-6 sm:h-6 ${color} text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0 mt-0.5`}>
                       {i + 1}
                     </div>
-                    <span className="text-sketch-ink">{step}</span>
+                    <span className="text-sm sm:text-base text-sketch-ink leading-relaxed">{step}</span>
                   </div>
                 ));
               })()}
             </div>
           </div>
 
-          <div className="sketch-card p-6 mb-6 bg-success-50 border-success-300">
-            <div className="flex items-center gap-3 mb-3">
-              <MessageCircle className="w-6 h-6 text-success-600" />
-              <h3 className="font-bold text-success-700">{submittedPath === 'wait' ? 'تريد البدء فوراً؟' : 'تحتاج مساعدة؟'}</h3>
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-success-50 border-success-300">
+            <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success-600 flex-shrink-0" />
+              <h3 className="font-bold text-sm sm:text-base text-success-700">{submittedPath === 'wait' ? 'تريد البدء فوراً؟' : 'تحتاج مساعدة؟'}</h3>
             </div>
-            <p className="text-sm text-success-600 mb-3">{submittedPath === 'wait' ? 'تواصل معنا مباشرة عبر واتساب للبدء الفوري' : 'تواصل معنا عبر واتساب لأي استفسار'}</p>
+            <p className="text-xs sm:text-sm text-success-600 mb-3">{submittedPath === 'wait' ? 'تواصل معنا مباشرة عبر واتساب للبدء الفوري' : 'تواصل معنا عبر واتساب لأي استفسار'}</p>
             <a
               href={whatsappRegisterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-success-500 text-white px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
+              className="inline-flex items-center gap-2 bg-success-500 text-white px-4 sm:px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
             >
               <MessageCircle className="w-4 h-4" />
               تواصل عبر واتساب
             </a>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link to="/" className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2">
-              <ChevronRight className="w-5 h-5" />
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <Link to="/" className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base">
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               العودة للرئيسية
             </Link>
-            <Link to="/contact" className="flex-1 sketch-button-secondary py-3 text-center flex items-center justify-center gap-2">
-              <MessageCircle className="w-5 h-5" />
+            <Link to="/contact" className="flex-1 sketch-button-secondary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base">
+              <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
               تواصل معنا
             </Link>
           </div>
