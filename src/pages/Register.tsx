@@ -938,66 +938,67 @@ const Register: React.FC = () => {
       >
         <PublicNavbar pageContext="register" />
         <div className="max-w-2xl mx-auto pt-16 sm:pt-24" dir="rtl">
-          <div className="sketch-card p-4 sm:p-6 md:p-8 text-center mb-4 sm:mb-6">
+          <div className="sketch-card p-4 sm:p-6 md:p-8 text-center mb-4 sm:mb-6" role="status" aria-live="polite">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", delay: 0.2 }}
               className="w-16 h-16 sm:w-20 sm:h-20 bg-success-100 sketch-border border-success-500 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4"
+              aria-hidden="true"
             >
               <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-success-600" />
             </motion.div>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
               <span>تم التسجيل بنجاح!</span>
-              <PartyPopper className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500" />
-            </h2>
+              <PartyPopper className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500" aria-hidden="true" />
+            </h1>
             <p className="text-sm sm:text-base text-sketch-pencil">شكراً لك {formData.name}! {submittedPath === 'wait' ? 'سنتواصل معك قريباً.' : 'تم تأكيد تسجيلك!'}</p>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6">
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 overflow-hidden" role="region" aria-label="معلوماتك">
             <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
-              <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" />
+              <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" aria-hidden="true" />
               معلوماتك
             </h2>
-            <div className="space-y-2 sm:space-y-3">
-              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil text-sm flex-shrink-0">الاسم:</span>
-                <span className="font-bold text-sketch-ink text-sm min-w-0 truncate">{formData.name}</span>
+            <dl className="space-y-2 sm:space-y-3">
+              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">الاسم:</dt>
+                <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">{formData.name}</dd>
               </div>
-              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil text-sm flex-shrink-0">البريد:</span>
-                <span className="font-bold text-sketch-ink text-xs sm:text-sm min-w-0 truncate">{formData.email}</span>
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">البريد الإلكتروني:</dt>
+                <dd className="font-bold text-sketch-ink text-xs sm:text-sm min-w-0 break-all sm:truncate" dir="ltr">{formData.email}</dd>
               </div>
-              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
-                <span className="text-sketch-pencil text-sm flex-shrink-0">الهاتف:</span>
-                <span className="font-bold text-sketch-ink text-sm" dir="ltr">{formData.countryCode} {formData.phone}</span>
+              <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">رقم الهاتف:</dt>
+                <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate" dir="ltr">{formData.countryCode} {formData.phone}</dd>
               </div>
               {formData.courseType && (
-                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
-                  <span className="text-sketch-pencil text-sm flex-shrink-0">الدورة:</span>
-                  <span className="font-bold text-sketch-ink text-sm min-w-0 truncate">{courseTypes.find(c => c.id === formData.courseType)?.label}</span>
+                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">الدورة:</dt>
+                  <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">{courseTypes.find(c => c.id === formData.courseType)?.label}</dd>
                 </div>
               )}
               {formData.wantsAssessment && (
-                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30">
-                  <span className="text-sketch-pencil text-sm flex-shrink-0">تحديد المستوى:</span>
-                  <span className="font-bold text-success-600 text-sm">
+                <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">تحديد المستوى:</dt>
+                  <dd className="font-bold text-success-600 text-sm">
                     {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : `$${assessmentFeeAmount}`}
-                  </span>
+                  </dd>
                 </div>
               )}
               {submittedPath === 'now' && (
-                <div className="flex justify-between items-center gap-2 py-2">
-                  <span className="text-sketch-pencil text-sm flex-shrink-0">المبلغ:</span>
-                  <span className="font-bold text-success-600 text-lg">${calculatePrice()}</span>
+                <div className="flex justify-between items-center gap-2 py-2 min-w-0">
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">المبلغ:</dt>
+                  <dd className="font-bold text-success-600 text-lg">${calculatePrice()}</dd>
                 </div>
               )}
-            </div>
+            </dl>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50">
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50" role="region" aria-label="ماذا يحدث بعد ذلك">
             <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" />
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" aria-hidden="true" />
               ماذا يحدث بعد ذلك؟
             </h2>
             <div className="space-y-2.5 sm:space-y-3">
@@ -1028,9 +1029,9 @@ const Register: React.FC = () => {
             </div>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-success-50 border-success-300">
+          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-success-50 border-success-300" role="region" aria-label="تواصل معنا">
             <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success-600 flex-shrink-0" />
+              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success-600 flex-shrink-0" aria-hidden="true" />
               <h3 className="font-bold text-sm sm:text-base text-success-700">{submittedPath === 'wait' ? 'تريد البدء فوراً؟' : 'تحتاج مساعدة؟'}</h3>
             </div>
             <p className="text-xs sm:text-sm text-success-600 mb-3">{submittedPath === 'wait' ? 'تواصل معنا مباشرة عبر واتساب للبدء الفوري' : 'تواصل معنا عبر واتساب لأي استفسار'}</p>
@@ -1038,9 +1039,10 @@ const Register: React.FC = () => {
               href={whatsappRegisterUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="تواصل عبر واتساب - يفتح في نافذة جديدة"
               className="inline-flex items-center gap-2 bg-success-500 text-white px-4 sm:px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
               تواصل عبر واتساب
             </a>
           </div>
@@ -1074,7 +1076,7 @@ const Register: React.FC = () => {
 
       <PublicNavbar pageContext="register" />
 
-      <main id="main-content" className="relative z-10 container mx-auto px-3 sm:px-4 pt-16 sm:pt-24 min-h-screen flex flex-col touch-manipulation">
+      <main id="main-content" role="main" aria-label="نموذج التسجيل" className="relative z-10 container mx-auto px-3 sm:px-4 pt-16 sm:pt-24 min-h-screen flex flex-col touch-manipulation">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
           <div className="w-full max-w-2xl">
             <motion.div 
@@ -1096,23 +1098,28 @@ const Register: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center justify-center gap-1 mb-4">
+              <nav aria-label="خطوات التسجيل" className="flex items-center justify-center gap-1 mb-4">
+                <ol className="flex items-center justify-center gap-1 list-none p-0 m-0">
                 {Array.from({ length: totalSteps }).map((_, i) => {
                   const step = i + 1;
                   return (
-                    <React.Fragment key={step}>
-                      <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
+                    <li key={step} className="flex items-center gap-1">
+                      <div
+                        aria-label={`الخطوة ${step} من ${totalSteps}${step < currentStep ? ' - مكتملة' : step === currentStep ? ' - الخطوة الحالية' : ''}`}
+                        aria-current={step === currentStep ? 'step' : undefined}
+                        className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
                         step < currentStep ? 'bg-success-500 text-white' : step === currentStep ? 'bg-primary-500 text-white shadow-lg scale-110' : 'bg-gray-200 text-gray-500'
                       }`}>
-                        {step < currentStep ? <Check className="w-3 h-3 sm:w-4 sm:h-4" /> : step}
+                        {step < currentStep ? <Check className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" /> : step}
                       </div>
                       {step < totalSteps && (
-                        <div className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? 'bg-success-400' : 'bg-gray-200'}`} />
+                        <div className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? 'bg-success-400' : 'bg-gray-200'}`} aria-hidden="true" />
                       )}
-                    </React.Fragment>
+                    </li>
                   );
                 })}
-              </div>
+                </ol>
+              </nav>
 
               {condensedMode && prefilledCourse && (() => {
                 const CourseIcon = prefilledCourse.icon;
@@ -1161,10 +1168,13 @@ const Register: React.FC = () => {
                           onBlur={() => validateField('name', formData.name)}
                           className={`sketch-input w-full pr-10 ${errors.name ? 'border-accent-500' : ''}`}
                           placeholder="أدخل اسمك الكامل"
+                          aria-invalid={!!errors.name}
+                          aria-describedby={errors.name ? 'reg-name-error' : undefined}
+                          autoComplete="name"
                         />
-                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
                       </div>
-                      {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                      {errors.name && <p id="reg-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.name}</p>}
                     </div>
 
                     <div>
@@ -1189,11 +1199,14 @@ const Register: React.FC = () => {
                             onBlur={() => validateField('phone', formData.phone)}
                             className={`sketch-input w-full pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
                             placeholder="7X XXX XXXX"
+                            aria-invalid={!!errors.phone}
+                            aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
+                            autoComplete="tel"
                           />
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
                         </div>
                       </div>
-                      {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                      {errors.phone && <p id="reg-phone-error" role="alert" className="text-xs text-red-500 mt-1">{errors.phone}</p>}
                     </div>
 
                     <div>
@@ -1208,14 +1221,17 @@ const Register: React.FC = () => {
                           className={`sketch-input w-full pr-10 ${errors.email ? 'border-accent-500' : ''}`}
                           placeholder="example@email.com"
                           dir="ltr"
+                          aria-invalid={!!errors.email}
+                          aria-describedby={errors.email ? 'reg-email-error' : undefined}
+                          autoComplete="email"
                         />
-                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
                       </div>
-                      {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                      {errors.email && <p id="reg-email-error" role="alert" className="text-xs text-red-500 mt-1">{errors.email}</p>}
                     </div>
 
                     <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
-                      <Users className="w-3.5 h-3.5" />
+                      <Users className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>انضم لأكثر من 2,500 طالب</span>
                     </div>
 
@@ -1243,9 +1259,10 @@ const Register: React.FC = () => {
                       href={whatsappRegisterUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="سجّل عبر واتساب - يفتح في نافذة جديدة"
                       className="w-full flex items-center justify-center gap-2 py-3 sketch-border-sm border-success-400 bg-success-50 hover:bg-success-100 text-success-700 font-bold text-sm transition-colors"
                     >
-                      <MessageCircle className="w-5 h-5" />
+                      <MessageCircle className="w-5 h-5" aria-hidden="true" />
                       سجّل عبر واتساب
                     </a>
                   </motion.div>
@@ -1866,7 +1883,7 @@ const Register: React.FC = () => {
                         {formData.friends.map((friend, idx) => (
                           <div key={idx} className="sketch-border-sm p-3 space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-sketch-pencil">صديق {idx + 1}</span>
+                              <span className="text-xs font-bold text-sketch-pencil" id={`friend-label-${idx}`}>صديق {idx + 1}</span>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1875,8 +1892,9 @@ const Register: React.FC = () => {
                                   setStepErrors(prev => { const next = { ...prev }; delete next[`friend_name_${idx}`]; delete next[`friend_phone_${idx}`]; return next; });
                                 }}
                                 className="p-1.5 text-accent-500 hover:bg-accent-50 rounded"
+                                aria-label={`حذف صديق ${idx + 1}`}
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Trash2 className="w-4 h-4" aria-hidden="true" />
                               </button>
                             </div>
                             <div className="flex flex-col sm:flex-row gap-2">
@@ -1892,9 +1910,11 @@ const Register: React.FC = () => {
                                   }}
                                   className={`sketch-input w-full text-sm ${stepErrors[`friend_name_${idx}`] ? 'border-accent-500' : ''}`}
                                   placeholder="اسم الصديق"
+                                  aria-label={`اسم صديق ${idx + 1}`}
+                                  aria-invalid={!!stepErrors[`friend_name_${idx}`]}
                                 />
                                 {stepErrors[`friend_name_${idx}`] && (
-                                  <p className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_name_${idx}`]}</p>
+                                  <p role="alert" className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_name_${idx}`]}</p>
                                 )}
                               </div>
                               <div className="sm:w-40">
@@ -1910,9 +1930,11 @@ const Register: React.FC = () => {
                                   className={`sketch-input w-full text-sm ${stepErrors[`friend_phone_${idx}`] ? 'border-accent-500' : ''}`}
                                   placeholder="رقم الهاتف"
                                   dir="ltr"
+                                  aria-label={`رقم هاتف صديق ${idx + 1}`}
+                                  aria-invalid={!!stepErrors[`friend_phone_${idx}`]}
                                 />
                                 {stepErrors[`friend_phone_${idx}`] && (
-                                  <p className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_phone_${idx}`]}</p>
+                                  <p role="alert" className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_phone_${idx}`]}</p>
                                 )}
                               </div>
                             </div>
@@ -2177,9 +2199,10 @@ const Register: React.FC = () => {
                                 href={whatsappBankUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                aria-label="تواصل عبر واتساب للحصول على معلومات الحساب البنكي - يفتح في نافذة جديدة"
                                 className="inline-flex items-center gap-2 bg-success-500 text-white px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
                               >
-                                <MessageCircle className="w-4 h-4" />
+                                <MessageCircle className="w-4 h-4" aria-hidden="true" />
                                 تواصل عبر واتساب
                               </a>
                               {selectedMethodData.processingTime && (
