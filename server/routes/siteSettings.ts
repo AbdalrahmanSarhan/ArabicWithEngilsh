@@ -5,7 +5,14 @@ import { siteSettings, defaultSiteSettings, type SiteSettingsData } from "@share
 import { requirePermission, type AuthenticatedRequest } from "./adminAuth";
 
 function mergeWithDefaults(stored: any): SiteSettingsData {
-  return { ...defaultSiteSettings, ...stored };
+  if (!stored) return defaultSiteSettings;
+  return {
+    ...defaultSiteSettings,
+    ...stored,
+    socialLinks: { ...defaultSiteSettings.socialLinks, ...(stored.socialLinks || {}) },
+    contactInfo: { ...defaultSiteSettings.contactInfo, ...(stored.contactInfo || {}) },
+    externalLinks: { ...defaultSiteSettings.externalLinks, ...(stored.externalLinks || {}) },
+  };
 }
 
 export function registerSiteSettingsRoutes(app: Express): void {
@@ -40,6 +47,31 @@ export function registerSiteSettingsRoutes(app: Express): void {
       const { settings: newSettings } = req.body;
       if (!newSettings) {
         return res.status(400).json({ message: "Settings are required" });
+      }
+
+      const isValidUrl = (url: string) => !url || /^https?:\/\//i.test(url);
+      if (newSettings.socialLinks) {
+        const sl = newSettings.socialLinks;
+        for (const key of ['instagram', 'facebook', 'twitter', 'youtube', 'tiktok', 'linkedin', 'telegram'] as const) {
+          if (sl[key] && !isValidUrl(sl[key])) {
+            return res.status(400).json({ message: `رابط ${key} غير صالح. يجب أن يبدأ بـ http:// أو https://` });
+          }
+        }
+        if (sl.whatsapp) {
+          sl.whatsapp = sl.whatsapp.replace(/[^0-9]/g, '');
+        }
+      }
+      if (newSettings.externalLinks) {
+        if (newSettings.externalLinks.website && !isValidUrl(newSettings.externalLinks.website)) {
+          return res.status(400).json({ message: "رابط الموقع الخارجي غير صالح" });
+        }
+        if (Array.isArray(newSettings.externalLinks.custom)) {
+          for (const link of newSettings.externalLinks.custom) {
+            if (link.url && !isValidUrl(link.url)) {
+              return res.status(400).json({ message: `رابط "${link.label || 'مخصص'}" غير صالح` });
+            }
+          }
+        }
       }
 
       const rows = await db.select().from(siteSettings).limit(1);

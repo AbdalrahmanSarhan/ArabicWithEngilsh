@@ -1,21 +1,65 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2 } from 'lucide-react';
+import { Settings as SettingsIcon, Globe, Image, Palette, Shield, Key, Bell, CreditCard, Save, Type, Layers, Check, Loader2, Link2, Plus, Trash2 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useToast } from '../../../components/ui/ToastContainer';
 import PaymentSettings from './PaymentSettings';
+import { invalidateSiteSettingsCache } from '../../../hooks/useSiteSettings';
+
+interface SocialLinks {
+  instagram: string;
+  facebook: string;
+  twitter: string;
+  youtube: string;
+  tiktok: string;
+  linkedin: string;
+  telegram: string;
+  whatsapp: string;
+  whatsappMessage: string;
+}
+
+interface ContactInfo {
+  phone: string;
+  email: string;
+  address: string;
+}
+
+interface ExternalLinks {
+  website: string;
+  custom: { label: string; url: string; icon: string }[];
+}
 
 interface SiteSettingsData {
   showScrollCTA: boolean;
+  socialLinks: SocialLinks;
+  contactInfo: ContactInfo;
+  externalLinks: ExternalLinks;
 }
+
+const defaultSocialLinks: SocialLinks = {
+  instagram: '', facebook: '', twitter: '', youtube: '', tiktok: '',
+  linkedin: '', telegram: '', whatsapp: '962776812429',
+  whatsappMessage: 'مرحباً، عندي استفسار عن دورات تعلم الإنجليزية',
+};
+
+const defaultContactInfo: ContactInfo = {
+  phone: '+962 77 681 2429', email: 'support@arabicwithenglish.com', address: 'عمان، الأردن',
+};
+
+const defaultExternalLinks: ExternalLinks = { website: '', custom: [] };
 
 const Settings: React.FC = () => {
   const { fontFamily, setFontFamily, shadowLevel, setShadowLevel, primaryColor, setPrimaryColor, fontSize, setFontSize } = useTheme();
   const { showToast } = useToast();
-  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding'>('branding');
+  const [settingsTab, setSettingsTab] = useState<'general' | 'payment' | 'notifications' | 'security' | 'branding' | 'links'>('branding');
   const [colorInput, setColorInput] = useState(primaryColor);
   const [saved, setSaved] = useState(false);
-  const [siteSettings, setSiteSettings] = useState<SiteSettingsData>({ showScrollCTA: true });
+  const [siteSettings, setSiteSettings] = useState<SiteSettingsData>({
+    showScrollCTA: true,
+    socialLinks: defaultSocialLinks,
+    contactInfo: defaultContactInfo,
+    externalLinks: defaultExternalLinks,
+  });
   const [siteSettingsLoading, setSiteSettingsLoading] = useState(true);
   const [savingSiteSettings, setSavingSiteSettings] = useState(false);
 
@@ -23,8 +67,13 @@ const Settings: React.FC = () => {
     fetch('/api/admin/site-settings', { credentials: 'include' })
       .then(res => res.json())
       .then(data => {
-        if (data.settings) setSiteSettings(data.settings);
-        else if (data.showScrollCTA !== undefined) setSiteSettings(data);
+        const s = data.settings || data;
+        setSiteSettings({
+          showScrollCTA: s.showScrollCTA ?? true,
+          socialLinks: { ...defaultSocialLinks, ...(s.socialLinks || {}) },
+          contactInfo: { ...defaultContactInfo, ...(s.contactInfo || {}) },
+          externalLinks: { ...defaultExternalLinks, ...(s.externalLinks || {}) },
+        });
       })
       .catch(() => {})
       .finally(() => setSiteSettingsLoading(false));
@@ -40,6 +89,7 @@ const Settings: React.FC = () => {
         body: JSON.stringify({ settings: siteSettings }),
       });
       if (res.ok) {
+        invalidateSiteSettingsCache();
         showToast('تم حفظ الإعدادات بنجاح', 'success');
       } else {
         showToast('فشل حفظ الإعدادات', 'error');
@@ -53,6 +103,7 @@ const Settings: React.FC = () => {
 
   const settingsTabs = [
     { id: 'general', label: 'عام', icon: Globe },
+    { id: 'links', label: 'الروابط', icon: Link2 },
     { id: 'payment', label: 'الدفع', icon: CreditCard },
     { id: 'notifications', label: 'الإشعارات', icon: Bell },
     { id: 'security', label: 'الأمان', icon: Shield },
@@ -193,6 +244,200 @@ const Settings: React.FC = () => {
         )}
 
         {settingsTab === 'payment' && <PaymentSettings />}
+
+        {settingsTab === 'links' && (
+          <div className="space-y-6">
+            <div className="p-4 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <Link2 className="w-5 h-5 text-primary-500" />
+                معلومات التواصل
+              </h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">هذه البيانات تظهر في صفحة التواصل وأماكن أخرى في الموقع</p>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رقم الهاتف</label>
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    value={siteSettings.contactInfo.phone}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, phone: e.target.value } }))}
+                    className="sketch-input w-full py-2 text-left"
+                    placeholder="+962 77 681 2429"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">البريد الإلكتروني</label>
+                  <input
+                    type="email"
+                    dir="ltr"
+                    value={siteSettings.contactInfo.email}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, email: e.target.value } }))}
+                    className="sketch-input w-full py-2 text-left"
+                    placeholder="support@example.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">العنوان</label>
+                  <input
+                    type="text"
+                    value={siteSettings.contactInfo.address}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, contactInfo: { ...prev.contactInfo, address: e.target.value } }))}
+                    className="sketch-input w-full py-2"
+                    placeholder="عمان، الأردن"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-success-50 dark:bg-success-900/20">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <svg className="w-5 h-5 text-green-500" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                واتساب
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رقم واتساب (بدون + أو مسافات)</label>
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    value={siteSettings.socialLinks.whatsapp}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...prev.socialLinks, whatsapp: e.target.value } }))}
+                    className="sketch-input w-full py-2 text-left"
+                    placeholder="962776812429"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">رسالة واتساب التلقائية</label>
+                  <input
+                    type="text"
+                    value={siteSettings.socialLinks.whatsappMessage}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, socialLinks: { ...prev.socialLinks, whatsappMessage: e.target.value } }))}
+                    className="sketch-input w-full py-2"
+                    placeholder="مرحباً، عندي استفسار..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gold-50 dark:bg-gold-900/20">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <Globe className="w-5 h-5 text-gold-600" />
+                حسابات التواصل الاجتماعي
+              </h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">أضف روابط حساباتك. الحسابات الفارغة لن تظهر في الموقع</p>
+              <div className="space-y-3">
+                {[
+                  { key: 'instagram' as const, label: 'Instagram', placeholder: 'https://instagram.com/yourpage', color: 'text-pink-500' },
+                  { key: 'facebook' as const, label: 'Facebook', placeholder: 'https://facebook.com/yourpage', color: 'text-blue-600' },
+                  { key: 'twitter' as const, label: 'X (Twitter)', placeholder: 'https://x.com/yourhandle', color: 'text-gray-800 dark:text-gray-300' },
+                  { key: 'youtube' as const, label: 'YouTube', placeholder: 'https://youtube.com/@yourchannel', color: 'text-red-500' },
+                  { key: 'tiktok' as const, label: 'TikTok', placeholder: 'https://tiktok.com/@yourpage', color: 'text-gray-900 dark:text-gray-200' },
+                  { key: 'linkedin' as const, label: 'LinkedIn', placeholder: 'https://linkedin.com/company/yourpage', color: 'text-blue-700' },
+                  { key: 'telegram' as const, label: 'Telegram', placeholder: 'https://t.me/yourchannel', color: 'text-sky-500' },
+                ].map(social => (
+                  <div key={social.key} className="flex items-center gap-3">
+                    <span className={`text-sm font-medium w-24 flex-shrink-0 ${social.color}`}>{social.label}</span>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      value={siteSettings.socialLinks[social.key]}
+                      onChange={(e) => setSiteSettings(prev => ({
+                        ...prev,
+                        socialLinks: { ...prev.socialLinks, [social.key]: e.target.value }
+                      }))}
+                      className="sketch-input flex-1 py-2 text-left text-sm"
+                      placeholder={social.placeholder}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+              <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+                <Link2 className="w-5 h-5 text-sketch-pencil" />
+                روابط إضافية
+              </h3>
+              <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">أضف روابط خارجية إضافية تظهر في الفوتر</p>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الموقع الخارجي</label>
+                  <input
+                    type="url"
+                    dir="ltr"
+                    value={siteSettings.externalLinks.website}
+                    onChange={(e) => setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, website: e.target.value } }))}
+                    className="sketch-input w-full py-2 text-left text-sm"
+                    placeholder="https://yourwebsite.com"
+                  />
+                </div>
+
+                {siteSettings.externalLinks.custom.map((link, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={link.label}
+                      onChange={(e) => {
+                        const custom = [...siteSettings.externalLinks.custom];
+                        custom[index] = { ...custom[index], label: e.target.value };
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                      }}
+                      className="sketch-input py-2 w-32 text-sm"
+                      placeholder="الاسم"
+                    />
+                    <input
+                      type="url"
+                      dir="ltr"
+                      value={link.url}
+                      onChange={(e) => {
+                        const custom = [...siteSettings.externalLinks.custom];
+                        custom[index] = { ...custom[index], url: e.target.value };
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                      }}
+                      className="sketch-input flex-1 py-2 text-left text-sm"
+                      placeholder="https://..."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const custom = siteSettings.externalLinks.custom.filter((_, i) => i !== index);
+                        setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                      }}
+                      className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const custom = [...siteSettings.externalLinks.custom, { label: '', url: '', icon: 'link' }];
+                    setSiteSettings(prev => ({ ...prev, externalLinks: { ...prev.externalLinks, custom } }));
+                  }}
+                  className="flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  إضافة رابط
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={saveSiteSettings}
+              disabled={savingSiteSettings}
+              className="sketch-button text-sm py-2 px-6 justify-center"
+            >
+              {savingSiteSettings ? (
+                <><Loader2 className="w-4 h-4 animate-spin" /> جاري الحفظ...</>
+              ) : (
+                <><Save className="w-4 h-4" /> حفظ الروابط</>
+              )}
+            </button>
+          </div>
+        )}
 
         {settingsTab === 'notifications' && (
           <div className="space-y-6">

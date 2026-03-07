@@ -7,9 +7,11 @@ import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+import { useSiteSettings } from '../hooks/useSiteSettings';
 
 const Contact: React.FC = () => {
   const { theme } = useTheme();
+  const { settings } = useSiteSettings();
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
@@ -58,11 +60,12 @@ const Contact: React.FC = () => {
     }
   };
 
+  const phoneClean = settings.contactInfo.phone.replace(/[\s\-()]/g, '');
   const contactInfo = [
-    { icon: Phone, label: 'الهاتف', value: '+962 77 681 2429', href: 'tel:+962776812429' },
-    { icon: MessageCircle, label: 'واتساب', value: '+962 77 681 2429', href: 'https://wa.me/962776812429' },
-    { icon: Mail, label: 'البريد الإلكتروني', value: 'support@arabicwithenglish.com', href: 'mailto:support@arabicwithenglish.com' },
-    { icon: MapPin, label: 'العنوان', value: 'عمان، الأردن', href: '#' },
+    { icon: Phone, label: 'الهاتف', value: settings.contactInfo.phone, href: `tel:${phoneClean}` },
+    ...(settings.socialLinks.whatsapp ? [{ icon: MessageCircle, label: 'واتساب', value: settings.contactInfo.phone, href: `https://wa.me/${settings.socialLinks.whatsapp}` }] : []),
+    { icon: Mail, label: 'البريد الإلكتروني', value: settings.contactInfo.email, href: `mailto:${settings.contactInfo.email}` },
+    { icon: MapPin, label: 'العنوان', value: settings.contactInfo.address, href: '#' },
   ];
 
   const workingHours = [
@@ -155,9 +158,11 @@ const Contact: React.FC = () => {
                   تواصل معنا
                 </h2>
                 <div className="flex items-center gap-3">
-                  <a href="https://wa.me/962776812429" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
-                    <MessageCircle className="w-6 h-6" />
-                  </a>
+                  {settings.socialLinks.whatsapp && (
+                    <a href={`https://wa.me/${settings.socialLinks.whatsapp}`} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-green-500 sketch-border flex items-center justify-center text-white hover:shadow-sketch-lg transition-all">
+                      <MessageCircle className="w-6 h-6" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>

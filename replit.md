@@ -36,7 +36,7 @@ All file uploads (marketing, payment proofs, course/ebook PDFs) use Replit's per
 A robust email system allows customizable templates, recipient filtering, and tracking using Resend for delivery.
 
 ### Dynamic Services & Site Settings
-A dynamic service page system enables creation and management of SEO-friendly service pages via an admin panel. Admin-controllable site settings are stored in the database, allowing dynamic control over features like a scroll-triggered CTA bar.
+A dynamic service page system enables creation and management of SEO-friendly service pages via an admin panel. Admin-controllable site settings are stored in the database (JSONB in `site_settings` table), allowing dynamic control over features like a scroll-triggered CTA bar, social media links (Instagram, Facebook, Twitter/X, YouTube, TikTok, LinkedIn, Telegram), WhatsApp number/message, contact info (phone, email, address), and custom external links. The "الروابط" (Links) tab in admin Settings manages all these values, which are reflected dynamically across the public site (footer social icons, contact page info, floating WhatsApp button) via the `useSiteSettings` hook (`src/hooks/useSiteSettings.ts`) with shared caching.
 
 ### Content Protection
 A database-driven system with 16 admin-controllable toggles across categories for browser protection (right-click, copy, etc.), bot/scraper protection (AI crawler blocking), advanced server/browser protection (CSP, iframe prevention, headless browser detection), and watermarking. Settings are enforced client-side and server-side with dynamic headers and `robots.txt` rules.

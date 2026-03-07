@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useSiteSettings } from "../hooks/useSiteSettings";
 
-interface FloatingWhatsAppProps {
-  phoneNumber?: string;
-  message?: string;
-}
-
-const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
-  phoneNumber = "962776812429",
-  message = "مرحباً، عندي استفسار عن دورات تعلم الإنجليزية",
-}) => {
+const FloatingWhatsApp: React.FC = () => {
+  const { settings } = useSiteSettings();
+  const phoneNumber = settings.socialLinks.whatsapp || "962776812429";
+  const message = settings.socialLinks.whatsappMessage || "مرحباً، عندي استفسار عن دورات تعلم الإنجليزية";
   const [dismissed, setDismissed] = useState(() => {
     return sessionStorage.getItem("whatsapp-dismissed") === "true";
   });
