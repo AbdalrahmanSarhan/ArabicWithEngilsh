@@ -48,7 +48,13 @@ A dynamic service page system enables creation and management of SEO-friendly se
 A database-driven system with 16 admin-controllable toggles for browser protection (right-click, copy), bot/scraper protection (AI crawler blocking), advanced server/browser protection (CSP, iframe prevention, headless browser detection), and watermarking.
 
 ### Admin & AI Tools
-Admin panels facilitate management of trainer registrations, educational guides, and student feedback surveys. An AI-powered assistant (`/admin/ai-assistant`) provides data analysis, marketing ideas, and student reply suggestions using OpenAI's gpt-5-mini via Replit AI Integrations.
+Admin panels facilitate management of trainer registrations, educational guides, and student feedback surveys. An enhanced AI-powered assistant (`/admin/ai-assistant`) named "ساعد" provides:
+- **Data Analysis**: Registration trends, payment analytics, conversion rates, growth comparisons (week-over-week, month-over-month), and CRM funnel analysis with automatic percentage calculations
+- **Content Generation**: Marketing emails, social media posts (Instagram/TikTok/Facebook/Twitter), weekly reports, and competitor analysis
+- **Student Management**: Professional reply suggestions, CRM follow-up strategies, and lead prioritization
+- **Advanced Tools**: Web search via Tavily (inference.sh), image generation via FLUX (inference.sh) — requires `infsh login` in Shell
+- **UI Features**: Categorized quick actions (Analysis, Marketing/Content, Advanced Tools), copy-to-clipboard for responses, Markdown table rendering, character/word counter, quick stats bar, and responsive mobile design
+- Uses OpenAI's gpt-5-mini via Replit AI Integrations with context-aware prompting (platform stats, page context, conversation history)
 
 ### Analytics
 A comprehensive, built-in analytics system (`/admin/analytics`) tracks website visits and visitor behavior without external services, including page view tracking, session management, and dashboard visualizations.

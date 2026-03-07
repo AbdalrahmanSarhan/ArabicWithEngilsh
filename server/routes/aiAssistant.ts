@@ -190,7 +190,7 @@ async function gatherPlatformStats() {
 async function gatherContextForPage(page: string) {
   const context: string[] = [];
 
-  if (page.includes("registrations") || page.includes("تسجيلات")) {
+  if (page.includes("registrations") || page.includes("تسجيلات") || page === "registrations") {
     try {
       const [byPlan, byCourse, byDay] = await Promise.all([
         db.execute(sql`
@@ -220,7 +220,7 @@ async function gatherContextForPage(page: string) {
     } catch (e) {}
   }
 
-  if (page.includes("payments") || page.includes("مدفوعات")) {
+  if (page.includes("payments") || page.includes("مدفوعات") || page === "payments") {
     try {
       const [byStatus, byMethod] = await Promise.all([
         db.execute(sql`
@@ -241,7 +241,7 @@ async function gatherContextForPage(page: string) {
     } catch (e) {}
   }
 
-  if (page.includes("analytics") || page.includes("تحليلات")) {
+  if (page.includes("analytics") || page.includes("تحليلات") || page === "general") {
     try {
       const [topPages, dailyViews] = await Promise.all([
         db.execute(sql`
@@ -267,7 +267,7 @@ async function gatherContextForPage(page: string) {
     } catch (e) {}
   }
 
-  if (page.includes("crm") || page.includes("عملاء")) {
+  if (page.includes("crm") || page.includes("عملاء") || page === "crm") {
     try {
       const [recentContacts, stageDistribution] = await Promise.all([
         db.execute(sql`
@@ -295,7 +295,7 @@ async function gatherContextForPage(page: string) {
     } catch (e) {}
   }
 
-  if (page.includes("marketing") || page.includes("تسويق")) {
+  if (page.includes("marketing") || page.includes("تسويق") || page === "marketing" || page === "email" || page === "social" || page === "competitors") {
     try {
       const campaigns = await db.execute(sql`
         SELECT name, status, platform FROM marketing_campaigns
@@ -443,10 +443,11 @@ export function registerAIAssistantRoutes(app: Express): void {
       }
 
       const trimmedMessage = message.slice(0, 2000);
+      const allowedRoles = new Set(["user", "assistant"]);
       const safeHistory = (Array.isArray(history) ? history : [])
         .slice(-10)
-        .filter((m: any) => m && typeof m.role === "string" && typeof m.content === "string")
-        .map((m: any) => ({ role: m.role as string, content: (m.content as string).slice(0, 2000) }));
+        .filter((m: any) => m && typeof m.role === "string" && allowedRoles.has(m.role) && typeof m.content === "string")
+        .map((m: any) => ({ role: m.role as "user" | "assistant", content: (m.content as string).slice(0, 2000) }));
 
       let activeConvoId = conversationId ? parseInt(conversationId) : null;
 

@@ -332,6 +332,9 @@ export default function AIAssistantPage() {
         content: m.content,
       }));
 
+      const actionMatch = QUICK_ACTIONS.find(a => a.prompt === content.trim());
+      const contextPage = actionMatch?.type || window.location.pathname;
+
       const response = await fetch('/api/admin/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -339,7 +342,7 @@ export default function AIAssistantPage() {
         body: JSON.stringify({
           message: content.trim(),
           history,
-          currentPage: window.location.pathname,
+          currentPage: contextPage,
           conversationId: activeConvoId,
         }),
       });
