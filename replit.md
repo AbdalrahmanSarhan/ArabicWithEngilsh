@@ -52,6 +52,7 @@ Admin panels facilitate management of trainer registrations, educational guides,
 - **Data Analysis**: Registration trends, payment analytics, conversion rates, growth comparisons (week-over-week, month-over-month), and CRM funnel analysis with automatic percentage calculations
 - **Content Generation**: Marketing emails, social media posts (Instagram/TikTok/Facebook/Twitter), weekly reports, and competitor analysis
 - **Student Management**: Professional reply suggestions, CRM follow-up strategies, and lead prioritization
+- **Manus AI Integration**: Send complex tasks (market research, competitor analysis, detailed reports) to Manus AI agent via API. Supports 3 models (manus-1.6, lite, max) and 3 task modes (agent, adaptive, chat). Tasks run autonomously with auto-polling for status updates and shareable result links. Backend: `server/utils/manusService.ts`, endpoints at `/api/admin/ai/manus/*`
 - **Advanced Tools**: Web search via Tavily (inference.sh), image generation via FLUX (inference.sh) — requires `infsh login` in Shell
 - **UI Features**: Categorized quick actions (Analysis, Marketing/Content, Advanced Tools), copy-to-clipboard for responses, Markdown table rendering, character/word counter, quick stats bar, and responsive mobile design
 - Uses OpenAI's gpt-5-mini via Replit AI Integrations with context-aware prompting (platform stats, page context, conversation history)
@@ -106,6 +107,7 @@ Comprehensive SEO implementation includes server-side meta injection, dynamic XM
 
 ## AI/LLM
 - OpenAI (via Replit AI Integrations)
+- Manus AI (via MANUS_API_KEY)
 
 ## Data Visualization
 - Recharts

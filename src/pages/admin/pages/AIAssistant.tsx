@@ -7,7 +7,8 @@ import {
   Bot, Trash2, Plus, PanelRightOpen, PanelRightClose,
   Pencil, Check, X, Clock, Copy, CheckCheck,
   BookOpen, DollarSign, Mail, Share2, FileText,
-  Search, Image, TrendingUp
+  Search, Image, TrendingUp, Zap, ExternalLink, RefreshCw,
+  ChevronDown, ChevronUp, AlertCircle, CheckCircle2, Circle
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -24,6 +25,18 @@ interface ConversationItem {
   updatedAt: string;
 }
 
+interface ManusTaskInfo {
+  taskId: string;
+  title: string;
+  taskUrl: string;
+  shareUrl?: string;
+  status: string;
+  statusLabel: string;
+  output?: string;
+  creditUsage?: number;
+  createdAt?: number;
+}
+
 const QUICK_ACTIONS = [
   { label: 'ملخص اليوم', icon: BarChart3, prompt: 'قدم ملخصاً سريعاً لأداء المنصة اليوم: عدد التسجيلات، الزيارات، والمدفوعات.', type: 'general', category: 'analysis' },
   { label: 'تحليل التسجيلات', icon: Users, prompt: 'حلل اتجاهات التسجيلات وقدم توصيات لزيادتها.', type: 'registrations', category: 'analysis' },
@@ -37,6 +50,7 @@ const QUICK_ACTIONS = [
   { label: 'تحليل المنافسين', icon: TrendingUp, prompt: 'قدم تحليلاً للمنافسين في مجال تعليم الإنجليزية للعرب مع استراتيجيات التمييز.', type: 'competitors', category: 'marketing' },
   { label: 'بحث في الويب', icon: Search, prompt: '', type: 'web-search', category: 'tools' },
   { label: 'توليد صورة', icon: Image, prompt: '', type: 'image-gen', category: 'tools' },
+  { label: 'مهمة Manus AI', icon: Zap, prompt: '', type: 'manus-task', category: 'tools' },
 ];
 
 function renderMarkdown(text: string) {
@@ -90,13 +104,14 @@ function renderMarkdown(text: string) {
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-xs font-mono">$1</code>')
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<div class="my-3"><img src="$2" alt="$1" class="max-w-full rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm" style="max-height:400px" /></div>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-primary-500 hover:text-primary-600 underline">$1</a>')
     .replace(/^\- (.+)/gm, '<li class="mr-4 text-sm">• $1</li>')
     .replace(/^\d+\. (.+)/gm, '<li class="mr-4 text-sm list-decimal list-inside">$1</li>')
     .replace(/\n\n/g, '<br/><br/>')
     .replace(/\n/g, '<br/>');
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ['h1', 'h2', 'h3', 'strong', 'em', 'code', 'li', 'br', 'ul', 'ol', 'p', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img'],
-    ALLOWED_ATTR: ['class', 'src', 'alt', 'style'],
+    ALLOWED_TAGS: ['h1', 'h2', 'h3', 'strong', 'em', 'code', 'li', 'br', 'ul', 'ol', 'p', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'a'],
+    ALLOWED_ATTR: ['class', 'src', 'alt', 'style', 'href', 'target', 'rel'],
   });
 }
 
@@ -129,7 +144,10 @@ export default function AIAssistantPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [quickStats, setQuickStats] = useState<{ registrations: number; payments: number; courses: number; revenue: number } | null>(null);
-  const [toolDialog, setToolDialog] = useState<{ type: 'web-search' | 'image-gen'; value: string } | null>(null);
+  const [toolDialog, setToolDialog] = useState<{ type: 'web-search' | 'image-gen' | 'manus-task'; value: string; manusProfile?: string; manusMode?: string } | null>(null);
+  const [manusTasks, setManusTasks] = useState<ManusTaskInfo[]>([]);
+  const [manusExpanded, setManusExpanded] = useState<string | null>(null);
+  const [manusPolling, setManusPolling] = useState<Set<string>>(new Set());
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -459,11 +477,181 @@ export default function AIAssistantPage() {
     }
   };
 
+  const handleManusTask = async (prompt: string, profile: string = 'manus-1.6', mode: string = 'agent') => {
+    if (!prompt.trim() || isLoading) return;
+    setToolDialog(null);
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: `مهمة Manus AI: ${prompt.trim()}`,
+      timestamp: new Date(),
+    };
+    setChatMessages(prev => [...prev, userMsg]);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/admin/ai/manus/task', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ prompt: prompt.trim(), profile, taskType: mode }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'فشل إنشاء المهمة');
+      }
+
+      const newTask: ManusTaskInfo = {
+        taskId: data.taskId,
+        title: data.title || prompt.trim().slice(0, 60),
+        taskUrl: data.taskUrl,
+        shareUrl: data.shareUrl,
+        status: 'pending',
+        statusLabel: 'قيد الانتظار',
+      };
+      setManusTasks(prev => [newTask, ...prev]);
+      setManusExpanded(data.taskId);
+
+      const assistantMsg: ChatMessage = {
+        id: `ai-${Date.now()}`,
+        role: 'assistant',
+        content: `تم إرسال المهمة إلى **Manus AI** بنجاح!\n\n**المهمة**: ${prompt.trim().slice(0, 100)}\n**الحالة**: قيد الانتظار ⏳\n**النموذج**: ${profile}\n\nيمكنك متابعة حالة المهمة من قسم "مهام Manus" أعلاه، أو فتحها مباشرة:\n[فتح في Manus](${data.taskUrl})`,
+        timestamp: new Date(),
+      };
+      setChatMessages(prev => [...prev, assistantMsg]);
+
+      startPollingTask(data.taskId);
+    } catch (error: any) {
+      const errorMsg: ChatMessage = {
+        id: `err-${Date.now()}`,
+        role: 'assistant',
+        content: error.message || 'حدث خطأ أثناء إنشاء مهمة Manus',
+        timestamp: new Date(),
+      };
+      setChatMessages(prev => [...prev, errorMsg]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const pollingTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    return () => {
+      pollingTimers.current.forEach(timer => clearTimeout(timer));
+      pollingTimers.current.clear();
+    };
+  }, []);
+
+  const startPollingTask = (taskId: string) => {
+    setManusPolling(prev => new Set(prev).add(taskId));
+    let retries = 0;
+    const maxRetries = 60;
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/admin/ai/manus/task/${taskId}`, { credentials: 'include' });
+        if (!res.ok) {
+          retries++;
+          if (retries >= maxRetries) {
+            setManusPolling(prev => { const next = new Set(prev); next.delete(taskId); return next; });
+            pollingTimers.current.delete(taskId);
+            return;
+          }
+          const timer = setTimeout(poll, Math.min(10000, 5000 * retries));
+          pollingTimers.current.set(taskId, timer);
+          return;
+        }
+        retries = 0;
+        const data = await res.json();
+
+        setManusTasks(prev => prev.map(t =>
+          t.taskId === taskId ? {
+            ...t,
+            status: data.status,
+            statusLabel: data.statusLabel,
+            output: data.output,
+            creditUsage: data.creditUsage,
+            taskUrl: data.taskUrl || t.taskUrl,
+          } : t
+        ));
+
+        if (data.status === 'completed' || data.status === 'failed') {
+          setManusPolling(prev => {
+            const next = new Set(prev);
+            next.delete(taskId);
+            return next;
+          });
+          pollingTimers.current.delete(taskId);
+
+          if (data.status === 'completed' && data.output) {
+            const completedMsg: ChatMessage = {
+              id: `manus-done-${Date.now()}`,
+              role: 'assistant',
+              content: `**مهمة Manus اكتملت** ✅\n\n${data.output.slice(0, 3000)}${data.output.length > 3000 ? '\n\n...(اضغط على "عرض التفاصيل" لرؤية الرد الكامل)' : ''}`,
+              timestamp: new Date(),
+            };
+            setChatMessages(prev => [...prev, completedMsg]);
+          } else if (data.status === 'failed') {
+            const failMsg: ChatMessage = {
+              id: `manus-fail-${Date.now()}`,
+              role: 'assistant',
+              content: '**مهمة Manus فشلت** ❌\n\nيرجى المحاولة مرة أخرى أو تعديل المهمة.',
+              timestamp: new Date(),
+            };
+            setChatMessages(prev => [...prev, failMsg]);
+          }
+          return;
+        }
+
+        const timer = setTimeout(poll, 5000);
+        pollingTimers.current.set(taskId, timer);
+      } catch {
+        retries++;
+        if (retries < maxRetries) {
+          const timer = setTimeout(poll, Math.min(10000, 5000 * retries));
+          pollingTimers.current.set(taskId, timer);
+        } else {
+          setManusPolling(prev => { const next = new Set(prev); next.delete(taskId); return next; });
+          pollingTimers.current.delete(taskId);
+        }
+      }
+    };
+
+    const timer = setTimeout(poll, 3000);
+    pollingTimers.current.set(taskId, timer);
+  };
+
+  const refreshManusTask = async (taskId: string) => {
+    try {
+      const res = await fetch(`/api/admin/ai/manus/task/${taskId}`, { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      setManusTasks(prev => prev.map(t =>
+        t.taskId === taskId ? {
+          ...t,
+          status: data.status,
+          statusLabel: data.statusLabel,
+          output: data.output,
+          creditUsage: data.creditUsage,
+        } : t
+      ));
+    } catch (e) {
+      console.error('Failed to refresh Manus task:', e);
+    }
+  };
+
   const handleQuickAction = (action: typeof QUICK_ACTIONS[0]) => {
     if (action.type === 'web-search') {
       setToolDialog({ type: 'web-search', value: '' });
     } else if (action.type === 'image-gen') {
       setToolDialog({ type: 'image-gen', value: '' });
+    } else if (action.type === 'manus-task') {
+      setToolDialog({ type: 'manus-task', value: '', manusProfile: 'manus-1.6', manusMode: 'agent' });
     } else {
       sendMessage(action.prompt);
     }
@@ -677,7 +865,98 @@ export default function AIAssistantPage() {
             </div>
           )}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4">
-            {chatMessages.length === 0 && !streamingContent && (
+            {manusTasks.length > 0 && (
+              <div className="mb-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-5 h-5 rounded-md bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                    <Zap className="w-3 h-3 text-white" />
+                  </div>
+                  <span className="text-xs font-bold text-gray-700 dark:text-gray-300">مهام Manus AI</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">{manusTasks.length}</span>
+                </div>
+                <div className="space-y-1.5">
+                  {manusTasks.map(task => (
+                    <div key={task.taskId} className="rounded-xl sketch-border-sm bg-white dark:bg-dark-700 overflow-hidden">
+                      <div
+                        className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-dark-600 transition-colors"
+                        onClick={() => setManusExpanded(manusExpanded === task.taskId ? null : task.taskId)}
+                      >
+                        {task.status === 'completed' ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
+                        ) : task.status === 'failed' ? (
+                          <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+                        ) : task.status === 'running' ? (
+                          <Loader2 className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
+                        ) : (
+                          <Circle className="w-4 h-4 text-gray-400 shrink-0" />
+                        )}
+                        <span className="text-xs font-bold text-gray-700 dark:text-gray-300 flex-1 truncate">{task.title}</span>
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+                          task.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
+                          task.status === 'failed' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' :
+                          task.status === 'running' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' :
+                          'bg-gray-100 dark:bg-gray-800 text-gray-500'
+                        }`}>{task.statusLabel}</span>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); refreshManusTask(task.taskId); }}
+                          className="p-1 text-gray-400 hover:text-primary-500 rounded transition-colors"
+                          title="تحديث الحالة"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${manusPolling.has(task.taskId) ? 'animate-spin' : ''}`} />
+                        </button>
+                        {manusExpanded === task.taskId ? <ChevronUp className="w-3.5 h-3.5 text-gray-400" /> : <ChevronDown className="w-3.5 h-3.5 text-gray-400" />}
+                      </div>
+                      <AnimatePresence>
+                        {manusExpanded === task.taskId && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-3 pb-3 pt-1 border-t border-gray-100 dark:border-gray-800">
+                              <div className="flex items-center gap-3 mb-2">
+                                {task.taskUrl && (
+                                  <a
+                                    href={task.taskUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-1 text-[10px] text-primary-500 hover:text-primary-600 font-bold"
+                                  >
+                                    <ExternalLink className="w-3 h-3" />
+                                    فتح في Manus
+                                  </a>
+                                )}
+                                
+                                {task.creditUsage != null && (
+                                  <span className="text-[9px] text-gray-400">{task.creditUsage} رصيد</span>
+                                )}
+                              </div>
+                              {task.output ? (
+                                <div className="max-h-60 overflow-y-auto rounded-lg bg-gray-50 dark:bg-dark-800 p-3">
+                                  <div
+                                    className="prose prose-sm dark:prose-invert max-w-none text-xs [&>br]:mb-1"
+                                    dangerouslySetInnerHTML={{ __html: renderMarkdown(task.output.slice(0, 5000)) }}
+                                  />
+                                </div>
+                              ) : task.status === 'running' || task.status === 'pending' ? (
+                                <div className="flex items-center gap-2 text-xs text-gray-500 py-2">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Manus يعمل على المهمة... يتم التحديث تلقائياً</span>
+                                </div>
+                              ) : null}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {chatMessages.length === 0 && !streamingContent && manusTasks.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-100 to-purple-100 dark:from-primary-900/30 dark:to-purple-900/30 flex items-center justify-center mb-4">
                   <Bot className="w-8 h-8 text-primary-500" />
@@ -920,24 +1199,27 @@ export default function AIAssistantPage() {
             >
               <div className="flex items-center gap-3 mb-4">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  toolDialog.type === 'web-search'
-                    ? 'bg-blue-100 dark:bg-blue-900/30'
-                    : 'bg-purple-100 dark:bg-purple-900/30'
+                  toolDialog.type === 'web-search' ? 'bg-blue-100 dark:bg-blue-900/30' :
+                  toolDialog.type === 'manus-task' ? 'bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30' :
+                  'bg-purple-100 dark:bg-purple-900/30'
                 }`}>
                   {toolDialog.type === 'web-search' ? (
-                    <Search className={`w-5 h-5 text-blue-500`} />
+                    <Search className="w-5 h-5 text-blue-500" />
+                  ) : toolDialog.type === 'manus-task' ? (
+                    <Zap className="w-5 h-5 text-amber-500" />
                   ) : (
-                    <Image className={`w-5 h-5 text-purple-500`} />
+                    <Image className="w-5 h-5 text-purple-500" />
                   )}
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-800 dark:text-white">
-                    {toolDialog.type === 'web-search' ? 'بحث في الويب' : 'توليد صورة'}
+                    {toolDialog.type === 'web-search' ? 'بحث في الويب' :
+                     toolDialog.type === 'manus-task' ? 'مهمة Manus AI' : 'توليد صورة'}
                   </h3>
                   <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                    {toolDialog.type === 'web-search'
-                      ? 'ابحث عن معلومات حديثة من الإنترنت'
-                      : 'أدخل وصف الصورة التي تريد توليدها'}
+                    {toolDialog.type === 'web-search' ? 'ابحث عن معلومات حديثة من الإنترنت' :
+                     toolDialog.type === 'manus-task' ? 'أرسل مهمة معقدة لوكيل Manus AI الذكي' :
+                     'أدخل وصف الصورة التي تريد توليدها'}
                   </p>
                 </div>
               </div>
@@ -949,31 +1231,65 @@ export default function AIAssistantPage() {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     if (toolDialog.type === 'web-search') handleWebSearch(toolDialog.value);
+                    else if (toolDialog.type === 'manus-task') handleManusTask(toolDialog.value, toolDialog.manusProfile, toolDialog.manusMode);
                     else handleImageGen(toolDialog.value);
                   }
                   if (e.key === 'Escape') setToolDialog(null);
                 }}
-                placeholder={toolDialog.type === 'web-search'
-                  ? 'مثال: أفضل استراتيجيات تسويق منصات التعليم 2026...'
-                  : 'مثال: بانر ترويجي لدورة تعليم الإنجليزية للمبتدئين...'}
-                rows={3}
+                placeholder={
+                  toolDialog.type === 'web-search' ? 'مثال: أفضل استراتيجيات تسويق منصات التعليم 2026...' :
+                  toolDialog.type === 'manus-task' ? 'مثال: أعد بحثاً شاملاً عن سوق تعليم الإنجليزية في السعودية مع تحليل المنافسين...' :
+                  'مثال: بانر ترويجي لدورة تعليم الإنجليزية للمبتدئين...'
+                }
+                rows={toolDialog.type === 'manus-task' ? 4 : 3}
                 className="w-full resize-none rounded-xl px-4 py-3 text-sm bg-gray-50 dark:bg-dark-700 text-gray-800 dark:text-gray-200 placeholder-gray-400 border border-gray-200 dark:border-gray-700 focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors mb-3"
               />
+              {toolDialog.type === 'manus-task' && (
+                <div className="flex gap-3 mb-3">
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-1 block">النموذج</label>
+                    <select
+                      value={toolDialog.manusProfile || 'manus-1.6'}
+                      onChange={e => setToolDialog({ ...toolDialog, manusProfile: e.target.value })}
+                      className="w-full text-xs px-3 py-2 rounded-lg bg-gray-50 dark:bg-dark-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 outline-none focus:border-primary-400"
+                    >
+                      <option value="manus-1.6">Manus 1.6 (متوازن)</option>
+                      <option value="manus-1.6-lite">Manus Lite (سريع)</option>
+                      <option value="manus-1.6-max">Manus Max (أقوى)</option>
+                    </select>
+                  </div>
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold text-gray-500 dark:text-gray-400 mb-1 block">نوع المهمة</label>
+                    <select
+                      value={toolDialog.manusMode || 'agent'}
+                      onChange={e => setToolDialog({ ...toolDialog, manusMode: e.target.value })}
+                      className="w-full text-xs px-3 py-2 rounded-lg bg-gray-50 dark:bg-dark-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 outline-none focus:border-primary-400"
+                    >
+                      <option value="agent">وكيل ذكي (شامل)</option>
+                      <option value="adaptive">تكيّفي</option>
+                      <option value="chat">محادثة</option>
+                    </select>
+                  </div>
+                </div>
+              )}
               <div className="flex gap-2">
                 <button
                   onClick={() => {
                     if (toolDialog.type === 'web-search') handleWebSearch(toolDialog.value);
+                    else if (toolDialog.type === 'manus-task') handleManusTask(toolDialog.value, toolDialog.manusProfile, toolDialog.manusMode);
                     else handleImageGen(toolDialog.value);
                   }}
                   disabled={!toolDialog.value.trim()}
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-50 ${
-                    toolDialog.type === 'web-search'
-                      ? 'bg-blue-500 hover:bg-blue-600'
-                      : 'bg-purple-500 hover:bg-purple-600'
+                    toolDialog.type === 'web-search' ? 'bg-blue-500 hover:bg-blue-600' :
+                    toolDialog.type === 'manus-task' ? 'bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600' :
+                    'bg-purple-500 hover:bg-purple-600'
                   }`}
                 >
                   {toolDialog.type === 'web-search' ? (
                     <><Search className="w-4 h-4" /> بحث</>
+                  ) : toolDialog.type === 'manus-task' ? (
+                    <><Zap className="w-4 h-4" /> إرسال المهمة</>
                   ) : (
                     <><Image className="w-4 h-4" /> توليد</>
                   )}

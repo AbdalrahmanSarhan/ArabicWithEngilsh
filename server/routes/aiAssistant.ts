@@ -4,6 +4,7 @@ import { registrations, payments, courses, conversations, messages } from "@shar
 import { desc, sql, gte, count, eq, and, asc } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
 import { streamChatWithAI, chatWithAI } from "../utils/aiService";
+import { createManusTask, getManusTask, listManusTasks, extractManusTaskOutput, getManusStatusLabel } from "../utils/manusService";
 import { exec } from "child_process";
 import { promisify } from "util";
 
@@ -735,6 +736,117 @@ ${safeInfo ? `\nمعلومات الطالب: ${safeInfo}` : ""}
       } else {
         res.status(500).json({ message: "حدث خطأ أثناء البحث" });
       }
+    }
+  });
+
+  app.post("/api/admin/ai/manus/task", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const { prompt, taskType = "agent", profile = "manus-1.6" } = req.body;
+
+      if (!prompt || typeof prompt !== "string") {
+        return res.status(400).json({ message: "وصف المهمة مطلوب" });
+      }
+
+      if (!process.env.MANUS_API_KEY) {
+        return res.status(503).json({ message: "خدمة Manus غير مفعلة. يرجى إضافة مفتاح MANUS_API_KEY." });
+      }
+
+      const platformStats = await gatherPlatformStats();
+      const anonymizedStats = platformStats
+        .replace(/[\w.-]+@[\w.-]+\.\w+/g, '[email]')
+        .replace(/\b\d{10,}\b/g, '[phone]');
+
+      const enrichedPrompt = `You are helping manage an Arabic educational platform called "عربي مع إنجليزي" (Arabic with English) that teaches English to Arabic speakers.
+
+Platform summary (aggregated, no personal data):
+${anonymizedStats}
+
+Task requested by the admin:
+${prompt.slice(0, 3000)}
+
+Important: Respond in Arabic. Be thorough and detailed.`;
+
+      const allowedProfiles = ["manus-1.6", "manus-1.6-lite", "manus-1.6-max"];
+      const safeProfile = allowedProfiles.includes(profile) ? profile : "manus-1.6";
+      const allowedModes = ["chat", "adaptive", "agent"];
+      const safeMode = allowedModes.includes(taskType) ? taskType : "agent";
+
+      const task = await createManusTask(enrichedPrompt, {
+        agentProfile: safeProfile as any,
+        taskMode: safeMode as any,
+        locale: "ar",
+      });
+
+      res.json({
+        taskId: task.task_id,
+        title: task.task_title,
+        taskUrl: task.task_url,
+        shareUrl: task.share_url,
+      });
+    } catch (error: any) {
+      console.error("Error creating Manus task:", error);
+      const safeMsg = error.message?.includes("Manus API error")
+        ? "حدث خطأ في الاتصال بخدمة Manus. تأكد من صحة مفتاح API."
+        : (error.message || "حدث خطأ أثناء إنشاء المهمة");
+      res.status(500).json({ message: safeMsg });
+    }
+  });
+
+  app.get("/api/admin/ai/manus/task/:taskId", requireAdminAuth as any, async (req: any, res) => {
+    try {
+      const { taskId } = req.params;
+
+      if (!taskId || typeof taskId !== "string") {
+        return res.status(400).json({ message: "معرف المهمة مطلوب" });
+      }
+
+      if (!process.env.MANUS_API_KEY) {
+        return res.status(503).json({ message: "خدمة Manus غير مفعلة" });
+      }
+
+      const task = await getManusTask(taskId);
+      const output = extractManusTaskOutput(task);
+
+      res.json({
+        id: task.id,
+        status: task.status,
+        statusLabel: getManusStatusLabel(task.status),
+        title: task.metadata?.task_title || "",
+        taskUrl: task.metadata?.task_url || "",
+        output,
+        creditUsage: task.credit_usage,
+        createdAt: task.created_at,
+        updatedAt: task.updated_at,
+      });
+    } catch (error: any) {
+      console.error("Error getting Manus task:", error);
+      res.status(500).json({ message: error.message || "حدث خطأ" });
+    }
+  });
+
+  app.get("/api/admin/ai/manus/tasks", requireAdminAuth as any, async (_req: any, res) => {
+    try {
+      if (!process.env.MANUS_API_KEY) {
+        return res.status(503).json({ message: "خدمة Manus غير مفعلة" });
+      }
+
+      const result = await listManusTasks({ limit: 20 });
+
+      const tasks = result.data.map(t => ({
+        id: t.id,
+        status: t.status,
+        statusLabel: getManusStatusLabel(t.status),
+        title: t.metadata?.task_title || "",
+        taskUrl: t.metadata?.task_url || "",
+        creditUsage: t.credit_usage,
+        createdAt: t.created_at,
+        updatedAt: t.updated_at,
+      }));
+
+      res.json({ tasks, hasMore: result.has_more });
+    } catch (error: any) {
+      console.error("Error listing Manus tasks:", error);
+      res.status(500).json({ message: error.message || "حدث خطأ" });
     }
   });
 
