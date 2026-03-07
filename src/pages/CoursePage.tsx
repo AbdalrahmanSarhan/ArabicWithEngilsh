@@ -134,7 +134,7 @@ const CoursePage: React.FC = () => {
                   price: data.individualPrice,
                   priceCurrency: 'USD',
                   availability: 'https://schema.org/InStock',
-                  url: `${baseUrl}/register`,
+                  url: `${baseUrl}/register?course=${data.courseType}`,
                 },
               } : {}),
               ...(data.tags && data.tags.length > 0 ? {
@@ -615,7 +615,7 @@ const CoursePage: React.FC = () => {
                         </AnimatePresence>
 
                         <div className="mt-6 space-y-2.5">
-                          <Link to="/register" className="block">
+                          <Link to={`/register?course=${course?.courseType || ''}`} className="block">
                             <motion.button
                               whileHover={{ y: -2 }}
                               whileTap={{ y: 1 }}
@@ -658,7 +658,7 @@ const CoursePage: React.FC = () => {
                         سجّل الآن وانضم لمئات الطلاب الذين حققوا أهدافهم
                       </p>
                       <div className="space-y-2.5">
-                        <Link to="/register" className="block">
+                        <Link to={`/register?course=${course?.courseType || ''}`} className="block">
                           <motion.button
                             whileHover={{ y: -2 }}
                             whileTap={{ y: 1 }}

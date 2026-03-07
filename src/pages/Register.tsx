@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import { getUtmSource } from '../utils/utm';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -252,20 +252,50 @@ const Register: React.FC = () => {
     fetchData();
   }, []);
 
+  const pendingCourseSlugRef = useRef<string | null>(null);
+
   useEffect(() => {
     const prefillName = searchParams.get('name');
     const prefillEmail = searchParams.get('email');
     const prefillPhone = searchParams.get('phone');
     const prefillCountryCode = searchParams.get('countryCode');
+    const prefillCourse = searchParams.get('course');
+    const prefillLevel = searchParams.get('level');
+    const prefillDream = searchParams.get('dream');
+
+    const hasAnyPrefill = prefillName || prefillEmail || prefillPhone || prefillCourse || prefillLevel || prefillDream;
+    if (!hasAnyPrefill) return;
+
+    if (prefillCourse) {
+      pendingCourseSlugRef.current = prefillCourse;
+    }
+
+    setFormData(prev => {
+      const updated = { ...prev };
+      if (prefillName) updated.name = prefillName;
+      if (prefillEmail) updated.email = prefillEmail;
+      if (prefillPhone) updated.phone = prefillPhone;
+      if (prefillCountryCode) updated.countryCode = prefillCountryCode;
+      if (prefillLevel) updated.level = prefillLevel;
+      if (prefillDream) updated.dream = prefillDream;
+      return updated;
+    });
+
     if (prefillName || prefillEmail || prefillPhone) {
-      setFormData(prev => ({
-        ...prev,
-        ...(prefillName && { name: prefillName }),
-        ...(prefillEmail && { email: prefillEmail }),
-        ...(prefillPhone && { phone: prefillPhone }),
-        ...(prefillCountryCode && { countryCode: prefillCountryCode }),
-      }));
       setLeadSaved(true);
+    }
+
+    if (!searchParams.get('step')) {
+      const hasContact = (prefillName && prefillName.trim().length >= 3)
+        && prefillEmail && isValidEmail(prefillEmail)
+        && prefillPhone && isValidPhone(prefillPhone);
+      const hasStep2 = prefillLevel && prefillDream;
+
+      if (hasContact && hasStep2) {
+        setCurrentStep(3);
+      } else if (hasContact) {
+        setCurrentStep(2);
+      }
     }
   }, [searchParams]);
 
@@ -347,6 +377,16 @@ const Register: React.FC = () => {
       { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'] },
     ];
   }, [dbCourses]);
+
+  useEffect(() => {
+    const slug = pendingCourseSlugRef.current;
+    if (!slug || courseTypes.length === 0) return;
+    const match = courseTypes.find((c: any) => c.courseType === slug || c.id === slug);
+    if (match) {
+      pendingCourseSlugRef.current = null;
+      setFormData(prev => prev.courseType !== match.id ? { ...prev, courseType: match.id } : prev);
+    }
+  }, [courseTypes]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);

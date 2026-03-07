@@ -35,7 +35,8 @@ A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branchi
 - **Step 5** (الدفع والتأكيد): Coupon code + payment method + price summary + terms acceptance.
 - **Success page**: Tailored per path — "wait" shows 24hr contact promise + WhatsApp CTA; "now" shows payment confirmation + next steps.
 - **localStorage persistence**: Key `register_form_draft` with `_version: 'v2'` for draft recovery. Step stored separately.
-- **URL param prefill**: `/register?step=2&name=...&email=...&phone=...&countryCode=...` for continuing from QuickRegisterModal.
+- **URL param prefill**: `/register?step=2&name=...&email=...&phone=...&countryCode=...` for continuing from QuickRegisterModal. Also supports `course` (courseType slug like `conversation`, `ielts`), `level`, and `dream` params. Course slug is resolved to DB course ID after courses load. Smart auto-jump: skips to the earliest incomplete step when prior steps have valid data (validates email/phone format, requires both level AND dream for Step 2 completeness).
+- **Context-aware registration links**: CoursePage CTAs link to `/register?course={courseType}` to pre-select the course. DiscoveryResults passes `level` and `course` params.
 - **QuickRegisterModal** (`src/components/QuickRegisterModal.tsx`): Lightweight 3-field modal (name, phone, email). After submit, shows "أكمل تفاصيل التسجيل" button navigating to `/register?step=2` with prefilled data. Tracks source via `registrationSource` param.
 - **WhatsApp Registration**: Alternative path via pre-filled WhatsApp message. Uses WhatsApp number from site settings.
 - **ScrollTriggeredCTA** opens QuickRegisterModal for frictionless capture.
