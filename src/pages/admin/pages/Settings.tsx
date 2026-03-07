@@ -326,7 +326,7 @@ const Settings: React.FC = () => {
                   <input
                     type="number"
                     min={0}
-                    value={siteSettings.registrationSettings.assessmentFee}
+                    value={siteSettings.registrationSettings?.assessmentFee ?? defaultRegistrationSettings.assessmentFee}
                     onChange={(e) => setSiteSettings(prev => ({
                       ...prev,
                       registrationSettings: { ...prev.registrationSettings, assessmentFee: parseInt(e.target.value) || 0 }
@@ -342,7 +342,7 @@ const Settings: React.FC = () => {
                     type="number"
                     min={15}
                     max={120}
-                    value={siteSettings.registrationSettings.assessmentDuration}
+                    value={siteSettings.registrationSettings?.assessmentDuration ?? defaultRegistrationSettings.assessmentDuration}
                     onChange={(e) => setSiteSettings(prev => ({
                       ...prev,
                       registrationSettings: { ...prev.registrationSettings, assessmentDuration: parseInt(e.target.value) || 45 }
@@ -361,7 +361,7 @@ const Settings: React.FC = () => {
               </h3>
               <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">نسبة الخصم التي يحصل عليها الطالب عند الاشتراك لمدة أطول</p>
               <div className="space-y-3">
-                {siteSettings.registrationSettings.durationDiscounts.map((dd, idx) => (
+                {(siteSettings.registrationSettings?.durationDiscounts || defaultRegistrationSettings.durationDiscounts).map((dd, idx) => (
                   <div key={idx} className="flex items-center gap-3 p-3 sketch-border-sm bg-white dark:bg-dark-600">
                     <div className="flex-1">
                       <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المدة (أشهر)</label>
@@ -371,7 +371,7 @@ const Settings: React.FC = () => {
                         max={24}
                         value={dd.months}
                         onChange={(e) => {
-                          const updated = [...siteSettings.registrationSettings.durationDiscounts];
+                          const updated = [...(siteSettings.registrationSettings?.durationDiscounts || defaultRegistrationSettings.durationDiscounts)];
                           updated[idx] = { ...updated[idx], months: parseInt(e.target.value) || 1 };
                           setSiteSettings(prev => ({
                             ...prev,
@@ -390,7 +390,7 @@ const Settings: React.FC = () => {
                         max={100}
                         value={dd.discount}
                         onChange={(e) => {
-                          const updated = [...siteSettings.registrationSettings.durationDiscounts];
+                          const updated = [...(siteSettings.registrationSettings?.durationDiscounts || defaultRegistrationSettings.durationDiscounts)];
                           updated[idx] = { ...updated[idx], discount: parseInt(e.target.value) || 0 };
                           setSiteSettings(prev => ({
                             ...prev,
@@ -404,7 +404,7 @@ const Settings: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = siteSettings.registrationSettings.durationDiscounts.filter((_, i) => i !== idx);
+                        const updated = (siteSettings.registrationSettings?.durationDiscounts || defaultRegistrationSettings.durationDiscounts).filter((_, i) => i !== idx);
                         setSiteSettings(prev => ({
                           ...prev,
                           registrationSettings: { ...prev.registrationSettings, durationDiscounts: updated }
@@ -423,7 +423,7 @@ const Settings: React.FC = () => {
                       ...prev,
                       registrationSettings: {
                         ...prev.registrationSettings,
-                        durationDiscounts: [...prev.registrationSettings.durationDiscounts, { months: 6, discount: 15 }]
+                        durationDiscounts: [...(prev.registrationSettings?.durationDiscounts || []), { months: 6, discount: 15 }]
                       }
                     }));
                   }}
@@ -439,13 +439,13 @@ const Settings: React.FC = () => {
               <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">المستويات</h3>
               <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أسماء المستويات والوصف وأعداد الطلاب التي تظهر في خطوة 2</p>
               <div className="space-y-3">
-                {(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels).map((lvl, idx) => (
+                {(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels).map((lvl, idx) => (
                   <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
                         <input type="text" value={lvl.id} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          const updated = [...(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels)];
                           updated[idx] = { ...updated[idx], id: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
@@ -453,7 +453,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
                         <input type="text" value={lvl.label} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          const updated = [...(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels)];
                           updated[idx] = { ...updated[idx], label: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" />
@@ -461,7 +461,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الوصف</label>
                         <input type="text" value={lvl.desc} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                          const updated = [...(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels)];
                           updated[idx] = { ...updated[idx], desc: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" />
@@ -470,13 +470,13 @@ const Settings: React.FC = () => {
                         <div className="flex-1">
                           <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">عدد الطلاب</label>
                           <input type="text" value={lvl.students} onChange={(e) => {
-                            const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels)];
+                            const updated = [...(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels)];
                             updated[idx] = { ...updated[idx], students: e.target.value };
                             setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                           }} className="sketch-input w-full py-1.5 text-sm" />
                         </div>
                         <button type="button" onClick={() => {
-                          const updated = (siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels).filter((_, i) => i !== idx);
+                          const updated = (siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels).filter((_, i) => i !== idx);
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                         }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
                           <Trash2 className="w-3.5 h-3.5" />
@@ -486,7 +486,7 @@ const Settings: React.FC = () => {
                   </div>
                 ))}
                 <button type="button" onClick={() => {
-                  const updated = [...(siteSettings.registrationSettings.levels || defaultRegistrationSettings.levels), { id: 'new', label: 'جديد', desc: '', students: '' }];
+                  const updated = [...(siteSettings.registrationSettings?.levels || defaultRegistrationSettings.levels), { id: 'new', label: 'جديد', desc: '', students: '' }];
                   setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, levels: updated } }));
                 }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
                   <Plus className="w-4 h-4" /> إضافة مستوى
@@ -498,13 +498,13 @@ const Settings: React.FC = () => {
               <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">الأهداف / الأحلام</h3>
               <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أهداف الطلاب والإحصائيات التي تظهر في خطوة 2</p>
               <div className="space-y-3">
-                {(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams).map((dream, idx) => (
+                {(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams).map((dream, idx) => (
                   <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
                         <input type="text" value={dream.id} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          const updated = [...(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams)];
                           updated[idx] = { ...updated[idx], id: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
@@ -512,7 +512,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
                         <input type="text" value={dream.label} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          const updated = [...(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams)];
                           updated[idx] = { ...updated[idx], label: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" />
@@ -520,7 +520,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الوصف</label>
                         <input type="text" value={dream.desc} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                          const updated = [...(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams)];
                           updated[idx] = { ...updated[idx], desc: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" />
@@ -529,13 +529,13 @@ const Settings: React.FC = () => {
                         <div className="flex-1">
                           <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الإحصائية</label>
                           <input type="text" value={dream.stat} onChange={(e) => {
-                            const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams)];
+                            const updated = [...(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams)];
                             updated[idx] = { ...updated[idx], stat: e.target.value };
                             setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                           }} className="sketch-input w-full py-1.5 text-sm" />
                         </div>
                         <button type="button" onClick={() => {
-                          const updated = (siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams).filter((_, i) => i !== idx);
+                          const updated = (siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams).filter((_, i) => i !== idx);
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                         }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
                           <Trash2 className="w-3.5 h-3.5" />
@@ -545,7 +545,7 @@ const Settings: React.FC = () => {
                   </div>
                 ))}
                 <button type="button" onClick={() => {
-                  const updated = [...(siteSettings.registrationSettings.dreams || defaultRegistrationSettings.dreams), { id: 'new', label: 'جديد', desc: '', stat: '' }];
+                  const updated = [...(siteSettings.registrationSettings?.dreams || defaultRegistrationSettings.dreams), { id: 'new', label: 'جديد', desc: '', stat: '' }];
                   setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, dreams: updated } }));
                 }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
                   <Plus className="w-4 h-4" /> إضافة هدف
@@ -557,13 +557,13 @@ const Settings: React.FC = () => {
               <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">أوقات الدراسة</h3>
               <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل أوقات الدراسة والمواعيد المتاحة التي تظهر في خطوة 3</p>
               <div className="space-y-3">
-                {(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes).map((st, idx) => (
+                {(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes).map((st, idx) => (
                   <div key={idx} className="p-3 sketch-border-sm bg-white dark:bg-dark-600">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المعرّف</label>
                         <input type="text" value={st.id} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          const updated = [...(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes)];
                           updated[idx] = { ...updated[idx], id: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
@@ -571,7 +571,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">الاسم</label>
                         <input type="text" value={st.label} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          const updated = [...(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes)];
                           updated[idx] = { ...updated[idx], label: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" />
@@ -579,7 +579,7 @@ const Settings: React.FC = () => {
                       <div>
                         <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">النطاق الزمني</label>
                         <input type="text" value={st.timeRange} onChange={(e) => {
-                          const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                          const updated = [...(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes)];
                           updated[idx] = { ...updated[idx], timeRange: e.target.value };
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                         }} className="sketch-input w-full py-1.5 text-sm" dir="ltr" />
@@ -588,13 +588,13 @@ const Settings: React.FC = () => {
                         <div className="flex-1">
                           <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">المواعيد المتاحة</label>
                           <input type="text" value={st.slots} onChange={(e) => {
-                            const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes)];
+                            const updated = [...(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes)];
                             updated[idx] = { ...updated[idx], slots: e.target.value };
                             setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                           }} className="sketch-input w-full py-1.5 text-sm" />
                         </div>
                         <button type="button" onClick={() => {
-                          const updated = (siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes).filter((_, i) => i !== idx);
+                          const updated = (siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes).filter((_, i) => i !== idx);
                           setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                         }} className="p-1.5 text-accent-500 hover:bg-accent-50 sketch-border-sm mb-0.5">
                           <Trash2 className="w-3.5 h-3.5" />
@@ -604,7 +604,7 @@ const Settings: React.FC = () => {
                   </div>
                 ))}
                 <button type="button" onClick={() => {
-                  const updated = [...(siteSettings.registrationSettings.studyTimes || defaultRegistrationSettings.studyTimes), { id: 'new', label: 'جديد', timeRange: '', slots: '' }];
+                  const updated = [...(siteSettings.registrationSettings?.studyTimes || defaultRegistrationSettings.studyTimes), { id: 'new', label: 'جديد', timeRange: '', slots: '' }];
                   setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, studyTimes: updated } }));
                 }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2">
                   <Plus className="w-4 h-4" /> إضافة وقت
@@ -616,25 +616,25 @@ const Settings: React.FC = () => {
               <h3 className="text-base font-bold text-sketch-ink dark:text-white mb-4">رموز الدول</h3>
               <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">تعديل قائمة رموز الدول ومفاتيح الاتصال في خطوة 1</p>
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes).map((cc, idx) => (
+                {(siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes).map((cc, idx) => (
                   <div key={idx} className="flex items-center gap-2 p-2 sketch-border-sm bg-white dark:bg-dark-600">
                     <input type="text" value={cc.flag} onChange={(e) => {
-                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      const updated = [...(siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes)];
                       updated[idx] = { ...updated[idx], flag: e.target.value };
                       setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
                     }} className="sketch-input w-14 py-1 text-center text-sm" placeholder="🏳️" />
                     <input type="text" value={cc.code} onChange={(e) => {
-                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      const updated = [...(siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes)];
                       updated[idx] = { ...updated[idx], code: e.target.value };
                       setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
                     }} className="sketch-input w-20 py-1 text-sm" dir="ltr" placeholder="+XXX" />
                     <input type="text" value={cc.country} onChange={(e) => {
-                      const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes)];
+                      const updated = [...(siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes)];
                       updated[idx] = { ...updated[idx], country: e.target.value };
                       setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
                     }} className="sketch-input flex-1 py-1 text-sm" placeholder="اسم الدولة" />
                     <button type="button" onClick={() => {
-                      const updated = (siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes).filter((_, i) => i !== idx);
+                      const updated = (siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes).filter((_, i) => i !== idx);
                       setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
                     }} className="p-1 text-accent-500 hover:bg-accent-50 sketch-border-sm">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -643,7 +643,7 @@ const Settings: React.FC = () => {
                 ))}
               </div>
               <button type="button" onClick={() => {
-                const updated = [...(siteSettings.registrationSettings.countryCodes || defaultRegistrationSettings.countryCodes), { code: '+', country: '', flag: '🏳️' }];
+                const updated = [...(siteSettings.registrationSettings?.countryCodes || defaultRegistrationSettings.countryCodes), { code: '+', country: '', flag: '🏳️' }];
                 setSiteSettings(prev => ({ ...prev, registrationSettings: { ...prev.registrationSettings, countryCodes: updated } }));
               }} className="sketch-button-secondary text-sm py-2 px-4 flex items-center gap-2 mt-3">
                 <Plus className="w-4 h-4" /> إضافة دولة

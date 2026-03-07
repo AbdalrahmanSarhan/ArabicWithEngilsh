@@ -75,16 +75,18 @@ export function registerSiteSettingsRoutes(app: Express): void {
         }
       }
 
+      const mergedSettings = mergeWithDefaults(newSettings);
+
       const rows = await db.select().from(siteSettings).limit(1);
       if (rows.length === 0) {
         const [created] = await db.insert(siteSettings).values({
-          settings: newSettings,
+          settings: mergedSettings,
         }).returning();
         return res.json({ settings: created.settings, id: created.id });
       }
 
       const [updated] = await db.update(siteSettings)
-        .set({ settings: newSettings, updatedAt: new Date() })
+        .set({ settings: mergedSettings, updatedAt: new Date() })
         .where(eq(siteSettings.id, rows[0].id))
         .returning();
       return res.json({ settings: updated.settings, id: updated.id });
