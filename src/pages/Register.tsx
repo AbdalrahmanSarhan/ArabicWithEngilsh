@@ -1073,13 +1073,13 @@ const Register: React.FC = () => {
 
       <PublicNavbar pageContext="register" />
 
-      <main id="main-content" className="relative z-10 container mx-auto px-4 pt-20 sm:pt-24 min-h-screen flex flex-col">
+      <main id="main-content" className="relative z-10 container mx-auto px-3 sm:px-4 pt-16 sm:pt-24 min-h-screen flex flex-col touch-manipulation">
         <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
           <div className="w-full max-w-2xl">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="sketch-card p-5 sm:p-8"
+              className="sketch-card p-4 sm:p-6 md:p-8"
             >
               <div className="text-center mb-4 sm:mb-6">
                 <motion.h2 
@@ -1172,7 +1172,7 @@ const Register: React.FC = () => {
                         <select
                           value={formData.countryCode}
                           onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
-                          className="sketch-input w-28 text-sm py-2"
+                          className="sketch-input w-24 sm:w-28 text-xs sm:text-sm py-2"
                           aria-label="رمز الدولة"
                         >
                           {countryCodes.map(cc => (
@@ -1316,13 +1316,13 @@ const Register: React.FC = () => {
                                   setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }));
                                   setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
                                 }}
-                                className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
+                                className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
                               >
-                                <div className="flex items-start gap-3">
-                                  <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <GraduationCap className="w-5 h-5 text-primary-600" />
+                                <div className="flex items-start gap-2.5 sm:gap-3">
+                                  <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
                                   </div>
-                                  <div className="flex-1">
+                                  <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
                                       <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
@@ -1334,7 +1334,7 @@ const Register: React.FC = () => {
                                     </div>
                                   </div>
                                 </div>
-                                <div className="mt-2.5 pr-[52px] space-y-1">
+                                <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
                                   {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
                                     <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
                                       <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
@@ -1352,7 +1352,7 @@ const Register: React.FC = () => {
                               <Link
                                 to="/discover"
                                 target="_blank"
-                                className="option-sketch p-4 text-right block hover:border-primary-300 transition-colors"
+                                className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors"
                               >
                                 <div className="flex items-start gap-3">
                                   <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
@@ -1422,7 +1422,7 @@ const Register: React.FC = () => {
                     </div>
 
                     <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
                         <ChevronRight className="w-4 h-4" />
                         السابق
                       </button>
@@ -1502,13 +1502,13 @@ const Register: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => { setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' })); setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; }); }}
-                                className={`option-sketch p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
+                                className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
                               >
-                                <div className="flex items-start gap-3">
-                                  <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <GraduationCap className="w-5 h-5 text-primary-600" />
+                                <div className="flex items-start gap-2.5 sm:gap-3">
+                                  <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
                                   </div>
-                                  <div className="flex-1">
+                                  <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
                                       <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
@@ -1520,7 +1520,7 @@ const Register: React.FC = () => {
                                     </div>
                                   </div>
                                 </div>
-                                <div className="mt-2.5 pr-[52px] space-y-1">
+                                <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
                                   {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
                                     <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
                                       <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
@@ -1534,7 +1534,7 @@ const Register: React.FC = () => {
                                   </motion.div>
                                 )}
                               </button>
-                              <Link to="/discover" target="_blank" className="option-sketch p-4 text-right block hover:border-primary-300 transition-colors">
+                              <Link to="/discover" target="_blank" className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors">
                                 <div className="flex items-start gap-3">
                                   <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
                                     <Compass className="w-5 h-5 text-gold-600" />
@@ -1629,7 +1629,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
                         >
                           <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
                           <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
@@ -1641,7 +1641,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
                         >
                           <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
                           <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
@@ -1657,7 +1657,7 @@ const Register: React.FC = () => {
                     </div>
 
                     <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
                         <ChevronRight className="w-4 h-4" />
                         السابق
                       </button>
@@ -1711,7 +1711,7 @@ const Register: React.FC = () => {
                       <label className="block text-sm font-bold text-sketch-ink mb-2">
                         <span className="sketch-highlight">اختر الدورة المناسبة</span>
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                         {courseTypes.map((course) => (
                           <button
                             key={course.id}
@@ -1758,7 +1758,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
                         >
                           <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
                           <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
@@ -1770,7 +1770,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
                         >
                           <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
                           <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
@@ -1786,7 +1786,7 @@ const Register: React.FC = () => {
                     </div>
 
                     <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
                         <ChevronRight className="w-4 h-4" />
                         السابق
                       </button>
@@ -1838,7 +1838,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'individual', friends: [] }))}
-                          className={`option-sketch p-4 text-center ${formData.selectedPlan === 'individual' || !formData.selectedPlan ? 'selected' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === 'individual' || !formData.selectedPlan ? 'selected' : ''}`}
                         >
                           <User className="w-6 h-6 mx-auto mb-2 text-primary-500" />
                           <span className="font-bold text-sketch-ink block">فردي</span>
@@ -1847,7 +1847,7 @@ const Register: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
-                          className={`option-sketch p-4 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''}`}
+                          className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''}`}
                         >
                           <Users className="w-6 h-6 mx-auto mb-2 text-gold-500" />
                           <span className="font-bold text-sketch-ink block">مع أصدقاء</span>
@@ -1943,7 +1943,7 @@ const Register: React.FC = () => {
                     )}
 
                     <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-1.5 text-sm">
+                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
                         <ChevronRight className="w-4 h-4" />
                         السابق
                       </button>
@@ -2012,7 +2012,7 @@ const Register: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="sketch-frame bg-primary-500 text-white p-5 border-sketch-ink">
+                      <div className="sketch-frame bg-primary-500 text-white p-4 sm:p-5 border-sketch-ink">
                         <div className="flex items-center justify-between">
                           <span className="text-white/80">المبلغ الإجمالي</span>
                           <div>
@@ -2024,7 +2024,7 @@ const Register: React.FC = () => {
 
                       <div>
                         <label className="block text-sm font-bold text-sketch-ink mb-3">طريقة الدفع</label>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
                           {paymentMethods.map((method) => (
                             <button
                               key={method.id}
@@ -2058,7 +2058,7 @@ const Register: React.FC = () => {
                             transition={{ duration: 0.25 }}
                             className="overflow-hidden"
                           >
-                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-4 space-y-4">
+                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-3 sm:p-4 space-y-3 sm:space-y-4">
                               <div className="flex items-center gap-2 mb-1">
                                 <selectedMethodData.icon className="w-5 h-5 text-primary-600" />
                                 <h4 className="font-bold text-sm text-sketch-ink dark:text-white">معلومات {selectedMethodData.label}</h4>
@@ -2141,7 +2141,7 @@ const Register: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full border-2 border-dashed border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white/50 dark:bg-dark-700/50 p-5 text-center transition-colors group cursor-pointer sketch-border-sm"
+                                    className="w-full border-2 border-dashed border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white/50 dark:bg-dark-700/50 p-4 sm:p-5 text-center transition-colors group cursor-pointer sketch-border-sm"
                                   >
                                     <div className="flex flex-col items-center gap-2">
                                       <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -2166,7 +2166,7 @@ const Register: React.FC = () => {
                             transition={{ duration: 0.25 }}
                             className="overflow-hidden"
                           >
-                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-5 text-center space-y-3">
+                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-4 sm:p-5 text-center space-y-3">
                               <div className="w-12 h-12 mx-auto bg-primary-100 dark:bg-primary-900/30 sketch-border-sm rounded-full flex items-center justify-center">
                                 <Building className="w-6 h-6 text-primary-600" />
                               </div>
@@ -2217,8 +2217,8 @@ const Register: React.FC = () => {
                         </span>
                       </label>
 
-                      <div className="flex gap-3">
-                        <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-2 text-sm">
+                      <div className="flex gap-2 sm:gap-3">
+                        <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 sm:gap-2 text-sm">
                           <ChevronRight className="w-4 h-4" /> السابق
                         </button>
                         <motion.button

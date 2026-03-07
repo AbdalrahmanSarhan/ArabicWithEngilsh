@@ -1779,28 +1779,36 @@ nav[aria-label] * {
 
 @media (max-width: 640px) {
   .sketch-button {
-    padding: 0.75rem 1.25rem;
+    padding: 0.625rem 1rem;
     font-size: 0.9375rem;
   }
 
   .sketch-button-secondary {
-    padding: 0.75rem 1.25rem;
-    font-size: 0.9375rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
   }
 
   .sketch-input {
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 0.875rem;
     font-size: 1rem;
   }
 
   .option-sketch {
-    padding: 0.75rem;
+    padding: 0.625rem;
   }
 
   .step-sketch {
     width: 2.25rem;
     height: 2.25rem;
     font-size: 0.875rem;
+  }
+
+  .sketch-card {
+    border-radius: 16px;
+  }
+
+  .sketch-border-sm {
+    border-radius: 10px;
   }
 }
 
@@ -1809,6 +1817,22 @@ nav[aria-label] * {
   [role="button"],
   select {
     min-height: 44px;
+  }
+
+  .sketch-card:hover,
+  .sketch-frame:hover {
+    transform: none;
+  }
+}
+
+.touch-manipulation {
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (pointer: coarse) {
+  .touch-manipulation {
+    overscroll-behavior: contain;
   }
 }
 
