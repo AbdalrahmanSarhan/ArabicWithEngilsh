@@ -2034,7 +2034,7 @@ const Register: React.FC = () => {
                                 setReceiptPreview(null);
                                 if (fileInputRef.current) fileInputRef.current.value = '';
                               }}
-                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`
+                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
                             >
                               {method.recommended && (
                                 <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
