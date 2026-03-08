@@ -43,10 +43,11 @@ interface ArticleData {
 export async function seedArticlesData() {
   try {
     const existingCategories = await db.select().from(articleCategories);
+    const categoriesPath = join(__dirname, "../data/articleCategories.json");
+    const categoriesData: CategoryData[] = JSON.parse(readFileSync(categoriesPath, "utf8"));
+
     if (existingCategories.length === 0) {
       console.log("Seeding article categories...");
-      const categoriesPath = join(__dirname, "../data/articleCategories.json");
-      const categoriesData: CategoryData[] = JSON.parse(readFileSync(categoriesPath, "utf8"));
       await db.insert(articleCategories).values(
         categoriesData.map(c => ({
           nameAr: c.name_ar,
@@ -60,6 +61,24 @@ export async function seedArticlesData() {
         }))
       );
       console.log("Article categories seeded successfully");
+    } else {
+      const existingCatSlugs = new Set(existingCategories.map(c => c.slug));
+      const newCategories = categoriesData.filter(c => !existingCatSlugs.has(c.slug));
+      if (newCategories.length > 0) {
+        await db.insert(articleCategories).values(
+          newCategories.map(c => ({
+            nameAr: c.name_ar,
+            nameEn: c.name_en,
+            slug: c.slug,
+            descriptionAr: c.description_ar,
+            descriptionEn: c.description_en,
+            icon: c.icon,
+            color: c.color,
+            sortOrder: c.sort_order,
+          }))
+        );
+        console.log(`  Added ${newCategories.length} new category(ies)`);
+      }
     }
 
     const existingArticles = await db.select().from(articles);
@@ -168,8 +187,22 @@ async function updateExistingArticleLevels(articlesData: ArticleData[], catIdMap
       const existing = existingArticles.find(e => e.slug === a.slug);
       if (!existing) continue;
 
+      const updates: Record<string, any> = {};
+
       if (a.level && existing.level !== a.level) {
-        await db.update(articles).set({ level: a.level }).where(eq(articles.id, existing.id));
+        updates.level = a.level;
+      }
+
+      const expectedCategoryId = catIdMap[a.category_slug];
+      if (expectedCategoryId && existing.categoryId !== expectedCategoryId) {
+        updates.categoryId = expectedCategoryId;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await db.update(articles).set(updates).where(eq(articles.id, existing.id));
+        if (updates.categoryId) {
+          console.log(`  Updated category for: ${a.slug} -> ${a.category_slug}`);
+        }
       }
 
       if (a.tags && a.tags.length > 0) {

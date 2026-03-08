@@ -21,7 +21,7 @@ Replit Auth (OpenID Connect) provides authentication supporting Google, GitHub, 
 ## Key Features
 
 ### Learning & Content
-The platform provides course browsing, multi-format lessons (video, audio, text, quizzes), interactive exercises, tests, conversation practice, and an integrated dictionary. Content is managed via an admin panel, including dynamic course ordering and an interactive preview system for demos. A "Free Ebooks System" markets educational PDFs with interactive previews. Rich article pages (`/guide`) use custom `:::block` syntax for interactive elements.
+The platform provides course browsing, multi-format lessons (video, audio, text, quizzes), interactive exercises, tests, conversation practice, and an integrated dictionary. Content is managed via an admin panel, including dynamic course ordering and an interactive preview system for demos. A "Free Ebooks System" markets educational PDFs with interactive previews. Rich article pages (`/guide`) use custom `:::block` syntax for interactive elements. Articles are organized by categories (grammar, conversation, vocabulary, pronunciation, writing, tips, time-date). The article seeding system (`server/utils/seedArticles.ts`) supports incremental category additions and automatic article category reassignment when `category_slug` changes in `articles.json`.
 
 ### User Engagement
 Features include a gamified points system, progress tracking, community functionalities, and achievement certifications. A multi-step discovery quiz (`/discover`) assesses user level and preferences, providing smart recommendations for courses, articles, and ebooks on a permanent results page.

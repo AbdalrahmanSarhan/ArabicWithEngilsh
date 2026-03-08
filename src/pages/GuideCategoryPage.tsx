@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic, Search } from 'lucide-react';
+
+const ICON_MAP: Record<string, React.ElementType> = {
+  BookOpen, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic, Tag, Star, Search, Clock, Eye,
+};
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -161,7 +165,7 @@ const GuideCategoryPage: React.FC = () => {
                 </Link>
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                {category?.icon && <span className="text-3xl sm:text-4xl md:text-5xl mb-3 block">{category.icon}</span>}
+                {category?.icon && ICON_MAP[category.icon] && (() => { const IconComp = ICON_MAP[category.icon!]; return <IconComp className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 mb-3 text-white/90" />; })()}
                 <h1 id="category-hero-title" className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 font-cairo">
                   {loading ? '...' : category?.nameAr || 'التصنيف غير موجود'}
                 </h1>
