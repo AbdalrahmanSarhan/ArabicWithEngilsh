@@ -87,24 +87,38 @@ const GuideCategoryPage: React.FC = () => {
   useEffect(() => {
     if (category) {
       const base = getBaseUrl();
+      const categoryUrl = `${base}/guide/category/${category.slug}`;
+      const desc = category.descriptionAr || `مقالات ودروس في ${category.nameAr} — دليل شامل لتعلم الإنجليزية من عربي مع إنجليزي`;
       setPageSEO({
         title: `${category.nameAr} | الدليل الشامل | عربي مع إنجليزي`,
-        description: category.descriptionAr || `مقالات ودروس في ${category.nameAr} — دليل شامل لتعلم الإنجليزية من عربي مع إنجليزي`,
-        canonical: `${base}/guide/category/${category.slug}`,
+        description: desc,
+        canonical: categoryUrl,
         keywords: [category.nameAr, category.nameEn, 'تعلم إنجليزي', 'دليل تعلم الإنجليزية'],
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@type': 'CollectionPage',
-          name: category.nameAr,
-          description: category.descriptionAr || `مقالات في ${category.nameAr}`,
-          url: `${base}/guide/category/${category.slug}`,
-          inLanguage: 'ar',
-          isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
-        },
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: category.nameAr,
+            description: desc,
+            url: categoryUrl,
+            inLanguage: 'ar',
+            isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
+            numberOfItems: articles.length,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: base },
+              { '@type': 'ListItem', position: 2, name: 'الدليل الشامل', item: `${base}/guide` },
+              { '@type': 'ListItem', position: 3, name: category.nameAr, item: categoryUrl },
+            ],
+          },
+        ],
       });
     }
     return () => cleanupSEO();
-  }, [category]);
+  }, [category, articles.length]);
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '';

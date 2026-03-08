@@ -159,7 +159,11 @@ const GuideArticlePage: React.FC = () => {
             ],
           };
 
-          const articleLd = {
+          const contentText = articleData.article.contentAr || '';
+          const strippedText = contentText.replace(/:::\w+/g, '').replace(/[#*|`\[\]()>-]/g, ' ').replace(/\s+/g, ' ').trim();
+          const wordCount = (strippedText.match(/[\u0600-\u06FF]+/g) || []).length + (strippedText.match(/[a-zA-Z]+/g) || []).length;
+
+          const articleLd: Record<string, any> = {
             '@context': 'https://schema.org',
             '@type': 'Article',
             headline: articleData.article.titleAr,
@@ -167,11 +171,18 @@ const GuideArticlePage: React.FC = () => {
             image,
             datePublished: articleData.article.publishedAt || '',
             dateModified: articleData.article.updatedAt || articleData.article.publishedAt || '',
+            author: { '@type': 'Organization', name: 'عربي مع إنجليزي', url: base },
+            publisher: { '@type': 'Organization', name: 'عربي مع إنجليزي', url: base, logo: { '@type': 'ImageObject', url: `${base}/ازرق.svg` } },
+            mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
             url: articleUrl,
             inLanguage: 'ar',
-            publisher: { '@type': 'Organization', name: 'عربي مع إنجليزي', url: base, logo: { '@type': 'ImageObject', url: `${base}/ازرق.svg` } },
             isPartOf: { '@type': 'WebSite', name: 'عربي مع إنجليزي', url: base },
           };
+          if (wordCount > 0) articleLd.wordCount = wordCount;
+          if (articleData.category) articleLd.articleSection = articleData.category.nameAr;
+          if (articleData.article.seoKeywords && articleData.article.seoKeywords.length > 0) {
+            articleLd.keywords = articleData.article.seoKeywords.join(', ');
+          }
 
           setPageSEO({
             title,
@@ -180,6 +191,10 @@ const GuideArticlePage: React.FC = () => {
             ogImage: image || undefined,
             ogType: 'article',
             keywords: articleData.article.seoKeywords || undefined,
+            publishedTime: articleData.article.publishedAt || undefined,
+            modifiedTime: articleData.article.updatedAt || articleData.article.publishedAt || undefined,
+            articleSection: articleData.category?.nameAr,
+            articleTags: articleData.article.seoKeywords || undefined,
             jsonLd: [articleLd, breadcrumbLd],
           });
 

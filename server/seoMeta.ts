@@ -2,6 +2,14 @@ import { db } from "./db";
 import { courses, services, articles, ebooks, articleCategories } from "../shared/schema";
 import { eq, and } from "drizzle-orm";
 
+function estimateWordCount(content: string | null): number {
+  if (!content) return 0;
+  const stripped = content.replace(/:::\w+/g, '').replace(/[#*|`\[\]()>-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const arabicWords = (stripped.match(/[\u0600-\u06FF]+/g) || []).length;
+  const englishWords = (stripped.match(/[a-zA-Z]+/g) || []).length;
+  return arabicWords + englishWords;
+}
+
 const BASE_URL = "https://arabwithenglish.com";
 const SITE_NAME = "عربي مع إنجليزي";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/images/og-image.png`;
@@ -12,6 +20,11 @@ interface PageMeta {
   canonical: string;
   ogType?: string;
   ogImage?: string;
+  keywords?: string[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
   jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
@@ -164,29 +177,71 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const articleMatch = path.match(/^\/guide\/(?!category\/)(.+)$/);
     if (articleMatch) {
       const slug = decodeURIComponent(articleMatch[1]);
-      const [article] = await db.select().from(articles).where(
-        and(eq(articles.slug, slug), eq(articles.status, "published"))
-      ).limit(1);
-      if (article) {
+      const [articleResult] = await db.select({
+        article: articles,
+        category: articleCategories,
+      }).from(articles)
+        .leftJoin(articleCategories, eq(articles.categoryId, articleCategories.id))
+        .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
+        .limit(1);
+      if (articleResult) {
+        const article = articleResult.article;
+        const category = articleResult.category;
         const title = article.seoTitle || article.titleAr;
         const desc = article.seoDescription || article.excerptAr || article.contentAr?.substring(0, 160) || `${title} - مقال تعليمي من ${SITE_NAME}`;
+        const articleUrl = `${BASE_URL}/guide/${article.slug}`;
+        const image = article.ogImage || article.coverImage || DEFAULT_OG_IMAGE;
+        const keywords = article.seoKeywords as string[] | null;
+        const wordCount = estimateWordCount(article.contentAr);
+
+        const breadcrumbItems: Record<string, any>[] = [
+          { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL },
+          { "@type": "ListItem", "position": 2, "name": "الدليل الشامل", "item": `${BASE_URL}/guide` },
+        ];
+        if (category) {
+          breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": category.nameAr, "item": `${BASE_URL}/guide/category/${category.slug}` });
+          breadcrumbItems.push({ "@type": "ListItem", "position": 4, "name": article.titleAr, "item": articleUrl });
+        } else {
+          breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": article.titleAr, "item": articleUrl });
+        }
+
+        const articleLd: Record<string, any> = {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": title,
+          "description": desc,
+          "image": image,
+          "datePublished": article.publishedAt || article.createdAt,
+          "dateModified": article.updatedAt || article.publishedAt || article.createdAt,
+          "author": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+          "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL, "logo": { "@type": "ImageObject", "url": `${BASE_URL}/ازرق.svg` } },
+          "mainEntityOfPage": { "@type": "WebPage", "@id": articleUrl },
+          "url": articleUrl,
+          "inLanguage": "ar",
+          "isPartOf": { "@type": "WebSite", "name": SITE_NAME, "url": BASE_URL },
+        };
+        if (wordCount > 0) articleLd.wordCount = wordCount;
+        if (category) articleLd.articleSection = category.nameAr;
+        if (keywords && keywords.length > 0) articleLd.keywords = keywords.join(", ");
+
+        const breadcrumbLd = {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": breadcrumbItems,
+        };
+
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
-          canonical: `${BASE_URL}/guide/${article.slug}`,
+          canonical: articleUrl,
           ogType: "article",
-          ogImage: article.ogImage || article.coverImage || DEFAULT_OG_IMAGE,
-          jsonLd: {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": title,
-            "description": desc,
-            "image": article.ogImage || article.coverImage || DEFAULT_OG_IMAGE,
-            "datePublished": article.publishedAt || article.createdAt,
-            "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
-            "url": `${BASE_URL}/guide/${article.slug}`,
-            "inLanguage": "ar"
-          }
+          ogImage: image,
+          keywords: keywords || undefined,
+          publishedTime: article.publishedAt?.toISOString() || article.createdAt?.toISOString(),
+          modifiedTime: article.updatedAt?.toISOString() || article.publishedAt?.toISOString(),
+          articleSection: category?.nameAr,
+          articleTags: keywords,
+          jsonLd: [articleLd, breadcrumbLd]
         };
       }
     }
@@ -196,10 +251,39 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
       const slug = decodeURIComponent(categoryMatch[1]);
       const [category] = await db.select().from(articleCategories).where(eq(articleCategories.slug, slug)).limit(1);
       if (category) {
+        const categoryUrl = `${BASE_URL}/guide/category/${category.slug}`;
+        const desc = category.descriptionAr || `مقالات ودروس في ${category.nameAr} من ${SITE_NAME}`;
+
+        const categoryArticles = await db.select().from(articles).where(
+          and(eq(articles.categoryId, category.id), eq(articles.status, "published"))
+        );
+
+        const collectionLd: Record<string, any> = {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": category.nameAr,
+          "description": desc,
+          "url": categoryUrl,
+          "inLanguage": "ar",
+          "isPartOf": { "@type": "WebSite", "name": SITE_NAME, "url": BASE_URL },
+          "numberOfItems": categoryArticles.length,
+        };
+
+        const breadcrumbLd = {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL },
+            { "@type": "ListItem", "position": 2, "name": "الدليل الشامل", "item": `${BASE_URL}/guide` },
+            { "@type": "ListItem", "position": 3, "name": category.nameAr, "item": categoryUrl },
+          ],
+        };
+
         return {
           title: `${category.nameAr} | دليل التعلم | ${SITE_NAME}`,
-          description: category.descriptionAr || `مقالات ودروس في ${category.nameAr} من ${SITE_NAME}`,
-          canonical: `${BASE_URL}/guide/category/${category.slug}`
+          description: desc,
+          canonical: categoryUrl,
+          jsonLd: [collectionLd, breadcrumbLd]
         };
       }
     }
@@ -259,7 +343,13 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
   let metaTags = `
     <title>${escapeHtml(meta.title)}</title>
     <meta name="description" content="${escapeHtml(meta.description)}" />
-    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />
+    <link rel="canonical" href="${escapeHtml(meta.canonical)}" />`;
+
+  if (meta.keywords && meta.keywords.length > 0) {
+    metaTags += `\n    <meta name="keywords" content="${escapeHtml(meta.keywords.join(', '))}" />`;
+  }
+
+  metaTags += `
     <meta property="og:title" content="${escapeHtml(meta.title)}" />
     <meta property="og:description" content="${escapeHtml(meta.description)}" />
     <meta property="og:type" content="${ogType}" />
@@ -268,7 +358,26 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="ar_AR" />
-    <meta property="og:site_name" content="${SITE_NAME}" />
+    <meta property="og:site_name" content="${SITE_NAME}" />`;
+
+  if (ogType === "article") {
+    if (meta.publishedTime) {
+      metaTags += `\n    <meta property="article:published_time" content="${escapeHtml(meta.publishedTime)}" />`;
+    }
+    if (meta.modifiedTime) {
+      metaTags += `\n    <meta property="article:modified_time" content="${escapeHtml(meta.modifiedTime)}" />`;
+    }
+    if (meta.articleSection) {
+      metaTags += `\n    <meta property="article:section" content="${escapeHtml(meta.articleSection)}" />`;
+    }
+    if (meta.articleTags) {
+      for (const tag of meta.articleTags.slice(0, 5)) {
+        metaTags += `\n    <meta property="article:tag" content="${escapeHtml(tag)}" />`;
+      }
+    }
+  }
+
+  metaTags += `
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(meta.title)}" />
     <meta name="twitter:description" content="${escapeHtml(meta.description)}" />
@@ -283,8 +392,10 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
 
   html = html.replace(/<title>[^<]*<\/title>/, '');
   html = html.replace(/<meta name="description"[^>]*\/>/, '');
+  html = html.replace(/<meta name="keywords"[^>]*\/>/, '');
   html = html.replace(/<link rel="canonical"[^>]*\/>/, '');
   html = html.replace(/<meta property="og:[^"]*"[^>]*\/>/g, '');
+  html = html.replace(/<meta property="article:[^"]*"[^>]*\/>/g, '');
   html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, '');
 
   html = html.replace('</head>', `${metaTags}\n  </head>`);

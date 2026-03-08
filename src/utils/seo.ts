@@ -12,6 +12,10 @@ export function setMetaTag(name: string, content: string, isProperty = false): v
   el.content = content;
 }
 
+function removeMetaTags(property: string): void {
+  document.querySelectorAll(`meta[property="${property}"]`).forEach(el => el.remove());
+}
+
 export function setJsonLd(data: Record<string, any>, id = 'seo-jsonld'): void {
   let el = document.getElementById(id) as HTMLScriptElement | null;
   if (!el) {
@@ -47,6 +51,10 @@ export interface PageSEOOptions {
   ogImage?: string;
   ogType?: string;
   keywords?: string[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
   jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
@@ -72,6 +80,32 @@ export function setPageSEO(opts: PageSEOOptions): void {
   setMetaTag('og:image:width', '1200', true);
   setMetaTag('og:image:height', '630', true);
   setMetaTag('og:image:type', 'image/png', true);
+
+  removeMetaTags('article:published_time');
+  removeMetaTags('article:modified_time');
+  removeMetaTags('article:section');
+  removeMetaTags('article:tag');
+
+  if (opts.ogType === 'article') {
+    if (opts.publishedTime) {
+      setMetaTag('article:published_time', opts.publishedTime, true);
+    }
+    if (opts.modifiedTime) {
+      setMetaTag('article:modified_time', opts.modifiedTime, true);
+    }
+    if (opts.articleSection) {
+      setMetaTag('article:section', opts.articleSection, true);
+    }
+    if (opts.articleTags) {
+      opts.articleTags.slice(0, 5).forEach(tag => {
+        const el = document.createElement('meta');
+        el.setAttribute('property', 'article:tag');
+        el.content = tag;
+        el.setAttribute(SEO_MARKER, 'true');
+        document.head.appendChild(el);
+      });
+    }
+  }
 
   setMetaTag('twitter:card', 'summary_large_image');
   setMetaTag('twitter:title', opts.title);

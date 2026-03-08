@@ -70,7 +70,14 @@ Frontend optimizations include route-based code splitting, vendor chunking, dyna
 PublicNavbar uses a `pageContext` prop to show contextual navigation items per page. The design ensures responsive scaling and accessibility. Fixed elements like progress bars, milestone toasts, and back-to-top buttons are implemented with proper layering and responsive behavior, coordinating with a scroll-triggered CTA.
 
 ## SEO
-Comprehensive SEO implementation includes server-side meta injection, dynamic XML sitemap generation, client-side SEO updates, structured data (JSON-LD), breadcrumbs, optimized OG images, non-blocking Google Fonts, a `robots.txt` file allowing all crawlers except AI bots, and security headers. Accessibility features include alt text, aria-labels, proper heading hierarchy, and `lang` attributes.
+Comprehensive SEO implementation with dual server/client architecture:
+- **Server-side meta injection** (`server/seoMeta.ts`): Bot detection via User-Agent matching injects full `<head>` tags (title, description, canonical, OG, Twitter Cards, JSON-LD) into HTML for crawlers. Supports article, category, course, service, and ebook pages.
+- **Article SEO**: Enhanced JSON-LD Article schema with `author`, `dateModified`, `mainEntityOfPage`, `wordCount` (estimated from content), `articleSection`, `keywords`. Server-side BreadcrumbList schema. Article-specific OG tags: `article:published_time`, `article:modified_time`, `article:section`, `article:tag` (up to 5). Server-side `<meta name="keywords">` injection from article seoKeywords.
+- **Category SEO**: `CollectionPage` JSON-LD with `numberOfItems` + BreadcrumbList on both server and client.
+- **Dynamic XML sitemap** (`server/routes/sitemap.ts`): Includes all published articles, categories, courses, services, ebooks with `lastmod` dates.
+- **Client-side SEO** (`src/utils/seo.ts`): `setPageSEO` utility manages dynamic meta tags with cleanup on navigation. Supports article-specific OG tags via `publishedTime`, `modifiedTime`, `articleSection`, `articleTags` options.
+- **robots.txt**: Allows all crawlers except AI bots (GPTBot, ClaudeBot, etc.). Points to sitemap.
+- Non-blocking Google Fonts, accessibility features (alt text, aria-labels, heading hierarchy, `lang` attributes).
 
 ## Security
 `helmet` middleware for security headers, `express-rate-limit` for API rate limiting, `requireAdminAuth` middleware for administrative endpoints, and robust validation for form submissions.
