@@ -904,10 +904,10 @@ const TrainerRegistration: React.FC = () => {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
+      <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal overflow-x-hidden" dir="rtl">
         {/* Header */}
         <header className="sticky top-0 z-50 bg-white/90 dark:bg-dark-800/90 backdrop-blur-md sketch-border border-t-0 border-x-0">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
               <Logo size="sm" />
               <span className="font-bold text-sketch-ink dark:text-white font-cairo text-sm sm:text-base">عربي مع إنجليزي</span>
@@ -929,26 +929,26 @@ const TrainerRegistration: React.FC = () => {
             <div className="max-w-7xl mx-auto relative">
               <div className="grid md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
                 <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6 }}
-                  className="text-right order-1"
+                  className="text-right order-1 min-w-0"
                 >
                   <motion.div
-                    initial={{ opacity: 0, y: -20, scale: 0.9 }}
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ delay: 0.2, type: 'spring' }}
-                    className="inline-flex items-center gap-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border text-xs sm:text-sm px-4 py-2 mb-6"
+                    className="inline-flex items-center gap-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border text-xs sm:text-sm px-3 sm:px-4 py-2 mb-4 sm:mb-6 max-w-full"
                   >
-                    <Sparkles className="w-4 h-4" />
-                    <span className="font-semibold">انضم لفريق المدربين المحترفين</span>
+                    <Sparkles className="w-4 h-4 flex-shrink-0" />
+                    <span className="font-semibold truncate">انضم لفريق المدربين المحترفين</span>
                   </motion.div>
 
                   <motion.h1
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-sketch-ink dark:text-white leading-[1.2] sm:leading-[1.15] mb-4 sm:mb-5 font-cairo"
+                    className="text-[22px] sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-sketch-ink dark:text-white leading-[1.3] sm:leading-[1.2] md:leading-[1.15] mb-3 sm:mb-5 font-cairo break-words"
                   >
                     شارك خبرتك وأثّر في حياة{' '}
                     <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">آلاف المتعلمين</span>
@@ -989,10 +989,10 @@ const TrainerRegistration: React.FC = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.3 }}
-                  className="relative order-2"
+                  className="relative order-2 min-w-0"
                 >
                   <div className="relative rounded-2xl overflow-hidden sketch-border">
                     <img
@@ -1107,10 +1107,10 @@ const TrainerRegistration: React.FC = () => {
             <div className="max-w-7xl mx-auto">
               <div className="grid md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 items-center">
                 <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="order-1"
+                  className="order-1 min-w-0"
                 >
                   <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo">
                     درّس من أي مكان في العالم
@@ -1122,8 +1122,8 @@ const TrainerRegistration: React.FC = () => {
                     {remoteFeatures.map((feature, i) => (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: i * 0.1 }}
                         className="flex items-start gap-3"
@@ -1138,10 +1138,10 @@ const TrainerRegistration: React.FC = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="relative order-2"
+                  className="relative order-2 min-w-0"
                 >
                   <div className="rounded-2xl overflow-hidden sketch-border">
                     <img
@@ -1241,9 +1241,9 @@ const TrainerRegistration: React.FC = () => {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStep}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.3 }}
                   >
                     <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white mb-5 font-cairo flex items-center gap-2">
