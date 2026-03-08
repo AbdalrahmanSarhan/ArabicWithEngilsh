@@ -53,6 +53,7 @@ const GuideCategoryPage: React.FC = () => {
   const { theme } = useTheme();
   const [articles, setArticles] = useState<ArticleResult[]>([]);
   const [category, setCategory] = useState<ArticleCategory | null>(null);
+  const [allCategories, setAllCategories] = useState<ArticleCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -63,6 +64,7 @@ const GuideCategoryPage: React.FC = () => {
         const catRes = await fetch('/api/article-categories');
         if (catRes.ok) {
           const cats: ArticleCategory[] = await catRes.json();
+          setAllCategories(cats);
           const found = cats.find(c => c.slug === slug);
           if (found) setCategory(found);
         }
@@ -321,6 +323,37 @@ const GuideCategoryPage: React.FC = () => {
               </motion.div>
             )}
           </section>
+
+          {allCategories.filter(c => c.slug !== slug).length > 0 && (
+            <section className="mt-12 mb-8 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="استكشف تصنيفات أخرى">
+              <div className="flex items-center gap-2 sm:gap-3 mb-5">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gray-100 dark:bg-dark-700 flex items-center justify-center border-2 border-dark-800/10 dark:border-dark-600">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-pencil dark:text-gray-400" />
+                </div>
+                <h2 className="text-base sm:text-xl font-bold font-cairo text-sketch-ink dark:text-white">استكشف تصنيفات أخرى</h2>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                {allCategories.filter(c => c.slug !== slug).map(cat => {
+                  const IconComp = cat.icon ? ICON_MAP[cat.icon] : null;
+                  return (
+                    <Link key={cat.id} to={`/guide/category/${cat.slug}`}>
+                      <motion.div
+                        whileHover={{ y: -3 }}
+                        className="bg-white dark:bg-dark-800 rounded-xl border-2 border-dark-800/15 dark:border-dark-600 p-4 text-center hover:border-primary-300 dark:hover:border-primary-700 transition-colors shadow-[3px_3px_0px_0px_rgba(30,41,59,0.08)]"
+                      >
+                        {IconComp && (
+                          <div className="w-10 h-10 mx-auto mb-2 rounded-lg flex items-center justify-center" style={{ backgroundColor: (cat.color || '#3498db') + '15' }}>
+                            <IconComp className="w-5 h-5" style={{ color: cat.color || '#3498db' }} />
+                          </div>
+                        )}
+                        <p className="text-sm font-bold font-cairo text-sketch-ink dark:text-white">{cat.nameAr}</p>
+                      </motion.div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </main>
         <PublicFooter />
       </div>

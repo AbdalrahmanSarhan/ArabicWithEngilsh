@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2 } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2, Compass } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -819,18 +819,29 @@ const GuideArticlePage: React.FC = () => {
 
               {article.contentAr && extractHeadings(article.contentAr).length > 0 && (
                 <aside className="hidden lg:block lg:w-64 lg:flex-shrink-0" aria-label="فهرس المقال">
-                  <div className="sticky top-24 bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] p-4">
-                    <h3 className="font-bold font-cairo text-sketch-ink dark:text-white mb-3 text-sm flex items-center gap-2">
-                      <List className="w-4 h-4" /> فهرس المقال
-                    </h3>
-                    <nav className="space-y-1.5">
-                      {extractHeadings(article.contentAr).map(h => (
-                        <a key={h.id} href={`#${h.id}`}
-                           className={`block text-xs py-1 px-2 rounded transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 text-sketch-pencil dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400 ${h.level === 3 ? 'pr-4' : ''}`}>
-                          {h.text}
-                        </a>
-                      ))}
-                    </nav>
+                  <div className="sticky top-24 space-y-4">
+                    <div className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/20 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] p-4">
+                      <h3 className="font-bold font-cairo text-sketch-ink dark:text-white mb-3 text-sm flex items-center gap-2">
+                        <List className="w-4 h-4" /> فهرس المقال
+                      </h3>
+                      <nav className="space-y-1.5">
+                        {extractHeadings(article.contentAr).map(h => (
+                          <a key={h.id} href={`#${h.id}`}
+                             className={`block text-xs py-1 px-2 rounded transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 text-sketch-pencil dark:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-400 ${h.level === 3 ? 'pr-4' : ''}`}>
+                            {h.text}
+                          </a>
+                        ))}
+                      </nav>
+                    </div>
+                    <Link to="/discover" className="block">
+                      <div className="bg-primary-50/60 dark:bg-primary-900/10 rounded-2xl border-2 border-primary-200/60 dark:border-primary-800/40 p-4 hover:border-primary-300 dark:hover:border-primary-700 transition-colors">
+                        <div className="flex items-center gap-2.5 mb-2">
+                          <Compass className="w-4 h-4 text-primary-500" />
+                          <span className="text-xs font-bold text-primary-700 dark:text-primary-300">اكتشف مستواك</span>
+                        </div>
+                        <p className="text-[11px] text-sketch-pencil dark:text-gray-400 leading-relaxed">اختبار تحديد مستوى مجاني مع توصيات مخصصة لك</p>
+                      </div>
+                    </Link>
                   </div>
                 </aside>
               )}
@@ -867,15 +878,33 @@ const GuideArticlePage: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="mt-6 sm:mt-10 bg-gradient-to-br from-primary-50 to-blue-50 dark:from-primary-900/20 dark:to-blue-900/20 rounded-xl sm:rounded-2xl border-2 border-primary-200 dark:border-primary-800 p-5 sm:p-8 text-center"
+              className="mt-6 sm:mt-10 bg-white dark:bg-dark-800 rounded-xl sm:rounded-2xl border-2 border-dark-800/15 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.1)] p-5 sm:p-8"
             >
-              <h3 className="text-base sm:text-xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">هل استفدت من هذا المقال؟</h3>
-              <p className="text-xs sm:text-base text-sketch-pencil dark:text-gray-400 mb-3 sm:mb-4">سجّل الآن للحصول على دروس تفاعلية ومتابعة شخصية</p>
-              <Link to="/register">
-                <motion.button whileHover={{ x: -2, y: -2 }} whileTap={{ x: 1, y: 1 }} className="sketch-button text-sm sm:text-base">
-                  ابدأ التعلم مجاناً
-                </motion.button>
-              </Link>
+              <h3 className="text-base sm:text-xl font-bold font-cairo text-sketch-ink dark:text-white mb-4 text-center">أكمل رحلة التعلم</h3>
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch">
+                <Link to="/discover" className="flex-1 max-w-xs mx-auto sm:mx-0">
+                  <motion.div whileHover={{ y: -2 }} className="flex items-center gap-3 p-3 sm:p-4 rounded-xl border-2 border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 hover:border-primary-400 transition-colors cursor-pointer h-full">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                      <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white">اكتشف مستواك</p>
+                      <p className="text-[11px] sm:text-xs text-sketch-pencil dark:text-gray-400">اختبار مجاني في 3 دقائق</p>
+                    </div>
+                  </motion.div>
+                </Link>
+                <Link to="/guide" className="flex-1 max-w-xs mx-auto sm:mx-0">
+                  <motion.div whileHover={{ y: -2 }} className="flex items-center gap-3 p-3 sm:p-4 rounded-xl border-2 border-dark-800/15 dark:border-dark-600 bg-gray-50/50 dark:bg-dark-700/30 hover:border-primary-400 transition-colors cursor-pointer h-full">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gray-100 dark:bg-dark-700 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-sketch-pencil dark:text-gray-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white">تصفح مقالات أخرى</p>
+                      <p className="text-[11px] sm:text-xs text-sketch-pencil dark:text-gray-400">محتوى تعليمي مجاني</p>
+                    </div>
+                  </motion.div>
+                </Link>
+              </div>
             </motion.div>
 
             {relatedArticles.length > 0 && (

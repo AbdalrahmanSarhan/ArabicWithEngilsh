@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic } from 'lucide-react';
+import { Search, BookOpen, Clock, Eye, Star, ArrowRight, Tag, MessageCircle, Type, Headphones, PenTool, Lightbulb, Bookmark, GraduationCap, FileText, Globe, Mic, Compass } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -486,35 +486,29 @@ const GuidePage: React.FC = () => {
                 )}
 
                 {!searchResults && (
-                  <section className="mt-16 mb-8" aria-label="دعوة للتسجيل">
+                  <section className="mt-16 mb-8" aria-label="اكتشف مستواك">
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      className="bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl border-2 border-primary-500/20 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.15)] p-8 sm:p-10 text-center text-white relative overflow-hidden"
+                      className="bg-white dark:bg-dark-800 rounded-2xl border-2 border-dark-800/15 dark:border-dark-600 shadow-[4px_4px_0px_0px_rgba(30,41,59,0.1)] p-8 sm:p-10 text-center relative overflow-hidden"
                     >
-                      <div className="absolute inset-0 opacity-10">
-                        <svg className="w-full h-full" aria-hidden="true">
-                          <defs>
-                            <pattern id="cta-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                              <circle cx="2" cy="2" r="1.5" fill="white"/>
-                            </pattern>
-                          </defs>
-                          <rect width="100%" height="100%" fill="url(#cta-dots)"/>
-                        </svg>
-                      </div>
                       <div className="relative z-10">
-                        <h2 className="text-2xl sm:text-3xl font-bold font-cairo mb-4">ابدأ رحلة تعلم الإنجليزية اليوم</h2>
-                        <p className="text-white/80 max-w-xl mx-auto mb-6 leading-relaxed">
-                          سجّل الآن واحصل على محتوى تعليمي حصري ومتابعة شخصية لتحقيق أهدافك
+                        <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary-50 dark:bg-primary-900/20 border-2 border-primary-200/60 dark:border-primary-800/40 flex items-center justify-center">
+                          <Compass className="w-7 h-7 text-primary-500" />
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-bold font-cairo mb-3 text-sketch-ink dark:text-white">اكتشف مستواك في الإنجليزية</h2>
+                        <p className="text-sketch-pencil dark:text-gray-400 max-w-lg mx-auto mb-6 leading-relaxed text-sm sm:text-base">
+                          جرّب اختبار تحديد المستوى المجاني واحصل على توصيات مخصصة لمقالات ودروس تناسبك
                         </p>
-                        <Link to="/register" aria-label="سجّل مجاناً في المنصة">
+                        <Link to="/discover" aria-label="ابدأ اختبار تحديد المستوى">
                           <motion.button
-                            whileHover={{ scale: 1.05, y: -2 }}
+                            whileHover={{ y: -2 }}
                             whileTap={{ scale: 0.97 }}
-                            className="bg-white text-primary-700 px-8 py-3 rounded-xl font-bold font-cairo hover:bg-gray-50 transition-colors shadow-lg"
+                            className="sketch-button text-sm sm:text-base"
                           >
-                            سجّل مجاناً
+                            <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
+                            ابدأ الاختبار المجاني
                           </motion.button>
                         </Link>
                       </div>
