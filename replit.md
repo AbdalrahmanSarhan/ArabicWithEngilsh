@@ -72,6 +72,7 @@ PublicNavbar uses a `pageContext` prop to show contextual navigation items per p
 ## SEO
 Comprehensive SEO implementation with dual server/client architecture:
 - **Server-side meta injection** (`server/seoMeta.ts`): Bot detection via User-Agent matching injects full `<head>` tags (title, description, canonical, OG, Twitter Cards, JSON-LD) into HTML for crawlers. Supports article, category, course, service, and ebook pages.
+- **Server-side content rendering for bots** (`server/utils/contentToHtml.ts`): When a bot (Googlebot, etc.) visits, the full article content is rendered as semantic HTML and injected into `<div id="root">`. Converts custom `:::block` syntax (tip, rule, example, warning, table, audio, quiz, dialogue, exercise) to clean HTML with headings, tables, lists, and styled blocks. Category pages get article listings, guide page gets category listings. Normal users get the standard React SPA.
 - **Article SEO**: Enhanced JSON-LD Article schema with `author`, `dateModified`, `mainEntityOfPage`, `wordCount` (estimated from content), `articleSection`, `keywords`. Server-side BreadcrumbList schema. Article-specific OG tags: `article:published_time`, `article:modified_time`, `article:section`, `article:tag` (up to 5). Server-side `<meta name="keywords">` injection from article seoKeywords.
 - **Category SEO**: `CollectionPage` JSON-LD with `numberOfItems` + BreadcrumbList on both server and client.
 - **Dynamic XML sitemap** (`server/routes/sitemap.ts`): Includes all published articles, categories, courses, services, ebooks with `lastmod` dates.

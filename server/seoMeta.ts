@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { courses, services, articles, ebooks, articleCategories } from "../shared/schema";
 import { eq, and } from "drizzle-orm";
+import { articleContentToHtml, buildArticlePageHtml, buildCategoryPageHtml, buildGuidePageHtml } from "./utils/contentToHtml";
 
 function estimateWordCount(content: string | null): number {
   if (!content) return 0;
@@ -26,6 +27,7 @@ interface PageMeta {
   articleSection?: string;
   articleTags?: string[];
   jsonLd?: Record<string, any> | Record<string, any>[];
+  bodyContent?: string;
 }
 
 const staticPages: Record<string, PageMeta> = {
@@ -69,11 +71,6 @@ const staticPages: Record<string, PageMeta> = {
     title: "سجل الآن | عربي مع إنجليزي",
     description: "سجل الآن في منصة عربي مع إنجليزي وابدأ رحلة تعلم الإنجليزية. دورات تفاعلية مع مدربين متخصصين.",
     canonical: BASE_URL + "/register"
-  },
-  "/guide": {
-    title: "دليل التعلم | عربي مع إنجليزي",
-    description: "مقالات ودروس مجانية لتعلم الإنجليزية. نصائح عملية، قواعد، مفردات، ومحادثات يومية للمبتدئين والمتقدمين.",
-    canonical: BASE_URL + "/guide"
   },
   "/discover": {
     title: "اكتشف مستواك | عربي مع إنجليزي",
@@ -123,6 +120,24 @@ function escapeHtml(str: string): string {
 
 async function getDynamicMeta(path: string): Promise<PageMeta | null> {
   try {
+    if (path === "/guide") {
+      const allCategories = await db.select().from(articleCategories);
+      const allArticles = await db.select({ categoryId: articles.categoryId }).from(articles).where(eq(articles.status, "published"));
+      const categoriesWithCount = allCategories.map(cat => ({
+        nameAr: cat.nameAr,
+        slug: cat.slug,
+        descriptionAr: cat.descriptionAr,
+        articleCount: allArticles.filter(a => a.categoryId === cat.id).length,
+      }));
+      const bodyContent = buildGuidePageHtml(categoriesWithCount);
+      return {
+        title: "دليل التعلم | عربي مع إنجليزي",
+        description: "مقالات ودروس مجانية لتعلم الإنجليزية. نصائح عملية، قواعد، مفردات، ومحادثات يومية للمبتدئين والمتقدمين.",
+        canonical: BASE_URL + "/guide",
+        bodyContent,
+      };
+    }
+
     const courseMatch = path.match(/^\/courses\/(.+)$/);
     if (courseMatch) {
       const slug = decodeURIComponent(courseMatch[1]);
@@ -230,6 +245,18 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           "itemListElement": breadcrumbItems,
         };
 
+        const contentHtml = articleContentToHtml(article.contentAr);
+        const bodyContent = buildArticlePageHtml({
+          title: article.titleAr,
+          description: desc,
+          contentHtml,
+          categoryName: category?.nameAr,
+          categorySlug: category?.slug,
+          readingTime: article.readingTimeMinutes || undefined,
+          publishedAt: article.publishedAt?.toISOString() || undefined,
+          slug: article.slug,
+        });
+
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
@@ -241,7 +268,8 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           modifiedTime: article.updatedAt?.toISOString() || article.publishedAt?.toISOString(),
           articleSection: category?.nameAr,
           articleTags: keywords,
-          jsonLd: [articleLd, breadcrumbLd]
+          jsonLd: [articleLd, breadcrumbLd],
+          bodyContent,
         };
       }
     }
@@ -279,11 +307,23 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           ],
         };
 
+        const bodyContent = buildCategoryPageHtml({
+          categoryName: category.nameAr,
+          categorySlug: category.slug,
+          description: desc,
+          articles: categoryArticles.map(a => ({
+            titleAr: a.titleAr,
+            slug: a.slug,
+            excerptAr: a.excerptAr,
+          })),
+        });
+
         return {
           title: `${category.nameAr} | دليل التعلم | ${SITE_NAME}`,
           description: desc,
           canonical: categoryUrl,
-          jsonLd: [collectionLd, breadcrumbLd]
+          jsonLd: [collectionLd, breadcrumbLd],
+          bodyContent,
         };
       }
     }
@@ -399,6 +439,10 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
   html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, '');
 
   html = html.replace('</head>', `${metaTags}\n  </head>`);
+
+  if (meta.bodyContent) {
+    html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyContent}</div>`);
+  }
 
   return html;
 }
