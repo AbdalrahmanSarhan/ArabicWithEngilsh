@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2, Compass } from 'lucide-react';
+import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2, Compass, Lightbulb, BookMarked, AlertTriangle, Target, Volume2, Brain, MessagesSquare, Layers } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -121,11 +121,11 @@ const GuideArticlePage: React.FC = () => {
 
       if (clamped >= 90 && !milestoneShownRef.current.has('finish')) {
         milestoneShownRef.current.add('finish');
-        setMilestone('أوشكت على الانتهاء! 🎉');
+        setMilestone('أوشكت على الانتهاء!');
         setTimeout(() => setMilestone(null), 3000);
       } else if (clamped >= 50 && clamped < 90 && !milestoneShownRef.current.has('half')) {
         milestoneShownRef.current.add('half');
-        setMilestone('أنت في المنتصف! 👏');
+        setMilestone('أنت في المنتصف!');
         setTimeout(() => setMilestone(null), 3000);
       }
     };
@@ -288,7 +288,7 @@ const GuideArticlePage: React.FC = () => {
   const headingCounterRef = React.useRef(0);
   const sectionCounterRef = React.useRef(0);
 
-  const sectionEmojis = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮'];
+  const sectionNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
   const renderTextBlock = (text: string, blockKey: string) => {
     const lines = text.split('\n');
@@ -352,12 +352,12 @@ const GuideArticlePage: React.FC = () => {
             {showDivider && (
               <div className="my-8 sm:my-10 flex items-center gap-3">
                 <div className="flex-1 border-t-2 border-dashed border-dark-800/10 dark:border-dark-600/40" />
-                <span className="text-primary-400/60 dark:text-primary-600/40 text-lg">✦</span>
+                <span className="text-primary-400/60 dark:text-primary-600/40 text-lg">―</span>
                 <div className="flex-1 border-t-2 border-dashed border-dark-800/10 dark:border-dark-600/40" />
               </div>
             )}
             <h2 id={hId} dir="auto" className="flex items-center gap-2.5 text-xl sm:text-2xl font-bold font-cairo mt-2 mb-3 sm:mb-4 text-sketch-ink dark:text-white">
-              <span className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm sm:text-base font-bold flex-shrink-0" aria-hidden="true">{sectionEmojis[sectionNum] || `${sectionNum + 1}`}</span>
+              <span className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm sm:text-base font-bold flex-shrink-0" aria-hidden="true">{sectionNumbers[sectionNum] || sectionNum + 1}</span>
               <span>{renderInlineMarkdown(hText)}</span>
             </h2>
           </div>
@@ -437,7 +437,7 @@ const GuideArticlePage: React.FC = () => {
     return (
       <div className="my-6 rounded-2xl border-2 overflow-hidden border-primary-200 dark:border-primary-800 bg-primary-50/30 dark:bg-primary-900/10" role="group" aria-label="اختبار تفاعلي">
         <div className="px-5 py-3 flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30">
-          <span className="text-xl" aria-hidden="true">🧠</span>
+          <Brain className="w-5 h-5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
           <span className="font-bold font-cairo text-primary-700 dark:text-primary-300">اختبر نفسك</span>
         </div>
         <div className="p-5">
@@ -504,7 +504,7 @@ const GuideArticlePage: React.FC = () => {
     return (
       <div className="my-4 rounded-2xl border-2 overflow-hidden border-teal-200 dark:border-teal-800 bg-teal-50/30 dark:bg-teal-900/10" aria-label="قسم استماع وتعلم">
         <div className="px-5 py-3 flex items-center gap-2 bg-teal-100 dark:bg-teal-900/30">
-          <span className="text-xl" aria-hidden="true">🔊</span>
+          <Volume2 className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
           <span className="font-bold font-cairo text-teal-700 dark:text-teal-300">استمع وتعلم</span>
         </div>
         <div className="p-3 sm:p-5 space-y-2 sm:space-y-2.5">
@@ -557,7 +557,7 @@ const GuideArticlePage: React.FC = () => {
     return (
       <div className="my-6 rounded-2xl border-2 overflow-hidden border-indigo-200 dark:border-indigo-800 bg-indigo-50/20 dark:bg-indigo-900/10" aria-label="محادثة تفاعلية">
         <div className="px-5 py-3 flex items-center gap-2 bg-indigo-100 dark:bg-indigo-900/30">
-          <span className="text-xl" aria-hidden="true">💬</span>
+          <MessagesSquare className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
           <span className="font-bold font-cairo text-indigo-700 dark:text-indigo-300">محادثة</span>
         </div>
         <div className="p-4 space-y-2.5">
@@ -590,12 +590,12 @@ const GuideArticlePage: React.FC = () => {
     );
   };
 
-  const blockStyles: Record<string, { emoji: string; title: string; border: string; bg: string; header: string; darkBorder: string; darkBg: string; darkHeader: string }> = {
-    example: { emoji: '📦', title: 'مثال', border: 'border-primary-200', bg: 'bg-primary-50/30', header: 'bg-primary-100', darkBorder: 'border-primary-800', darkBg: 'bg-primary-900/10', darkHeader: 'bg-primary-900/30' },
-    rule: { emoji: '📏', title: 'قاعدة نحوية', border: 'border-purple-200', bg: 'bg-purple-50/30', header: 'bg-purple-100', darkBorder: 'border-purple-800', darkBg: 'bg-purple-900/10', darkHeader: 'bg-purple-900/30' },
-    tip: { emoji: '💡', title: 'نصيحة', border: 'border-green-200', bg: 'bg-green-50/30', header: 'bg-green-100', darkBorder: 'border-green-800', darkBg: 'bg-green-900/10', darkHeader: 'bg-green-900/30' },
-    warning: { emoji: '⚠️', title: 'تحذير', border: 'border-amber-200', bg: 'bg-amber-50/30', header: 'bg-amber-100', darkBorder: 'border-amber-800', darkBg: 'bg-amber-900/10', darkHeader: 'bg-amber-900/30' },
-    exercise: { emoji: '🎯', title: 'تمرين', border: 'border-orange-200', bg: 'bg-orange-50/30', header: 'bg-orange-100', darkBorder: 'border-orange-800', darkBg: 'bg-orange-900/10', darkHeader: 'bg-orange-900/30' },
+  const blockStyles: Record<string, { icon: React.ReactNode; title: string; iconColor: string; border: string; bg: string; header: string; darkBorder: string; darkBg: string; darkHeader: string }> = {
+    example: { icon: <Layers className="w-5 h-5" />, iconColor: 'text-primary-600 dark:text-primary-400', title: 'مثال', border: 'border-primary-200', bg: 'bg-primary-50/30', header: 'bg-primary-100', darkBorder: 'border-primary-800', darkBg: 'bg-primary-900/10', darkHeader: 'bg-primary-900/30' },
+    rule: { icon: <BookMarked className="w-5 h-5" />, iconColor: 'text-purple-600 dark:text-purple-400', title: 'قاعدة نحوية', border: 'border-purple-200', bg: 'bg-purple-50/30', header: 'bg-purple-100', darkBorder: 'border-purple-800', darkBg: 'bg-purple-900/10', darkHeader: 'bg-purple-900/30' },
+    tip: { icon: <Lightbulb className="w-5 h-5" />, iconColor: 'text-green-600 dark:text-green-400', title: 'نصيحة', border: 'border-green-200', bg: 'bg-green-50/30', header: 'bg-green-100', darkBorder: 'border-green-800', darkBg: 'bg-green-900/10', darkHeader: 'bg-green-900/30' },
+    warning: { icon: <AlertTriangle className="w-5 h-5" />, iconColor: 'text-amber-600 dark:text-amber-400', title: 'تحذير', border: 'border-amber-200', bg: 'bg-amber-50/30', header: 'bg-amber-100', darkBorder: 'border-amber-800', darkBg: 'bg-amber-900/10', darkHeader: 'bg-amber-900/30' },
+    exercise: { icon: <Target className="w-5 h-5" />, iconColor: 'text-orange-600 dark:text-orange-400', title: 'تمرين', border: 'border-orange-200', bg: 'bg-orange-50/30', header: 'bg-orange-100', darkBorder: 'border-orange-800', darkBg: 'bg-orange-900/10', darkHeader: 'bg-orange-900/30' },
   };
 
   const renderContent = (content: string) => {
@@ -633,7 +633,7 @@ const GuideArticlePage: React.FC = () => {
               className={`my-6 sm:my-6 rounded-2xl border-2 overflow-hidden ${theme === 'dark' ? `${style.darkBorder} ${style.darkBg}` : `${style.border} ${style.bg}`}`}
             >
               <div className={`px-5 py-3 flex items-center gap-2 ${theme === 'dark' ? style.darkHeader : style.header}`}>
-                <span className="text-xl" aria-hidden="true">{style.emoji}</span>
+                <span className={`${style.iconColor}`} aria-hidden="true">{style.icon}</span>
                 <span className="font-bold font-cairo text-sketch-ink dark:text-white">{style.title}</span>
               </div>
               <div className="p-5">{renderTextBlock(blockContent, blockId)}</div>

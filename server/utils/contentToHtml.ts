@@ -135,14 +135,14 @@ function renderTextBlockHtml(text: string): string {
 }
 
 const BLOCK_LABELS: Record<string, string> = {
-  tip: "💡 نصيحة",
-  rule: "📏 قاعدة نحوية",
-  example: "📦 مثال",
-  warning: "⚠️ تحذير",
-  exercise: "🎯 تمرين",
-  audio: "🔊 استماع",
-  quiz: "❓ اختبر نفسك",
-  dialogue: "💬 محادثة",
+  tip: "نصيحة",
+  rule: "قاعدة نحوية",
+  example: "مثال",
+  warning: "تحذير",
+  exercise: "تمرين",
+  audio: "استماع",
+  quiz: "اختبر نفسك",
+  dialogue: "محادثة",
 };
 
 const BLOCK_COLORS: Record<string, string> = {
@@ -181,7 +181,7 @@ export function articleContentToHtml(contentAr: string | null): string {
       const question = lines[0];
       const options = lines.slice(1).filter((l) => l.trim());
       html += `<div style="margin:16px 0;padding:16px;background:${BLOCK_COLORS.quiz || "#fce7f3"};border-radius:12px;border:1px solid #f9a8d4">`;
-      html += `<p style="font-weight:bold;margin-bottom:8px">❓ ${renderInlineHtml(question)}</p>`;
+      html += `<p style="font-weight:bold;margin-bottom:8px">${renderInlineHtml(question)}</p>`;
       html += "<ul style=\"list-style:none;padding:0\">";
       for (const opt of options) {
         const isCorrect = opt.trim().startsWith("*");
