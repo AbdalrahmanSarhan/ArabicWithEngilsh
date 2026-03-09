@@ -25,6 +25,7 @@ export interface AdminPermissions {
   marketing: boolean;
   crm: boolean;
   articles: boolean;
+  messaging: boolean;
 }
 
 export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
@@ -50,6 +51,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     marketing: true,
     crm: true,
     articles: true,
+    messaging: true,
   },
   admin: {
     dashboard: true,
@@ -73,6 +75,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     marketing: true,
     crm: true,
     articles: true,
+    messaging: true,
   },
   moderator: {
     dashboard: true,
@@ -96,6 +99,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     marketing: false,
     crm: false,
     articles: false,
+    messaging: false,
   },
   viewer: {
     dashboard: true,
@@ -119,6 +123,7 @@ export const defaultPermissions: Record<AdminRole, AdminPermissions> = {
     marketing: false,
     crm: false,
     articles: false,
+    messaging: false,
   },
 };
 

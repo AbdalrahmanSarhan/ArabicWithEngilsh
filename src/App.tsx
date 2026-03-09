@@ -62,6 +62,7 @@ const AdminFeedback = React.lazy(() => import('./pages/admin/pages/FeedbackSurve
 const AdminDiscovery = React.lazy(() => import('./pages/admin/pages/DiscoverySubmissions'));
 const AdminUsers = React.lazy(() => import('./pages/admin/pages/AdminUsers'));
 const AdminEmails = React.lazy(() => import('./pages/admin/pages/Emails'));
+const AdminMessaging = React.lazy(() => import('./pages/admin/pages/Messaging'));
 
 captureUtmParams();
 
@@ -132,6 +133,7 @@ const AppContent: React.FC = () => {
                 <Route path="ai-assistant" element={<Suspense fallback={<PageLoader />}><AdminAIAssistant /></Suspense>} />
                 <Route path="feedback" element={<Suspense fallback={<PageLoader />}><AdminFeedback /></Suspense>} />
                 <Route path="discovery" element={<Suspense fallback={<PageLoader />}><AdminDiscovery /></Suspense>} />
+                <Route path="messaging" element={<Suspense fallback={<PageLoader />}><AdminMessaging /></Suspense>} />
               </Route>
             </Routes>
           </Suspense>

@@ -68,3 +68,6 @@ export * from "./models/feedback";
 export * from "./models/discovery";
 
 export * from "./models/siteSettings";
+
+// Messaging System models
+export * from "./models/messaging";

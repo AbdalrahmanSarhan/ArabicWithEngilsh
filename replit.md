@@ -32,6 +32,16 @@ A unified 5-step registration flow (`src/pages/Register.tsx`) with smart branchi
 ### Marketing & CRM
 A comprehensive marketing plan system (`/admin/marketing`) supports campaign management. A built-in CRM system (`/admin/crm`) manages student leads, logs interactions, sets reminders, and integrates all website forms with UTM tracking. An analytics page (`/admin/utm`) tracks visitor sources and marketing performance. Conversion optimization is achieved through smart floating UI components and database-driven welcome page content.
 
+### Automated Messaging System
+A ManyChat-style automated messaging system (`/admin/messaging`) with four main sections:
+- **Unified Inbox (صندوق الوارد)**: Conversation list with color-coded category badges (course inquiry=blue, registration=green, payment issue=red, complaint=orange), status indicators (new/in_progress/resolved), search/filter, and reply composer with template insertion. Supports message simulation for testing.
+- **Auto-Replies (الردود التلقائية)**: Keyword-based auto-reply rules with priority ordering, enable/disable toggles, category assignment, and match counting. Includes a test interface to preview which rule matches a given message. Default rules cover price inquiries, registration requests, payment issues, and general welcome.
+- **Templates (القوالب)**: Reusable message templates organized by category (general, registration, payment, follow-up, support) with usage tracking.
+- **Statistics (الإحصائيات)**: Dashboard showing total conversations, daily message counts, auto-reply rate, category distribution, conversation status breakdown, and top auto-reply rules.
+- Database tables: `messaging_contacts`, `messaging_conversations`, `messaging_messages`, `messaging_auto_replies`, `messaging_templates`.
+- Key files: `shared/models/messaging.ts` (schema), `server/routes/messaging.ts` (API), `src/pages/admin/pages/Messaging.tsx` (UI).
+- Permission: `messaging` (granted to super_admin and admin roles by default).
+
 ### File Storage
 All file uploads use Replit's persistent Object Storage.
 
