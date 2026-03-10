@@ -995,11 +995,16 @@ const TrainerRegistration: React.FC = () => {
                   className="relative order-2 min-w-0"
                 >
                   <div className="relative rounded-2xl overflow-hidden sketch-border">
-                    <img
-                      src="/images/trainer-hero.jpg"
-                      alt="مدرب"
-                      className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
-                    />
+                    <picture>
+                      <source srcSet="/images/trainer-hero.webp" type="image/webp" />
+                      <img
+                        src="/images/trainer-hero.jpg"
+                        alt="مدرب"
+                        width="1280"
+                        height="855"
+                        className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
+                      />
+                    </picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
@@ -1144,11 +1149,16 @@ const TrainerRegistration: React.FC = () => {
                   className="relative order-2 min-w-0"
                 >
                   <div className="rounded-2xl overflow-hidden sketch-border">
-                    <img
-                      src="/images/trainer-online.jpg"
-                      alt="التدريس عن بعد"
-                      className="w-full h-48 sm:h-64 md:h-80 object-cover"
-                    />
+                    <picture>
+                      <source srcSet="/images/trainer-online.webp" type="image/webp" />
+                      <img
+                        src="/images/trainer-online.jpg"
+                        alt="التدريس عن بعد"
+                        width="1280"
+                        height="853"
+                        className="w-full h-48 sm:h-64 md:h-80 object-cover"
+                      />
+                    </picture>
                   </div>
                 </motion.div>
               </div>
@@ -1158,7 +1168,10 @@ const TrainerRegistration: React.FC = () => {
           {/* Community Banner */}
           <section className="py-10 sm:py-14 md:py-20 px-3 sm:px-4 relative overflow-hidden">
             <div className="absolute inset-0">
-              <img src="/images/trainer-team.jpg" alt="فريق المدربين" loading="lazy" className="w-full h-full object-cover" />
+              <picture>
+                <source srcSet="/images/trainer-team.webp" type="image/webp" />
+                <img src="/images/trainer-team.jpg" alt="فريق المدربين" loading="lazy" width="1280" height="800" className="w-full h-full object-cover" />
+              </picture>
               <div className="absolute inset-0 bg-primary-900/80" />
             </div>
             <div className="max-w-3xl mx-auto relative text-center">

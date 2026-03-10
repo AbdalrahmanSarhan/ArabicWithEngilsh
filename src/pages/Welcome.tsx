@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
+import LazySection from "../components/LazySection";
 import {
   BookOpen,
   MessageCircle,
@@ -626,6 +627,7 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
+        <LazySection minHeight="400px">
         <div data-section="previews">
           <InteractivePreviews />
         </div>
@@ -949,7 +951,9 @@ const Welcome: React.FC = () => {
             </div>
           </section>
         )}
+        </LazySection>
 
+        <LazySection minHeight="400px">
         <section data-section="free-learning" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-7xl mx-auto">
             <motion.div
@@ -1247,7 +1251,7 @@ const Welcome: React.FC = () => {
             </motion.div>
           </div>
         </section>
-
+        </LazySection>
 
         <footer className="relative z-10 bg-gradient-to-b from-sketch-ink to-dark-950 text-white py-6 sm:py-12 pb-20 sm:pb-12 px-3 sm:px-4">
           <div className="max-w-7xl mx-auto">

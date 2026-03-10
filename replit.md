@@ -59,8 +59,18 @@ A comprehensive, built-in analytics system (`/admin/analytics`) tracks website v
 ### SEO
 Comprehensive SEO with dual server/client architecture: server-side meta injection (bot detection, full `<head>` tags, JSON-LD schema) and content rendering for crawlers, dynamic XML sitemap, and client-side SEO utilities. Includes article, category, course, service, and ebook specific SEO.
 
+### Performance Optimizations
+- **Compression**: `compression` middleware (gzip, level 6) reduces transfer sizes ~70%
+- **Image optimization**: WebP versions of all images with `<picture>` fallback to JPG
+- **Font optimization**: Google Fonts load only needed weights (Tajawal 400/500/700, Cairo 400/600/700/800/900, Inter 400/500/600/700) with async loading via `media="print"` trick
+- **Lazy sections**: Below-the-fold homepage sections use `LazySection` (IntersectionObserver) to defer rendering until visible
+- **CSS code splitting**: `cssCodeSplit: true` in Vite config splits CSS per lazy-loaded route
+- **Vendor chunking**: React, framer-motion, recharts, react-query, pdfjs-dist split into separate cached chunks
+- **Static asset caching**: Hashed assets served with 1-year immutable cache; HTML has no-cache
+- **CSP headers**: Full Content-Security-Policy via Helmet
+
 ### Security
-`helmet` middleware for security headers, `express-rate-limit` for API rate limiting, `requireAdminAuth` middleware, and robust form validation.
+`helmet` middleware with CSP for security headers, `compression` for response compression, `express-rate-limit` for API rate limiting, `requireAdminAuth` middleware, and robust form validation.
 
 # External Dependencies
 

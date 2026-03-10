@@ -24,6 +24,7 @@ export default defineConfig({
       }
     },
     chunkSizeWarningLimit: 600,
+    cssCodeSplit: true,
   },
   server: {
     port: 5000,
