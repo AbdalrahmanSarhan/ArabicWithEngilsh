@@ -454,7 +454,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         source: "discovery_form",
         tags: ["discovery", userType, goal, level],
         notes: `اكتشاف المسار: ${userType} - ${goal} - ${level} - ${learningStyle}`,
-      }).catch(() => {});
+      }).catch((err) => { console.error("CRM auto-add failed for discovery:", err); });
 
       notifyAdmin('discovery', { name, email, phone, userType, goal, level, learningStyle, studyTime, quizScore });
 
@@ -784,6 +784,10 @@ export function registerDiscoveryRoutes(app: Express): void {
     try {
       const { key } = req.params;
       const { value } = req.body;
+      const validKeys = ['personalTips', 'estimatedDurations', 'goalToCourseType', 'goalToArticleCategory', 'goalToEbookSlugs'];
+      if (!validKeys.includes(key)) {
+        return res.status(400).json({ message: "مفتاح الإعداد غير صالح" });
+      }
       if (!value) {
         return res.status(400).json({ message: "القيمة مطلوبة" });
       }

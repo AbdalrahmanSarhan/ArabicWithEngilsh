@@ -194,7 +194,7 @@ const DiscoverySubmissions: React.FC = () => {
       {activeTab === 'submissions' && <SubmissionsTab showToast={showToast} />}
       {activeTab === 'questions' && <QuestionsTab showToast={showToast} />}
       {activeTab === 'settings' && <SettingsTab showToast={showToast} />}
-      {activeTab === 'analytics' && <AnalyticsTab />}
+      {activeTab === 'analytics' && <AnalyticsTab showToast={showToast} />}
     </div>
   );
 };
@@ -212,6 +212,7 @@ const SubmissionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const [notesText, setNotesText] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [savingNotes, setSavingNotes] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -271,6 +272,7 @@ const SubmissionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   };
 
   const handleSaveNotes = async (id: string) => {
+    setSavingNotes(true);
     try {
       const res = await fetch(`/api/admin/discovery/${id}/notes`, {
         method: 'PATCH',
@@ -284,6 +286,8 @@ const SubmissionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
       }
     } catch {
       showToast({ type: 'error', title: 'خطأ', message: 'فشل حفظ الملاحظات' });
+    } finally {
+      setSavingNotes(false);
     }
   };
 
@@ -490,8 +494,8 @@ const SubmissionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
               className="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm resize-none"
             />
             <div className="flex gap-3 mt-4">
-              <button onClick={() => handleSaveNotes(editingNotes)} className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2">
-                <Save className="w-4 h-4" /> حفظ
+              <button onClick={() => handleSaveNotes(editingNotes)} disabled={savingNotes} className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50">
+                {savingNotes ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} حفظ
               </button>
               <button onClick={() => setEditingNotes(null)} className="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">إلغاء</button>
             </div>
@@ -616,6 +620,7 @@ const QuestionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   const [showModal, setShowModal] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestionItem | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [savingQuestion, setSavingQuestion] = useState(false);
   const [form, setForm] = useState({
     question: '', options: ['', '', '', ''], correct: 0,
     category: 'grammar', difficulty: 'beginner', hint: '', explanation: '',
@@ -669,6 +674,13 @@ const QuestionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
       return;
     }
 
+    const uniqueOptions = new Set(form.options.map(o => o.trim()));
+    if (uniqueOptions.size !== form.options.length) {
+      showToast({ type: 'error', title: 'خطأ', message: 'يجب أن تكون جميع الخيارات مختلفة' });
+      return;
+    }
+
+    setSavingQuestion(true);
     try {
       const url = editingQuestion
         ? `/api/admin/discovery/questions/${editingQuestion.id}`
@@ -688,6 +700,8 @@ const QuestionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
       }
     } catch {
       showToast({ type: 'error', title: 'خطأ', message: 'فشل حفظ السؤال' });
+    } finally {
+      setSavingQuestion(false);
     }
   };
 
@@ -920,8 +934,8 @@ const QuestionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
               </div>
 
               <div className="flex gap-3 pt-2">
-                <button onClick={handleSave} className="flex-1 px-4 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2">
-                  <Save className="w-4 h-4" />
+                <button onClick={handleSave} disabled={savingQuestion} className="flex-1 px-4 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50">
+                  {savingQuestion ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {editingQuestion ? 'تحديث' : 'إضافة'}
                 </button>
                 <button onClick={() => setShowModal(false)} className="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">إلغاء</button>
@@ -1121,26 +1135,42 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   );
 };
 
-const AnalyticsTab: React.FC = () => {
+const AnalyticsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   const [stats, setStats] = useState<DiscoveryStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
         const res = await fetch('/api/admin/discovery/stats');
-        if (res.ok) setStats(await res.json());
+        if (res.ok) {
+          setStats(await res.json());
+        } else {
+          setError(true);
+          showToast({ type: 'error', title: 'خطأ', message: 'فشل تحميل الإحصائيات' });
+        }
       } catch {
-        console.error('Failed to fetch stats');
+        setError(true);
+        showToast({ type: 'error', title: 'خطأ', message: 'فشل تحميل الإحصائيات' });
       } finally {
         setLoading(false);
       }
     };
     fetchStats();
-  }, []);
+  }, [showToast]);
 
   if (loading) {
     return <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary-500" /></div>;
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-20 text-gray-500 dark:text-gray-400">
+        <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-30 text-red-400" />
+        <p>فشل تحميل الإحصائيات</p>
+      </div>
+    );
   }
 
   if (!stats || stats.total === 0) {
