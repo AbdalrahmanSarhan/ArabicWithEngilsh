@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import Toast, { ToastProps } from './Toast';
 
 interface ToastContextType {
@@ -36,11 +35,9 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div className="fixed top-4 right-4 z-50 space-y-2">
-        <AnimatePresence>
-          {toasts.map(toast => (
-            <Toast key={toast.id} {...toast} />
-          ))}
-        </AnimatePresence>
+        {toasts.map(toast => (
+          <Toast key={toast.id} {...toast} />
+        ))}
       </div>
     </ToastContext.Provider>
   );

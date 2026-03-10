@@ -65,7 +65,9 @@ Comprehensive SEO with dual server/client architecture: server-side meta injecti
 - **Font optimization**: Google Fonts load only needed weights (Tajawal 400/500/700, Cairo 400/600/700/800/900, Inter 400/500/600/700) with async loading via `media="print"` trick
 - **Lazy sections**: Below-the-fold homepage sections use `LazySection` (IntersectionObserver) to defer rendering until visible
 - **CSS code splitting**: `cssCodeSplit: true` in Vite config splits CSS per lazy-loaded route
-- **Vendor chunking**: React, framer-motion, recharts, react-query, pdfjs-dist split into separate cached chunks
+- **Vendor chunking**: React, framer-motion, recharts, react-query, pdfjs-dist, lucide-react split into separate cached chunks
+- **Deferred vendor loading**: `modulePreload: false` in Vite config prevents eager preloading of framer-motion (38KB gzip) and lucide-react (15KB gzip); they load only when lazy chunks need them
+- **Zero framer-motion in critical path**: ContentProtection, Toast, ToastContainer, ErrorBoundary use CSS animations and inline SVGs instead of framer-motion/lucide-react
 - **Static asset caching**: Hashed assets served with 1-year immutable cache; HTML has no-cache
 - **CSP headers**: Full Content-Security-Policy via Helmet
 

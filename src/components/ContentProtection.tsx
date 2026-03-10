@@ -1,6 +1,4 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
 
 interface ProtectionSettings {
   disableRightClick: boolean;
@@ -274,7 +272,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
           className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white dark:bg-dark-900"
           dir="rtl"
         >
-          <ShieldCheck className="w-20 h-20 text-primary-500 mb-6" />
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary-500 mb-6"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           <h1 className="text-2xl font-bold text-sketch-ink dark:text-white font-cairo mb-3">
             محتوى محمي
           </h1>
@@ -298,7 +296,7 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
           aria-hidden="true"
         >
           <div className="w-full h-full flex flex-col items-center justify-center gap-4">
-            <ShieldCheck className="w-16 h-16 text-primary-500 opacity-60" />
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary-500 opacity-60"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
             <p className="text-lg font-bold text-sketch-ink/70 font-cairo" dir="rtl">
               المحتوى محمي — لا يمكن التقاط صورة للشاشة
             </p>
@@ -325,25 +323,19 @@ const ContentProtection: React.FC<ContentProtectionProps> = ({ children }) => {
         </div>
       )}
 
-      <AnimatePresence>
-        {showNotice && settings.showNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ type: "spring", damping: 25, stiffness: 400 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[10000] sketch-card bg-white/95 dark:bg-dark-800/95 backdrop-blur-md shadow-xl px-6 py-3.5 flex items-center gap-3 max-w-sm"
-            dir="rtl"
-          >
-            <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-              <ShieldCheck className="w-5 h-5 text-primary-500" />
-            </div>
-            <p className="text-sm font-bold text-sketch-ink dark:text-white leading-relaxed">
-              {settings.noticeText}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {showNotice && settings.showNotice && (
+        <div
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[10000] sketch-card bg-white/95 dark:bg-dark-800/95 backdrop-blur-md shadow-xl px-6 py-3.5 flex items-center gap-3 max-w-sm animate-[slideUp_0.4s_ease-out]"
+          dir="rtl"
+        >
+          <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary-500"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <p className="text-sm font-bold text-sketch-ink dark:text-white leading-relaxed">
+            {settings.noticeText}
+          </p>
+        </div>
+      )}
     </>
   );
 };
