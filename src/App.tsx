@@ -1,16 +1,17 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import Welcome from './pages/Welcome';
 import { AdminProvider } from './pages/admin/AdminContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
-import FloatingWhatsApp from './components/FloatingWhatsApp';
-import ScrollTriggeredCTA from './components/ScrollTriggeredCTA';
 import { captureUtmParams } from './utils/utm';
 import { trackPageView } from './utils/analytics';
+
+const Welcome = React.lazy(() => import('./pages/Welcome'));
+const FloatingWhatsApp = React.lazy(() => import('./components/FloatingWhatsApp'));
+const ScrollTriggeredCTA = React.lazy(() => import('./components/ScrollTriggeredCTA'));
 
 const Register = React.lazy(() => import('./pages/Register'));
 const Terms = React.lazy(() => import('./pages/Terms'));
@@ -171,8 +172,10 @@ const AppContent: React.FC = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-        <FloatingWhatsApp />
-        <ScrollTriggeredCTA />
+        <Suspense fallback={null}>
+          <FloatingWhatsApp />
+          <ScrollTriggeredCTA />
+        </Suspense>
       </ContentProtection>
     </div>
   );

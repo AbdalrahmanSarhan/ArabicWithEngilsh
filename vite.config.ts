@@ -20,6 +20,7 @@ export default defineConfig({
           'vendor-charts': ['recharts'],
           'vendor-query': ['@tanstack/react-query'],
           'vendor-pdf': ['pdfjs-dist'],
+          'vendor-icons': ['lucide-react'],
         }
       }
     },
