@@ -215,8 +215,23 @@ async function setupRoutes() {
   }
 }
 
+async function runDatabaseMigrations() {
+  const { pool } = await import("./db");
+  try {
+    await pool.query(`
+      ALTER TABLE IF EXISTS discovery_submissions 
+        ADD COLUMN IF NOT EXISTS admin_notes TEXT,
+        ADD COLUMN IF NOT EXISTS follow_up_status VARCHAR(50) DEFAULT 'new';
+    `);
+    console.log("Database migrations validated successfully");
+  } catch (error) {
+    console.error("Migration check error (non-fatal):", error);
+  }
+}
+
 async function runStartupTasks() {
   try {
+    await runDatabaseMigrations();
     await seedDefaultAdmin();
     await Promise.all([
       seedAllData(),
