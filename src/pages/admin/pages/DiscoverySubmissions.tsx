@@ -6,7 +6,9 @@ import {
   PenLine, BookOpen, FileText, MessageCircle,
   Trash2, StickyNote, CheckCircle, Archive, Phone,
   Plus, Edit, ToggleLeft, ToggleRight, Save,
-  HelpCircle, Settings, ChevronDown, X, AlertCircle
+  HelpCircle, Settings, ChevronDown, X, AlertCircle,
+  RotateCcw, Sliders, UserCircle, Clock, Route,
+  Lightbulb, Timer, Link, BookMarked, GraduationCap
 } from 'lucide-react';
 import { useToast } from '../../../components/ui/ToastContainer';
 
@@ -948,17 +950,58 @@ const QuestionsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   );
 };
 
+const courseTypeLabels: Record<string, string> = {
+  foundation: 'تأسيس',
+  business: 'أعمال',
+  conversation: 'محادثة',
+  ielts: 'آيلتس',
+  kids: 'أطفال',
+  embassy: 'سفارة',
+};
+
+const weightDescriptions: Record<string, string> = {
+  goalMatch1st: 'نقاط الكورس المطابق للهدف الأول',
+  goalMatch2nd: 'نقاط الكورس المطابق للهدف الثاني',
+  goalMatch3rd: 'نقاط الكورس المطابق للهدف الثالث',
+  levelMatch: 'مكافأة تطابق مستوى الكورس مع المستخدم',
+  learningStyleMatch: 'مكافأة تطابق أسلوب التعلم (فردي/جماعي)',
+  featured: 'نقاط إضافية للكورسات والمقالات المميزة',
+  weakAreaTag: 'نقاط المقالات المرتبطة بنقاط الضعف (بالوسم)',
+  weakAreaCategory: 'نقاط المقالات المرتبطة بنقاط الضعف (بالتصنيف)',
+  goalTag: 'نقاط المقالات المرتبطة بالهدف',
+  articleLevelExact: 'نقاط المقال المطابق تماماً للمستوى',
+  articleLevelAdjacent: 'نقاط المقال القريب من المستوى',
+};
+
+const sectionConfig = [
+  { key: 'scoringWeights', label: 'أوزان التقييم', desc: 'تحكم في أهمية كل عامل عند حساب التوصيات', icon: Sliders, color: 'from-blue-500 to-blue-600', bgLight: 'bg-blue-50', bgDark: 'dark:bg-blue-900/20', type: 'weights' as const },
+  { key: 'userTypeInfluence', label: 'تأثير نوع المستخدم', desc: 'نقاط إضافية للكورسات حسب نوع المستخدم (طالب، موظف، أم/أب...)', icon: UserCircle, color: 'from-purple-500 to-purple-600', bgLight: 'bg-purple-50', bgDark: 'dark:bg-purple-900/20', type: 'userType' as const },
+  { key: 'studyTimeInfluence', label: 'تأثير وقت الدراسة', desc: 'المحتوى المفضل والمكافآت حسب وقت دراسة المستخدم', icon: Clock, color: 'from-amber-500 to-orange-500', bgLight: 'bg-amber-50', bgDark: 'dark:bg-amber-900/20', type: 'studyTime' as const },
+  { key: 'learningPathRules', label: 'مسار التعلم', desc: 'تسلسل الكورسات المقترح لكل هدف (3 خطوات)', icon: Route, color: 'from-emerald-500 to-green-600', bgLight: 'bg-emerald-50', bgDark: 'dark:bg-emerald-900/20', type: 'path' as const },
+  { key: 'personalTips', label: 'النصائح الشخصية', desc: 'نصيحة مخصصة تظهر للمستخدم حسب هدفه ومستواه', icon: Lightbulb, color: 'from-yellow-500 to-yellow-600', bgLight: 'bg-yellow-50', bgDark: 'dark:bg-yellow-900/20', type: 'nested' as const },
+  { key: 'estimatedDurations', label: 'المدد المتوقعة', desc: 'الوقت التقريبي للوصول للهدف حسب المستوى الحالي', icon: Timer, color: 'from-cyan-500 to-cyan-600', bgLight: 'bg-cyan-50', bgDark: 'dark:bg-cyan-900/20', type: 'nested' as const },
+  { key: 'goalToCourseType', label: 'ربط الأهداف بالكورسات', desc: 'أنواع الكورسات الموصى بها لكل هدف (بالترتيب)', icon: Link, color: 'from-rose-500 to-pink-600', bgLight: 'bg-rose-50', bgDark: 'dark:bg-rose-900/20', type: 'array' as const },
+  { key: 'goalToArticleCategory', label: 'ربط الأهداف بالمقالات', desc: 'تصنيفات المقالات الموصى بها لكل هدف', icon: BookMarked, color: 'from-indigo-500 to-indigo-600', bgLight: 'bg-indigo-50', bgDark: 'dark:bg-indigo-900/20', type: 'array' as const },
+  { key: 'goalToEbookSlugs', label: 'ربط الأهداف بالكتب', desc: 'معرّفات الكتب الإلكترونية الموصى بها لكل هدف', icon: GraduationCap, color: 'from-teal-500 to-teal-600', bgLight: 'bg-teal-50', bgDark: 'dark:bg-teal-900/20', type: 'array' as const },
+];
+
 const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   const [settings, setSettings] = useState<Record<string, any>>({});
+  const [defaults, setDefaults] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
-  const [expandedSection, setExpandedSection] = useState<string | null>('personalTips');
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const [hasChanges, setHasChanges] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const fetchSettings = async () => {
       try {
         const res = await fetch('/api/admin/discovery/settings');
-        if (res.ok) setSettings(await res.json());
+        if (res.ok) {
+          const data = await res.json();
+          setSettings(data);
+          setDefaults(JSON.parse(JSON.stringify(data)));
+        }
       } catch {
         showToast({ type: 'error', title: 'خطأ', message: 'فشل تحميل الإعدادات' });
       } finally {
@@ -967,6 +1010,10 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
     };
     fetchSettings();
   }, [showToast]);
+
+  const markChanged = (key: string) => {
+    setHasChanges(prev => ({ ...prev, [key]: true }));
+  };
 
   const handleSave = async (key: string) => {
     setSaving(key);
@@ -977,7 +1024,9 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
         body: JSON.stringify({ value: settings[key] }),
       });
       if (res.ok) {
-        showToast({ type: 'success', title: 'تم', message: 'تم حفظ الإعدادات بنجاح' });
+        setDefaults(prev => ({ ...prev, [key]: JSON.parse(JSON.stringify(settings[key])) }));
+        setHasChanges(prev => ({ ...prev, [key]: false }));
+        showToast({ type: 'success', title: 'تم الحفظ', message: 'تم حفظ الإعدادات بنجاح' });
       }
     } catch {
       showToast({ type: 'error', title: 'خطأ', message: 'فشل حفظ الإعدادات' });
@@ -986,12 +1035,25 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
     }
   };
 
+  const handleReset = (key: string) => {
+    setSettings(prev => ({ ...prev, [key]: JSON.parse(JSON.stringify(defaults[key])) }));
+    setHasChanges(prev => ({ ...prev, [key]: false }));
+    showToast({ type: 'info', title: 'تم التراجع', message: 'تم استعادة القيم المحفوظة' });
+  };
+
+  const updateWeight = (key: string, val: number) => {
+    setSettings(prev => ({
+      ...prev,
+      scoringWeights: { ...prev.scoringWeights, [key]: val },
+    }));
+    markChanged('scoringWeights');
+  };
+
   const updateNestedValue = (settingKey: string, path: string[], value: string) => {
     setSettings(prev => {
       const updated = { ...prev };
       let obj = { ...updated[settingKey] };
       updated[settingKey] = obj;
-
       for (let i = 0; i < path.length - 1; i++) {
         obj[path[i]] = { ...obj[path[i]] };
         obj = obj[path[i]];
@@ -999,6 +1061,30 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
       obj[path[path.length - 1]] = value;
       return updated;
     });
+    markChanged(settingKey);
+  };
+
+  const addArrayItem = (settingKey: string, goalKey: string) => {
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated[settingKey] };
+      obj[goalKey] = [...(obj[goalKey] || []), ''];
+      updated[settingKey] = obj;
+      return updated;
+    });
+    markChanged(settingKey);
+  };
+
+  const removeArrayItem = (settingKey: string, goalKey: string, index: number) => {
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated[settingKey] };
+      obj[goalKey] = [...(obj[goalKey] || [])];
+      obj[goalKey].splice(index, 1);
+      updated[settingKey] = obj;
+      return updated;
+    });
+    markChanged(settingKey);
   };
 
   const updateArrayValue = (settingKey: string, goalKey: string, index: number, value: string) => {
@@ -1010,6 +1096,58 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
       updated[settingKey] = obj;
       return updated;
     });
+    markChanged(settingKey);
+  };
+
+  const addStudyTimeTag = (timeKey: string) => {
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated.studyTimeInfluence };
+      obj[timeKey] = { ...obj[timeKey], preferredTags: [...(obj[timeKey].preferredTags || []), ''] };
+      updated.studyTimeInfluence = obj;
+      return updated;
+    });
+    markChanged('studyTimeInfluence');
+  };
+
+  const removeStudyTimeTag = (timeKey: string, idx: number) => {
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated.studyTimeInfluence };
+      obj[timeKey] = { ...obj[timeKey], preferredTags: [...(obj[timeKey].preferredTags || [])] };
+      obj[timeKey].preferredTags.splice(idx, 1);
+      updated.studyTimeInfluence = obj;
+      return updated;
+    });
+    markChanged('studyTimeInfluence');
+  };
+
+  const addCourseTypeBonus = (typeKey: string) => {
+    const existing = Object.keys(settings.userTypeInfluence?.[typeKey]?.courseTypeBonuses || {});
+    const available = Object.keys(courseTypeLabels).filter(k => !existing.includes(k));
+    if (available.length === 0) return;
+    const newKey = available[0];
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated.userTypeInfluence };
+      obj[typeKey] = { ...obj[typeKey], courseTypeBonuses: { ...obj[typeKey].courseTypeBonuses, [newKey]: 1 } };
+      updated.userTypeInfluence = obj;
+      return updated;
+    });
+    markChanged('userTypeInfluence');
+  };
+
+  const removeCourseTypeBonus = (typeKey: string, ct: string) => {
+    setSettings(prev => {
+      const updated = { ...prev };
+      const obj = { ...updated.userTypeInfluence };
+      const bonuses = { ...obj[typeKey].courseTypeBonuses };
+      delete bonuses[ct];
+      obj[typeKey] = { ...obj[typeKey], courseTypeBonuses: bonuses };
+      updated.userTypeInfluence = obj;
+      return updated;
+    });
+    markChanged('userTypeInfluence');
   };
 
   if (loading) {
@@ -1017,50 +1155,53 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
   }
 
   const weightLabels: Record<string, string> = {
-    goalMatch1st: 'تطابق الهدف (أول خيار)',
-    goalMatch2nd: 'تطابق الهدف (ثاني خيار)',
-    goalMatch3rd: 'تطابق الهدف (ثالث خيار)',
+    goalMatch1st: 'تطابق الهدف ①',
+    goalMatch2nd: 'تطابق الهدف ②',
+    goalMatch3rd: 'تطابق الهدف ③',
     levelMatch: 'تطابق المستوى',
-    learningStyleMatch: 'تطابق أسلوب التعلم',
-    featured: 'كورس مميز',
-    weakAreaTag: 'نقاط الضعف (وسم)',
-    weakAreaCategory: 'نقاط الضعف (تصنيف)',
+    learningStyleMatch: 'أسلوب التعلم',
+    featured: 'محتوى مميز',
+    weakAreaTag: 'ضعف (وسم)',
+    weakAreaCategory: 'ضعف (تصنيف)',
     goalTag: 'وسم الهدف',
-    articleLevelExact: 'مستوى المقال (مطابق)',
-    articleLevelAdjacent: 'مستوى المقال (مجاور)',
-    parentKidsBonus: 'مكافأة أم/أب + أطفال',
-    travelerEmbassyBonus: 'مكافأة مسافر + سفارة',
+    articleLevelExact: 'مقال مطابق',
+    articleLevelAdjacent: 'مقال مجاور',
   };
 
-  const sections = [
-    { key: 'scoringWeights', label: 'أوزان التقييم', desc: 'تحكم بأهمية كل عامل في حساب التوصيات (كلما زادت النقاط، زادت الأهمية)', type: 'weights' as const },
-    { key: 'userTypeInfluence', label: 'تأثير نوع المستخدم', desc: 'نقاط إضافية لأنواع الكورسات حسب نوع المستخدم', type: 'userType' as const },
-    { key: 'studyTimeInfluence', label: 'تأثير وقت الدراسة', desc: 'المحتوى المفضل والنقاط الإضافية حسب وقت الدراسة', type: 'studyTime' as const },
-    { key: 'learningPathRules', label: 'قواعد مسار التعلم', desc: 'تسلسل الكورسات المقترح لكل هدف (3 خطوات)', type: 'path' as const },
-    { key: 'personalTips', label: 'النصائح الشخصية', desc: 'نصيحة مخصصة لكل هدف ومستوى', type: 'nested' as const },
-    { key: 'estimatedDurations', label: 'المدد المتوقعة', desc: 'الوقت المتوقع للوصول للهدف', type: 'nested' as const },
-    { key: 'goalToCourseType', label: 'ربط الأهداف بالكورسات', desc: 'أنواع الكورسات الموصى بها لكل هدف', type: 'array' as const },
-    { key: 'goalToArticleCategory', label: 'ربط الأهداف بالمقالات', desc: 'تصنيفات المقالات الموصى بها لكل هدف', type: 'array' as const },
-    { key: 'goalToEbookSlugs', label: 'ربط الأهداف بالكتب', desc: 'الكتب الموصى بها لكل هدف', type: 'array' as const },
-  ];
+  const maxWeight = Math.max(...Object.values(settings.scoringWeights || {}).map(Number), 1);
 
   return (
-    <div className="space-y-4">
-      {sections.map(section => {
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 mb-2 px-1">
+        <Settings className="w-4 h-4 text-gray-400" />
+        <p className="text-xs text-gray-500 dark:text-gray-400">اضغط على أي قسم لتعديل إعداداته. التغييرات لا تُحفظ تلقائياً — اضغط "حفظ" بعد التعديل.</p>
+      </div>
+
+      {sectionConfig.map(section => {
         const isExpanded = expandedSection === section.key;
         const data = settings[section.key] || {};
+        const changed = hasChanges[section.key];
+        const SectionIcon = section.icon;
 
         return (
-          <div key={section.key} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div key={section.key} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm transition-shadow hover:shadow-md">
             <button
               onClick={() => setExpandedSection(isExpanded ? null : section.key)}
-              className="w-full flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+              className="w-full flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
             >
-              <div className="text-right">
-                <h3 className="font-bold text-gray-900 dark:text-white">{section.label}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{section.desc}</p>
+              <div className="flex items-center gap-3">
+                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                <div className="text-right">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-gray-900 dark:text-white text-sm">{section.label}</h3>
+                    {changed && <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />}
+                  </div>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{section.desc}</p>
+                </div>
               </div>
-              <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+              <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${section.color} flex items-center justify-center shadow-sm`}>
+                <SectionIcon className="w-4 h-4 text-white" />
+              </div>
             </button>
 
             <AnimatePresence>
@@ -1069,44 +1210,65 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.25 }}
                   className="overflow-hidden"
                 >
-                  <div className="p-4 pt-0 border-t border-gray-200 dark:border-gray-700">
+                  <div className={`p-4 border-t border-gray-100 dark:border-gray-700 ${section.bgLight} ${section.bgDark}`}>
+
                     {section.type === 'weights' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-                        {Object.entries(data).map(([key, val]) => (
-                          <div key={key} className="space-y-1">
-                            <label className="text-xs text-gray-500 dark:text-gray-400">{weightLabels[key] || key}</label>
-                            <input
-                              type="number"
-                              min="0"
-                              max="50"
-                              value={Number(val)}
-                              onChange={(e) => {
-                                setSettings(prev => {
-                                  const updated = { ...prev };
-                                  updated[section.key] = { ...updated[section.key], [key]: Number(e.target.value) };
-                                  return updated;
-                                });
-                              }}
-                              className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
-                            />
-                          </div>
-                        ))}
+                      <div className="space-y-3">
+                        {Object.entries(data).filter(([key]) => key in weightLabels).map(([key, val]) => {
+                          const numVal = Number(val);
+                          const pct = maxWeight > 0 ? (numVal / maxWeight) * 100 : 0;
+                          return (
+                            <div key={key} className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-100 dark:border-gray-700">
+                              <div className="flex items-center justify-between mb-1.5">
+                                <span className="text-[11px] text-gray-400 dark:text-gray-500">{weightDescriptions[key] || ''}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{weightLabels[key] || key}</span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <span className="text-lg font-black text-blue-600 dark:text-blue-400 w-8 text-center tabular-nums">{numVal}</span>
+                                <input
+                                  type="range"
+                                  min="0"
+                                  max="20"
+                                  value={numVal}
+                                  onChange={(e) => updateWeight(key, Number(e.target.value))}
+                                  className="flex-1 h-2 rounded-full appearance-none cursor-pointer accent-blue-500"
+                                  style={{
+                                    background: `linear-gradient(to left, #3b82f6 ${pct}%, #e5e7eb ${pct}%)`,
+                                  }}
+                                  dir="ltr"
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
 
                     {section.type === 'userType' && (
-                      <div className="space-y-4 mt-4">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         {Object.entries(data).map(([typeKey, typeData]: [string, any]) => (
-                          <div key={typeKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
-                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{userTypeLabels[typeKey] || typeKey}</h4>
-                            <p className="text-[10px] text-gray-400">{typeData.label}</p>
+                          <div key={typeKey} className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-100 dark:border-gray-700">
+                            <div className="flex items-center justify-between mb-1">
+                              <button
+                                onClick={() => addCourseTypeBonus(typeKey)}
+                                className="text-[10px] text-purple-500 hover:text-purple-700 flex items-center gap-0.5"
+                              >
+                                <Plus className="w-3 h-3" /> إضافة
+                              </button>
+                              <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{userTypeLabels[typeKey] || typeKey}</h4>
+                            </div>
+                            <p className="text-[10px] text-gray-400 mb-3 text-right">{typeData.label}</p>
                             <div className="flex flex-wrap gap-2">
                               {Object.entries(typeData.courseTypeBonuses || {}).map(([ct, bonus]: [string, any]) => (
-                                <div key={ct} className="flex items-center gap-1.5">
-                                  <span className="text-xs text-gray-500 dark:text-gray-400">{ct}:</span>
+                                <div key={ct} className="flex items-center gap-1 bg-purple-50 dark:bg-purple-900/30 rounded-lg px-2 py-1.5 border border-purple-100 dark:border-purple-800">
+                                  <button onClick={() => removeCourseTypeBonus(typeKey, ct)} className="text-gray-400 hover:text-red-500 transition-colors">
+                                    <X className="w-3 h-3" />
+                                  </button>
                                   <input
                                     type="number"
                                     min="0"
@@ -1120,9 +1282,11 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                                         updated[section.key] = obj;
                                         return updated;
                                       });
+                                      markChanged(section.key);
                                     }}
-                                    className="w-14 p-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
+                                    className="w-12 p-1 rounded border border-purple-200 dark:border-purple-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
                                   />
+                                  <span className="text-xs font-medium text-purple-700 dark:text-purple-300">{courseTypeLabels[ct] || ct}</span>
                                 </div>
                               ))}
                             </div>
@@ -1132,15 +1296,15 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                     )}
 
                     {section.type === 'studyTime' && (
-                      <div className="space-y-4 mt-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {Object.entries(data).map(([timeKey, timeData]: [string, any]) => {
+                          const timeIcons: Record<string, string> = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' };
                           const timeLabelsMap: Record<string, string> = { morning: 'صباحاً', afternoon: 'ظهراً', evening: 'مساءً', night: 'ليلاً' };
                           return (
-                            <div key={timeKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
-                              <div className="flex items-center justify-between">
-                                <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{timeLabelsMap[timeKey] || timeKey}</h4>
+                            <div key={timeKey} className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-100 dark:border-gray-700">
+                              <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-xs text-gray-500">النقاط الإضافية:</span>
+                                  <span className="text-xs text-gray-400">المكافأة:</span>
                                   <input
                                     type="number"
                                     min="0"
@@ -1154,32 +1318,48 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                                         updated[section.key] = obj;
                                         return updated;
                                       });
+                                      markChanged(section.key);
                                     }}
-                                    className="w-14 p-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
+                                    className="w-12 p-1 rounded border border-amber-200 dark:border-amber-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
                                   />
                                 </div>
+                                <div className="flex items-center gap-1.5">
+                                  <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{timeLabelsMap[timeKey] || timeKey}</h4>
+                                  <span className="text-lg">{timeIcons[timeKey] || ''}</span>
+                                </div>
                               </div>
-                              <p className="text-[10px] text-gray-400">{timeData.label}</p>
-                              <div className="flex flex-wrap gap-1.5">
+                              <p className="text-[10px] text-gray-400 mb-2 text-right">{timeData.label}</p>
+                              <div className="flex flex-wrap gap-1.5 items-center">
                                 {(timeData.preferredTags || []).map((tag: string, idx: number) => (
-                                  <input
-                                    key={idx}
-                                    type="text"
-                                    value={tag}
-                                    onChange={(e) => {
-                                      setSettings(prev => {
-                                        const updated = { ...prev };
-                                        const obj = { ...updated[section.key] };
-                                        obj[timeKey] = { ...obj[timeKey], preferredTags: [...(obj[timeKey].preferredTags || [])] };
-                                        obj[timeKey].preferredTags[idx] = e.target.value;
-                                        updated[section.key] = obj;
-                                        return updated;
-                                      });
-                                    }}
-                                    className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs w-36"
-                                    dir="ltr"
-                                  />
+                                  <div key={idx} className="flex items-center gap-1 bg-amber-50 dark:bg-amber-900/30 rounded-full px-2.5 py-1 border border-amber-200 dark:border-amber-800">
+                                    <button onClick={() => removeStudyTimeTag(timeKey, idx)} className="text-gray-400 hover:text-red-500 transition-colors">
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                    <input
+                                      type="text"
+                                      value={tag}
+                                      onChange={(e) => {
+                                        setSettings(prev => {
+                                          const updated = { ...prev };
+                                          const obj = { ...updated.studyTimeInfluence };
+                                          obj[timeKey] = { ...obj[timeKey], preferredTags: [...(obj[timeKey].preferredTags || [])] };
+                                          obj[timeKey].preferredTags[idx] = e.target.value;
+                                          updated.studyTimeInfluence = obj;
+                                          return updated;
+                                        });
+                                        markChanged('studyTimeInfluence');
+                                      }}
+                                      className="bg-transparent text-xs text-gray-700 dark:text-gray-300 w-28 outline-none text-right"
+                                      dir="ltr"
+                                    />
+                                  </div>
                                 ))}
+                                <button
+                                  onClick={() => addStudyTimeTag(timeKey)}
+                                  className="flex items-center gap-0.5 text-[10px] text-amber-600 hover:text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 rounded-full px-2 py-1 border border-dashed border-amber-300 dark:border-amber-700 hover:border-amber-500 transition-colors"
+                                >
+                                  <Plus className="w-3 h-3" /> وسم
+                                </button>
                               </div>
                             </div>
                           );
@@ -1188,14 +1368,22 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                     )}
 
                     {section.type === 'path' && (
-                      <div className="space-y-4 mt-4">
+                      <div className="space-y-3">
                         {Object.entries(data).map(([goalKey, pathData]: [string, any]) => (
-                          <div key={goalKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
-                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{goalLabels[goalKey] || goalKey}</h4>
-                            <div className="flex items-center gap-2 flex-wrap">
+                          <div key={goalKey} className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-100 dark:border-gray-700">
+                            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-3 text-right">{goalLabels[goalKey] || goalKey}</h4>
+                            <div className="flex items-center gap-1 flex-wrap justify-end">
                               {(pathData.steps || []).map((step: string, idx: number) => (
                                 <React.Fragment key={idx}>
-                                  <div className="space-y-1">
+                                  {idx > 0 && (
+                                    <div className="flex items-center text-emerald-400 mx-1">
+                                      <span className="text-lg">←</span>
+                                    </div>
+                                  )}
+                                  <div className="flex flex-col items-center gap-1">
+                                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white ${idx === 0 ? 'bg-emerald-500' : idx === 1 ? 'bg-emerald-400' : 'bg-emerald-300'}`}>
+                                      {idx + 1}
+                                    </div>
                                     <input
                                       type="text"
                                       value={step}
@@ -1208,9 +1396,11 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                                           updated[section.key] = obj;
                                           return updated;
                                         });
+                                        markChanged(section.key);
                                       }}
-                                      className="w-28 px-2 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center"
+                                      className="w-24 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 text-gray-900 dark:text-white text-[11px] text-center font-medium"
                                       dir="ltr"
+                                      placeholder="نوع الكورس"
                                     />
                                     <input
                                       type="text"
@@ -1224,13 +1414,12 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                                           updated[section.key] = obj;
                                           return updated;
                                         });
+                                        markChanged(section.key);
                                       }}
-                                      className="w-28 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-[10px] text-center"
+                                      className="w-24 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 text-[10px] text-center"
+                                      placeholder="التسمية"
                                     />
                                   </div>
-                                  {idx < (pathData.steps || []).length - 1 && (
-                                    <span className="text-gray-400 text-lg">→</span>
-                                  )}
                                 </React.Fragment>
                               ))}
                             </div>
@@ -1240,10 +1429,10 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                     )}
 
                     {section.type === 'nested' && (
-                      <div className="space-y-4 mt-4">
+                      <div className="space-y-3">
                         {Object.entries(data).map(([outerKey, innerObj]: [string, any]) => (
-                          <div key={outerKey} className="space-y-2">
-                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">
+                          <div key={outerKey} className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-100 dark:border-gray-700">
+                            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-2 text-right">
                               {section.key === 'personalTips'
                                 ? goalLabels[outerKey] || outerKey
                                 : levelLabels[outerKey] || outerKey}
@@ -1251,7 +1440,7 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                               {Object.entries(innerObj as Record<string, string>).map(([innerKey, val]) => (
                                 <div key={innerKey} className="space-y-1">
-                                  <label className="text-xs text-gray-500 dark:text-gray-400">
+                                  <label className="text-[11px] font-medium text-gray-500 dark:text-gray-400 block text-right">
                                     {section.key === 'personalTips'
                                       ? levelLabels[innerKey] || innerKey
                                       : goalLabels[innerKey] || innerKey}
@@ -1261,14 +1450,14 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                                       value={val as string}
                                       onChange={(e) => updateNestedValue(section.key, [outerKey, innerKey], e.target.value)}
                                       rows={2}
-                                      className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs resize-none"
+                                      className="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs resize-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400 transition-all"
                                     />
                                   ) : (
                                     <input
                                       type="text"
                                       value={val as string}
                                       onChange={(e) => updateNestedValue(section.key, [outerKey, innerKey], e.target.value)}
-                                      className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs"
+                                      className="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs focus:ring-1 focus:ring-cyan-400 focus:border-cyan-400 transition-all"
                                     />
                                   )}
                                 </div>
@@ -1280,19 +1469,36 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                     )}
 
                     {section.type === 'array' && (
-                      <div className="space-y-4 mt-4">
+                      <div className="space-y-3">
                         {Object.entries(data).map(([goalKey, values]: [string, any]) => (
-                          <div key={goalKey} className="space-y-2">
-                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{goalLabels[goalKey] || goalKey}</h4>
+                          <div key={goalKey} className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-100 dark:border-gray-700">
+                            <div className="flex items-center justify-between mb-2">
+                              <button
+                                onClick={() => addArrayItem(section.key, goalKey)}
+                                className="flex items-center gap-0.5 text-[10px] text-rose-500 hover:text-rose-700 dark:text-rose-400"
+                              >
+                                <Plus className="w-3 h-3" /> إضافة
+                              </button>
+                              <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{goalLabels[goalKey] || goalKey}</h4>
+                            </div>
                             <div className="flex flex-wrap gap-2">
                               {(values as string[]).map((val: string, idx: number) => (
-                                <input
-                                  key={idx}
-                                  type="text"
-                                  value={val}
-                                  onChange={(e) => updateArrayValue(section.key, goalKey, idx, e.target.value)}
-                                  className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs w-40"
-                                />
+                                <div key={idx} className="flex items-center gap-1 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-700 px-1">
+                                  <button
+                                    onClick={() => removeArrayItem(section.key, goalKey, idx)}
+                                    className="text-gray-400 hover:text-red-500 transition-colors p-0.5"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                  <input
+                                    type="text"
+                                    value={val}
+                                    onChange={(e) => updateArrayValue(section.key, goalKey, idx, e.target.value)}
+                                    className="px-2 py-1.5 bg-transparent text-gray-900 dark:text-white text-xs w-32 outline-none"
+                                    dir="ltr"
+                                  />
+                                  <span className="text-[10px] text-gray-400 font-mono">{idx + 1}</span>
+                                </div>
                               ))}
                             </div>
                           </div>
@@ -1300,14 +1506,29 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                       </div>
                     )}
 
-                    <div className="mt-4 flex justify-end">
+                    <div className="mt-4 flex items-center justify-between">
+                      <div>
+                        {changed && (
+                          <button
+                            onClick={() => handleReset(section.key)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-xs rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            تراجع
+                          </button>
+                        )}
+                      </div>
                       <button
                         onClick={() => handleSave(section.key)}
                         disabled={saving === section.key}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium disabled:opacity-50"
+                        className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-all shadow-sm ${
+                          changed
+                            ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:shadow-md'
+                            : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+                        } disabled:opacity-50`}
                       >
                         {saving === section.key ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                        حفظ
+                        حفظ التغييرات
                       </button>
                     </div>
                   </div>
