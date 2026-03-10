@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { discoverySubmissions, courses, articles, ebooks, articleCategories, articleTags, articleTagLinks } from "@shared/schema";
-import { desc, eq } from "drizzle-orm";
+import { discoverySubmissions, quizQuestions, discoverySettings, courses, articles, ebooks, articleCategories, articleTags, articleTagLinks } from "@shared/schema";
+import { desc, eq, and, asc } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { notifyAdmin } from "../utils/adminNotifications";
@@ -12,7 +12,7 @@ const validLevels = ["beginner", "elementary", "intermediate", "advanced"];
 const validLearningStyles = ["individual", "duo", "group"];
 const validStudyTimes = ["morning", "afternoon", "evening", "night"];
 
-const goalToCourseType: Record<string, string[]> = {
+const defaultGoalToCourseType: Record<string, string[]> = {
   career: ["business", "conversation", "foundation"],
   abroad: ["ielts", "foundation", "conversation"],
   conversation: ["conversation", "foundation", "kids"],
@@ -20,7 +20,7 @@ const goalToCourseType: Record<string, string[]> = {
   kids: ["kids", "foundation", "conversation"],
 };
 
-const goalToArticleCategory: Record<string, string[]> = {
+const defaultGoalToArticleCategory: Record<string, string[]> = {
   career: ["tips", "writing", "vocabulary"],
   abroad: ["writing", "grammar", "tips"],
   conversation: ["conversation", "pronunciation", "vocabulary"],
@@ -50,7 +50,7 @@ const goalToTagSlugs: Record<string, string[]> = {
   kids: ["kids-learning", "vocabulary-building"],
 };
 
-const goalToEbookSlugs: Record<string, string[]> = {
+const defaultGoalToEbookSlugs: Record<string, string[]> = {
   career: ["learn-english-4-steps", "at-the-mall", "at-the-restaurant"],
   abroad: ["learn-english-4-steps", "at-the-airport", "at-the-restaurant"],
   conversation: ["at-the-restaurant", "at-the-mall", "at-the-airport"],
@@ -58,7 +58,7 @@ const goalToEbookSlugs: Record<string, string[]> = {
   kids: ["learn-english-4-steps", "at-the-mall", "at-the-restaurant"],
 };
 
-const personalTips: Record<string, Record<string, string>> = {
+const defaultPersonalTips: Record<string, Record<string, string>> = {
   career: {
     beginner: "ابدأ بتعلم المصطلحات المهنية الأساسية وتدرب على التعريف بنفسك بالإنجليزية. ركز على المحادثات البسيطة في بيئة العمل.",
     elementary: "طوّر مهارة كتابة الإيميلات المهنية وتدرب على المحادثات الهاتفية. ابدأ بقراءة مقالات بسيطة في مجالك.",
@@ -91,12 +91,21 @@ const personalTips: Record<string, Record<string, string>> = {
   },
 };
 
-const estimatedDurations: Record<string, Record<string, string>> = {
+const defaultEstimatedDurations: Record<string, Record<string, string>> = {
   beginner: { career: "6-8 أشهر", abroad: "8-12 شهر", conversation: "4-6 أشهر", ielts: "10-12 شهر", kids: "6-9 أشهر" },
   elementary: { career: "4-6 أشهر", abroad: "6-8 أشهر", conversation: "3-4 أشهر", ielts: "6-8 أشهر", kids: "4-6 أشهر" },
   intermediate: { career: "2-3 أشهر", abroad: "3-5 أشهر", conversation: "2-3 أشهر", ielts: "3-5 أشهر", kids: "3-4 أشهر" },
   advanced: { career: "1-2 شهر", abroad: "2-3 أشهر", conversation: "1-2 شهر", ielts: "2-3 أشهر", kids: "2-3 أشهر" },
 };
+
+async function getSettingValue(key: string, defaultValue: any): Promise<any> {
+  try {
+    const [setting] = await db.select().from(discoverySettings).where(eq(discoverySettings.settingKey, key));
+    return setting ? setting.settingValue : defaultValue;
+  } catch {
+    return defaultValue;
+  }
+}
 
 interface QuizDetailItem {
   category: string;
@@ -152,12 +161,22 @@ async function generateRecommendations(userType: string, goal: string, level: st
     }
   }
 
-  const allCourses = await db.select().from(courses).where(eq(courses.isActive, true));
-  const allArticles = await db.select().from(articles).where(eq(articles.status, "published"));
-  const allEbooks = await db.select().from(ebooks).where(eq(ebooks.isActive, true));
-  const allCategories = await db.select().from(articleCategories);
-  const allTagLinks = await db.select().from(articleTagLinks);
-  const allTags = await db.select().from(articleTags);
+  const [allCourses, allArticles, allEbooks, allCategories, allTagLinks, allTags] = await Promise.all([
+    db.select().from(courses).where(eq(courses.isActive, true)),
+    db.select().from(articles).where(eq(articles.status, "published")),
+    db.select().from(ebooks).where(eq(ebooks.isActive, true)),
+    db.select().from(articleCategories),
+    db.select().from(articleTagLinks),
+    db.select().from(articleTags),
+  ]);
+
+  const [goalToCourseType, goalToArticleCategory, goalToEbookSlugs, personalTips, estimatedDurations] = await Promise.all([
+    getSettingValue('goalToCourseType', defaultGoalToCourseType),
+    getSettingValue('goalToArticleCategory', defaultGoalToArticleCategory),
+    getSettingValue('goalToEbookSlugs', defaultGoalToEbookSlugs),
+    getSettingValue('personalTips', defaultPersonalTips),
+    getSettingValue('estimatedDurations', defaultEstimatedDurations),
+  ]);
 
   const categorySlugsToIds: Record<string, string> = {};
   const categoryIdsToSlugs: Record<string, string> = {};
@@ -453,6 +472,59 @@ export function registerDiscoveryRoutes(app: Express): void {
     }
   });
 
+  app.get("/api/discovery/questions", async (req, res) => {
+    try {
+      const level = req.query.level as string || "beginner";
+      const allQuestions = await db.select().from(quizQuestions)
+        .where(eq(quizQuestions.isActive, true))
+        .orderBy(asc(quizQuestions.sortOrder));
+
+      if (allQuestions.length === 0) {
+        return res.json({ questions: [], fromDatabase: false });
+      }
+
+      const categories = ["grammar", "vocabulary", "reading", "expressions"];
+      const selected: typeof allQuestions = [];
+
+      for (const cat of categories) {
+        const catQuestions = allQuestions.filter(q => q.category === cat);
+        const levelOrder = ["beginner", "elementary", "intermediate", "advanced"];
+        const levelIdx = levelOrder.indexOf(level);
+        const targetLevels = [level];
+        if (levelIdx > 0) targetLevels.push(levelOrder[levelIdx - 1]);
+        if (levelIdx < levelOrder.length - 1) targetLevels.push(levelOrder[levelIdx + 1]);
+
+        const prioritized = catQuestions.filter(q => targetLevels.includes(q.difficulty));
+        const others = catQuestions.filter(q => !targetLevels.includes(q.difficulty));
+        const pool = [...prioritized, ...others];
+
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+
+        selected.push(...pool.slice(0, 2));
+      }
+
+      res.json({
+        questions: selected.map(q => ({
+          id: q.id,
+          question: q.question,
+          options: q.options,
+          correct: q.correct,
+          category: q.category,
+          difficulty: q.difficulty,
+          hint: q.hint,
+          explanation: q.explanation,
+        })),
+        fromDatabase: true,
+      });
+    } catch (error) {
+      console.error("Error fetching discovery questions:", error);
+      res.json({ questions: [], fromDatabase: false });
+    }
+  });
+
   app.get("/api/discovery/:id", async (req, res) => {
     try {
       const { id } = req.params;
@@ -505,6 +577,7 @@ export function registerDiscoveryRoutes(app: Express): void {
           byUserType: {},
           byGoal: {},
           byLevel: {},
+          byStatus: {},
           mostPopularGoal: null,
           mostCommonLevel: null,
           conversionRate: 0,
@@ -514,7 +587,7 @@ export function registerDiscoveryRoutes(app: Express): void {
       const countBy = (arr: any[], key: string) => {
         const counts: Record<string, number> = {};
         for (const item of arr) {
-          const val = item[key];
+          const val = (item as any)[key] || "unknown";
           counts[val] = (counts[val] || 0) + 1;
         }
         return counts;
@@ -523,6 +596,7 @@ export function registerDiscoveryRoutes(app: Express): void {
       const byUserType = countBy(submissions, "userType");
       const byGoal = countBy(submissions, "goal");
       const byLevel = countBy(submissions, "level");
+      const byStatus = countBy(submissions, "followUpStatus");
 
       const mostPopularGoal = Object.entries(byGoal).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
       const mostCommonLevel = Object.entries(byLevel).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
@@ -535,6 +609,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         byUserType,
         byGoal,
         byLevel,
+        byStatus,
         mostPopularGoal,
         mostCommonLevel,
         conversionRate,
@@ -544,4 +619,187 @@ export function registerDiscoveryRoutes(app: Express): void {
       res.status(500).json({ message: "حدث خطأ" });
     }
   });
+
+  app.delete("/api/admin/discovery/:id", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [deleted] = await db.delete(discoverySubmissions).where(eq(discoverySubmissions.id, id)).returning();
+      if (!deleted) {
+        return res.status(404).json({ message: "الطلب غير موجود" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting discovery submission:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء الحذف" });
+    }
+  });
+
+  app.patch("/api/admin/discovery/:id/notes", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { notes } = req.body;
+      const [updated] = await db.update(discoverySubmissions)
+        .set({ adminNotes: notes || null })
+        .where(eq(discoverySubmissions.id, id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "الطلب غير موجود" });
+      }
+      res.json({ success: true, submission: updated });
+    } catch (error) {
+      console.error("Error updating notes:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء تحديث الملاحظات" });
+    }
+  });
+
+  app.patch("/api/admin/discovery/:id/status", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      const validStatuses = ["new", "contacted", "converted", "archived"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: "حالة غير صالحة" });
+      }
+      const [updated] = await db.update(discoverySubmissions)
+        .set({ followUpStatus: status })
+        .where(eq(discoverySubmissions.id, id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "الطلب غير موجود" });
+      }
+      res.json({ success: true, submission: updated });
+    } catch (error) {
+      console.error("Error updating status:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء تحديث الحالة" });
+    }
+  });
+
+  app.get("/api/admin/discovery/questions", requireAdminAuth as any, async (_req, res) => {
+    try {
+      const questions = await db.select().from(quizQuestions).orderBy(asc(quizQuestions.sortOrder), asc(quizQuestions.createdAt));
+      res.json(questions);
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء جلب الأسئلة" });
+    }
+  });
+
+  app.post("/api/admin/discovery/questions", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { question, options, correct, category, difficulty, hint, explanation } = req.body;
+      if (!question || !options || correct === undefined || !category || !difficulty || !hint || !explanation) {
+        return res.status(400).json({ message: "جميع الحقول مطلوبة" });
+      }
+      if (!Array.isArray(options) || options.length !== 4) {
+        return res.status(400).json({ message: "يجب تقديم 4 خيارات" });
+      }
+      if (correct < 0 || correct > 3) {
+        return res.status(400).json({ message: "رقم الإجابة الصحيحة غير صالح" });
+      }
+      const [created] = await db.insert(quizQuestions).values({
+        question, options, correct, category, difficulty, hint, explanation,
+      }).returning();
+      res.json({ success: true, question: created });
+    } catch (error) {
+      console.error("Error creating quiz question:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء إنشاء السؤال" });
+    }
+  });
+
+  app.put("/api/admin/discovery/questions/:id", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { question, options, correct, category, difficulty, hint, explanation } = req.body;
+      if (!question || !options || correct === undefined || !category || !difficulty || !hint || !explanation) {
+        return res.status(400).json({ message: "جميع الحقول مطلوبة" });
+      }
+      const [updated] = await db.update(quizQuestions)
+        .set({ question, options, correct, category, difficulty, hint, explanation, updatedAt: new Date() })
+        .where(eq(quizQuestions.id, id))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ message: "السؤال غير موجود" });
+      }
+      res.json({ success: true, question: updated });
+    } catch (error) {
+      console.error("Error updating quiz question:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء تحديث السؤال" });
+    }
+  });
+
+  app.delete("/api/admin/discovery/questions/:id", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [deleted] = await db.delete(quizQuestions).where(eq(quizQuestions.id, id)).returning();
+      if (!deleted) {
+        return res.status(404).json({ message: "السؤال غير موجود" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting quiz question:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء حذف السؤال" });
+    }
+  });
+
+  app.patch("/api/admin/discovery/questions/:id/toggle", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [existing] = await db.select().from(quizQuestions).where(eq(quizQuestions.id, id));
+      if (!existing) {
+        return res.status(404).json({ message: "السؤال غير موجود" });
+      }
+      const [updated] = await db.update(quizQuestions)
+        .set({ isActive: !existing.isActive, updatedAt: new Date() })
+        .where(eq(quizQuestions.id, id))
+        .returning();
+      res.json({ success: true, question: updated });
+    } catch (error) {
+      console.error("Error toggling quiz question:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء تغيير حالة السؤال" });
+    }
+  });
+
+  app.get("/api/admin/discovery/settings", requireAdminAuth as any, async (_req, res) => {
+    try {
+      const settings = await db.select().from(discoverySettings);
+      const defaults: Record<string, any> = {
+        personalTips: defaultPersonalTips,
+        estimatedDurations: defaultEstimatedDurations,
+        goalToCourseType: defaultGoalToCourseType,
+        goalToArticleCategory: defaultGoalToArticleCategory,
+        goalToEbookSlugs: defaultGoalToEbookSlugs,
+      };
+      const result: Record<string, any> = { ...defaults };
+      for (const s of settings) {
+        result[s.settingKey] = s.settingValue;
+      }
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching discovery settings:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء جلب الإعدادات" });
+    }
+  });
+
+  app.put("/api/admin/discovery/settings/:key", requireAdminAuth as any, async (req, res) => {
+    try {
+      const { key } = req.params;
+      const { value } = req.body;
+      if (!value) {
+        return res.status(400).json({ message: "القيمة مطلوبة" });
+      }
+      const [existing] = await db.select().from(discoverySettings).where(eq(discoverySettings.settingKey, key));
+      if (existing) {
+        await db.update(discoverySettings)
+          .set({ settingValue: value, updatedAt: new Date() })
+          .where(eq(discoverySettings.settingKey, key));
+      } else {
+        await db.insert(discoverySettings).values({ settingKey: key, settingValue: value });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating discovery setting:", error);
+      res.status(500).json({ message: "حدث خطأ أثناء تحديث الإعداد" });
+    }
+  });
+
 }

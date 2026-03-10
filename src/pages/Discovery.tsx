@@ -132,7 +132,22 @@ const Discovery: React.FC = () => {
     return () => cleanupSEO();
   }, []);
 
-  const generateQuiz = useCallback((level: DifficultyLevel) => {
+  const generateQuiz = useCallback(async (level: DifficultyLevel) => {
+    try {
+      const res = await fetch(`/api/discovery/questions?level=${level}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.questions && data.questions.length > 0) {
+          setQuizQuestions(data.questions);
+          setQuizAnswers(new Array(data.questions.length).fill(null));
+          setQuizRevealed(new Array(data.questions.length).fill(false));
+          setCurrentQuizQ(0);
+          setQuizResult(null);
+          setShowHint(false);
+          return;
+        }
+      }
+    } catch {}
     const questions = getAdaptiveQuiz(level);
     setQuizQuestions(questions);
     setQuizAnswers(new Array(questions.length).fill(null));
