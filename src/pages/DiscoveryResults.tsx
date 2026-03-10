@@ -5,7 +5,7 @@ import {
   GraduationCap, MessageCircle, FileText,
   BookOpen, Download, ExternalLink, Share2, Check, Loader2,
   Lightbulb, Award, ChevronLeft, Timer, TrendingUp,
-  Compass, Send, BookMarked, PenLine, BarChart3, CheckCircle
+  Compass, Send, BookMarked, PenLine, BarChart3, CheckCircle, Target
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -31,6 +31,13 @@ interface RecommendedCourse {
   sessionDurationMinutes: number;
 }
 
+interface LearningPathStep {
+  step: number;
+  label: string;
+  course: RecommendedCourse | null;
+  status: string;
+}
+
 interface Recommendations {
   course: RecommendedCourse | null;
   secondaryCourse: RecommendedCourse | null;
@@ -40,6 +47,11 @@ interface Recommendations {
   estimatedDuration: string;
   adjustedLevel: string;
   suggestedPlan: string;
+  learningPath?: LearningPathStep[];
+  confidenceScore?: number;
+  confidenceLabel?: string;
+  weakAreas?: string[];
+  strongAreas?: string[];
 }
 
 interface DiscoveryResultData {
@@ -350,6 +362,99 @@ const DiscoveryResults: React.FC = () => {
                       <div>
                         <h3 className="font-bold text-sm text-sketch-ink dark:text-white mb-1">نصيحة شخصية لك</h3>
                         <p className="text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{recommendations.personalTip}</p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {recommendations.confidenceScore !== undefined && (
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.17 }}
+                    className="sketch-card p-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+                        <Target className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-bold text-sketch-ink dark:text-white">دقة التوصيات</span>
+                          <span className="text-sm font-bold text-primary-600 dark:text-primary-400">{recommendations.confidenceLabel}</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-gray-100 dark:bg-gray-700">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${recommendations.confidenceScore}%` }}
+                            transition={{ duration: 1, delay: 0.3 }}
+                            className={`h-full rounded-full ${recommendations.confidenceScore >= 80 ? 'bg-green-500' : recommendations.confidenceScore >= 60 ? 'bg-primary-500' : 'bg-amber-500'}`}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {recommendations.learningPath && recommendations.learningPath.length > 0 && (
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.19 }}
+                    className="sketch-card p-6">
+                    <div className="flex items-center gap-2 mb-5">
+                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+                        <Compass className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                      </div>
+                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">مسار التعلم المقترح</h3>
+                    </div>
+
+                    <div className="relative">
+                      <div className="absolute right-[19px] top-8 bottom-8 w-0.5 bg-gray-200 dark:bg-gray-700" />
+                      <div className="space-y-4">
+                        {recommendations.learningPath.map((pathStep, idx) => (
+                          <motion.div
+                            key={pathStep.step}
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.3 + idx * 0.15 }}
+                            className="flex items-start gap-4 relative"
+                          >
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 relative z-10 font-bold text-sm ${
+                              pathStep.status === 'current'
+                                ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/30'
+                                : pathStep.status === 'ready'
+                                ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400'
+                                : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500'
+                            }`}>
+                              {pathStep.step}
+                            </div>
+                            <div className={`flex-1 p-4 rounded-xl transition-all ${
+                              pathStep.status === 'current'
+                                ? 'bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-200 dark:border-primary-700'
+                                : 'bg-gray-50 dark:bg-gray-800/50 sketch-border'
+                            }`}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  pathStep.status === 'current'
+                                    ? 'bg-primary-500 text-white'
+                                    : pathStep.status === 'ready'
+                                    ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                                }`}>
+                                  {pathStep.label}
+                                </span>
+                                {pathStep.status === 'current' && (
+                                  <span className="text-[10px] text-primary-500 font-bold">← ابدأ هنا</span>
+                                )}
+                              </div>
+                              {pathStep.course && (
+                                <Link to={`/courses/${pathStep.course.slug}`}
+                                  className="block group">
+                                  <p className="font-bold text-sm text-sketch-ink dark:text-white group-hover:text-primary-600 transition-colors">
+                                    {pathStep.course.nameAr}
+                                  </p>
+                                  <p className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-0.5" dir="ltr">
+                                    {pathStep.course.nameEn}
+                                  </p>
+                                </Link>
+                              )}
+                            </div>
+                          </motion.div>
+                        ))}
                       </div>
                     </div>
                   </motion.div>

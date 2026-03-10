@@ -98,6 +98,43 @@ const defaultEstimatedDurations: Record<string, Record<string, string>> = {
   advanced: { career: "1-2 شهر", abroad: "2-3 أشهر", conversation: "1-2 شهر", ielts: "2-3 أشهر", kids: "2-3 أشهر" },
 };
 
+const defaultScoringWeights: Record<string, number> = {
+  goalMatch1st: 10,
+  goalMatch2nd: 5,
+  goalMatch3rd: 2,
+  levelMatch: 3,
+  learningStyleMatch: 2,
+  featured: 1,
+  weakAreaTag: 6,
+  weakAreaCategory: 4,
+  goalTag: 3,
+  articleLevelExact: 5,
+  articleLevelAdjacent: 2,
+};
+
+const defaultStudyTimeInfluence: Record<string, { preferredTags: string[]; bonus: number; label: string }> = {
+  morning: { preferredTags: ["grammar-basics", "reading-skills", "vocabulary-building"], bonus: 2, label: "محتوى قراءة وقواعد (مناسب للصباح)" },
+  afternoon: { preferredTags: ["vocabulary-building", "grammar-advanced", "career-english"], bonus: 2, label: "محتوى مفردات ومهني (مناسب للظهر)" },
+  evening: { preferredTags: ["daily-conversation", "expressions-idioms", "pronunciation"], bonus: 2, label: "محتوى محادثة ونطق (مناسب للمساء)" },
+  night: { preferredTags: ["tips", "study-abroad", "ielts-prep"], bonus: 2, label: "محتوى نصائح وتحضير (مناسب لليل)" },
+};
+
+const defaultUserTypeInfluence: Record<string, { courseTypeBonuses: Record<string, number>; label: string }> = {
+  student: { courseTypeBonuses: { foundation: 3, ielts: 2 }, label: "طالب جامعي — أولوية للتأسيس والاختبارات" },
+  employee: { courseTypeBonuses: { business: 4, conversation: 2 }, label: "موظف — أولوية للأعمال والمحادثة" },
+  parent: { courseTypeBonuses: { kids: 5, foundation: 2 }, label: "أم/أب — أولوية لتعليم الأطفال" },
+  school: { courseTypeBonuses: { foundation: 3, kids: 2 }, label: "طالب مدرسة — أولوية للتأسيس" },
+  traveler: { courseTypeBonuses: { conversation: 4, embassy: 3 }, label: "مسافر — أولوية للمحادثة والسفارة" },
+};
+
+const defaultLearningPathRules: Record<string, { steps: string[]; labels: string[] }> = {
+  career: { steps: ["foundation", "business", "conversation"], labels: ["التأسيس", "التخصص المهني", "التطبيق العملي"] },
+  abroad: { steps: ["foundation", "ielts", "conversation"], labels: ["التأسيس", "التحضير للاختبار", "المحادثة الأكاديمية"] },
+  conversation: { steps: ["foundation", "conversation", "kids"], labels: ["التأسيس", "المحادثة اليومية", "التطبيق المتقدم"] },
+  ielts: { steps: ["foundation", "ielts", "conversation"], labels: ["التأسيس", "التدريب على IELTS", "المحادثة والاستماع"] },
+  kids: { steps: ["kids", "foundation", "conversation"], labels: ["تعلم مرح", "بناء الأساس", "التحدث بثقة"] },
+};
+
 async function getSettingValue(key: string, defaultValue: any): Promise<any> {
   try {
     const [setting] = await db.select().from(discoverySettings).where(eq(discoverySettings.settingKey, key));
@@ -148,7 +185,7 @@ function determineLevelFromQuizDetails(details: QuizDetailItem[], selfLevel: str
   return determinedLevel;
 }
 
-async function generateRecommendations(userType: string, goal: string, level: string, learningStyle: string, quizScore?: number, quizDetails?: QuizDetailItem[]) {
+async function generateRecommendations(userType: string, goal: string, level: string, learningStyle: string, studyTime: string, quizScore?: number, quizDetails?: QuizDetailItem[]) {
   let adjustedLevel = level;
 
   if (quizDetails && quizDetails.length > 0) {
@@ -170,12 +207,16 @@ async function generateRecommendations(userType: string, goal: string, level: st
     db.select().from(articleTags),
   ]);
 
-  const [goalToCourseType, goalToArticleCategory, goalToEbookSlugs, personalTips, estimatedDurations] = await Promise.all([
+  const [goalToCourseType, goalToArticleCategory, goalToEbookSlugs, personalTips, estimatedDurations, scoringWeights, studyTimeInfluence, userTypeInfluence, learningPathRules] = await Promise.all([
     getSettingValue('goalToCourseType', defaultGoalToCourseType),
     getSettingValue('goalToArticleCategory', defaultGoalToArticleCategory),
     getSettingValue('goalToEbookSlugs', defaultGoalToEbookSlugs),
     getSettingValue('personalTips', defaultPersonalTips),
     getSettingValue('estimatedDurations', defaultEstimatedDurations),
+    getSettingValue('scoringWeights', defaultScoringWeights),
+    getSettingValue('studyTimeInfluence', defaultStudyTimeInfluence),
+    getSettingValue('userTypeInfluence', defaultUserTypeInfluence),
+    getSettingValue('learningPathRules', defaultLearningPathRules),
   ]);
 
   const categorySlugsToIds: Record<string, string> = {};
@@ -213,23 +254,27 @@ async function generateRecommendations(userType: string, goal: string, level: st
     }
   }
 
+  const w = scoringWeights as Record<string, number>;
   const primaryCourseTypes = goalToCourseType[goal] || ["conversation"];
   const scoredCourses = allCourses.map(course => {
     let score = 0;
     const idx = primaryCourseTypes.indexOf(course.courseType);
-    if (idx === 0) score += 10;
-    else if (idx === 1) score += 5;
-    else if (idx === 2) score += 2;
+    if (idx === 0) score += (w.goalMatch1st ?? 10);
+    else if (idx === 1) score += (w.goalMatch2nd ?? 5);
+    else if (idx === 2) score += (w.goalMatch3rd ?? 2);
 
-    if (course.level === "all" || course.level === adjustedLevel) score += 3;
+    if (course.level === "all" || course.level === adjustedLevel) score += (w.levelMatch ?? 3);
 
     if (course.allowedPlans && Array.isArray(course.allowedPlans)) {
-      if ((course.allowedPlans as string[]).includes(learningStyle)) score += 2;
+      if ((course.allowedPlans as string[]).includes(learningStyle)) score += (w.learningStyleMatch ?? 2);
     }
-    if (course.isFeatured) score += 1;
+    if (course.isFeatured) score += (w.featured ?? 1);
 
-    if (userType === "parent" && course.courseType === "kids") score += 5;
-    if (userType === "traveler" && course.courseType === "embassy") score += 3;
+    const typeInfluence = (userTypeInfluence as Record<string, any>)[userType];
+    if (typeInfluence?.courseTypeBonuses) {
+      const bonus = typeInfluence.courseTypeBonuses[course.courseType];
+      if (bonus) score += Number(bonus);
+    }
 
     return { course, score };
   });
@@ -251,24 +296,33 @@ async function generateRecommendations(userType: string, goal: string, level: st
 
   const goalTagSlugs = goalToTagSlugs[goal] || [];
 
+  const timeInfluence = (studyTimeInfluence as Record<string, any>)[studyTime];
+  const timePreferredTags: string[] = timeInfluence?.preferredTags || [];
+  const timeBonus = Number(timeInfluence?.bonus || 0);
+
   const scoredArticles = allArticles.map(a => {
     let score = 0;
     let matchReason = "";
     const artTags = articleTagMap[a.id] || [];
 
     if (a.level === "all" || a.level === adjustedLevel) {
-      score += 5;
+      score += (w.articleLevelExact ?? 5);
     } else if (a.level) {
       const levelOrder = ["beginner", "elementary", "intermediate", "advanced"];
       const artIdx = levelOrder.indexOf(a.level);
       const userIdx = levelOrder.indexOf(adjustedLevel);
-      if (Math.abs(artIdx - userIdx) === 1) score += 2;
+      if (Math.abs(artIdx - userIdx) === 1) score += (w.articleLevelAdjacent ?? 2);
+    }
+
+    if (timePreferredTags.length > 0) {
+      const timeMatch = artTags.some(t => timePreferredTags.includes(t));
+      if (timeMatch) score += timeBonus;
     }
 
     if (weakTagSlugs.length > 0) {
       const weakMatch = artTags.some(t => weakTagSlugs.includes(t));
       if (weakMatch) {
-        score += 6;
+        score += (w.weakAreaTag ?? 6);
         const matchedArea = weakAreas.find(area =>
           (quizCategoryToTagSlugs[area] || []).some(ts => artTags.includes(ts))
         );
@@ -278,7 +332,7 @@ async function generateRecommendations(userType: string, goal: string, level: st
         }
       }
       if (a.categoryId && weakCategoryIds.includes(a.categoryId)) {
-        score += 4;
+        score += (w.weakAreaCategory ?? 4);
         if (!matchReason) matchReason = "لتقوية مهاراتك";
       }
     }
@@ -286,21 +340,21 @@ async function generateRecommendations(userType: string, goal: string, level: st
     if (a.categoryId) {
       const catIdx = targetCategoryIds.indexOf(a.categoryId);
       if (catIdx >= 0) {
-        score += (3 - catIdx);
+        score += Math.max(1, (w.goalTag ?? 3) - catIdx);
         if (!matchReason) matchReason = "لهدفك التعليمي";
       }
     }
 
     const goalTagMatch = artTags.some(t => goalTagSlugs.includes(t));
     if (goalTagMatch) {
-      score += 3;
+      score += (w.goalTag ?? 3);
       if (!matchReason) {
         const goalReasons: Record<string, string> = { career: "للتطوير المهني", abroad: "للدراسة بالخارج", conversation: "للمحادثة اليومية", ielts: "لتحضير IELTS", kids: "لتعليم الأطفال" };
         matchReason = goalReasons[goal] || "لهدفك التعليمي";
       }
     }
 
-    if (a.isFeatured) score += 1;
+    if (a.isFeatured) score += (w.featured ?? 1);
 
     if (!matchReason && score > 0) {
       if (a.level === adjustedLevel || a.level === "all") matchReason = "مناسب لمستواك";
@@ -383,6 +437,51 @@ async function generateRecommendations(userType: string, goal: string, level: st
     sessionDurationMinutes: c.sessionDurationMinutes,
   } : null;
 
+  const pathRules = (learningPathRules as Record<string, any>)[goal] || defaultLearningPathRules[goal] || { steps: [], labels: [] };
+  const pathSteps: string[] = pathRules.steps || [];
+  const pathLabels: string[] = pathRules.labels || [];
+
+  const learningPath: { step: number; label: string; course: any; status: string }[] = [];
+  const usedCourseIds = new Set<string>();
+  for (let i = 0; i < pathSteps.length; i++) {
+    const stepType = pathSteps[i];
+    const stepLabel = pathLabels[i] || `الخطوة ${i + 1}`;
+    const matchingCourse = scoredCourses.find(sc =>
+      sc.course.courseType === stepType && !usedCourseIds.has(sc.course.id)
+    );
+    if (matchingCourse) {
+      usedCourseIds.add(matchingCourse.course.id);
+      const levelOrder = ["beginner", "elementary", "intermediate", "advanced"];
+      const courseIdx = levelOrder.indexOf(matchingCourse.course.level || "all");
+      const userIdx = levelOrder.indexOf(adjustedLevel);
+      let status = "upcoming";
+      if (i === 0) status = "current";
+      else if (courseIdx >= 0 && userIdx >= 0 && userIdx > courseIdx) status = "ready";
+
+      learningPath.push({
+        step: i + 1,
+        label: stepLabel,
+        course: formatCourse(matchingCourse.course),
+        status,
+      });
+    }
+  }
+
+  let confidenceScore = 50;
+  if (quizDetails && quizDetails.length >= 8) confidenceScore += 20;
+  else if (quizDetails && quizDetails.length > 0) confidenceScore += 10;
+  if (primaryCourse) confidenceScore += 10;
+  if (recommendedArticles.length >= 3) confidenceScore += 5;
+  if (weakAreas.length > 0 || strongAreas.length > 0) confidenceScore += 10;
+  const topScore = scoredCourses[0]?.score || 0;
+  const secondScore = scoredCourses[1]?.score || 0;
+  if (topScore > 0 && secondScore > 0 && topScore - secondScore >= 3) confidenceScore += 5;
+  confidenceScore = Math.min(confidenceScore, 100);
+
+  const confidenceLabel = confidenceScore >= 85 ? "عالية جداً" :
+    confidenceScore >= 70 ? "عالية" :
+    confidenceScore >= 50 ? "متوسطة" : "تقريبية";
+
   return {
     course: formatCourse(primaryCourse),
     secondaryCourse: formatCourse(secondaryCourse),
@@ -392,6 +491,11 @@ async function generateRecommendations(userType: string, goal: string, level: st
     estimatedDuration: duration,
     adjustedLevel,
     suggestedPlan: learningStyle,
+    learningPath,
+    confidenceScore,
+    confidenceLabel,
+    weakAreas,
+    strongAreas,
   };
 }
 
@@ -425,7 +529,7 @@ export function registerDiscoveryRoutes(app: Express): void {
         return res.status(400).json({ message: "وقت الدراسة غير صالح" });
       }
 
-      const recommendations = await generateRecommendations(userType, goal, level, learningStyle, quizScore, quizDetails);
+      const recommendations = await generateRecommendations(userType, goal, level, learningStyle, studyTime, quizScore, quizDetails);
 
       const [submission] = await db.insert(discoverySubmissions).values({
         name: name.trim(),
@@ -768,6 +872,10 @@ export function registerDiscoveryRoutes(app: Express): void {
         goalToCourseType: defaultGoalToCourseType,
         goalToArticleCategory: defaultGoalToArticleCategory,
         goalToEbookSlugs: defaultGoalToEbookSlugs,
+        scoringWeights: defaultScoringWeights,
+        studyTimeInfluence: defaultStudyTimeInfluence,
+        userTypeInfluence: defaultUserTypeInfluence,
+        learningPathRules: defaultLearningPathRules,
       };
       const result: Record<string, any> = { ...defaults };
       for (const s of settings) {
@@ -784,7 +892,7 @@ export function registerDiscoveryRoutes(app: Express): void {
     try {
       const { key } = req.params;
       const { value } = req.body;
-      const validKeys = ['personalTips', 'estimatedDurations', 'goalToCourseType', 'goalToArticleCategory', 'goalToEbookSlugs'];
+      const validKeys = ['personalTips', 'estimatedDurations', 'goalToCourseType', 'goalToArticleCategory', 'goalToEbookSlugs', 'scoringWeights', 'studyTimeInfluence', 'userTypeInfluence', 'learningPathRules'];
       if (!validKeys.includes(key)) {
         return res.status(400).json({ message: "مفتاح الإعداد غير صالح" });
       }

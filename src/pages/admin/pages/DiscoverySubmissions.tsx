@@ -1016,12 +1016,32 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
     return <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary-500" /></div>;
   }
 
+  const weightLabels: Record<string, string> = {
+    goalMatch1st: 'تطابق الهدف (أول خيار)',
+    goalMatch2nd: 'تطابق الهدف (ثاني خيار)',
+    goalMatch3rd: 'تطابق الهدف (ثالث خيار)',
+    levelMatch: 'تطابق المستوى',
+    learningStyleMatch: 'تطابق أسلوب التعلم',
+    featured: 'كورس مميز',
+    weakAreaTag: 'نقاط الضعف (وسم)',
+    weakAreaCategory: 'نقاط الضعف (تصنيف)',
+    goalTag: 'وسم الهدف',
+    articleLevelExact: 'مستوى المقال (مطابق)',
+    articleLevelAdjacent: 'مستوى المقال (مجاور)',
+    parentKidsBonus: 'مكافأة أم/أب + أطفال',
+    travelerEmbassyBonus: 'مكافأة مسافر + سفارة',
+  };
+
   const sections = [
-    { key: 'personalTips', label: 'النصائح الشخصية', desc: 'نصيحة مخصصة لكل هدف ومستوى' },
-    { key: 'estimatedDurations', label: 'المدد المتوقعة', desc: 'الوقت المتوقع للوصول للهدف' },
-    { key: 'goalToCourseType', label: 'ربط الأهداف بالكورسات', desc: 'أنواع الكورسات الموصى بها لكل هدف' },
-    { key: 'goalToArticleCategory', label: 'ربط الأهداف بالمقالات', desc: 'تصنيفات المقالات الموصى بها لكل هدف' },
-    { key: 'goalToEbookSlugs', label: 'ربط الأهداف بالكتب', desc: 'الكتب الموصى بها لكل هدف' },
+    { key: 'scoringWeights', label: 'أوزان التقييم', desc: 'تحكم بأهمية كل عامل في حساب التوصيات (كلما زادت النقاط، زادت الأهمية)', type: 'weights' as const },
+    { key: 'userTypeInfluence', label: 'تأثير نوع المستخدم', desc: 'نقاط إضافية لأنواع الكورسات حسب نوع المستخدم', type: 'userType' as const },
+    { key: 'studyTimeInfluence', label: 'تأثير وقت الدراسة', desc: 'المحتوى المفضل والنقاط الإضافية حسب وقت الدراسة', type: 'studyTime' as const },
+    { key: 'learningPathRules', label: 'قواعد مسار التعلم', desc: 'تسلسل الكورسات المقترح لكل هدف (3 خطوات)', type: 'path' as const },
+    { key: 'personalTips', label: 'النصائح الشخصية', desc: 'نصيحة مخصصة لكل هدف ومستوى', type: 'nested' as const },
+    { key: 'estimatedDurations', label: 'المدد المتوقعة', desc: 'الوقت المتوقع للوصول للهدف', type: 'nested' as const },
+    { key: 'goalToCourseType', label: 'ربط الأهداف بالكورسات', desc: 'أنواع الكورسات الموصى بها لكل هدف', type: 'array' as const },
+    { key: 'goalToArticleCategory', label: 'ربط الأهداف بالمقالات', desc: 'تصنيفات المقالات الموصى بها لكل هدف', type: 'array' as const },
+    { key: 'goalToEbookSlugs', label: 'ربط الأهداف بالكتب', desc: 'الكتب الموصى بها لكل هدف', type: 'array' as const },
   ];
 
   return (
@@ -1053,7 +1073,173 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                   className="overflow-hidden"
                 >
                   <div className="p-4 pt-0 border-t border-gray-200 dark:border-gray-700">
-                    {(section.key === 'personalTips' || section.key === 'estimatedDurations') && (
+                    {section.type === 'weights' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+                        {Object.entries(data).map(([key, val]) => (
+                          <div key={key} className="space-y-1">
+                            <label className="text-xs text-gray-500 dark:text-gray-400">{weightLabels[key] || key}</label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="50"
+                              value={Number(val)}
+                              onChange={(e) => {
+                                setSettings(prev => {
+                                  const updated = { ...prev };
+                                  updated[section.key] = { ...updated[section.key], [key]: Number(e.target.value) };
+                                  return updated;
+                                });
+                              }}
+                              className="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {section.type === 'userType' && (
+                      <div className="space-y-4 mt-4">
+                        {Object.entries(data).map(([typeKey, typeData]: [string, any]) => (
+                          <div key={typeKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
+                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{userTypeLabels[typeKey] || typeKey}</h4>
+                            <p className="text-[10px] text-gray-400">{typeData.label}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {Object.entries(typeData.courseTypeBonuses || {}).map(([ct, bonus]: [string, any]) => (
+                                <div key={ct} className="flex items-center gap-1.5">
+                                  <span className="text-xs text-gray-500 dark:text-gray-400">{ct}:</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={Number(bonus)}
+                                    onChange={(e) => {
+                                      setSettings(prev => {
+                                        const updated = { ...prev };
+                                        const obj = { ...updated[section.key] };
+                                        obj[typeKey] = { ...obj[typeKey], courseTypeBonuses: { ...obj[typeKey].courseTypeBonuses, [ct]: Number(e.target.value) } };
+                                        updated[section.key] = obj;
+                                        return updated;
+                                      });
+                                    }}
+                                    className="w-14 p-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {section.type === 'studyTime' && (
+                      <div className="space-y-4 mt-4">
+                        {Object.entries(data).map(([timeKey, timeData]: [string, any]) => {
+                          const timeLabelsMap: Record<string, string> = { morning: 'صباحاً', afternoon: 'ظهراً', evening: 'مساءً', night: 'ليلاً' };
+                          return (
+                            <div key={timeKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{timeLabelsMap[timeKey] || timeKey}</h4>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs text-gray-500">النقاط الإضافية:</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="10"
+                                    value={Number(timeData.bonus || 0)}
+                                    onChange={(e) => {
+                                      setSettings(prev => {
+                                        const updated = { ...prev };
+                                        const obj = { ...updated[section.key] };
+                                        obj[timeKey] = { ...obj[timeKey], bonus: Number(e.target.value) };
+                                        updated[section.key] = obj;
+                                        return updated;
+                                      });
+                                    }}
+                                    className="w-14 p-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center font-bold"
+                                  />
+                                </div>
+                              </div>
+                              <p className="text-[10px] text-gray-400">{timeData.label}</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {(timeData.preferredTags || []).map((tag: string, idx: number) => (
+                                  <input
+                                    key={idx}
+                                    type="text"
+                                    value={tag}
+                                    onChange={(e) => {
+                                      setSettings(prev => {
+                                        const updated = { ...prev };
+                                        const obj = { ...updated[section.key] };
+                                        obj[timeKey] = { ...obj[timeKey], preferredTags: [...(obj[timeKey].preferredTags || [])] };
+                                        obj[timeKey].preferredTags[idx] = e.target.value;
+                                        updated[section.key] = obj;
+                                        return updated;
+                                      });
+                                    }}
+                                    className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs w-36"
+                                    dir="ltr"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {section.type === 'path' && (
+                      <div className="space-y-4 mt-4">
+                        {Object.entries(data).map(([goalKey, pathData]: [string, any]) => (
+                          <div key={goalKey} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900/50 space-y-2">
+                            <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300">{goalLabels[goalKey] || goalKey}</h4>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {(pathData.steps || []).map((step: string, idx: number) => (
+                                <React.Fragment key={idx}>
+                                  <div className="space-y-1">
+                                    <input
+                                      type="text"
+                                      value={step}
+                                      onChange={(e) => {
+                                        setSettings(prev => {
+                                          const updated = { ...prev };
+                                          const obj = { ...updated[section.key] };
+                                          obj[goalKey] = { ...obj[goalKey], steps: [...(obj[goalKey].steps || [])] };
+                                          obj[goalKey].steps[idx] = e.target.value;
+                                          updated[section.key] = obj;
+                                          return updated;
+                                        });
+                                      }}
+                                      className="w-28 px-2 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-xs text-center"
+                                      dir="ltr"
+                                    />
+                                    <input
+                                      type="text"
+                                      value={(pathData.labels || [])[idx] || ''}
+                                      onChange={(e) => {
+                                        setSettings(prev => {
+                                          const updated = { ...prev };
+                                          const obj = { ...updated[section.key] };
+                                          obj[goalKey] = { ...obj[goalKey], labels: [...(obj[goalKey].labels || [])] };
+                                          obj[goalKey].labels[idx] = e.target.value;
+                                          updated[section.key] = obj;
+                                          return updated;
+                                        });
+                                      }}
+                                      className="w-28 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-[10px] text-center"
+                                    />
+                                  </div>
+                                  {idx < (pathData.steps || []).length - 1 && (
+                                    <span className="text-gray-400 text-lg">→</span>
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {section.type === 'nested' && (
                       <div className="space-y-4 mt-4">
                         {Object.entries(data).map(([outerKey, innerObj]: [string, any]) => (
                           <div key={outerKey} className="space-y-2">
@@ -1093,7 +1279,7 @@ const SettingsTab: React.FC<{ showToast: any }> = ({ showToast }) => {
                       </div>
                     )}
 
-                    {(section.key === 'goalToCourseType' || section.key === 'goalToArticleCategory' || section.key === 'goalToEbookSlugs') && (
+                    {section.type === 'array' && (
                       <div className="space-y-4 mt-4">
                         {Object.entries(data).map(([goalKey, values]: [string, any]) => (
                           <div key={goalKey} className="space-y-2">
