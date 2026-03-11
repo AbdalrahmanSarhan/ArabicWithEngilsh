@@ -34,25 +34,34 @@ interface LandingPageData {
   seoDescription?: string;
 }
 
+const calcTimeLeft = (endDate: string) => {
+  const diff = new Date(endDate).getTime() - Date.now();
+  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  return {
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / (1000 * 60)) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+};
+
 const CountdownTimer: React.FC<{ endDate: string; title?: string }> = ({ endDate, title }) => {
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState(() => calcTimeLeft(endDate));
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      const diff = new Date(endDate).getTime() - Date.now();
-      if (diff <= 0) {
+      const tl = calcTimeLeft(endDate);
+      setTimeLeft(tl);
+      if (tl.days === 0 && tl.hours === 0 && tl.minutes === 0 && tl.seconds === 0) {
+        setExpired(true);
         clearInterval(timer);
-        return;
       }
-      setTimeLeft({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((diff / (1000 * 60)) % 60),
-        seconds: Math.floor((diff / 1000) % 60),
-      });
     }, 1000);
     return () => clearInterval(timer);
   }, [endDate]);
+
+  if (expired) return null;
 
   return (
     <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white py-4 px-6 text-center">
@@ -91,9 +100,9 @@ const FeaturesSection: React.FC<{ section: LandingPageSection }> = ({ section })
       {section.subtitle && (
         <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">{section.subtitle}</p>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${(section.items?.length || 0) % 3 === 0 ? 'lg:grid-cols-3' : (section.items?.length || 0) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-8`}>
         {section.items?.map((item, i) => (
-          <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow text-center">
             {item.icon && <div className="text-4xl mb-4">{item.icon}</div>}
             <h3 className="text-xl font-bold font-cairo mb-2 text-gray-900">{item.title}</h3>
             <p className="text-gray-600 leading-relaxed">{item.description}</p>
@@ -286,7 +295,8 @@ const LandingPage: React.FC = () => {
       )}
 
       <section
-        className={`relative py-20 md:py-32 px-4 ${page.heroBgColor || 'bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700'}`}
+        className={`relative py-20 md:py-32 px-4 ${!page.heroBgColor?.startsWith('#') ? (page.heroBgColor || 'bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700') : ''}`}
+        style={page.heroBgColor?.startsWith('#') ? { background: `linear-gradient(135deg, ${page.heroBgColor}, ${page.heroBgColor}cc)` } : undefined}
         dir="rtl"
       >
         <div className="max-w-5xl mx-auto text-center relative z-10">

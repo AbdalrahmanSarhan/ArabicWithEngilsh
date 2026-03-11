@@ -7,6 +7,7 @@ interface LandingPage {
   id: string;
   titleAr: string;
   slug: string;
+  description?: string;
   heroTitle: string;
   heroSubtitle?: string;
   heroCtaText?: string;
@@ -55,6 +56,7 @@ const defaultSectionItems: Record<string, any> = {
 const emptyPage: Partial<LandingPage> = {
   titleAr: '',
   slug: '',
+  description: '',
   heroTitle: '',
   heroSubtitle: '',
   heroCtaText: 'سجل الآن مجاناً',
@@ -339,6 +341,16 @@ const LandingPages: React.FC = () => {
                       />
                       <p className="text-xs text-gray-400 mt-1">سيكون الرابط: /l/{editingPage.slug || 'your-slug'}</p>
                     </div>
+                  </div>
+                  <div className="mt-4">
+                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">وصف الصفحة</label>
+                    <textarea
+                      value={editingPage.description || ''}
+                      onChange={e => setEditingPage({ ...editingPage, description: e.target.value })}
+                      className="w-full border border-gray-200 dark:border-dark-600 dark:bg-dark-700 rounded-xl px-4 py-2.5 text-gray-900 dark:text-white"
+                      rows={2}
+                      placeholder="وصف مختصر للصفحة (يظهر في نتائج البحث إذا لم يتم تعيين وصف SEO)"
+                    />
                   </div>
                 </div>
 
