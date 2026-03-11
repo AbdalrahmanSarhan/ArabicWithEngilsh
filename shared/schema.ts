@@ -71,3 +71,6 @@ export * from "./models/siteSettings";
 
 // Messaging System models
 export * from "./models/messaging";
+
+// Landing Page models
+export * from "./models/landingPage";

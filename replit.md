@@ -56,8 +56,13 @@ Admin panels for trainer, guide, and feedback management. An AI-powered assistan
 ### Analytics
 A comprehensive, built-in analytics system (`/admin/analytics`) tracks website visits and visitor behavior without external services.
 
+### Marketing & Growth
+- **Campaign Landing Pages** (`/l/:slug`): Admin-built marketing pages with hero sections, countdown timers, configurable sections (features/testimonials/stats/text/FAQ/CTA), UTM tracking, SEO fields, and view/conversion analytics. Admin visual builder at `/admin/landing-pages`. Schema: `shared/models/landingPage.ts`, routes: `server/routes/landingPages.ts`.
+- **SEO-Optimized Guide Content**: 31 articles targeting high-volume Arabic keywords (e.g., "كيف أتعلم الإنجليزية من الصفر", "نصائح IELTS"). Seeded via `server/data/articles.json` + `server/data/seoArticles.json` through `server/utils/seedArticles.ts`.
+- **Discovery Quiz Social Sharing**: Results page (`/discover/results/:id`) includes WhatsApp, Twitter/X, Facebook share buttons and copy-link with pre-filled Arabic text and visual mini result card showing score, level, and category breakdown.
+
 ### SEO
-Comprehensive SEO with dual server/client architecture: server-side meta injection (bot detection, full `<head>` tags, JSON-LD schema) and content rendering for crawlers, dynamic XML sitemap, and client-side SEO utilities. Includes article, category, course, service, and ebook specific SEO.
+Comprehensive SEO with dual server/client architecture: server-side meta injection (bot detection, full `<head>` tags, JSON-LD schema with XSS-safe escaping) and content rendering for crawlers, dynamic XML sitemap, and client-side SEO utilities. Includes article, category, course, service, ebook, and landing page specific SEO.
 
 ### Performance Optimizations
 - **Compression**: `compression` middleware (gzip, level 6) reduces transfer sizes ~70%

@@ -64,6 +64,8 @@ const AdminDiscovery = React.lazy(() => import('./pages/admin/pages/DiscoverySub
 const AdminUsers = React.lazy(() => import('./pages/admin/pages/AdminUsers'));
 const AdminEmails = React.lazy(() => import('./pages/admin/pages/Emails'));
 const AdminMessaging = React.lazy(() => import('./pages/admin/pages/Messaging'));
+const AdminLandingPages = React.lazy(() => import('./pages/admin/pages/LandingPages'));
+const LandingPage = React.lazy(() => import('./pages/LandingPage'));
 
 captureUtmParams();
 
@@ -135,6 +137,7 @@ const AppContent: React.FC = () => {
                 <Route path="feedback" element={<Suspense fallback={<PageLoader />}><AdminFeedback /></Suspense>} />
                 <Route path="discovery" element={<Suspense fallback={<PageLoader />}><AdminDiscovery /></Suspense>} />
                 <Route path="messaging" element={<Suspense fallback={<PageLoader />}><AdminMessaging /></Suspense>} />
+                <Route path="landing-pages" element={<Suspense fallback={<PageLoader />}><AdminLandingPages /></Suspense>} />
               </Route>
             </Routes>
           </Suspense>
@@ -169,6 +172,7 @@ const AppContent: React.FC = () => {
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/guide/category/:slug" element={<GuideCategoryPage />} />
             <Route path="/guide/:slug" element={<GuideArticlePage />} />
+            <Route path="/l/:slug" element={<LandingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

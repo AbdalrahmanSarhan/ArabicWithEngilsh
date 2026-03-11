@@ -33,6 +33,7 @@ import { registerDiscoveryRoutes } from "./routes/discovery";
 import { registerSiteSettingsRoutes } from "./routes/siteSettings";
 import { registerSitemapRoutes } from "./routes/sitemap";
 import { registerMessagingRoutes } from "./routes/messaging";
+import { registerLandingPageRoutes } from "./routes/landingPages";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -181,6 +182,7 @@ async function setupRoutes() {
   registerSiteSettingsRoutes(app);
   registerSitemapRoutes(app);
   registerMessagingRoutes(app);
+  registerLandingPageRoutes(app);
   registerObjectStorageRoutes(app);
 
   // Serve static files in production

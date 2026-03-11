@@ -177,17 +177,36 @@ const DiscoveryResults: React.FC = () => {
     fetchResult();
   }, [id]);
 
+  const resultUrl = data ? `${window.location.origin}/discover/results/${id}` : '';
+  const shareText = data ? `🎯 اكتشفت مساري لتعلم الإنجليزية!\n📊 مستواي: ${levelLabels[data.level] || data.level}\n🎯 هدفي: ${goalLabels[data.goal] || data.goal}\n✅ نتيجتي: ${data.quizScore}/8\n\nاكتشف مسارك أنت أيضاً 👇\n${resultUrl}` : '';
+
   const handleShare = async () => {
-    const goalLabel = data ? (goalLabels[data.goal] || '') : '';
-    const resultUrl = `${window.location.origin}/discover/results/${id}`;
-    const text = `اكتشفت مساري لتعلم الإنجليزية على منصة عربي مع إنجليزي!\nهدفي: ${goalLabel}\nشوف نتيجتي: ${resultUrl}`;
     if (navigator.share) {
-      try { await navigator.share({ title: 'نتيجة مسارك الشخصي', text, url: resultUrl }); } catch {}
+      try { await navigator.share({ title: 'نتيجة اختبار تحديد المستوى | عربي مع إنجليزي', text: shareText, url: resultUrl }); } catch {}
     } else {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(shareText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleShareWhatsApp = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+  };
+
+  const handleShareTwitter = () => {
+    const tweetText = data ? `🎯 اكتشفت مساري لتعلم الإنجليزية على @arabwithenglish!\n📊 مستواي: ${levelLabels[data.level] || ''}\n✅ نتيجتي: ${data.quizScore}/8\n\nاكتشف مسارك 👇` : '';
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(resultUrl)}`, '_blank');
+  };
+
+  const handleShareFacebook = () => {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(resultUrl)}`, '_blank');
+  };
+
+  const handleCopyLink = async () => {
+    await navigator.clipboard.writeText(resultUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const recommendations = data?.recommendations;
@@ -597,10 +616,63 @@ const DiscoveryResults: React.FC = () => {
                       تواصل واتساب
                     </a>
                   </div>
-                  <button onClick={handleShare}
-                    className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl sketch-border bg-white dark:bg-gray-800 text-sketch-ink dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-bold">
-                    {copied ? (<><Check className="w-4 h-4 text-primary-500" /> تم النسخ!</>) : (<><Share2 className="w-4 h-4" /> شارك نتيجتك مع أصدقائك</>)}
-                  </button>
+                </motion.div>
+
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
+                  className="sketch-card p-6 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800">
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <Share2 className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                    <h3 className="font-bold text-lg text-sketch-ink dark:text-white">شارك نتيجتك مع أصدقائك!</h3>
+                  </div>
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400 mb-5">تحدّى أصدقائك واكتشفوا مستواهم معاً 🎯</p>
+                  
+                  <div className="bg-white dark:bg-dark-700 rounded-xl p-4 mb-5 border border-gray-100 dark:border-dark-600">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-bold text-primary-500">عربي مع إنجليزي</span>
+                      <span className="text-xs text-gray-400">{levelLabels[quizAnalysis?.determinedLevel || data.level] || ''}</span>
+                    </div>
+                    <div className="text-center mb-3">
+                      <div className="text-4xl font-black text-primary-500 mb-1">{data.quizScore}<span className="text-lg text-gray-400">/8</span></div>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{goalLabels[data.goal]}</p>
+                    </div>
+                    <div className="flex justify-center gap-2">
+                      {quizAnalysis && Object.entries(quizAnalysis.categoryScores).map(([cat, score]) => (
+                        <div key={cat} className="text-center">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${score.correct === score.total ? 'bg-green-100 text-green-600' : score.correct === 0 ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'}`}>
+                            {score.correct}/{score.total}
+                          </div>
+                          <span className="text-[10px] text-gray-400 mt-1 block">{categoryLabels[cat as SkillCategory] || cat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button onClick={handleShareWhatsApp}
+                      className="flex flex-col items-center gap-2 py-3 px-2 rounded-xl bg-green-500 hover:bg-green-600 text-white transition-colors">
+                      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                      <span className="text-xs font-bold">واتساب</span>
+                    </button>
+                    <button onClick={handleShareTwitter}
+                      className="flex flex-col items-center gap-2 py-3 px-2 rounded-xl bg-black hover:bg-gray-800 text-white transition-colors">
+                      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      <span className="text-xs font-bold">X</span>
+                    </button>
+                    <button onClick={handleShareFacebook}
+                      className="flex flex-col items-center gap-2 py-3 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-colors">
+                      <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                      <span className="text-xs font-bold">فيسبوك</span>
+                    </button>
+                    <button onClick={handleCopyLink}
+                      className="flex flex-col items-center gap-2 py-3 px-2 rounded-xl bg-gray-100 dark:bg-dark-600 hover:bg-gray-200 dark:hover:bg-dark-500 text-gray-700 dark:text-gray-200 transition-colors">
+                      {copied ? (
+                        <Check className="w-6 h-6 text-green-500" />
+                      ) : (
+                        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      )}
+                      <span className="text-xs font-bold">{copied ? 'تم!' : 'نسخ الرابط'}</span>
+                    </button>
+                  </div>
                 </motion.div>
 
               </motion.div>

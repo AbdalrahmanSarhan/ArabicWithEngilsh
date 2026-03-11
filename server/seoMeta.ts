@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { courses, services, articles, ebooks, articleCategories } from "../shared/schema";
+import { landingPages } from "../shared/models/landingPage";
 import { eq, and } from "drizzle-orm";
 import { articleContentToHtml, buildArticlePageHtml, buildCategoryPageHtml, buildGuidePageHtml } from "./utils/contentToHtml";
 
@@ -328,6 +329,37 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
       }
     }
 
+    const landingMatch = path.match(/^\/l\/(.+)$/);
+    if (landingMatch) {
+      const slug = decodeURIComponent(landingMatch[1]);
+      const [page] = await db.select().from(landingPages)
+        .where(and(eq(landingPages.slug, slug), eq(landingPages.isActive, true)))
+        .limit(1);
+      if (page) {
+        const title = (page.seoTitle as string) || page.titleAr;
+        const desc = (page.seoDescription as string) || page.description || page.heroSubtitle || `${page.titleAr} - ${SITE_NAME}`;
+        const keywords = page.seoKeywords as string[] | null;
+        const pageUrl = `${BASE_URL}/l/${page.slug}`;
+        const image = page.ogImage || page.heroImage || DEFAULT_OG_IMAGE;
+        return {
+          title: `${title} | ${SITE_NAME}`,
+          description: desc,
+          canonical: pageUrl,
+          ogImage: image,
+          keywords: keywords || undefined,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": title,
+            "description": desc,
+            "url": pageUrl,
+            "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+            "inLanguage": "ar"
+          }
+        };
+      }
+    }
+
     const ebookMatch = path.match(/^\/ebooks\/(.+)$/);
     if (ebookMatch) {
       const slug = decodeURIComponent(ebookMatch[1]);
@@ -426,7 +458,7 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
   if (meta.jsonLd) {
     const ldArray = Array.isArray(meta.jsonLd) ? meta.jsonLd : [meta.jsonLd];
     for (const ld of ldArray) {
-      metaTags += `\n    <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+      metaTags += `\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
     }
   }
 

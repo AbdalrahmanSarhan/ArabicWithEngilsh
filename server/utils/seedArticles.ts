@@ -85,6 +85,12 @@ export async function seedArticlesData() {
     const articlesPath = join(__dirname, "../data/articles.json");
     const articlesData: ArticleData[] = JSON.parse(readFileSync(articlesPath, "utf8"));
 
+    const seoArticlesPath = join(__dirname, "../data/seoArticles.json");
+    if (existsSync(seoArticlesPath)) {
+      const seoArticlesData: ArticleData[] = JSON.parse(readFileSync(seoArticlesPath, "utf8"));
+      articlesData.push(...seoArticlesData);
+    }
+
     const allCategories = await db.select().from(articleCategories);
     const catIdMap: Record<string, string> = {};
     allCategories.forEach(c => { catIdMap[c.slug] = c.id; });
