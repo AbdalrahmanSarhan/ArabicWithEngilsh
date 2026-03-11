@@ -37,16 +37,16 @@ interface LandingPage {
 }
 
 const sectionTypes = [
-  { value: 'features', label: 'مميزات', icon: '✨' },
-  { value: 'testimonials', label: 'آراء العملاء', icon: '💬' },
-  { value: 'stats', label: 'إحصائيات', icon: '📊' },
-  { value: 'text', label: 'نص حر', icon: '📝' },
-  { value: 'faq', label: 'أسئلة شائعة', icon: '❓' },
-  { value: 'cta', label: 'دعوة للعمل', icon: '🎯' },
+  { value: 'features', label: 'مميزات' },
+  { value: 'testimonials', label: 'آراء العملاء' },
+  { value: 'stats', label: 'إحصائيات' },
+  { value: 'text', label: 'نص حر' },
+  { value: 'faq', label: 'أسئلة شائعة' },
+  { value: 'cta', label: 'دعوة للعمل' },
 ];
 
 const defaultSectionItems: Record<string, any> = {
-  features: { title: '', description: '', icon: '📌' },
+  features: { title: '', description: '' },
   testimonials: { name: '', role: '', text: '', rating: 5 },
   stats: { value: '', label: '' },
   faq: { question: '', answer: '' },
@@ -451,7 +451,7 @@ const LandingPages: React.FC = () => {
                           onClick={() => addSection(st.value)}
                           className="text-xs bg-gray-100 dark:bg-dark-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg transition-colors"
                         >
-                          {st.icon} {st.label}
+                          {st.label}
                         </button>
                       ))}
                     </div>
@@ -466,7 +466,6 @@ const LandingPages: React.FC = () => {
                             onClick={() => setExpandedSection(expandedSection === si ? null : si)}
                             className="flex items-center gap-2 text-gray-900 dark:text-white font-bold"
                           >
-                            <span>{sType?.icon}</span>
                             <span>{sType?.label}</span>
                             <span className="text-xs text-gray-400">({section.items?.length || 0} عنصر)</span>
                             <ChevronDown className={`w-4 h-4 transition-transform ${expandedSection === si ? 'rotate-180' : ''}`} />
@@ -513,9 +512,8 @@ const LandingPages: React.FC = () => {
                                       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2">
                                         {section.type === 'features' && (
                                           <>
-                                            <input type="text" value={item.icon || ''} onChange={e => updateSectionItem(si, ii, 'icon', e.target.value)} className="border border-gray-200 dark:border-dark-500 dark:bg-dark-700 rounded-lg px-3 py-1.5 text-sm text-gray-900 dark:text-white" placeholder="أيقونة (emoji)" />
                                             <input type="text" value={item.title || ''} onChange={e => updateSectionItem(si, ii, 'title', e.target.value)} className="border border-gray-200 dark:border-dark-500 dark:bg-dark-700 rounded-lg px-3 py-1.5 text-sm text-gray-900 dark:text-white" placeholder="العنوان" />
-                                            <textarea value={item.description || ''} onChange={e => updateSectionItem(si, ii, 'description', e.target.value)} className="border border-gray-200 dark:border-dark-500 dark:bg-dark-700 rounded-lg px-3 py-1.5 text-sm md:col-span-2 text-gray-900 dark:text-white" placeholder="الوصف" rows={2} />
+                                            <textarea value={item.description || ''} onChange={e => updateSectionItem(si, ii, 'description', e.target.value)} className="border border-gray-200 dark:border-dark-500 dark:bg-dark-700 rounded-lg px-3 py-1.5 text-sm text-gray-900 dark:text-white" placeholder="الوصف" rows={2} />
                                           </>
                                         )}
                                         {section.type === 'testimonials' && (
