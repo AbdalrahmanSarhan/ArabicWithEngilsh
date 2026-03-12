@@ -40,14 +40,20 @@ const ChevronIcon: React.FC<{ open?: boolean; className?: string }> = ({ open, c
   </svg>
 );
 
+const ChevronLeftIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className || 'w-5 h-5'} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+  </svg>
+);
+
 const StarIcon: React.FC<{ filled?: boolean }> = ({ filled }) => (
-  <svg className={`w-4 h-4 ${filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 fill-gray-200'}`} viewBox="0 0 20 20" fill="currentColor">
+  <svg className={`w-4 h-4 ${filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200 dark:text-dark-600 fill-gray-200 dark:fill-dark-600'}`} viewBox="0 0 20 20" fill="currentColor">
     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
   </svg>
 );
 
 const QuoteIcon: React.FC = () => (
-  <svg className="w-8 h-8 text-primary-200" fill="currentColor" viewBox="0 0 24 24">
+  <svg className="w-8 h-8 text-primary-200 dark:text-primary-800" fill="currentColor" viewBox="0 0 24 24">
     <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983z" />
   </svg>
 );
@@ -58,9 +64,21 @@ const WhatsAppIcon: React.FC = () => (
   </svg>
 );
 
-const ArrowIcon: React.FC = () => (
-  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+const ClockIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className || 'w-4 h-4'} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+);
+
+const RocketIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className || 'w-5 h-5'} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 0 1-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 0 0 6.16-12.12A14.98 14.98 0 0 0 9.631 8.41m5.96 5.96a14.926 14.926 0 0 1-5.841 2.58m-.119-8.54a6 6 0 0 0-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 0 0-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 0 1-2.448-2.448 14.9 14.9 0 0 1 .06-.312m-2.24 2.39a4.493 4.493 0 0 0-1.757 4.306 4.493 4.493 0 0 0 4.306-1.758M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+  </svg>
+);
+
+const TargetIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className || 'w-8 h-8'} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 3.75H6A2.25 2.25 0 0 0 3.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0 1 20.25 6v1.5m0 9V18A2.25 2.25 0 0 1 18 20.25h-1.5m-9 0H6A2.25 2.25 0 0 1 3.75 18v-1.5M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
   </svg>
 );
 
@@ -97,23 +115,20 @@ const CountdownTimer: React.FC<{ endDate: string; title?: string }> = ({ endDate
   ];
 
   return (
-    <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 px-4 text-center relative overflow-hidden">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIvPjwvc3ZnPg==')] opacity-30" />
-      <div className="relative z-10">
+    <div className="sketch-badge w-full rounded-none py-3 px-4 text-center relative overflow-hidden">
+      <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
         {title && (
-          <p className="text-xs font-bold mb-1.5 flex items-center justify-center gap-1.5 font-tajawal">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <p className="text-xs font-bold flex items-center gap-1.5 font-tajawal">
+            <ClockIcon className="w-3.5 h-3.5" />
             <span>{title}</span>
           </p>
         )}
         <div className="flex justify-center gap-3">
           {units.map((u, i) => (
             <React.Fragment key={i}>
-              {i > 0 && <span className="text-xl font-bold text-white/40 self-start mt-0.5">:</span>}
-              <div className="flex flex-col items-center min-w-[44px]">
-                <span className="text-2xl font-black font-cairo tabular-nums bg-white/10 rounded-lg px-2.5 py-0.5">{String(u.value).padStart(2, '0')}</span>
+              {i > 0 && <span className="text-lg font-bold text-white/40 self-start mt-0.5">:</span>}
+              <div className="flex flex-col items-center min-w-[40px]">
+                <span className="text-xl sm:text-2xl font-black font-cairo tabular-nums bg-white/15 rounded-lg px-2 py-0.5">{String(u.value).padStart(2, '0')}</span>
                 <span className="text-[10px] opacity-70 mt-0.5 font-tajawal">{u.label}</span>
               </div>
             </React.Fragment>
@@ -124,26 +139,40 @@ const CountdownTimer: React.FC<{ endDate: string; title?: string }> = ({ endDate
   );
 };
 
+const SectionHeader: React.FC<{ title: string; subtitle?: string; icon?: React.ReactNode }> = ({ title, subtitle, icon }) => (
+  <div className="text-center mb-8 sm:mb-12">
+    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-sketch-ink dark:text-white mb-3 sm:mb-4 font-cairo flex items-center justify-center gap-3">
+      <span className="sketch-highlight">{title}</span>
+      {icon}
+    </h2>
+    {subtitle && (
+      <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-400 max-w-2xl mx-auto">
+        {subtitle}
+      </p>
+    )}
+  </div>
+);
+
 const FeaturesSection: React.FC<{ section: LandingPageSection }> = ({ section }) => (
-  <section className="py-16 md:py-20 px-4 bg-sketch-paper" dir="rtl">
-    <div className="max-w-6xl mx-auto">
+  <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
+    <div className="max-w-5xl mx-auto">
       {section.title && (
-        <div className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink mb-3">{section.title}</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-primary-400 to-primary-600 rounded-full mx-auto" />
-          {section.subtitle && <p className="text-sketch-pencil mt-4 max-w-2xl mx-auto">{section.subtitle}</p>}
-        </div>
+        <SectionHeader title={section.title} subtitle={section.subtitle} />
       )}
-      <div className={`grid grid-cols-1 md:grid-cols-2 ${(section.items?.length || 0) === 4 ? 'lg:grid-cols-4' : (section.items?.length || 0) % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-3'} gap-6`}>
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {section.items?.map((item, i) => (
-          <div key={i} className="sketch-card p-6 bg-white/90 dark:bg-dark-800/90 hover:shadow-lg transition-all duration-300 text-center group">
-            <div className="w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-              <svg className="w-7 h-7 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <div key={i} className="inline-flex items-center gap-2 sm:gap-3 bg-white dark:bg-dark-800 sketch-border-sm px-4 sm:px-5 py-3 sm:py-4 group hover:-translate-y-1 transition-all duration-200">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d={getFeatureIconPath(i)} />
               </svg>
             </div>
-            <h3 className="text-lg font-bold font-cairo text-sketch-ink mb-2">{item.title}</h3>
-            <p className="text-sm text-sketch-pencil leading-relaxed">{item.description}</p>
+            <div className="text-right">
+              <p className="font-bold text-xs sm:text-sm text-sketch-ink dark:text-white">{item.title}</p>
+              {item.description && (
+                <p className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 leading-snug mt-0.5">{item.description}</p>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -152,29 +181,26 @@ const FeaturesSection: React.FC<{ section: LandingPageSection }> = ({ section })
 );
 
 const TestimonialsSection: React.FC<{ section: LandingPageSection }> = ({ section }) => (
-  <section className="py-16 md:py-20 px-4 bg-white dark:bg-dark-900" dir="rtl">
-    <div className="max-w-6xl mx-auto">
+  <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
+    <div className="max-w-5xl mx-auto">
       {section.title && (
-        <div className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink mb-3">{section.title}</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-primary-400 to-primary-600 rounded-full mx-auto" />
-        </div>
+        <SectionHeader title={section.title} subtitle={section.subtitle} />
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {section.items?.map((item, i) => (
-          <div key={i} className="sketch-card p-6 bg-sketch-paper/50 relative">
-            <div className="absolute top-4 left-4 opacity-20">
+          <div key={i} className="sketch-card p-5 sm:p-6 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm relative">
+            <div className="absolute top-4 left-4 opacity-10">
               <QuoteIcon />
             </div>
             <div className="relative z-10">
-              <p className="text-sketch-pencil leading-relaxed mb-5 text-sm">{item.text}</p>
+              <p className="text-sketch-pencil dark:text-gray-300 leading-relaxed mb-5 text-sm">{item.text}</p>
               <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-dark-700">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold font-cairo text-sm">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold font-cairo text-sm">
                   {item.name?.charAt(0)}
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-bold text-sketch-ink text-sm font-cairo">{item.name}</h4>
-                  {item.role && <p className="text-xs text-sketch-pencil">{item.role}</p>}
+                  <h4 className="font-bold text-sketch-ink dark:text-white text-sm font-cairo">{item.name}</h4>
+                  {item.role && <p className="text-xs text-sketch-pencil dark:text-gray-400">{item.role}</p>}
                 </div>
                 {item.rating && (
                   <div className="flex gap-0.5">
@@ -193,43 +219,39 @@ const TestimonialsSection: React.FC<{ section: LandingPageSection }> = ({ sectio
 );
 
 const StatsSection: React.FC<{ section: LandingPageSection }> = ({ section }) => (
-  <section className="py-16 md:py-20 px-4 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 relative overflow-hidden" dir="rtl">
-    <div className="absolute inset-0 pointer-events-none">
-      <div className="absolute top-10 right-[10%] w-64 h-64 bg-white/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-10 left-[15%] w-80 h-80 bg-white/5 rounded-full blur-3xl" />
-    </div>
-    <div className="max-w-6xl mx-auto relative z-10">
+  <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
+    <div className="max-w-4xl mx-auto">
       {section.title && (
-        <div className="text-center mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold font-cairo text-white mb-3">{section.title}</h2>
-          <div className="w-16 h-1 bg-white/30 rounded-full mx-auto" />
-        </div>
+        <SectionHeader title={section.title} subtitle={section.subtitle} />
       )}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-        {section.items?.map((item, i) => (
-          <div key={i} className="text-center group">
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:bg-white/15 transition-all">
-              <div className="text-3xl md:text-4xl font-black font-cairo text-white mb-1">{item.value}</div>
-              <div className="text-xs md:text-sm text-white/70 font-tajawal">{item.label}</div>
+      <div className="sketch-card overflow-hidden bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4">
+          {section.items?.map((item, i) => (
+            <div key={i} className={`text-center p-5 sm:p-7 ${i < (section.items?.length || 0) - 1 ? 'border-l border-gray-100 dark:border-dark-700' : ''}`}>
+              <div className="text-3xl sm:text-4xl font-black font-cairo bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent mb-1">
+                {item.value}
+              </div>
+              <div className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 font-tajawal">{item.label}</div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   </section>
 );
 
 const TextSection: React.FC<{ section: LandingPageSection }> = ({ section }) => (
-  <section className="py-16 md:py-20 px-4 bg-sketch-paper" dir="rtl">
-    <div className="max-w-4xl mx-auto text-center">
+  <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
+    <div className="max-w-4xl mx-auto">
       {section.title && (
-        <div className="mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink mb-3">{section.title}</h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-primary-400 to-primary-600 rounded-full mx-auto" />
-        </div>
+        <SectionHeader title={section.title} />
       )}
       {section.content && (
-        <div className="text-sketch-pencil leading-relaxed text-base md:text-lg whitespace-pre-line font-tajawal">{section.content}</div>
+        <div className="sketch-card p-6 sm:p-8 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+          <div className="text-sketch-pencil dark:text-gray-300 leading-relaxed text-base md:text-lg whitespace-pre-line font-tajawal text-center">
+            {section.content}
+          </div>
+        </div>
       )}
     </div>
   </section>
@@ -238,24 +260,21 @@ const TextSection: React.FC<{ section: LandingPageSection }> = ({ section }) => 
 const FAQSection: React.FC<{ section: LandingPageSection }> = ({ section }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
-    <section className="py-16 md:py-20 px-4 bg-white dark:bg-dark-900" dir="rtl">
+    <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
       <div className="max-w-3xl mx-auto">
         {section.title && (
-          <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold font-cairo text-sketch-ink mb-3">{section.title}</h2>
-            <div className="w-16 h-1 bg-gradient-to-r from-primary-400 to-primary-600 rounded-full mx-auto" />
-          </div>
+          <SectionHeader title={section.title} subtitle={section.subtitle} />
         )}
         <div className="space-y-3">
           {section.items?.map((item, i) => (
-            <div key={i} className="sketch-card overflow-hidden bg-sketch-paper/50">
+            <div key={i} className="sketch-card overflow-hidden bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
               <button
                 onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                className="w-full flex items-center justify-between p-5 text-right font-bold text-sketch-ink hover:bg-primary-50/50 transition-colors font-cairo text-sm md:text-base"
+                className="w-full flex items-center justify-between p-4 sm:p-5 text-right font-bold text-sketch-ink dark:text-white hover:bg-primary-50/50 dark:hover:bg-primary-900/20 transition-colors font-cairo text-sm md:text-base"
               >
                 <span className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <span className="w-8 h-8 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </span>
@@ -266,7 +285,7 @@ const FAQSection: React.FC<{ section: LandingPageSection }> = ({ section }) => {
               <div
                 className={`overflow-hidden transition-all duration-300 ${openIndex === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
               >
-                <div className="px-5 pb-5 pr-16 text-sketch-pencil leading-relaxed text-sm border-t border-gray-100 dark:border-dark-700 pt-4 font-tajawal">
+                <div className="px-5 pb-5 pr-16 text-sketch-pencil dark:text-gray-300 leading-relaxed text-sm border-t border-gray-100 dark:border-dark-700 pt-4 font-tajawal">
                   {item.answer}
                 </div>
               </div>
@@ -279,23 +298,29 @@ const FAQSection: React.FC<{ section: LandingPageSection }> = ({ section }) => {
 };
 
 const CtaInlineSection: React.FC<{ section: LandingPageSection; onCtaClick?: () => void }> = ({ section, onCtaClick }) => (
-  <section className="py-16 md:py-20 px-4 bg-gradient-to-br from-primary-500 to-primary-600 relative overflow-hidden" dir="rtl">
-    <div className="absolute inset-0 pointer-events-none">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-    </div>
-    <div className="max-w-4xl mx-auto text-center relative z-10">
-      {section.title && <h2 className="text-2xl md:text-3xl font-bold font-cairo text-white mb-4">{section.title}</h2>}
-      {section.subtitle && <p className="text-base md:text-lg text-white/80 mb-8 font-tajawal">{section.subtitle}</p>}
-      {section.items?.[0] && (
-        <a
-          href={section.items[0].link || '/register'}
-          onClick={onCtaClick}
-          className="inline-flex items-center gap-2 bg-white text-primary-600 font-bold px-8 py-4 rounded-xl text-base md:text-lg hover:shadow-xl transition-all hover:scale-[1.03] font-cairo"
-        >
-          <span>{section.items[0].text || 'سجل الآن'}</span>
-          <ArrowIcon />
-        </a>
-      )}
+  <section className="py-8 sm:py-14 px-3 sm:px-4 relative z-10" dir="rtl">
+    <div className="max-w-3xl mx-auto">
+      <div className="sketch-card p-6 sm:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm text-center">
+        {section.title && (
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-cairo text-sketch-ink dark:text-white mb-3">
+            <span className="sketch-highlight">{section.title}</span>
+          </h2>
+        )}
+        {section.subtitle && (
+          <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 font-tajawal max-w-xl mx-auto">{section.subtitle}</p>
+        )}
+        {section.items?.[0] && (
+          <a
+            href={section.items[0].link || '/register'}
+            onClick={onCtaClick}
+            className="sketch-button text-sm sm:text-lg py-3 sm:py-4 px-8 sm:px-12 justify-center"
+          >
+            <RocketIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span>{section.items[0].text || 'سجل الآن'}</span>
+            <ChevronLeftIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+          </a>
+        )}
+      </div>
     </div>
   </section>
 );
@@ -422,7 +447,7 @@ const LandingPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sketch-paper">
+      <div className="min-h-screen flex items-center justify-center bg-sketch-paper doodle-bg">
         <div className="w-10 h-10 border-3 border-primary-200 border-t-primary-500 rounded-full animate-spin" />
       </div>
     );
@@ -430,39 +455,35 @@ const LandingPage: React.FC = () => {
 
   if (error || !page) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sketch-paper" dir="rtl">
-        <div className="text-center sketch-card p-10">
-          <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-2xl flex items-center justify-center">
-            <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <div className="min-h-screen flex items-center justify-center bg-sketch-paper doodle-bg" dir="rtl">
+        <div className="text-center sketch-card p-8 sm:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm">
+          <div className="w-14 h-14 mx-auto mb-4 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center">
+            <svg className="w-7 h-7 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-sketch-ink font-cairo mb-2">الصفحة غير موجودة</h1>
-          <p className="text-sketch-pencil text-sm mb-6 font-tajawal">عذراً، لم نتمكن من العثور على الصفحة المطلوبة</p>
-          <Link to="/" className="inline-flex items-center gap-2 sketch-button text-sm py-2.5 px-6">
+          <h1 className="text-xl font-bold text-sketch-ink dark:text-white font-cairo mb-2">الصفحة غير موجودة</h1>
+          <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-6 font-tajawal">عذرا، لم نتمكن من العثور على الصفحة المطلوبة</p>
+          <Link to="/" className="sketch-button text-sm py-2.5 px-6">
             <span>العودة للرئيسية</span>
-            <ArrowIcon />
+            <ChevronLeftIcon className="w-4 h-4" />
           </Link>
         </div>
       </div>
     );
   }
 
-  const heroStyle: React.CSSProperties = page.heroBgColor?.startsWith('#')
-    ? { background: `linear-gradient(135deg, ${page.heroBgColor} 0%, ${page.heroBgColor}dd 50%, ${page.heroBgColor}bb 100%)` }
-    : {};
-
   return (
-    <div className="min-h-screen font-tajawal bg-sketch-paper">
+    <div className="min-h-screen bg-sketch-paper doodle-bg font-tajawal" dir="rtl">
       {page.showCountdown && page.countdownEndDate && (
         <CountdownTimer endDate={page.countdownEndDate} title={page.countdownTitle} />
       )}
 
-      <header className="py-4 px-4 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm border-b border-gray-100 dark:border-dark-700 sticky top-0 z-50" dir="rtl">
+      <header className="py-3 sm:py-4 px-4 sm:px-6 bg-white/70 dark:bg-dark-800/70 backdrop-blur-sm border-b border-gray-100 dark:border-dark-700 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/ازرق.svg" alt="عربي مع إنجليزي" className="h-8" />
-            <span className="font-bold text-sketch-ink font-cairo text-sm hidden sm:block">عربي مع إنجليزي</span>
+            <img src="/ازرق.svg" alt="عربي مع إنجليزي" className="h-7 sm:h-8" />
+            <span className="font-bold text-sketch-ink dark:text-white font-cairo text-sm hidden sm:block">عربي مع إنجليزي</span>
           </Link>
           {page.heroCtaText && (
             <a
@@ -476,100 +497,121 @@ const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      <section
-        className={`relative py-20 md:py-28 lg:py-32 px-4 ${!page.heroBgColor?.startsWith('#') ? (page.heroBgColor || 'bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700') : ''}`}
-        style={page.heroBgColor?.startsWith('#') ? heroStyle : undefined}
-        dir="rtl"
-      >
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-10 right-[5%] w-80 h-80 bg-white/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 left-[10%] w-96 h-96 bg-white/5 rounded-full blur-3xl" />
-        </div>
-
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-cairo text-white mb-5 leading-tight">
-            {page.heroTitle}
-          </h1>
-          {page.heroSubtitle && (
-            <p className="text-base sm:text-lg md:text-xl text-white/85 mb-8 md:mb-10 max-w-2xl mx-auto leading-relaxed font-tajawal">
-              {page.heroSubtitle}
-            </p>
-          )}
-          {page.heroCtaText && (
-            <a
-              href={page.heroCtaLink || '/register'}
-              onClick={handleCtaClick}
-              className="inline-flex items-center gap-2.5 bg-white text-primary-600 font-bold px-8 sm:px-10 py-4 sm:py-5 rounded-xl text-base sm:text-lg hover:shadow-2xl transition-all hover:scale-[1.03] shadow-lg font-cairo"
-            >
-              <span>{page.heroCtaText}</span>
-              <ArrowIcon />
-            </a>
-          )}
-          <p className="text-white/50 text-xs mt-4 font-tajawal">تسجيل مجاني — بدون بطاقة ائتمان</p>
-        </div>
-
-        {page.heroImage && (
-          <div className="absolute inset-0 opacity-10">
-            <img src={page.heroImage} alt="" className="w-full h-full object-cover" loading="lazy" />
-          </div>
-        )}
-      </section>
-
-      <article>
-        {(page.sections as LandingPageSection[])?.map((section, i) => (
-          <SectionRenderer key={i} section={section} onCtaClick={handleCtaClick} />
-        ))}
-      </article>
-
-      {page.ctaTitle && (
-        <section className="py-20 md:py-24 px-4 bg-sketch-ink relative overflow-hidden" dir="rtl">
+      <main>
+        <section className="pt-16 sm:pt-24 pb-8 sm:pb-16 px-4 sm:px-6 relative z-10 overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-primary-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary-400/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
+            <div className="absolute top-20 right-[10%] w-80 h-80 bg-primary-400/5 rounded-full blur-3xl" />
+            <div className="absolute bottom-10 left-[15%] w-96 h-96 bg-primary-300/5 rounded-full blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary-200/3 rounded-full blur-3xl" />
           </div>
-          <div className="max-w-4xl mx-auto text-center relative z-10">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-cairo text-white mb-4 leading-tight">
-              {page.ctaTitle}
-            </h2>
-            {page.ctaSubtitle && (
-              <p className="text-base md:text-lg text-gray-400 mb-10 max-w-2xl mx-auto font-tajawal">{page.ctaSubtitle}</p>
+          <div className="max-w-4xl mx-auto relative text-center">
+            {page.heroSubtitle && (
+              <div className="inline-flex items-center gap-2 sketch-badge text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 mb-6 sm:mb-8">
+                <TargetIcon className="w-4 h-4" />
+                <span className="font-semibold">{page.heroSubtitle}</span>
+              </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {page.ctaButtonText && (
+
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-sketch-ink dark:text-white leading-[1.2] mb-5 sm:mb-7 font-cairo max-w-4xl mx-auto">
+              <span className="bg-gradient-to-l from-primary-500 to-primary-700 bg-clip-text text-transparent">
+                {page.heroTitle}
+              </span>
+            </h1>
+
+            <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-primary-400 via-primary-500 to-primary-600 mb-5 sm:mb-7 rounded-full mx-auto" />
+
+            {page.heroCtaText && (
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 mb-3">
                 <a
-                  href={page.ctaButtonLink || '/register'}
+                  href={page.heroCtaLink || '/register'}
                   onClick={handleCtaClick}
-                  className="inline-flex items-center justify-center gap-2 sketch-button text-base sm:text-lg py-4 px-8 sm:px-10"
+                  className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
                 >
-                  <span>{page.ctaButtonText}</span>
-                  <ArrowIcon />
+                  <RocketIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>{page.heroCtaText}</span>
+                  <ChevronLeftIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                 </a>
-              )}
-              {page.ctaWhatsappNumber && (
-                <a
-                  href={`https://wa.me/${page.ctaWhatsappNumber.replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleCtaClick}
-                  className="inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 sm:px-10 rounded-xl text-base sm:text-lg transition-all hover:scale-[1.03] shadow-lg font-cairo"
-                >
-                  <WhatsAppIcon />
-                  <span>تواصل واتساب</span>
-                </a>
-              )}
-            </div>
+                {page.ctaWhatsappNumber && (
+                  <a
+                    href={`https://wa.me/${page.ctaWhatsappNumber.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sketch-button-secondary text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-12 justify-center"
+                  >
+                    <WhatsAppIcon />
+                    <span>تواصل واتساب</span>
+                    <ChevronLeftIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </a>
+                )}
+              </div>
+            )}
+            <p className="text-xs text-sketch-pencil dark:text-gray-400 text-center">
+              تسجيل مجاني — بدون بطاقة ائتمان
+            </p>
           </div>
         </section>
-      )}
 
-      <footer className="py-6 px-4 text-center bg-white dark:bg-dark-800 border-t border-gray-100 dark:border-dark-700" dir="rtl">
+        <article>
+          {(page.sections as LandingPageSection[])?.map((section, i) => (
+            <SectionRenderer key={i} section={section} onCtaClick={handleCtaClick} />
+          ))}
+        </article>
+
+        {page.ctaTitle && (
+          <section className="py-10 sm:py-16 px-3 sm:px-4 relative z-10">
+            <div className="max-w-3xl mx-auto">
+              <div className="sketch-card p-6 sm:p-10 bg-white/80 dark:bg-dark-800/80 backdrop-blur-sm text-center">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-5 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/40 dark:to-primary-800/30 rounded-2xl flex items-center justify-center">
+                  <TargetIcon className="w-7 h-7 sm:w-8 sm:h-8 text-primary-500" />
+                </div>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-cairo text-sketch-ink dark:text-white mb-3 leading-tight">
+                  <span className="sketch-highlight">{page.ctaTitle}</span>
+                </h2>
+                {page.ctaSubtitle && (
+                  <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-400 mb-6 sm:mb-8 max-w-xl mx-auto font-tajawal">{page.ctaSubtitle}</p>
+                )}
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  {page.ctaButtonText && (
+                    <a
+                      href={page.ctaButtonLink || '/register'}
+                      onClick={handleCtaClick}
+                      className="sketch-button text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-10 justify-center"
+                    >
+                      <RocketIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span>{page.ctaButtonText}</span>
+                      <ChevronLeftIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </a>
+                  )}
+                  {page.ctaWhatsappNumber && (
+                    <a
+                      href={`https://wa.me/${page.ctaWhatsappNumber.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleCtaClick}
+                      className="sketch-button-secondary text-sm sm:text-lg py-3.5 sm:py-4 px-8 sm:px-10 justify-center"
+                    >
+                      <WhatsAppIcon />
+                      <span>تواصل واتساب</span>
+                    </a>
+                  )}
+                </div>
+                <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-3 text-center">
+                  تسجيل مجاني — بدون بطاقة ائتمان
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="py-5 sm:py-6 px-4 text-center border-t border-gray-100 dark:border-dark-700 relative z-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sketch-pencil text-xs font-tajawal">
+          <p className="text-sketch-pencil dark:text-gray-400 text-xs font-tajawal">
             &copy; {new Date().getFullYear()} عربي مع إنجليزي — جميع الحقوق محفوظة
           </p>
           <Link to="/" className="inline-flex items-center gap-1.5 text-primary-500 hover:text-primary-600 text-xs font-bold font-cairo transition-colors">
             <span>زيارة الموقع الرئيسي</span>
-            <ArrowIcon />
+            <ChevronLeftIcon className="w-3.5 h-3.5" />
           </Link>
         </div>
       </footer>
