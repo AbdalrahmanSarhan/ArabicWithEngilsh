@@ -77,7 +77,7 @@ Comprehensive SEO with dual server/client architecture: server-side meta injecti
 - **CSP headers**: Full Content-Security-Policy via Helmet
 
 ### Security
-`helmet` middleware with CSP for security headers, `compression` for response compression, `express-rate-limit` for API rate limiting, `requireAdminAuth` middleware, and robust form validation.
+`helmet` middleware with CSP for security headers, `compression` for response compression, `express-rate-limit` for API rate limiting, `requireAdminAuth` middleware, and robust form validation. Admin panel frontend auth (`AdminDashboardLayout.tsx`) verifies sessions server-side via `/api/admin/auth/me` before rendering — localStorage is used only as a post-verification cache, never as an auth source.
 
 # External Dependencies
 

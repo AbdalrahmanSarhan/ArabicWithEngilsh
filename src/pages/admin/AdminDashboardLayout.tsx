@@ -55,16 +55,6 @@ const AdminDashboardLayout: React.FC = () => {
   }, []);
 
   const checkAuth = async () => {
-    const storedUser = localStorage.getItem('adminUser');
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        setAdminUser(parsed);
-      } catch (e) {
-        localStorage.removeItem('adminUser');
-      }
-    }
-
     try {
       const res = await fetch('/api/admin/auth/me', { credentials: 'include' });
       if (res.ok) {
@@ -73,6 +63,10 @@ const AdminDashboardLayout: React.FC = () => {
           const data = JSON.parse(text);
           setAdminUser(data.user);
           localStorage.setItem('adminUser', JSON.stringify(data.user));
+        } else {
+          localStorage.removeItem('adminUser');
+          setAdminUser(null);
+          navigate('/admin/login');
         }
       } else {
         localStorage.removeItem('adminUser');
@@ -81,10 +75,9 @@ const AdminDashboardLayout: React.FC = () => {
       }
     } catch (error) {
       console.error('Auth check failed:', error);
-      const storedUser = localStorage.getItem('adminUser');
-      if (!storedUser) {
-        navigate('/admin/login');
-      }
+      localStorage.removeItem('adminUser');
+      setAdminUser(null);
+      navigate('/admin/login');
     } finally {
       setAuthLoading(false);
     }
