@@ -384,10 +384,20 @@ router.post('/compose-send', async (req, res) => {
     const results = [];
 
     for (const recipientEmail of recipientEmails) {
+      let recipientName = extraVars.name || recipientEmail.split('@')[0];
+      const [registeredUser] = await db
+        .select({ fullName: registrations.fullName })
+        .from(registrations)
+        .where(eq(registrations.email, recipientEmail))
+        .limit(1);
+      if (registeredUser?.fullName) {
+        recipientName = registeredUser.fullName;
+      }
+
       const recipientVars: Record<string, string> = {
         ...extraVars,
         email: recipientEmail,
-        name: recipientEmail.split('@')[0],
+        name: recipientName,
       };
 
       const finalSubject = replaceVariables(subject, recipientVars);
