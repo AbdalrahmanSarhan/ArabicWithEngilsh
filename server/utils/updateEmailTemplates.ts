@@ -649,7 +649,7 @@ https://wa.me/96277958770
 
 عربي مع English - ArabicWithEnglish.com`
   },
-  google_workspace: {
+  employees: {
     bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
   ${brandHeader('حساب العمل الرسمي - Google Workspace', '#3498db 0%, #2980b9 100%')}
   <div style="background: #ffffff; padding: 24px 16px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
@@ -799,7 +799,7 @@ const newTemplatesData: Record<string, { name: string; subject: string; variable
   content_creator: { name: "دعوة تعاون - صناع المحتوى", subject: "🤝 فرصة تعاون مع عربي مع إنجليزي - {{name}}", variables: ["name", "email", "applicationLink"] },
   institution: { name: "عرض شراكة مؤسسية - الشركات", subject: "🏢 عرض شراكة تدريبية - عربي مع إنجليزي", variables: ["name", "email", "institutionName", "meetingLink"] },
   university: { name: "شراكة أكاديمية - الجامعات والمعاهد", subject: "🎓 مقترح شراكة أكاديمية - عربي مع إنجليزي", variables: ["name", "email", "universityName", "meetingLink"] },
-  google_workspace: { name: "ترحيب Google Workspace - حساب عمل جديد", subject: "مرحباً {{name}}، تم إنشاء حساب العمل الرسمي لك", variables: ["name", "email", "tempPassword"] },
+  employees: { name: "ترحيب Google Workspace - حساب عمل جديد", subject: "مرحباً {{name}}، تم إنشاء حساب العمل الرسمي لك", variables: ["name", "email", "tempPassword"] },
 };
 
 export async function updateEmailTemplatesDesign() {
