@@ -44,9 +44,11 @@ export function registerRegistrationRoutes(app: Express): void {
       const data = validation.sanitizedData as InsertRegistration;
       const [newRegistration] = await db.insert(registrations).values(data).returning();
       
-      sendWelcomeEmail(newRegistration.email, newRegistration.fullName).catch(err => {
-        console.error("Failed to send welcome email:", err);
-      });
+      if (newRegistration.courseType) {
+        sendWelcomeEmail(newRegistration.email, newRegistration.fullName).catch(err => {
+          console.error("Failed to send welcome email:", err);
+        });
+      }
 
       const utmSource = req.body.utmSource;
       const source = utmSource === "instagram" ? "social_media"
