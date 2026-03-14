@@ -511,6 +511,12 @@ const Emails: React.FC = () => {
       }, { withCredentials: true });
       setComposeResult(res.data);
       showToast({ type: 'success', title: `تم إرسال ${res.data.sent} رسالة بنجاح` });
+      if (res.data.sent > 0 && res.data.failed === 0) {
+        setComposeEmails([]);
+        setComposeSubject('');
+        setComposeBody('');
+        setComposeTemplateId('');
+      }
       fetchLogs(1, logSearch, logStatusFilter);
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
