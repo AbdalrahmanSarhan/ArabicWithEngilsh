@@ -278,26 +278,51 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-4"
+                className="py-4"
               >
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", delay: 0.1 }}
-                  className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-3"
-                >
-                  <CheckCircle className="w-8 h-8 text-success-600" />
-                </motion.div>
-                <h4 className="font-bold text-lg text-sketch-ink mb-1">تم التسجيل بنجاح!</h4>
-                <p className="text-sm text-sketch-pencil mb-4">سنتواصل معك خلال 24 ساعة</p>
-                <div className="space-y-2">
-                  <button onClick={handleContinueRegistration} className="w-full sketch-button-primary py-2.5 text-sm font-bold">
-                    أكمل تفاصيل التسجيل
-                  </button>
-                  <button onClick={handleClose} className="w-full sketch-button-secondary py-2 text-sm">
-                    حسناً
-                  </button>
+                <div className="text-center mb-4">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", delay: 0.1 }}
+                    className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-3"
+                  >
+                    <CheckCircle className="w-8 h-8 text-success-600" />
+                  </motion.div>
+                  <h4 className="font-bold text-lg text-sketch-ink dark:text-white mb-1">تم التسجيل بنجاح!</h4>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400">أكمل الخطوات التالية لتأكيد مقعدك</p>
                 </div>
+
+                <div className="space-y-2.5 mb-4">
+                  <div className="flex items-start gap-3 p-2.5 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-200 dark:border-success-800">
+                    <span className="shrink-0 w-6 h-6 bg-success-500 text-white text-xs font-bold rounded-full flex items-center justify-center mt-0.5">1</span>
+                    <div>
+                      <p className="text-sm font-bold text-success-700 dark:text-success-400">تم تسجيل بياناتك</p>
+                      <p className="text-xs text-success-600 dark:text-success-500">الاسم والبريد ورقم الهاتف</p>
+                    </div>
+                    <CheckCircle className="w-5 h-5 text-success-500 shrink-0 mt-0.5 mr-auto" />
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 bg-primary-50 dark:bg-primary-900/20 sketch-border-sm border-primary-200 dark:border-primary-800">
+                    <span className="shrink-0 w-6 h-6 bg-primary-500 text-white text-xs font-bold rounded-full flex items-center justify-center mt-0.5">2</span>
+                    <div>
+                      <p className="text-sm font-bold text-primary-700 dark:text-primary-400">اختر الدورة والمستوى</p>
+                      <p className="text-xs text-primary-600 dark:text-primary-500">حدد الدورة المناسبة وخطة الدفع</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 bg-gray-50 dark:bg-dark-700 sketch-border-sm border-gray-200 dark:border-dark-600">
+                    <span className="shrink-0 w-6 h-6 bg-gray-400 text-white text-xs font-bold rounded-full flex items-center justify-center mt-0.5">3</span>
+                    <div>
+                      <p className="text-sm font-bold text-sketch-pencil dark:text-gray-400">أكّد الدفع وابدأ التعلم</p>
+                      <p className="text-xs text-sketch-pencil/70 dark:text-gray-500">استلم رابط الدخول خلال 24 ساعة</p>
+                    </div>
+                  </div>
+                </div>
+
+                <button onClick={handleContinueRegistration} className="w-full sketch-button-primary py-3 text-sm font-bold">
+                  أكمل الخطوة التالية
+                </button>
               </motion.div>
             )}
           </motion.div>
