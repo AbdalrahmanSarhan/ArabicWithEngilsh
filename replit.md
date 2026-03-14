@@ -35,6 +35,9 @@ A ManyChat-style system with a Unified Inbox (color-coded, status indicators, se
 ### Incomplete Registration Follow-up
 Automated email reminder system for users who complete quick registration (step 1) but don't finish choosing a course (step 2+). A scheduler runs every 30 minutes, checks for registrations older than 1 hour with no `courseType`, and sends a branded reminder email with 3-step progress guide and CTA. Skips users who already completed registration under the same email or already received a reminder. Column: `registrations.reminder_sent_at`.
 
+### Official Email Addresses System
+Admin can manage multiple sender identities (e.g. `support@arwithen.com`, `rama@arwithen.com`) from the Email Settings tab. Tables: `email_senders` (name, email, label, isDefault, isActive) and `email_category_senders` (category→senderId mapping). Each email category (welcome, reminder, payment, campaign, etc.) can be assigned a specific sender. Automated emails (welcome, incomplete registration reminder) and manual campaigns use the assigned sender, falling back to the Resend default if none configured. API: `/api/emails/senders` (CRUD), `/api/emails/category-senders` (mapping). Backend: `getSenderForCategory()` and `getSenderById()` in emailService.ts.
+
 ### File Storage & Email Management
 All file uploads use Replit's persistent Object Storage. A robust email system allows customizable templates, recipient filtering, and tracking.
 

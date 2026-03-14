@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { emailTemplates, emailLogs, emailSettings, registrations } from '@shared/schema';
+import { emailTemplates, emailLogs, emailSettings, emailSenders, emailCategorySenders, registrations } from '@shared/schema';
 import { eq, inArray, desc } from 'drizzle-orm';
 import { requireAdminAuth, requirePermission } from './adminAuth';
-import { getResendClient, replaceVariables } from '../utils/emailService';
+import { getResendClient, replaceVariables, getSenderForCategory } from '../utils/emailService';
 import { notifyAdmin } from '../utils/adminNotifications';
 
 const router = Router();
@@ -219,7 +219,7 @@ router.get('/recipients', async (req, res) => {
 
 router.post('/send', async (req, res) => {
   try {
-    const { templateId, recipientIds, customSubject, customBody, variables } = req.body;
+    const { templateId, recipientIds, customSubject, customBody, variables, senderId } = req.body;
     
     const { client, fromEmail } = await getResendClient();
     
@@ -236,6 +236,23 @@ router.post('/send', async (req, res) => {
     }).from(registrations).where(inArray(registrations.id, recipientIds));
     
     const [settings] = await db.select().from(emailSettings).limit(1);
+
+    let senderName = settings?.fromName || 'عربي مع إنجليزي';
+    let senderEmail = fromEmail;
+    if (senderId) {
+      const { getSenderById } = await import('../utils/emailService');
+      const selectedSender = await getSenderById(senderId);
+      if (selectedSender) {
+        senderName = selectedSender.name;
+        senderEmail = selectedSender.email;
+      }
+    } else {
+      const campaignSender = await getSenderForCategory('campaign');
+      if (campaignSender) {
+        senderName = campaignSender.name;
+        senderEmail = campaignSender.email;
+      }
+    }
     
     const results = [];
     
@@ -253,7 +270,7 @@ router.post('/send', async (req, res) => {
       
       try {
         await client.emails.send({
-          from: `${settings?.fromName || 'عربي مع إنجليزي'} <${fromEmail}>`,
+          from: `${senderName} <${senderEmail}>`,
           to: recipient.email,
           subject,
           html: bodyHtml,
@@ -300,9 +317,115 @@ router.post('/send', async (req, res) => {
   }
 });
 
+router.get('/senders', async (_req, res) => {
+  try {
+    const senders = await db.select().from(emailSenders).orderBy(desc(emailSenders.createdAt));
+    res.json(senders);
+  } catch (error) {
+    console.error('Error fetching senders:', error);
+    res.status(500).json({ error: 'Failed to fetch senders' });
+  }
+});
+
+router.post('/senders', async (req, res) => {
+  try {
+    const { name, email, label, isDefault } = req.body;
+    if (!name || !email) {
+      return res.status(400).json({ error: 'Name and email are required' });
+    }
+    if (isDefault) {
+      await db.update(emailSenders).set({ isDefault: false });
+    }
+    const [sender] = await db.insert(emailSenders).values({
+      name,
+      email,
+      label: label || null,
+      isDefault: isDefault ?? false,
+    }).returning();
+    res.json(sender);
+  } catch (error) {
+    console.error('Error creating sender:', error);
+    res.status(500).json({ error: 'Failed to create sender' });
+  }
+});
+
+router.put('/senders/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, email, label, isDefault, isActive } = req.body;
+    if (isDefault) {
+      await db.update(emailSenders).set({ isDefault: false });
+    }
+    const [sender] = await db.update(emailSenders)
+      .set({
+        name,
+        email,
+        label: label || null,
+        isDefault,
+        isActive,
+        updatedAt: new Date(),
+      })
+      .where(eq(emailSenders.id, id))
+      .returning();
+    if (!sender) {
+      return res.status(404).json({ error: 'Sender not found' });
+    }
+    res.json(sender);
+  } catch (error) {
+    console.error('Error updating sender:', error);
+    res.status(500).json({ error: 'Failed to update sender' });
+  }
+});
+
+router.delete('/senders/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.delete(emailSenders).where(eq(emailSenders.id, id));
+    await db.delete(emailCategorySenders).where(eq(emailCategorySenders.senderId, id));
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting sender:', error);
+    res.status(500).json({ error: 'Failed to delete sender' });
+  }
+});
+
+router.get('/category-senders', async (_req, res) => {
+  try {
+    const mappings = await db.select().from(emailCategorySenders);
+    res.json(mappings);
+  } catch (error) {
+    console.error('Error fetching category senders:', error);
+    res.status(500).json({ error: 'Failed to fetch category senders' });
+  }
+});
+
+router.put('/category-senders', async (req, res) => {
+  try {
+    const { mappings } = req.body;
+    if (!Array.isArray(mappings)) {
+      return res.status(400).json({ error: 'mappings array required' });
+    }
+    for (const { category, senderId } of mappings) {
+      const [existing] = await db.select().from(emailCategorySenders).where(eq(emailCategorySenders.category, category));
+      if (existing) {
+        await db.update(emailCategorySenders)
+          .set({ senderId: senderId || null, updatedAt: new Date() })
+          .where(eq(emailCategorySenders.category, category));
+      } else {
+        await db.insert(emailCategorySenders).values({ category, senderId: senderId || null });
+      }
+    }
+    const updated = await db.select().from(emailCategorySenders);
+    res.json(updated);
+  } catch (error) {
+    console.error('Error updating category senders:', error);
+    res.status(500).json({ error: 'Failed to update category senders' });
+  }
+});
+
 router.post('/send-test', async (req, res) => {
   try {
-    const { templateId, testEmail, variables } = req.body;
+    const { templateId, testEmail, variables, senderId } = req.body;
     
     const { client, fromEmail } = await getResendClient();
     
@@ -312,6 +435,17 @@ router.post('/send-test', async (req, res) => {
     }
     
     const [settings] = await db.select().from(emailSettings).limit(1);
+
+    let senderName = settings?.fromName || 'عربي مع إنجليزي';
+    let senderEmail = fromEmail;
+    if (senderId) {
+      const { getSenderById } = await import('../utils/emailService');
+      const selectedSender = await getSenderById(senderId);
+      if (selectedSender) {
+        senderName = selectedSender.name;
+        senderEmail = selectedSender.email;
+      }
+    }
     
     const testVariables = {
       name: 'اسم تجريبي',
@@ -325,7 +459,7 @@ router.post('/send-test', async (req, res) => {
     const bodyHtml = replaceVariables(template.bodyHtml, testVariables);
     
     await client.emails.send({
-      from: `${settings?.fromName || 'عربي مع إنجليزي'} <${fromEmail}>`,
+      from: `${senderName} <${senderEmail}>`,
       to: testEmail,
       subject: `[تجريبي] ${subject}`,
       html: bodyHtml,

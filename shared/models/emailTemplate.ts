@@ -86,3 +86,27 @@ export type InsertEmailLog = typeof emailLogs.$inferInsert;
 
 export type EmailSettings = typeof emailSettings.$inferSelect;
 export type InsertEmailSettings = typeof emailSettings.$inferInsert;
+
+export const emailSenders = pgTable("email_senders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
+  label: varchar("label", { length: 100 }),
+  isDefault: boolean("is_default").default(false),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const emailCategorySenders = pgTable("email_category_senders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  category: varchar("category", { length: 50 }).notNull().unique(),
+  senderId: varchar("sender_id", { length: 255 }),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type EmailSender = typeof emailSenders.$inferSelect;
+export type InsertEmailSender = typeof emailSenders.$inferInsert;
+
+export type EmailCategorySender = typeof emailCategorySenders.$inferSelect;
+export type InsertEmailCategorySender = typeof emailCategorySenders.$inferInsert;

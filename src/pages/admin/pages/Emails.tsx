@@ -3,7 +3,7 @@ import { useToast } from '../../../components/ui/ToastContainer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, Plus, Edit, Trash2, X, Save, Send,
-  Users, Clock, CheckCircle, AlertCircle,
+  Users, Clock, CheckCircle, AlertCircle, AtSign, Star,
   Link as LinkIcon, Facebook, Instagram, Youtube, MessageCircle, Send as TelegramIcon
 } from 'lucide-react';
 import axios from 'axios';
@@ -71,7 +71,41 @@ interface EmailLog {
   createdAt: string;
 }
 
+interface EmailSender {
+  id: string;
+  name: string;
+  email: string;
+  label?: string;
+  isDefault: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface CategorySenderMapping {
+  id?: string;
+  category: string;
+  senderId: string | null;
+}
+
 const defaultVariables = ['{{name}}', '{{email}}', '{{meetingLink}}', '{{assessmentLink}}'];
+
+const emailCategories = [
+  { value: 'welcome', label: 'ترحيب' },
+  { value: 'reminder', label: 'تذكير' },
+  { value: 'payment', label: 'دفع' },
+  { value: 'general', label: 'عام' },
+  { value: 'campaign', label: 'حملات' },
+  { value: 'assessment', label: 'تحديد مستوى' },
+];
+
+const senderLabelOptions = [
+  { value: 'support', label: 'دعم فني' },
+  { value: 'sales', label: 'مبيعات' },
+  { value: 'personal', label: 'شخصي' },
+  { value: 'info', label: 'معلومات' },
+  { value: 'admin', label: 'إدارة' },
+  { value: 'other', label: 'أخرى' },
+];
 
 const Emails: React.FC = () => {
   const { showToast } = useToast();
@@ -101,6 +135,13 @@ const Emails: React.FC = () => {
   const [customBody, setCustomBody] = useState('');
   const [sending, setSending] = useState(false);
   const [sendResult, setSendResult] = useState<{ sent: number; failed: number } | null>(null);
+  const [selectedSenderId, setSelectedSenderId] = useState<string>('');
+
+  const [senders, setSenders] = useState<EmailSender[]>([]);
+  const [categorySenderMappings, setCategorySenderMappings] = useState<CategorySenderMapping[]>([]);
+  const [showSenderModal, setShowSenderModal] = useState(false);
+  const [editingSender, setEditingSender] = useState<EmailSender | null>(null);
+  const [senderForm, setSenderForm] = useState({ name: '', email: '', label: '', isDefault: false });
 
   useEffect(() => {
     fetchData();
@@ -113,14 +154,18 @@ const Emails: React.FC = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [templatesRes, logsRes, settingsRes] = await Promise.all([
+      const [templatesRes, logsRes, settingsRes, sendersRes, catSendersRes] = await Promise.all([
         axios.get('/api/emails/templates', { withCredentials: true }),
         axios.get('/api/emails/logs', { withCredentials: true }),
-        axios.get('/api/emails/settings', { withCredentials: true })
+        axios.get('/api/emails/settings', { withCredentials: true }),
+        axios.get('/api/emails/senders', { withCredentials: true }),
+        axios.get('/api/emails/category-senders', { withCredentials: true }),
       ]);
       setTemplates(templatesRes.data);
       setLogs(logsRes.data);
       setSettings(settingsRes.data || {});
+      setSenders(sendersRes.data);
+      setCategorySenderMappings(catSendersRes.data);
     } catch (error) {
       console.error('Error fetching email data:', error);
     } finally {
@@ -205,6 +250,65 @@ const Emails: React.FC = () => {
     }
   };
 
+  const handleSaveSender = async () => {
+    try {
+      if (!senderForm.name || !senderForm.email) {
+        showToast({ type: 'warning', title: 'الاسم والبريد مطلوبان' });
+        return;
+      }
+      if (editingSender) {
+        await axios.put(`/api/emails/senders/${editingSender.id}`, senderForm, { withCredentials: true });
+      } else {
+        await axios.post('/api/emails/senders', senderForm, { withCredentials: true });
+      }
+      setShowSenderModal(false);
+      setEditingSender(null);
+      setSenderForm({ name: '', email: '', label: '', isDefault: false });
+      fetchData();
+      showToast({ type: 'success', title: editingSender ? 'تم تحديث المرسل' : 'تم إضافة المرسل' });
+    } catch (error) {
+      console.error('Error saving sender:', error);
+      showToast({ type: 'error', title: 'فشل حفظ المرسل' });
+    }
+  };
+
+  const handleDeleteSender = async (id: string) => {
+    if (!confirm('هل أنت متأكد من حذف هذا المرسل؟')) return;
+    try {
+      await axios.delete(`/api/emails/senders/${id}`, { withCredentials: true });
+      fetchData();
+      showToast({ type: 'success', title: 'تم حذف المرسل' });
+    } catch (error) {
+      console.error('Error deleting sender:', error);
+    }
+  };
+
+  const handleEditSender = (sender: EmailSender) => {
+    setEditingSender(sender);
+    setSenderForm({ name: sender.name, email: sender.email, label: sender.label || '', isDefault: sender.isDefault });
+    setShowSenderModal(true);
+  };
+
+  const handleSaveCategorySenders = async () => {
+    try {
+      await axios.put('/api/emails/category-senders', { mappings: categorySenderMappings }, { withCredentials: true });
+      showToast({ type: 'success', title: 'تم حفظ ربط التصنيفات بالمرسلين' });
+    } catch (error) {
+      console.error('Error saving category senders:', error);
+      showToast({ type: 'error', title: 'فشل حفظ الربط' });
+    }
+  };
+
+  const updateCategoryMapping = (category: string, senderId: string) => {
+    setCategorySenderMappings(prev => {
+      const exists = prev.find(m => m.category === category);
+      if (exists) {
+        return prev.map(m => m.category === category ? { ...m, senderId: senderId || null } : m);
+      }
+      return [...prev, { category, senderId: senderId || null }];
+    });
+  };
+
   const handleSelectAll = () => {
     if (selectedRecipients.length === recipients.length) {
       setSelectedRecipients([]);
@@ -232,7 +336,8 @@ const Emails: React.FC = () => {
         templateId: selectedTemplate || undefined,
         recipientIds: selectedRecipients,
         customSubject: customSubject || undefined,
-        customBody: customBody || undefined
+        customBody: customBody || undefined,
+        senderId: selectedSenderId || undefined
       }, { withCredentials: true });
       
       setSendResult(res.data);
@@ -440,6 +545,27 @@ const Emails: React.FC = () => {
 
           <div className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch space-y-4">
             <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">محتوى الرسالة</h3>
+
+            {senders.filter(s => s.isActive).length > 0 && (
+              <div>
+                <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                  <AtSign className="w-4 h-4 inline ml-1" />
+                  الإرسال باسم
+                </label>
+                <select
+                  value={selectedSenderId}
+                  onChange={(e) => setSelectedSenderId(e.target.value)}
+                  className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                >
+                  <option value="">-- المرسل الافتراضي --</option>
+                  {senders.filter(s => s.isActive).map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.email}){s.isDefault ? ' ⭐' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             
             <div>
               <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
@@ -576,8 +702,129 @@ const Emails: React.FC = () => {
       )}
 
       {activeTab === 'settings' && (
+        <div className="space-y-6">
         <div className="bg-white dark:bg-dark-800 sketch-border p-6 shadow-sketch space-y-6">
-          <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">إعدادات البريد</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-sketch-pencil dark:text-dark-50 flex items-center gap-2">
+              <AtSign className="w-5 h-5 text-primary-500" />
+              عناوين البريد الرسمية
+            </h3>
+            <button
+              onClick={() => {
+                setEditingSender(null);
+                setSenderForm({ name: '', email: '', label: '', isDefault: false });
+                setShowSenderModal(true);
+              }}
+              className="flex items-center gap-2 px-3 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm"
+            >
+              <Plus className="w-4 h-4" />
+              إضافة مرسل
+            </button>
+          </div>
+
+          {senders.length === 0 ? (
+            <div className="text-center py-6 text-gray-500 dark:text-dark-400">
+              <AtSign className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <p>لم يتم إضافة عناوين بريد رسمية بعد</p>
+              <p className="text-xs mt-1">أضف عناوين مثل support@arwithen.com أو rama@arwithen.com</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {senders.map(sender => (
+                <div key={sender.id} className={`flex items-center justify-between p-3 rounded-lg border-2 ${
+                  sender.isActive ? 'border-gray-200 dark:border-dark-600' : 'border-gray-100 dark:border-dark-700 opacity-60'
+                }`}>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold ${
+                      sender.isDefault ? 'bg-yellow-500' : 'bg-primary-500'
+                    }`}>
+                      {sender.isDefault ? <Star className="w-5 h-5" /> : sender.name.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sketch-pencil dark:text-dark-50">{sender.name}</span>
+                        {sender.isDefault && (
+                          <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded">افتراضي</span>
+                        )}
+                        {sender.label && (
+                          <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-dark-700 text-gray-600 dark:text-dark-300 rounded">
+                            {senderLabelOptions.find(l => l.value === sender.label)?.label || sender.label}
+                          </span>
+                        )}
+                        {!sender.isActive && (
+                          <span className="text-xs px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded">معطل</span>
+                        )}
+                      </div>
+                      <span className="text-sm text-gray-500 dark:text-dark-400" dir="ltr">{sender.email}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleEditSender(sender)}
+                      className="p-2 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                      title="تعديل"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteSender(sender.id)}
+                      className="p-2 text-accent-500 hover:bg-accent-50 dark:hover:bg-accent-900/30 rounded-lg transition-colors"
+                      title="حذف"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+            <p className="text-xs text-blue-700 dark:text-blue-300">
+              <AlertCircle className="w-3 h-3 inline ml-1" />
+              تأكد من أن النطاق (domain) الخاص بالبريد تم التحقق منه في Resend. مثلاً: إذا أضفت support@arwithen.com فيجب أن يكون arwithen.com مفعّلاً في إعدادات Resend.
+            </p>
+          </div>
+        </div>
+
+        {senders.length > 0 && (
+          <div className="bg-white dark:bg-dark-800 sketch-border p-6 shadow-sketch space-y-4">
+            <h3 className="font-semibold text-sketch-pencil dark:text-dark-50 flex items-center gap-2">
+              <Mail className="w-5 h-5 text-primary-500" />
+              ربط التصنيفات بالمرسلين
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-dark-400">
+              حدد المرسل الافتراضي لكل تصنيف بريد. إذا لم يتم تحديد مرسل، يتم استخدام المرسل الافتراضي.
+            </p>
+            <div className="grid md:grid-cols-2 gap-4">
+              {emailCategories.map(cat => (
+                <div key={cat.value} className="flex items-center gap-3">
+                  <label className="text-sm font-medium text-sketch-pencil dark:text-dark-100 w-24">{cat.label}</label>
+                  <select
+                    value={categorySenderMappings.find(m => m.category === cat.value)?.senderId || ''}
+                    onChange={(e) => updateCategoryMapping(cat.value, e.target.value)}
+                    className="flex-1 p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                  >
+                    <option value="">-- المرسل الافتراضي --</option>
+                    {senders.filter(s => s.isActive).map(s => (
+                      <option key={s.id} value={s.id}>{s.name} ({s.email})</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={handleSaveCategorySenders}
+              className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm"
+            >
+              <Save className="w-4 h-4" />
+              حفظ ربط التصنيفات
+            </button>
+          </div>
+        )}
+
+        <div className="bg-white dark:bg-dark-800 sketch-border p-6 shadow-sketch space-y-6">
+          <h3 className="font-semibold text-sketch-pencil dark:text-dark-50">إعدادات البريد العامة</h3>
           
           <div className="grid md:grid-cols-2 gap-6">
             <div>
@@ -685,6 +932,7 @@ const Emails: React.FC = () => {
             <Save className="w-5 h-5" />
             حفظ الإعدادات
           </button>
+        </div>
         </div>
       )}
 
@@ -814,6 +1062,106 @@ const Emails: React.FC = () => {
                 </button>
                 <button
                   onClick={handleSaveTemplate}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                >
+                  <Save className="w-4 h-4" />
+                  حفظ
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showSenderModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowSenderModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              className="bg-white dark:bg-dark-800 sketch-border shadow-sketch w-full max-w-md"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-dark-600">
+                <h3 className="text-lg font-semibold text-sketch-pencil dark:text-dark-50">
+                  {editingSender ? 'تعديل المرسل' : 'إضافة مرسل جديد'}
+                </h3>
+                <button onClick={() => setShowSenderModal(false)} className="text-gray-500 hover:text-gray-700">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    اسم المرسل
+                  </label>
+                  <input
+                    type="text"
+                    value={senderForm.name}
+                    onChange={(e) => setSenderForm({ ...senderForm, name: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                    placeholder="مثال: فريق الدعم"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    عنوان البريد
+                  </label>
+                  <input
+                    type="email"
+                    value={senderForm.email}
+                    onChange={(e) => setSenderForm({ ...senderForm, email: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                    placeholder="support@arwithen.com"
+                    dir="ltr"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    التصنيف
+                  </label>
+                  <select
+                    value={senderForm.label}
+                    onChange={(e) => setSenderForm({ ...senderForm, label: e.target.value })}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                  >
+                    <option value="">-- بدون تصنيف --</option>
+                    {senderLabelOptions.map(opt => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={senderForm.isDefault}
+                    onChange={(e) => setSenderForm({ ...senderForm, isDefault: e.target.checked })}
+                    className="w-4 h-4 text-primary-500 rounded"
+                  />
+                  <span className="text-sm text-sketch-pencil dark:text-dark-100">تعيين كمرسل افتراضي</span>
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 p-4 border-t border-gray-200 dark:border-dark-600">
+                <button
+                  onClick={() => setShowSenderModal(false)}
+                  className="px-4 py-2 text-gray-600 dark:text-dark-300 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg transition-colors"
+                >
+                  إلغاء
+                </button>
+                <button
+                  onClick={handleSaveSender}
                   className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
                 >
                   <Save className="w-4 h-4" />

@@ -1,5 +1,5 @@
 import { db } from '../db';
-import { emailTemplates, emailLogs, emailSettings, registrations } from '@shared/schema';
+import { emailTemplates, emailLogs, emailSettings, emailSenders, emailCategorySenders, registrations } from '@shared/schema';
 import { eq, isNull, and, lt, sql } from 'drizzle-orm';
 import { Resend } from 'resend';
 
@@ -67,6 +67,39 @@ export function replaceVariables(text: string, data: Record<string, string>): st
     result = result.replace(new RegExp(`{{${key}}}`, 'g'), value || '');
   }
   return result;
+}
+
+export async function getSenderForCategory(category: string): Promise<{ name: string; email: string } | null> {
+  try {
+    const [mapping] = await db.select().from(emailCategorySenders).where(eq(emailCategorySenders.category, category));
+    if (mapping?.senderId) {
+      const [sender] = await db.select().from(emailSenders).where(
+        and(eq(emailSenders.id, mapping.senderId), eq(emailSenders.isActive, true))
+      );
+      if (sender) return { name: sender.name, email: sender.email };
+    }
+    const [defaultSender] = await db.select().from(emailSenders).where(
+      and(eq(emailSenders.isDefault, true), eq(emailSenders.isActive, true))
+    );
+    if (defaultSender) return { name: defaultSender.name, email: defaultSender.email };
+    return null;
+  } catch (error) {
+    console.error('Error getting sender for category:', error);
+    return null;
+  }
+}
+
+export async function getSenderById(senderId: string): Promise<{ name: string; email: string } | null> {
+  try {
+    const [sender] = await db.select().from(emailSenders).where(
+      and(eq(emailSenders.id, senderId), eq(emailSenders.isActive, true))
+    );
+    if (sender) return { name: sender.name, email: sender.email };
+    return null;
+  } catch (error) {
+    console.error('Error getting sender by id:', error);
+    return null;
+  }
 }
 
 export async function sendAdminRegistrationNotification(
@@ -169,9 +202,11 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
     const bodyText = replaceVariables(welcomeTemplate.bodyText || '', variables);
 
     const { client, fromEmail } = await getResendClient();
-    const senderName = settings?.fromName || 'عربي مع إنجليزي';
-    const fromAddress = `${senderName} <${fromEmail}>`;
-    const replyTo = settings?.replyTo || fromEmail;
+    const categorySender = await getSenderForCategory('welcome');
+    const senderName = categorySender?.name || settings?.fromName || 'عربي مع إنجليزي';
+    const senderEmail = categorySender?.email || fromEmail;
+    const fromAddress = `${senderName} <${senderEmail}>`;
+    const replyTo = settings?.replyTo || senderEmail;
 
     console.log('Sending welcome email with:', { from: fromAddress, to: recipientEmail, subject });
     
@@ -212,9 +247,11 @@ export async function sendIncompleteRegistrationReminder(
   try {
     const { client, fromEmail } = await getResendClient();
     const [settings] = await db.select().from(emailSettings);
-    const senderName = settings?.fromName || 'عربي مع إنجليزي';
-    const fromAddress = `${senderName} <${fromEmail}>`;
-    const replyTo = settings?.replyTo || fromEmail;
+    const categorySender = await getSenderForCategory('reminder');
+    const senderName = categorySender?.name || settings?.fromName || 'عربي مع إنجليزي';
+    const senderEmail = categorySender?.email || fromEmail;
+    const fromAddress = `${senderName} <${senderEmail}>`;
+    const replyTo = settings?.replyTo || senderEmail;
 
     const firstName = recipientName.split(' ')[0];
 

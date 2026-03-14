@@ -240,6 +240,26 @@ async function runDatabaseMigrations() {
       ALTER TABLE IF EXISTS registrations
         ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMP;
     `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS email_senders (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        label VARCHAR(100),
+        is_default BOOLEAN DEFAULT false,
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS email_category_senders (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        category VARCHAR(50) NOT NULL UNIQUE,
+        sender_id VARCHAR(255),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);
