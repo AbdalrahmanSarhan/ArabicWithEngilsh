@@ -102,6 +102,7 @@ const autoFilledVariables = ['name', 'email'];
 const variableLabels: Record<string, string> = {
   name: 'الاسم',
   email: 'البريد الإلكتروني',
+  workEmail: 'إيميل العمل الجديد',
   tempPassword: 'كلمة المرور المؤقتة',
   meetingLink: 'رابط الاجتماع',
   assessmentLink: 'رابط تقييم المستوى',

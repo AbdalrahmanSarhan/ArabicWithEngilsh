@@ -661,7 +661,7 @@ https://wa.me/96277958770
 
     <div style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); padding: 20px; border-radius: 12px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.25); margin: 18px 0; text-align: center;">
       <p style="color: #64748b; margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">📧 البريد الإلكتروني</p>
-      <p style="color: #2c3e50; margin: 0 0 16px 0; font-size: 20px; font-weight: 700; direction: ltr;">{{email}}</p>
+      <p style="color: #2c3e50; margin: 0 0 16px 0; font-size: 20px; font-weight: 700; direction: ltr;">{{workEmail}}</p>
       <p style="color: #64748b; margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">🔑 كلمة المرور المؤقتة</p>
       <p style="color: #2c3e50; margin: 0; font-size: 20px; font-weight: 700; direction: ltr; background: #ffffff; display: inline-block; padding: 6px 18px; border-radius: 8px; border: 2px solid #2c3e50;">{{tempPassword}}</p>
     </div>
@@ -705,14 +705,18 @@ https://wa.me/96277958770
     </div>
 
     <div style="background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); padding: 20px; border-radius: 12px; border: 3px solid #f59e0b; box-shadow: 4px 4px 0 rgba(245, 158, 11, 0.2); margin: 18px 0;">
-      <h3 style="color: #92400e; margin: 0 0 16px 0; font-size: 18px; font-weight: 700; text-align: center;">🔐 طريقة تسجيل الدخول</h3>
+      <h3 style="color: #92400e; margin: 0 0 16px 0; font-size: 18px; font-weight: 700; text-align: center;">🔐 طريقة تسجيل الدخول (المفضلة)</h3>
       <div style="padding: 0 8px;">
         <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">1</strong> افتحي متصفح Google Chrome.</p>
-        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">2</strong> ادخلي على الرابط: <a href="https://mail.google.com" style="color: #3498db; text-decoration: none; font-weight: 600; direction: ltr;">mail.google.com</a></p>
-        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">3</strong> أدخلي الإيميل: <strong style="direction: ltr; color: #2c3e50;">{{email}}</strong></p>
-        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">4</strong> أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.</p>
-        <p style="color: #4a5568; margin: 0 0 0 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">5</strong> بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">2</strong> من أعلى اليمين اضغطي على صورة الحساب في المتصفح.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">3</strong> اختاري <strong>إضافة حساب (Add)</strong> أو <strong>إضافة بروفايل جديد (Add Profile)</strong>.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">4</strong> أنشئي بروفايل جديد باسم العمل مثلاً <strong>Arwithen Work</strong>.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">5</strong> بعد فتح البروفايل الجديد ادخلي على الرابط: <a href="https://mail.google.com" style="color: #3498db; text-decoration: none; font-weight: 600; direction: ltr;">mail.google.com</a></p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">6</strong> أدخلي الإيميل: <strong style="direction: ltr; color: #2c3e50;">{{workEmail}}</strong></p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">7</strong> أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">8</strong> بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.</p>
       </div>
+      <p style="color: #78350f; margin: 14px 8px 0 8px; font-size: 13px; line-height: 1.7; font-style: italic;">إنشاء بروفايل Chrome خاص بالعمل يساعد على إبقاء حساب العمل منفصلاً عن الحسابات الشخصية ويجعل الوصول إلى الإيميل وملفات العمل أسهل.</p>
     </div>
 
     <div style="background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%); padding: 14px 18px; border-radius: 10px; border: 2px solid #e74c3c; margin: 18px 0;">
@@ -739,7 +743,7 @@ https://wa.me/96277958770
 
 تم إنشاء إيميل عمل رسمي لك على الشركة ضمن نظام Google Workspace:
 
-📧 البريد الإلكتروني: {{email}}
+📧 البريد الإلكتروني: {{workEmail}}
 🔑 كلمة المرور المؤقتة: {{tempPassword}}
 
 هذا الحساب هو حساب العمل الخاص بك، ويختلف عن حساب Gmail المجاني لأنه يوفر مجموعة من الأدوات التي تساعدنا في تنظيم العمل والتعاون داخل الفريق بشكل أكثر احترافية.
@@ -764,12 +768,17 @@ https://wa.me/96277958770
 📅 تنظيم الاجتماعات والمواعيد
 باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات.
 
-🔐 طريقة تسجيل الدخول:
+🔐 طريقة تسجيل الدخول (المفضلة):
 1. افتحي متصفح Google Chrome.
-2. ادخلي على الرابط: https://mail.google.com
-3. أدخلي الإيميل: {{email}}
-4. أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.
-5. بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.
+2. من أعلى اليمين اضغطي على صورة الحساب في المتصفح.
+3. اختاري إضافة حساب (Add) أو إضافة بروفايل جديد (Add Profile).
+4. أنشئي بروفايل جديد باسم العمل مثلاً Arwithen Work.
+5. بعد فتح البروفايل الجديد ادخلي على الرابط: https://mail.google.com
+6. أدخلي الإيميل: {{workEmail}}
+7. أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.
+8. بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.
+
+إنشاء بروفايل Chrome خاص بالعمل يساعد على إبقاء حساب العمل منفصلاً عن الحسابات الشخصية ويجعل الوصول إلى الإيميل وملفات العمل أسهل.
 
 ⚠️ يرجى استخدام هذا الإيميل في جميع الأمور المتعلقة بالعمل مثل التواصل، الاجتماعات، والملفات الخاصة بالمشروع.
 
@@ -799,7 +808,7 @@ const newTemplatesData: Record<string, { name: string; subject: string; variable
   content_creator: { name: "دعوة تعاون - صناع المحتوى", subject: "🤝 فرصة تعاون مع عربي مع إنجليزي - {{name}}", variables: ["name", "email", "applicationLink"] },
   institution: { name: "عرض شراكة مؤسسية - الشركات", subject: "🏢 عرض شراكة تدريبية - عربي مع إنجليزي", variables: ["name", "email", "institutionName", "meetingLink"] },
   university: { name: "شراكة أكاديمية - الجامعات والمعاهد", subject: "🎓 مقترح شراكة أكاديمية - عربي مع إنجليزي", variables: ["name", "email", "universityName", "meetingLink"] },
-  employees: { name: "ترحيب Google Workspace - حساب عمل جديد", subject: "مرحباً {{name}}، تم إنشاء حساب العمل الرسمي لك", variables: ["name", "email", "tempPassword"] },
+  employees: { name: "ترحيب Google Workspace - حساب عمل جديد", subject: "مرحباً {{name}}، تم إنشاء حساب العمل الرسمي لك", variables: ["name", "workEmail", "tempPassword"] },
 };
 
 export async function updateEmailTemplatesDesign() {
@@ -810,11 +819,13 @@ export async function updateEmailTemplatesDesign() {
       const existing = await db.select().from(emailTemplates).where(eq(emailTemplates.category, category));
       
       if (existing.length > 0) {
+        const templateInfo = newTemplatesData[category];
         await db
           .update(emailTemplates)
           .set({
             bodyHtml: design.bodyHtml,
             bodyText: design.bodyText,
+            ...(templateInfo ? { variables: templateInfo.variables } : {}),
             updatedAt: new Date()
           })
           .where(eq(emailTemplates.category, category));
