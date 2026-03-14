@@ -175,7 +175,7 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
               <div className="space-y-3">
                 <div className="bg-success-50 sketch-border-sm border-success-300 p-2.5 flex items-center gap-2 text-success-700 text-xs">
                   <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                  <span>تسجيل مجاني — بدون بطاقة ائتمان</span>
+                  <span>بياناتك محمية — بدون بطاقة ائتمان</span>
                 </div>
 
                 <div>
@@ -251,7 +251,7 @@ const QuickRegisterModal: React.FC<QuickRegisterModalProps> = ({ isOpen, onClose
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
                   ) : (
                     <span className="flex items-center justify-center gap-2">
-                      سجّل الآن — مجاناً
+                      سجّل الآن
                       <Sparkles className="w-4 h-4" />
                     </span>
                   )}
