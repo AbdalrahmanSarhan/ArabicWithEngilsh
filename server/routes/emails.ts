@@ -352,7 +352,7 @@ router.put('/senders/:id', async (req, res) => {
     if (provider === 'smtp' && !smtpHost) {
       return res.status(400).json({ error: 'SMTP host is required for Google Workspace senders' });
     }
-    const updateData: any = {
+    const updateData: Partial<typeof emailSenders.$inferInsert> = {
       name,
       email,
       label: label || null,
@@ -360,14 +360,13 @@ router.put('/senders/:id', async (req, res) => {
       smtpHost: provider === 'smtp' ? (smtpHost || null) : null,
       smtpPort: provider === 'smtp' ? (smtpPort || null) : null,
       smtpUser: provider === 'smtp' ? (smtpUser || null) : null,
+      smtpPass: provider === 'smtp' && smtpPass ? encryptSmtpPassword(smtpPass) : (provider !== 'smtp' ? null : undefined),
       isDefault,
       isActive,
       updatedAt: new Date(),
     };
-    if (provider === 'smtp' && smtpPass) {
-      updateData.smtpPass = encryptSmtpPassword(smtpPass);
-    } else if (provider !== 'smtp') {
-      updateData.smtpPass = null;
+    if (updateData.smtpPass === undefined) {
+      delete updateData.smtpPass;
     }
     const [sender] = await db.update(emailSenders)
       .set(updateData)

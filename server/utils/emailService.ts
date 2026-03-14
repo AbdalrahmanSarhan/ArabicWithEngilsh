@@ -6,10 +6,17 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 
 const ENCRYPTION_ALGORITHM = 'aes-256-cbc';
-const ENCRYPTION_KEY = process.env.SMTP_ENCRYPTION_KEY || process.env.SESSION_SECRET || 'default-fallback-key-change-me-32ch';
+
+function getSmtpEncryptionSource(): string {
+  const key = process.env.SMTP_ENCRYPTION_KEY || process.env.SESSION_SECRET;
+  if (!key) {
+    throw new Error('SMTP_ENCRYPTION_KEY or SESSION_SECRET environment variable is required for SMTP password encryption');
+  }
+  return key;
+}
 
 function getEncryptionKey(): Buffer {
-  return crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+  return crypto.createHash('sha256').update(getSmtpEncryptionSource()).digest();
 }
 
 export function encryptSmtpPassword(plaintext: string): string {
@@ -202,7 +209,7 @@ export function replaceVariables(text: string, data: Record<string, string>): st
   return result;
 }
 
-function toFullSender(sender: any): FullSender {
+function toFullSender(sender: typeof emailSenders.$inferSelect): FullSender {
   return {
     id: sender.id,
     name: sender.name,
