@@ -648,6 +648,139 @@ https://wa.me/96277958770
 للاستفسارات: واتساب +962 779 58 770
 
 عربي مع English - ArabicWithEnglish.com`
+  },
+  google_workspace: {
+    bodyHtml: `<div style="direction: rtl; text-align: right; font-family: 'Tajawal', 'Cairo', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfbf7;">
+  ${brandHeader('حساب العمل الرسمي - Google Workspace', '#3498db 0%, #2980b9 100%')}
+  <div style="background: #ffffff; padding: 24px 16px; border: 3px solid #2c3e50; border-top: none; border-bottom: none;">
+    <h2 style="color: #2c3e50; margin: 0 0 16px 0; font-size: 22px; font-weight: 700;">مرحباً {{name}} 👋</h2>
+    <p style="color: #4a5568; line-height: 1.8; font-size: 15px; margin-bottom: 20px;">
+      أتمنى أن تكوني بخير.<br/>
+      تم إنشاء إيميل عمل رسمي لك على الشركة ضمن نظام <strong style="color: #3498db;">Google Workspace</strong>:
+    </p>
+
+    <div style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); padding: 20px; border-radius: 12px; border: 3px solid #3498db; box-shadow: 4px 4px 0 rgba(52, 152, 219, 0.25); margin: 18px 0; text-align: center;">
+      <p style="color: #64748b; margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">📧 البريد الإلكتروني</p>
+      <p style="color: #2c3e50; margin: 0 0 16px 0; font-size: 20px; font-weight: 700; direction: ltr;">{{email}}</p>
+      <p style="color: #64748b; margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">🔑 كلمة المرور المؤقتة</p>
+      <p style="color: #2c3e50; margin: 0; font-size: 20px; font-weight: 700; direction: ltr; background: #ffffff; display: inline-block; padding: 6px 18px; border-radius: 8px; border: 2px solid #2c3e50;">{{tempPassword}}</p>
+    </div>
+
+    <p style="color: #4a5568; line-height: 1.8; font-size: 15px; margin: 20px 0;">
+      هذا الحساب هو حساب العمل الخاص بك، ويختلف عن حساب Gmail المجاني لأنه يوفر مجموعة من الأدوات التي تساعدنا في تنظيم العمل والتعاون داخل الفريق بشكل أكثر احترافية.
+    </p>
+
+    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 20px; border-radius: 12px; border: 3px solid #10b981; box-shadow: 4px 4px 0 rgba(16, 185, 129, 0.2); margin: 18px 0;">
+      <h3 style="color: #065f46; margin: 0 0 16px 0; font-size: 18px; font-weight: 700; text-align: center;">✨ أهم المميزات</h3>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📧 إيميل رسمي باسم الشركة</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكنك استخدام هذا الإيميل للتواصل مع الفريق أو العملاء باسم الشركة، مما يعطي احترافية وثقة أكبر في العمل.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📹 تسجيل الاجتماعات والمحاضرات</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">من خلال Google Meet يمكن تسجيل الاجتماعات أو المحاضرات، ويتم حفظ التسجيل تلقائياً على Google Drive للرجوع إليه لاحقاً أو مشاركته مع الفريق.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">⏰ اجتماعات بدون انقطاع</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">في الحساب المجاني تكون الاجتماعات الجماعية محدودة بمدة زمنية معينة، بينما في حساب العمل يمكن أن تستمر الاجتماعات لفترة أطول دون انقطاع.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📁 تخزين ملفات العمل</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكن حفظ الملفات على Google Drive ومشاركتها مع الفريق بسهولة، بحيث تكون جميع ملفات العمل منظمة وفي مكان واحد.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">👥 العمل على الملفات مع الفريق</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكن استخدام Google Docs وGoogle Sheets للعمل على نفس الملف مع الفريق في نفس الوقت ومشاهدة التعديلات بشكل مباشر.</p>
+      </div>
+
+      <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📅 تنظيم الاجتماعات والمواعيد</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات بشكل مباشر.</p>
+      </div>
+    </div>
+
+    <div style="background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); padding: 20px; border-radius: 12px; border: 3px solid #f59e0b; box-shadow: 4px 4px 0 rgba(245, 158, 11, 0.2); margin: 18px 0;">
+      <h3 style="color: #92400e; margin: 0 0 16px 0; font-size: 18px; font-weight: 700; text-align: center;">🔐 طريقة تسجيل الدخول</h3>
+      <div style="padding: 0 8px;">
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">1</strong> افتحي متصفح Google Chrome.</p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">2</strong> ادخلي على الرابط: <a href="https://mail.google.com" style="color: #3498db; text-decoration: none; font-weight: 600; direction: ltr;">mail.google.com</a></p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">3</strong> أدخلي الإيميل: <strong style="direction: ltr; color: #2c3e50;">{{email}}</strong></p>
+        <p style="color: #4a5568; margin: 0 0 10px 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">4</strong> أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.</p>
+        <p style="color: #4a5568; margin: 0 0 0 0; font-size: 15px; line-height: 1.8;"><strong style="color: #92400e; background: #ffffff; padding: 2px 10px; border-radius: 50%; border: 2px solid #f59e0b; margin-left: 8px;">5</strong> بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.</p>
+      </div>
+    </div>
+
+    <div style="background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%); padding: 14px 18px; border-radius: 10px; border: 2px solid #e74c3c; margin: 18px 0;">
+      <p style="color: #991b1b; margin: 0; font-size: 14px; line-height: 1.8; font-weight: 600;">⚠️ يرجى استخدام هذا الإيميل في جميع الأمور المتعلقة بالعمل مثل التواصل، الاجتماعات، والملفات الخاصة بالمشروع.</p>
+    </div>
+
+    <p style="color: #4a5568; line-height: 1.8; font-size: 15px; margin: 20px 0;">
+      هذه بعض أهم المميزات، ويوجد العديد من الأدوات والخصائص الإضافية التي يوفرها Google Workspace لتنظيم العمل والتعاون بين الفريق. يمكنك الاطلاع على المزيد من المميزات من خلال الرابط التالي:
+    </p>
+    <div style="text-align: center; margin: 18px 0;">
+      <a href="https://workspace.google.com/features/" style="display: inline-block; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; border: 2px solid #2c3e50; box-shadow: 3px 3px 0 rgba(44, 62, 80, 0.3);">🔗 استكشف مميزات Google Workspace</a>
+    </div>
+
+    <p style="color: #4a5568; line-height: 1.8; font-size: 15px; margin: 20px 0;">
+      وفي حال احتجتِ أي مساعدة في تسجيل الدخول أو استخدام الأدوات المرتبطة بالحساب، أخبريني مباشرة.
+    </p>
+    <p style="color: #2c3e50; font-size: 15px; font-weight: 600; margin: 20px 0 0 0;">مع الشكر،<br/>Abdalrahman Sarhan</p>
+  </div>
+  ${brandFooter}
+</div>`,
+    bodyText: `مرحباً {{name}}،
+
+أتمنى أن تكوني بخير.
+
+تم إنشاء إيميل عمل رسمي لك على الشركة ضمن نظام Google Workspace:
+
+📧 البريد الإلكتروني: {{email}}
+🔑 كلمة المرور المؤقتة: {{tempPassword}}
+
+هذا الحساب هو حساب العمل الخاص بك، ويختلف عن حساب Gmail المجاني لأنه يوفر مجموعة من الأدوات التي تساعدنا في تنظيم العمل والتعاون داخل الفريق بشكل أكثر احترافية.
+
+✨ أهم المميزات:
+
+📧 إيميل رسمي باسم الشركة
+يمكنك استخدام هذا الإيميل للتواصل مع الفريق أو العملاء باسم الشركة.
+
+📹 تسجيل الاجتماعات والمحاضرات
+من خلال Google Meet يمكن تسجيل الاجتماعات ويتم حفظ التسجيل تلقائياً على Google Drive.
+
+⏰ اجتماعات بدون انقطاع
+في حساب العمل يمكن أن تستمر الاجتماعات لفترة أطول دون انقطاع.
+
+📁 تخزين ملفات العمل
+يمكن حفظ الملفات على Google Drive ومشاركتها مع الفريق بسهولة.
+
+👥 العمل على الملفات مع الفريق
+يمكن استخدام Google Docs وGoogle Sheets للعمل على نفس الملف مع الفريق.
+
+📅 تنظيم الاجتماعات والمواعيد
+باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات.
+
+🔐 طريقة تسجيل الدخول:
+1. افتحي متصفح Google Chrome.
+2. ادخلي على الرابط: https://mail.google.com
+3. أدخلي الإيميل: {{email}}
+4. أدخلي كلمة المرور المؤقتة الموجودة بالأعلى.
+5. بعد تسجيل الدخول سيطلب منك النظام تغيير كلمة المرور إلى كلمة مرور خاصة بك.
+
+⚠️ يرجى استخدام هذا الإيميل في جميع الأمور المتعلقة بالعمل مثل التواصل، الاجتماعات، والملفات الخاصة بالمشروع.
+
+المزيد من المميزات: https://workspace.google.com/features/
+
+وفي حال احتجتِ أي مساعدة، أخبريني مباشرة.
+
+مع الشكر،
+Abdalrahman Sarhan
+
+عربي مع English - ArabicWithEnglish.com`
   }
 };
 
@@ -666,6 +799,7 @@ const newTemplatesData: Record<string, { name: string; subject: string; variable
   content_creator: { name: "دعوة تعاون - صناع المحتوى", subject: "🤝 فرصة تعاون مع عربي مع إنجليزي - {{name}}", variables: ["name", "email", "applicationLink"] },
   institution: { name: "عرض شراكة مؤسسية - الشركات", subject: "🏢 عرض شراكة تدريبية - عربي مع إنجليزي", variables: ["name", "email", "institutionName", "meetingLink"] },
   university: { name: "شراكة أكاديمية - الجامعات والمعاهد", subject: "🎓 مقترح شراكة أكاديمية - عربي مع إنجليزي", variables: ["name", "email", "universityName", "meetingLink"] },
+  google_workspace: { name: "ترحيب Google Workspace - حساب عمل جديد", subject: "مرحباً {{name}}، تم إنشاء حساب العمل الرسمي لك", variables: ["name", "email", "tempPassword"] },
 };
 
 export async function updateEmailTemplatesDesign() {
