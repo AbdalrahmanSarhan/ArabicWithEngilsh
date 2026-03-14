@@ -1,6 +1,6 @@
 import { db } from '../db';
-import { emailTemplates, emailLogs, emailSettings } from '@shared/schema';
-import { eq } from 'drizzle-orm';
+import { emailTemplates, emailLogs, emailSettings, registrations } from '@shared/schema';
+import { eq, isNull, and, lt, sql } from 'drizzle-orm';
 import { Resend } from 'resend';
 
 export async function getResendClient() {
@@ -201,5 +201,209 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
   } catch (error) {
     console.error('Error sending welcome email:', error);
     return false;
+  }
+}
+
+export async function sendIncompleteRegistrationReminder(
+  recipientEmail: string,
+  recipientName: string,
+  registrationId: string
+): Promise<boolean> {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const [settings] = await db.select().from(emailSettings);
+    const senderName = settings?.fromName || 'عربي مع إنجليزي';
+    const fromAddress = `${senderName} <${fromEmail}>`;
+    const replyTo = settings?.replyTo || fromEmail;
+
+    const firstName = recipientName.split(' ')[0];
+
+    const subject = `${firstName}، لم تكمل تسجيلك بعد — مقعدك بانتظارك!`;
+
+    const html = `
+<div dir="rtl" style="font-family:'Tajawal','Cairo',Arial,sans-serif;max-width:600px;margin:0 auto;padding:0;background-color:#fdfbf7;">
+  <div style="background:linear-gradient(135deg,#3498db 0%,#2980b9 100%);padding:28px 16px;border-radius:16px 16px 0 0;text-align:center;border:3px solid #2c3e50;border-bottom:none;">
+    <div style="background:#fdfbf7;display:inline-block;padding:10px 18px;border-radius:12px;border:2.5px solid #2c3e50;box-shadow:3px 3px 0 rgba(44,62,80,0.3);margin-bottom:12px;">
+      <span style="font-size:22px;font-weight:800;color:#3498db;">عربي</span>
+      <span style="font-size:22px;font-weight:800;color:#2c3e50;"> مع </span>
+      <span style="font-size:22px;font-weight:800;color:#e74c3c;">English</span>
+    </div>
+    <p style="color:#ffffff;margin:12px 0 0;font-size:16px;opacity:0.95;">أكمل تسجيلك وابدأ رحلتك</p>
+  </div>
+
+  <div style="background:#ffffff;padding:24px 16px;border:3px solid #2c3e50;border-top:none;border-bottom:none;">
+    <h2 style="color:#2c3e50;margin:0 0 16px;font-size:22px;font-weight:700;">مرحباً ${firstName} 👋</h2>
+    <p style="color:#4a5568;line-height:1.8;font-size:15px;margin-bottom:20px;">
+      لاحظنا أنك سجّلت معنا لكن لم تكمل باقي الخطوات. مقعدك لا يزال محجوزاً ونحن بانتظارك!
+    </p>
+
+    <div style="margin:20px 0;">
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+        <div style="background:#d1fae5;border:2px solid #10b981;border-radius:50%;width:32px;height:32px;min-width:32px;text-align:center;line-height:28px;font-weight:800;color:#065f46;font-size:14px;">&#10003;</div>
+        <div>
+          <p style="margin:0;font-weight:700;color:#065f46;font-size:14px;">الخطوة 1: تسجيل البيانات</p>
+          <p style="margin:2px 0 0;color:#6b7280;font-size:13px;">تم بنجاح &#9989;</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+        <div style="background:linear-gradient(135deg,#3498db,#2980b9);border:2px solid #2980b9;border-radius:50%;width:32px;height:32px;min-width:32px;text-align:center;line-height:28px;font-weight:800;color:#fff;font-size:14px;">2</div>
+        <div>
+          <p style="margin:0;font-weight:700;color:#2c3e50;font-size:14px;">الخطوة 2: اختيار الدورة والمستوى</p>
+          <p style="margin:2px 0 0;color:#e74c3c;font-size:13px;font-weight:600;">بانتظارك &#8592;</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        <div style="background:#e5e7eb;border:2px solid #d1d5db;border-radius:50%;width:32px;height:32px;min-width:32px;text-align:center;line-height:28px;font-weight:800;color:#9ca3af;font-size:14px;">3</div>
+        <div>
+          <p style="margin:0;font-weight:700;color:#9ca3af;font-size:14px;">الخطوة 3: تأكيد الدفع وبدء التعلم</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:24px 0 16px;">
+      <a href="https://arabicwithenglish.com/register?step=2&email=${encodeURIComponent(recipientEmail)}" style="display:inline-block;background:linear-gradient(135deg,#3498db 0%,#2980b9 100%);color:white;padding:14px 32px;border-radius:10px;text-decoration:none;font-weight:700;font-size:16px;border:2px solid #2c3e50;box-shadow:3px 3px 0 rgba(44,62,80,0.3);">أكمل تسجيلك الآن</a>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);padding:14px;border-radius:10px;border:2px solid #f59e0b;margin:16px 0;text-align:center;">
+      <p style="margin:0;color:#92400e;font-size:14px;font-weight:600;">&#9200; العرض الحالي محدود — لا تفوّت الخصم!</p>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);padding:16px;border-radius:12px;border:3px solid #10b981;margin:16px 0;">
+      <h3 style="color:#065f46;margin:0 0 10px;font-size:15px;">&#128172; تحتاج مساعدة؟</h3>
+      <p style="color:#047857;margin:0 0 12px;font-size:14px;">تواصل معنا مباشرة وسنساعدك في اختيار الدورة المناسبة:</p>
+      <a href="https://wa.me/962776812429?text=${encodeURIComponent('مرحباً، سجّلت لكن أحتاج مساعدة لإكمال التسجيل')}" style="display:inline-block;background:#25D366;color:white;padding:10px 20px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;border:2px solid #128C7E;">&#128241; تواصل عبر واتساب</a>
+    </div>
+  </div>
+
+  <div style="background:#2c3e50;padding:20px 16px;border-radius:0 0 16px 16px;text-align:center;border:3px solid #2c3e50;">
+    <p style="color:#94a3b8;margin:0;font-size:13px;">عربي مع English - ArabicWithEnglish.com</p>
+    <p style="color:#64748b;margin:8px 0 0;font-size:11px;">&copy; 2026 جميع الحقوق محفوظة</p>
+  </div>
+</div>`;
+
+    const bodyText = `مرحباً ${firstName}،
+
+لاحظنا أنك سجّلت معنا لكن لم تكمل باقي الخطوات. مقعدك لا يزال محجوزاً!
+
+الخطوة 1: تسجيل البيانات — تم بنجاح
+الخطوة 2: اختيار الدورة والمستوى — بانتظارك
+الخطوة 3: تأكيد الدفع وبدء التعلم
+
+أكمل تسجيلك الآن:
+https://arabicwithenglish.com/register?step=2&email=${encodeURIComponent(recipientEmail)}
+
+تحتاج مساعدة؟ تواصل معنا عبر واتساب:
+https://wa.me/962776812429
+
+عربي مع English - ArabicWithEnglish.com`;
+
+    const result = await client.emails.send({
+      from: fromAddress,
+      to: recipientEmail,
+      subject,
+      html,
+      text: bodyText,
+      replyTo,
+    });
+
+    await db.insert(emailLogs).values({
+      templateName: 'تذكير إكمال التسجيل',
+      recipientEmail,
+      recipientName,
+      subject,
+      status: result.error ? 'failed' : 'sent',
+      errorMessage: result.error?.message || null,
+      sentAt: new Date(),
+    });
+
+    if (!result.error) {
+      await db.update(registrations)
+        .set({ reminderSentAt: new Date() })
+        .where(eq(registrations.id, registrationId));
+    }
+
+    console.log(`Incomplete registration reminder sent to ${recipientEmail}: ${result.error ? 'failed' : 'success'}`);
+    return !result.error;
+  } catch (error) {
+    console.error('Error sending incomplete registration reminder:', error);
+    return false;
+  }
+}
+
+export async function processIncompleteRegistrations(): Promise<number> {
+  try {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+
+    const incompleteRegs = await db.select().from(registrations).where(
+      and(
+        isNull(registrations.courseType),
+        isNull(registrations.reminderSentAt),
+        lt(registrations.createdAt, oneHourAgo),
+        eq(registrations.status, 'pending')
+      )
+    );
+
+    const completedEmails = new Set<string>();
+    if (incompleteRegs.length > 0) {
+      const allRegsWithCourse = await db.select({
+        email: registrations.email
+      }).from(registrations).where(
+        sql`${registrations.courseType} IS NOT NULL`
+      );
+      for (const r of allRegsWithCourse) {
+        completedEmails.add(r.email.toLowerCase());
+      }
+    }
+
+    const alreadyRemindedEmails = new Set<string>();
+    if (incompleteRegs.length > 0) {
+      const remindedRegs = await db.select({
+        email: registrations.email
+      }).from(registrations).where(
+        sql`${registrations.reminderSentAt} IS NOT NULL`
+      );
+      for (const r of remindedRegs) {
+        alreadyRemindedEmails.add(r.email.toLowerCase());
+      }
+    }
+
+    let sentCount = 0;
+    for (const reg of incompleteRegs) {
+      if (!reg.email) continue;
+      const emailLower = reg.email.toLowerCase();
+      if (completedEmails.has(emailLower)) {
+        await db.update(registrations)
+          .set({ reminderSentAt: new Date() })
+          .where(eq(registrations.id, reg.id));
+        continue;
+      }
+      if (alreadyRemindedEmails.has(emailLower)) {
+        await db.update(registrations)
+          .set({ reminderSentAt: new Date() })
+          .where(eq(registrations.id, reg.id));
+        continue;
+      }
+
+      const success = await sendIncompleteRegistrationReminder(
+        reg.email,
+        reg.fullName,
+        reg.id
+      );
+      if (success) {
+        sentCount++;
+        alreadyRemindedEmails.add(emailLower);
+      }
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    if (sentCount > 0) {
+      console.log(`Sent ${sentCount} incomplete registration reminders`);
+    }
+    return sentCount;
+  } catch (error) {
+    console.error('Error processing incomplete registrations:', error);
+    return 0;
   }
 }

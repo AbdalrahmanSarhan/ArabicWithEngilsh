@@ -40,6 +40,7 @@ import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
 import { seedAllData } from "./utils/seedData";
 import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
+import { processIncompleteRegistrations } from "./utils/emailService";
 import { botProtectionMiddleware, getProtectionSettings } from "./middleware/botProtection";
 import { isBot, resolvePageMeta, injectMetaIntoHtml } from "./seoMeta";
 import fs from "fs";
@@ -235,6 +236,10 @@ async function runDatabaseMigrations() {
         ADD COLUMN IF NOT EXISTS admin_notes TEXT,
         ADD COLUMN IF NOT EXISTS follow_up_status VARCHAR(50) DEFAULT 'new';
     `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS registrations
+        ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMP;
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);
@@ -250,6 +255,12 @@ async function runStartupTasks() {
       updateEmailTemplatesDesign(),
     ]);
     console.log("Startup tasks completed");
+
+    setInterval(() => {
+      processIncompleteRegistrations().catch(err =>
+        console.error("Incomplete registration check failed:", err)
+      );
+    }, 30 * 60 * 1000);
   } catch (error) {
     console.error("Error in startup tasks:", error);
   }

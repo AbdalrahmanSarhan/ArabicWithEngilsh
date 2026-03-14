@@ -32,6 +32,9 @@ Comprehensive admin tools for managing discovery quiz questions, recommendation 
 ### Automated Messaging System
 A ManyChat-style system with a Unified Inbox (color-coded, status indicators, search/filter, reply composer), Auto-Replies (keyword-based, priority, test interface), Templates (reusable messages by category), and Statistics (dashboard for conversations, messages, auto-reply rate).
 
+### Incomplete Registration Follow-up
+Automated email reminder system for users who complete quick registration (step 1) but don't finish choosing a course (step 2+). A scheduler runs every 30 minutes, checks for registrations older than 1 hour with no `courseType`, and sends a branded reminder email with 3-step progress guide and CTA. Skips users who already completed registration under the same email or already received a reminder. Column: `registrations.reminder_sent_at`.
+
 ### File Storage & Email Management
 All file uploads use Replit's persistent Object Storage. A robust email system allows customizable templates, recipient filtering, and tracking.
 

@@ -43,6 +43,9 @@ export const registrations = pgTable("registrations", {
   status: varchar("status", { length: 50 }).default("pending"), // pending, confirmed, cancelled
   paymentStatus: varchar("payment_status", { length: 50 }).default("pending"), // pending, paid, failed
   
+  // Follow-up
+  reminderSentAt: timestamp("reminder_sent_at"),
+  
   // Timestamps
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
