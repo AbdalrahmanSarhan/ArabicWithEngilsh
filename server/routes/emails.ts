@@ -423,6 +423,29 @@ router.put('/category-senders', async (req, res) => {
   }
 });
 
+router.get('/verify-domain/:domain', async (req, res) => {
+  try {
+    const { domain } = req.params;
+    const { client } = await getResendClient();
+    const domainsResult = await client.domains.list();
+    if (domainsResult.error) {
+      return res.json({ verified: false, message: 'لا يمكن التحقق من النطاق حالياً' });
+    }
+    const domainsList = domainsResult.data?.data || [];
+    const found = domainsList.find((d: any) => d.name === domain);
+    if (!found) {
+      return res.json({ verified: false, message: `النطاق ${domain} غير مضاف في Resend` });
+    }
+    if (found.status === 'verified') {
+      return res.json({ verified: true, message: `النطاق ${domain} مفعّل ✓` });
+    }
+    return res.json({ verified: false, message: `النطاق ${domain} مضاف لكن لم يتم التحقق منه بعد (${found.status})` });
+  } catch (error) {
+    console.error('Error verifying domain:', error);
+    res.json({ verified: false, message: 'خطأ في التحقق من النطاق' });
+  }
+});
+
 router.post('/send-test', async (req, res) => {
   try {
     const { templateId, testEmail, variables, senderId } = req.body;

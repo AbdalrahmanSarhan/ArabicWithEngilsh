@@ -142,6 +142,8 @@ const Emails: React.FC = () => {
   const [showSenderModal, setShowSenderModal] = useState(false);
   const [editingSender, setEditingSender] = useState<EmailSender | null>(null);
   const [senderForm, setSenderForm] = useState({ name: '', email: '', label: '', isDefault: false });
+  const [domainStatus, setDomainStatus] = useState<{ verified: boolean; message: string } | null>(null);
+  const [checkingDomain, setCheckingDomain] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -250,6 +252,23 @@ const Emails: React.FC = () => {
     }
   };
 
+  const checkDomainVerification = async (email: string) => {
+    const domain = email.split('@')[1];
+    if (!domain) {
+      setDomainStatus(null);
+      return;
+    }
+    try {
+      setCheckingDomain(true);
+      const res = await axios.get(`/api/emails/verify-domain/${domain}`, { withCredentials: true });
+      setDomainStatus(res.data);
+    } catch {
+      setDomainStatus(null);
+    } finally {
+      setCheckingDomain(false);
+    }
+  };
+
   const handleSaveSender = async () => {
     try {
       if (!senderForm.name || !senderForm.email) {
@@ -286,6 +305,7 @@ const Emails: React.FC = () => {
   const handleEditSender = (sender: EmailSender) => {
     setEditingSender(sender);
     setSenderForm({ name: sender.name, email: sender.email, label: sender.label || '', isDefault: sender.isDefault });
+    setDomainStatus(null);
     setShowSenderModal(true);
   };
 
@@ -713,6 +733,7 @@ const Emails: React.FC = () => {
               onClick={() => {
                 setEditingSender(null);
                 setSenderForm({ name: '', email: '', label: '', isDefault: false });
+                setDomainStatus(null);
                 setShowSenderModal(true);
               }}
               className="flex items-center gap-2 px-3 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm"
@@ -1120,10 +1141,25 @@ const Emails: React.FC = () => {
                     type="email"
                     value={senderForm.email}
                     onChange={(e) => setSenderForm({ ...senderForm, email: e.target.value })}
+                    onBlur={(e) => {
+                      if (e.target.value.includes('@')) checkDomainVerification(e.target.value);
+                    }}
                     className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
                     placeholder="support@arwithen.com"
                     dir="ltr"
                   />
+                  {checkingDomain && (
+                    <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                      <span className="animate-spin inline-block w-3 h-3 border-2 border-primary-500 border-t-transparent rounded-full" />
+                      جاري التحقق من النطاق...
+                    </p>
+                  )}
+                  {domainStatus && !checkingDomain && (
+                    <p className={`text-xs mt-1 flex items-center gap-1 ${domainStatus.verified ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
+                      {domainStatus.verified ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                      {domainStatus.message}
+                    </p>
+                  )}
                 </div>
 
                 <div>
