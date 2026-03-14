@@ -97,6 +97,26 @@ interface CategorySenderMapping {
 
 const defaultVariables = ['{{name}}', '{{email}}', '{{meetingLink}}', '{{assessmentLink}}'];
 
+const autoFilledVariables = ['name', 'email'];
+
+const variableLabels: Record<string, string> = {
+  name: 'الاسم',
+  email: 'البريد الإلكتروني',
+  tempPassword: 'كلمة المرور المؤقتة',
+  meetingLink: 'رابط الاجتماع',
+  assessmentLink: 'رابط تقييم المستوى',
+  couponCode: 'كود الكوبون',
+  discount: 'نسبة الخصم',
+  expiryDate: 'تاريخ الانتهاء',
+  courseName: 'اسم الدورة',
+  certificateLink: 'رابط الشهادة',
+  seatsLeft: 'المقاعد المتبقية',
+  offerDetails: 'تفاصيل العرض',
+  applicationLink: 'رابط التقديم',
+  institutionName: 'اسم المؤسسة',
+  universityName: 'اسم الجامعة',
+};
+
 const emailCategories = [
   { value: 'welcome', label: 'ترحيب' },
   { value: 'reminder', label: 'تذكير' },
@@ -166,6 +186,8 @@ const Emails: React.FC = () => {
   const [composeBody, setComposeBody] = useState('');
   const [composeSenderId, setComposeSenderId] = useState('');
   const [composeTemplateId, setComposeTemplateId] = useState('');
+  const [composeVariables, setComposeVariables] = useState<Record<string, string>>({});
+  const [composeExtraVars, setComposeExtraVars] = useState<string[]>([]);
   const [composeSending, setComposeSending] = useState(false);
   const [composeResult, setComposeResult] = useState<{ sent: number; failed: number } | null>(null);
 
@@ -482,7 +504,15 @@ const Emails: React.FC = () => {
       if (tmpl) {
         setComposeSubject(tmpl.subject);
         setComposeBody(tmpl.bodyHtml);
+        const extras = (tmpl.variables || []).filter(v => !autoFilledVariables.includes(v));
+        setComposeExtraVars(extras);
+        const initial: Record<string, string> = {};
+        extras.forEach(v => { initial[v] = ''; });
+        setComposeVariables(initial);
       }
+    } else {
+      setComposeExtraVars([]);
+      setComposeVariables({});
     }
   };
 
@@ -502,12 +532,14 @@ const Emails: React.FC = () => {
     try {
       setComposeSending(true);
       setComposeResult(null);
+      const hasVars = Object.keys(composeVariables).length > 0;
       const res = await axios.post('/api/emails/compose-send', {
         recipients: composeEmails,
         subject: composeSubject,
         bodyHtml: composeBody,
         senderId: composeSenderId || undefined,
         templateId: composeTemplateId || undefined,
+        ...(hasVars ? { variables: composeVariables } : {}),
       }, { withCredentials: true });
       setComposeResult(res.data);
       showToast({ type: 'success', title: `تم إرسال ${res.data.sent} رسالة بنجاح` });
@@ -516,6 +548,8 @@ const Emails: React.FC = () => {
         setComposeSubject('');
         setComposeBody('');
         setComposeTemplateId('');
+        setComposeVariables({});
+        setComposeExtraVars([]);
       }
       fetchLogs(1, logSearch, logStatusFilter);
     } catch (error: unknown) {
@@ -730,6 +764,35 @@ const Emails: React.FC = () => {
                 </select>
               </div>
             </div>
+
+            {composeExtraVars.length > 0 && (
+              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+                <h4 className="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-3 flex items-center gap-2">
+                  <Edit className="w-4 h-4" />
+                  متغيرات القالب
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {composeExtraVars.map(varName => (
+                    <div key={varName}>
+                      <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">
+                        {variableLabels[varName] || varName}
+                      </label>
+                      <input
+                        type="text"
+                        value={composeVariables[varName] || ''}
+                        onChange={(e) => setComposeVariables(prev => ({ ...prev, [varName]: e.target.value }))}
+                        placeholder={`أدخل ${variableLabels[varName] || varName}`}
+                        className="w-full px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                        dir={varName.toLowerCase().includes('link') || varName.toLowerCase().includes('email') || varName === 'tempPassword' ? 'ltr' : 'rtl'}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-blue-500 dark:text-blue-400 mt-2">
+                  * المتغيرات "الاسم" و"البريد الإلكتروني" تُملأ تلقائياً من بيانات المستلم
+                </p>
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">الموضوع</label>

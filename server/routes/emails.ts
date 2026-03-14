@@ -344,7 +344,7 @@ router.post('/send', async (req, res) => {
 
 router.post('/compose-send', async (req, res) => {
   try {
-    const { recipients: recipientEmails, subject, bodyHtml, senderId, templateId } = req.body;
+    const { recipients: recipientEmails, subject, bodyHtml, senderId, templateId, variables } = req.body;
 
     if (!recipientEmails || !Array.isArray(recipientEmails) || recipientEmails.length === 0) {
       return res.status(400).json({ error: 'يجب تحديد مستلم واحد على الأقل' });
@@ -361,6 +361,8 @@ router.post('/compose-send', async (req, res) => {
     if (invalidEmails.length > 0) {
       return res.status(400).json({ error: `عناوين بريد غير صالحة: ${invalidEmails.join(', ')}` });
     }
+
+    const extraVars: Record<string, string> = variables && typeof variables === 'object' ? variables : {};
 
     let selectedSender = null;
     if (senderId) {
@@ -382,11 +384,20 @@ router.post('/compose-send', async (req, res) => {
     const results = [];
 
     for (const recipientEmail of recipientEmails) {
+      const recipientVars: Record<string, string> = {
+        ...extraVars,
+        email: recipientEmail,
+        name: recipientEmail.split('@')[0],
+      };
+
+      const finalSubject = replaceVariables(subject, recipientVars);
+      const finalBody = replaceVariables(bodyHtml, recipientVars);
+
       const result = await sendEmailWithSender(
         selectedSender,
         recipientEmail,
-        subject,
-        bodyHtml,
+        finalSubject,
+        finalBody,
         undefined,
         settings?.replyTo || undefined
       );
@@ -395,12 +406,12 @@ router.post('/compose-send', async (req, res) => {
         templateId: template?.id || null,
         templateName: template?.name || null,
         recipientEmail,
-        recipientName: null,
+        recipientName: recipientVars.name || null,
         recipientType: 'direct',
-        subject,
+        subject: finalSubject,
         senderEmail: selectedSender?.email || null,
         senderName: selectedSender?.name || null,
-        bodyHtml,
+        bodyHtml: finalBody,
         status: result.success ? 'sent' : 'failed',
         errorMessage: result.error || null,
         sentAt: new Date()
