@@ -2,6 +2,48 @@ import { db } from '../db';
 import { emailTemplates, emailLogs, emailSettings, emailSenders, emailCategorySenders, registrations } from '@shared/schema';
 import { eq, isNull, and, lt, sql } from 'drizzle-orm';
 import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
+import crypto from 'crypto';
+
+const ENCRYPTION_ALGORITHM = 'aes-256-cbc';
+const ENCRYPTION_KEY = process.env.SMTP_ENCRYPTION_KEY || process.env.SESSION_SECRET || 'default-fallback-key-change-me-32ch';
+
+function getEncryptionKey(): Buffer {
+  return crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+}
+
+export function encryptSmtpPassword(plaintext: string): string {
+  const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
+  let encrypted = cipher.update(plaintext, 'utf8', 'hex');
+  encrypted += cipher.final('hex');
+  return iv.toString('hex') + ':' + encrypted;
+}
+
+export function decryptSmtpPassword(ciphertext: string): string {
+  try {
+    const parts = ciphertext.split(':');
+    if (parts.length !== 2) return ciphertext;
+    const iv = Buffer.from(parts[0], 'hex');
+    const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
+    let decrypted = decipher.update(parts[1], 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+  } catch {
+    return ciphertext;
+  }
+}
+
+export type FullSender = {
+  id: string;
+  name: string;
+  email: string;
+  provider: string | null;
+  smtpHost: string | null;
+  smtpPort: number | null;
+  smtpUser: string | null;
+  smtpPass: string | null;
+};
 
 export async function getResendClient() {
   // Try direct API key first (from secrets)
@@ -61,6 +103,97 @@ export async function getResendClient() {
   };
 }
 
+export async function sendViaSmtp(
+  sender: FullSender,
+  to: string,
+  subject: string,
+  html: string,
+  text?: string,
+  replyTo?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const transport = nodemailer.createTransport({
+      host: sender.smtpHost || 'smtp.gmail.com',
+      port: sender.smtpPort || 587,
+      secure: false,
+      auth: {
+        user: sender.smtpUser || sender.email,
+        pass: sender.smtpPass || '',
+      },
+    });
+
+    await transport.sendMail({
+      from: `${sender.name} <${sender.email}>`,
+      to,
+      subject,
+      html,
+      text: text || undefined,
+      replyTo: replyTo || undefined,
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    console.error('SMTP send error:', error.message);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function sendEmailWithSender(
+  sender: FullSender | null,
+  to: string,
+  subject: string,
+  html: string,
+  text?: string,
+  replyTo?: string
+): Promise<{ success: boolean; error?: string }> {
+  if (sender && sender.provider === 'smtp') {
+    return sendViaSmtp(sender, to, subject, html, text, replyTo);
+  }
+
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const senderEmail = sender?.email || fromEmail;
+    const senderName = sender?.name || 'عربي مع إنجليزي';
+
+    const result = await client.emails.send({
+      from: `${senderName} <${senderEmail}>`,
+      to,
+      subject,
+      html,
+      text: text || undefined,
+      replyTo: replyTo || undefined,
+    });
+
+    if (result.error) {
+      return { success: false, error: result.error.message };
+    }
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function testSmtpConnection(
+  host: string,
+  port: number,
+  user: string,
+  pass: string
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const transport = nodemailer.createTransport({
+      host,
+      port,
+      secure: false,
+      auth: { user, pass },
+    });
+
+    await transport.verify();
+    return { success: true, message: 'تم الاتصال بنجاح ✓' };
+  } catch (error: any) {
+    return { success: false, message: `فشل الاتصال: ${error.message}` };
+  }
+}
+
 export function replaceVariables(text: string, data: Record<string, string>): string {
   let result = text;
   for (const [key, value] of Object.entries(data)) {
@@ -69,19 +202,32 @@ export function replaceVariables(text: string, data: Record<string, string>): st
   return result;
 }
 
-export async function getSenderForCategory(category: string): Promise<{ name: string; email: string } | null> {
+function toFullSender(sender: any): FullSender {
+  return {
+    id: sender.id,
+    name: sender.name,
+    email: sender.email,
+    provider: sender.provider || 'resend',
+    smtpHost: sender.smtpHost,
+    smtpPort: sender.smtpPort,
+    smtpUser: sender.smtpUser,
+    smtpPass: sender.smtpPass ? decryptSmtpPassword(sender.smtpPass) : null,
+  };
+}
+
+export async function getSenderForCategory(category: string): Promise<FullSender | null> {
   try {
     const [mapping] = await db.select().from(emailCategorySenders).where(eq(emailCategorySenders.category, category));
     if (mapping?.senderId) {
       const [sender] = await db.select().from(emailSenders).where(
         and(eq(emailSenders.id, mapping.senderId), eq(emailSenders.isActive, true))
       );
-      if (sender) return { name: sender.name, email: sender.email };
+      if (sender) return toFullSender(sender);
     }
     const [defaultSender] = await db.select().from(emailSenders).where(
       and(eq(emailSenders.isDefault, true), eq(emailSenders.isActive, true))
     );
-    if (defaultSender) return { name: defaultSender.name, email: defaultSender.email };
+    if (defaultSender) return toFullSender(defaultSender);
     return null;
   } catch (error) {
     console.error('Error getting sender for category:', error);
@@ -89,12 +235,12 @@ export async function getSenderForCategory(category: string): Promise<{ name: st
   }
 }
 
-export async function getSenderById(senderId: string): Promise<{ name: string; email: string } | null> {
+export async function getSenderById(senderId: string): Promise<FullSender | null> {
   try {
     const [sender] = await db.select().from(emailSenders).where(
       and(eq(emailSenders.id, senderId), eq(emailSenders.isActive, true))
     );
-    if (sender) return { name: sender.name, email: sender.email };
+    if (sender) return toFullSender(sender);
     return null;
   } catch (error) {
     console.error('Error getting sender by id:', error);
@@ -201,38 +347,32 @@ export async function sendWelcomeEmail(recipientEmail: string, recipientName: st
     const bodyHtml = replaceVariables(welcomeTemplate.bodyHtml || '', variables);
     const bodyText = replaceVariables(welcomeTemplate.bodyText || '', variables);
 
-    const { client, fromEmail } = await getResendClient();
     const categorySender = await getSenderForCategory('welcome');
-    const senderName = categorySender?.name || settings?.fromName || 'عربي مع إنجليزي';
-    const senderEmail = categorySender?.email || fromEmail;
-    const fromAddress = `${senderName} <${senderEmail}>`;
-    const replyTo = settings?.replyTo || senderEmail;
+    const replyTo = settings?.replyTo || categorySender?.email || undefined;
 
-    console.log('Sending welcome email with:', { from: fromAddress, to: recipientEmail, subject });
+    console.log('Sending welcome email with:', { sender: categorySender?.email, to: recipientEmail, subject });
     
-    const result = await client.emails.send({
-      from: fromAddress,
-      to: recipientEmail,
+    const result = await sendEmailWithSender(
+      categorySender,
+      recipientEmail,
       subject,
-      html: bodyHtml,
-      text: bodyText,
+      bodyHtml,
+      bodyText,
       replyTo,
-    });
-
-    console.log('Resend result:', JSON.stringify(result));
+    );
 
     await db.insert(emailLogs).values({
       templateId: welcomeTemplate.id,
       recipientEmail,
       recipientName,
       subject,
-      status: result.error ? 'failed' : 'sent',
-      errorMessage: result.error?.message || null,
+      status: result.success ? 'sent' : 'failed',
+      errorMessage: result.error || null,
       sentAt: new Date(),
     });
 
-    console.log(`Welcome email sent to ${recipientEmail}: ${result.error ? 'failed - ' + result.error.message : 'success'}`);
-    return !result.error;
+    console.log(`Welcome email sent to ${recipientEmail}: ${result.success ? 'success' : 'failed - ' + result.error}`);
+    return result.success;
   } catch (error) {
     console.error('Error sending welcome email:', error);
     return false;
@@ -245,13 +385,9 @@ export async function sendIncompleteRegistrationReminder(
   registrationId: string
 ): Promise<boolean> {
   try {
-    const { client, fromEmail } = await getResendClient();
     const [settings] = await db.select().from(emailSettings);
     const categorySender = await getSenderForCategory('reminder');
-    const senderName = categorySender?.name || settings?.fromName || 'عربي مع إنجليزي';
-    const senderEmail = categorySender?.email || fromEmail;
-    const fromAddress = `${senderName} <${senderEmail}>`;
-    const replyTo = settings?.replyTo || senderEmail;
+    const replyTo = settings?.replyTo || categorySender?.email || undefined;
 
     const firstName = recipientName.split(' ')[0];
 
@@ -336,33 +472,33 @@ https://wa.me/962776812429
 
 عربي مع English - ArabicWithEnglish.com`;
 
-    const result = await client.emails.send({
-      from: fromAddress,
-      to: recipientEmail,
+    const result = await sendEmailWithSender(
+      categorySender,
+      recipientEmail,
       subject,
       html,
-      text: bodyText,
+      bodyText,
       replyTo,
-    });
+    );
 
     await db.insert(emailLogs).values({
       templateName: 'تذكير إكمال التسجيل',
       recipientEmail,
       recipientName,
       subject,
-      status: result.error ? 'failed' : 'sent',
-      errorMessage: result.error?.message || null,
+      status: result.success ? 'sent' : 'failed',
+      errorMessage: result.error || null,
       sentAt: new Date(),
     });
 
-    if (!result.error) {
+    if (result.success) {
       await db.update(registrations)
         .set({ reminderSentAt: new Date() })
         .where(eq(registrations.id, registrationId));
     }
 
-    console.log(`Incomplete registration reminder sent to ${recipientEmail}: ${result.error ? 'failed' : 'success'}`);
-    return !result.error;
+    console.log(`Incomplete registration reminder sent to ${recipientEmail}: ${result.success ? 'success' : 'failed'}`);
+    return result.success;
   } catch (error) {
     console.error('Error sending incomplete registration reminder:', error);
     return false;

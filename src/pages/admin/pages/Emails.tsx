@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, Plus, Edit, Trash2, X, Save, Send,
   Users, Clock, CheckCircle, AlertCircle, AtSign, Star,
-  Link as LinkIcon, Facebook, Instagram, Youtube, MessageCircle, Send as TelegramIcon
+  Link as LinkIcon, Facebook, Instagram, Youtube, MessageCircle, Send as TelegramIcon,
+  Wifi, WifiOff, Shield
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -76,6 +77,10 @@ interface EmailSender {
   name: string;
   email: string;
   label?: string;
+  provider?: string;
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpUser?: string;
   isDefault: boolean;
   isActive: boolean;
   createdAt: string;
@@ -104,6 +109,11 @@ const senderLabelOptions = [
   { value: 'personal', label: 'شخصي' },
   { value: 'info', label: 'معلومات' },
   { value: 'admin', label: 'إدارة' },
+  { value: 'employees', label: 'موظفين' },
+  { value: 'companies', label: 'شركات/مؤسسات' },
+  { value: 'special', label: 'خاص' },
+  { value: 'marketing', label: 'تسويق' },
+  { value: 'education', label: 'تعليم' },
   { value: 'other', label: 'أخرى' },
 ];
 
@@ -141,9 +151,11 @@ const Emails: React.FC = () => {
   const [categorySenderMappings, setCategorySenderMappings] = useState<CategorySenderMapping[]>([]);
   const [showSenderModal, setShowSenderModal] = useState(false);
   const [editingSender, setEditingSender] = useState<EmailSender | null>(null);
-  const [senderForm, setSenderForm] = useState({ name: '', email: '', label: '', isDefault: false });
+  const [senderForm, setSenderForm] = useState({ name: '', email: '', label: '', isDefault: false, provider: 'resend', smtpHost: 'smtp.gmail.com', smtpPort: 587, smtpUser: '', smtpPass: '' });
   const [domainStatus, setDomainStatus] = useState<{ verified: boolean; message: string } | null>(null);
   const [checkingDomain, setCheckingDomain] = useState(false);
+  const [smtpTestResult, setSmtpTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [testingSmtp, setTestingSmtp] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -275,19 +287,49 @@ const Emails: React.FC = () => {
         showToast({ type: 'warning', title: 'الاسم والبريد مطلوبان' });
         return;
       }
+      if (senderForm.provider === 'smtp' && !senderForm.smtpPass && !editingSender) {
+        showToast({ type: 'warning', title: 'كلمة مرور التطبيق مطلوبة لـ SMTP' });
+        return;
+      }
+      const payload = {
+        ...senderForm,
+        smtpPort: senderForm.provider === 'smtp' ? senderForm.smtpPort : null,
+        smtpHost: senderForm.provider === 'smtp' ? senderForm.smtpHost : null,
+        smtpUser: senderForm.provider === 'smtp' ? senderForm.smtpUser : null,
+        smtpPass: senderForm.provider === 'smtp' ? senderForm.smtpPass : null,
+      };
       if (editingSender) {
-        await axios.put(`/api/emails/senders/${editingSender.id}`, senderForm, { withCredentials: true });
+        await axios.put(`/api/emails/senders/${editingSender.id}`, payload, { withCredentials: true });
       } else {
-        await axios.post('/api/emails/senders', senderForm, { withCredentials: true });
+        await axios.post('/api/emails/senders', payload, { withCredentials: true });
       }
       setShowSenderModal(false);
       setEditingSender(null);
-      setSenderForm({ name: '', email: '', label: '', isDefault: false });
+      setSenderForm({ name: '', email: '', label: '', isDefault: false, provider: 'resend', smtpHost: 'smtp.gmail.com', smtpPort: 587, smtpUser: '', smtpPass: '' });
+      setSmtpTestResult(null);
       fetchData();
       showToast({ type: 'success', title: editingSender ? 'تم تحديث المرسل' : 'تم إضافة المرسل' });
     } catch (error) {
       console.error('Error saving sender:', error);
       showToast({ type: 'error', title: 'فشل حفظ المرسل' });
+    }
+  };
+
+  const handleTestSmtp = async () => {
+    try {
+      setTestingSmtp(true);
+      setSmtpTestResult(null);
+      const res = await axios.post('/api/emails/test-smtp', {
+        host: senderForm.smtpHost,
+        port: senderForm.smtpPort,
+        user: senderForm.smtpUser || senderForm.email,
+        pass: senderForm.smtpPass,
+      }, { withCredentials: true });
+      setSmtpTestResult(res.data);
+    } catch (error: any) {
+      setSmtpTestResult({ success: false, message: error.response?.data?.message || 'فشل الاتصال' });
+    } finally {
+      setTestingSmtp(false);
     }
   };
 
@@ -304,8 +346,19 @@ const Emails: React.FC = () => {
 
   const handleEditSender = (sender: EmailSender) => {
     setEditingSender(sender);
-    setSenderForm({ name: sender.name, email: sender.email, label: sender.label || '', isDefault: sender.isDefault });
+    setSenderForm({
+      name: sender.name,
+      email: sender.email,
+      label: sender.label || '',
+      isDefault: sender.isDefault,
+      provider: sender.provider || 'resend',
+      smtpHost: sender.smtpHost || 'smtp.gmail.com',
+      smtpPort: sender.smtpPort || 587,
+      smtpUser: sender.smtpUser || '',
+      smtpPass: '',
+    });
     setDomainStatus(null);
+    setSmtpTestResult(null);
     setShowSenderModal(true);
   };
 
@@ -732,8 +785,9 @@ const Emails: React.FC = () => {
             <button
               onClick={() => {
                 setEditingSender(null);
-                setSenderForm({ name: '', email: '', label: '', isDefault: false });
+                setSenderForm({ name: '', email: '', label: '', isDefault: false, provider: 'resend', smtpHost: 'smtp.gmail.com', smtpPort: 587, smtpUser: '', smtpPass: '' });
                 setDomainStatus(null);
+                setSmtpTestResult(null);
                 setShowSenderModal(true);
               }}
               className="flex items-center gap-2 px-3 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm"
@@ -762,8 +816,19 @@ const Emails: React.FC = () => {
                       {sender.isDefault ? <Star className="w-5 h-5" /> : sender.name.charAt(0)}
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-sketch-pencil dark:text-dark-50">{sender.name}</span>
+                        {sender.provider === 'smtp' ? (
+                          <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 rounded flex items-center gap-1">
+                            <Mail className="w-3 h-3" />
+                            Google Workspace
+                          </span>
+                        ) : (
+                          <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded flex items-center gap-1">
+                            <Shield className="w-3 h-3" />
+                            Resend
+                          </span>
+                        )}
                         {sender.isDefault && (
                           <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded">افتراضي</span>
                         )}
@@ -803,7 +868,7 @@ const Emails: React.FC = () => {
           <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
             <p className="text-xs text-blue-700 dark:text-blue-300">
               <AlertCircle className="w-3 h-3 inline ml-1" />
-              تأكد من أن النطاق (domain) الخاص بالبريد تم التحقق منه في Resend. مثلاً: إذا أضفت support@arwithen.com فيجب أن يكون arwithen.com مفعّلاً في إعدادات Resend.
+              لـ Resend: تأكد من أن النطاق مفعّل في إعدادات Resend. لـ Google Workspace: استخدم كلمة مرور التطبيق (App Password) من إعدادات أمان Google.
             </p>
           </div>
         </div>
@@ -1119,7 +1184,26 @@ const Emails: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-4 space-y-4">
+              <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                <div>
+                  <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
+                    مزود الخدمة
+                  </label>
+                  <select
+                    value={senderForm.provider}
+                    onChange={(e) => {
+                      const p = e.target.value;
+                      setSenderForm({ ...senderForm, provider: p, smtpHost: p === 'smtp' ? 'smtp.gmail.com' : '', smtpPort: p === 'smtp' ? 587 : 0, smtpUser: '', smtpPass: '' });
+                      setDomainStatus(null);
+                      setSmtpTestResult(null);
+                    }}
+                    className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                  >
+                    <option value="resend">Resend (API)</option>
+                    <option value="smtp">Google Workspace (SMTP)</option>
+                  </select>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">
                     اسم المرسل
@@ -1142,25 +1226,112 @@ const Emails: React.FC = () => {
                     value={senderForm.email}
                     onChange={(e) => setSenderForm({ ...senderForm, email: e.target.value })}
                     onBlur={(e) => {
-                      if (e.target.value.includes('@')) checkDomainVerification(e.target.value);
+                      if (senderForm.provider === 'resend' && e.target.value.includes('@')) checkDomainVerification(e.target.value);
                     }}
                     className="w-full p-3 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
-                    placeholder="support@arwithen.com"
+                    placeholder={senderForm.provider === 'smtp' ? 'user@yourdomain.com' : 'support@arwithen.com'}
                     dir="ltr"
                   />
-                  {checkingDomain && (
+                  {senderForm.provider === 'resend' && checkingDomain && (
                     <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                       <span className="animate-spin inline-block w-3 h-3 border-2 border-primary-500 border-t-transparent rounded-full" />
                       جاري التحقق من النطاق...
                     </p>
                   )}
-                  {domainStatus && !checkingDomain && (
+                  {senderForm.provider === 'resend' && domainStatus && !checkingDomain && (
                     <p className={`text-xs mt-1 flex items-center gap-1 ${domainStatus.verified ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
                       {domainStatus.verified ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
                       {domainStatus.message}
                     </p>
                   )}
                 </div>
+
+                {senderForm.provider === 'smtp' && (
+                  <div className="space-y-4 p-3 bg-orange-50 dark:bg-orange-900/10 rounded-lg border border-orange-200 dark:border-orange-800">
+                    <h4 className="text-sm font-semibold text-orange-800 dark:text-orange-300 flex items-center gap-2">
+                      <Mail className="w-4 h-4" />
+                      إعدادات SMTP
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-sketch-pencil dark:text-dark-100 mb-1">
+                          خادم SMTP
+                        </label>
+                        <input
+                          type="text"
+                          value={senderForm.smtpHost}
+                          onChange={(e) => setSenderForm({ ...senderForm, smtpHost: e.target.value })}
+                          className="w-full p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                          placeholder="smtp.gmail.com"
+                          dir="ltr"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-sketch-pencil dark:text-dark-100 mb-1">
+                          المنفذ (Port)
+                        </label>
+                        <input
+                          type="number"
+                          value={senderForm.smtpPort}
+                          onChange={(e) => setSenderForm({ ...senderForm, smtpPort: parseInt(e.target.value) || 587 })}
+                          className="w-full p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                          placeholder="587"
+                          dir="ltr"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-sketch-pencil dark:text-dark-100 mb-1">
+                        اسم المستخدم (البريد)
+                      </label>
+                      <input
+                        type="text"
+                        value={senderForm.smtpUser}
+                        onChange={(e) => setSenderForm({ ...senderForm, smtpUser: e.target.value })}
+                        className="w-full p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                        placeholder="user@yourdomain.com"
+                        dir="ltr"
+                      />
+                      <p className="text-xs text-gray-400 mt-1">اتركه فارغاً لاستخدام عنوان البريد أعلاه</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-sketch-pencil dark:text-dark-100 mb-1">
+                        كلمة مرور التطبيق (App Password)
+                      </label>
+                      <input
+                        type="password"
+                        value={senderForm.smtpPass}
+                        onChange={(e) => setSenderForm({ ...senderForm, smtpPass: e.target.value })}
+                        className="w-full p-2 sketch-border bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                        placeholder={editingSender ? '••••••• (اتركه فارغاً للإبقاء على الحالي)' : 'أدخل كلمة مرور التطبيق'}
+                        dir="ltr"
+                      />
+                    </div>
+                    <button
+                      onClick={handleTestSmtp}
+                      disabled={testingSmtp || !senderForm.smtpPass}
+                      className="flex items-center gap-2 px-3 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 transition-colors text-sm w-full justify-center"
+                    >
+                      {testingSmtp ? (
+                        <>
+                          <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                          جاري الاختبار...
+                        </>
+                      ) : (
+                        <>
+                          <Wifi className="w-4 h-4" />
+                          اختبار الاتصال
+                        </>
+                      )}
+                    </button>
+                    {smtpTestResult && (
+                      <p className={`text-xs flex items-center gap-1 ${smtpTestResult.success ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                        {smtpTestResult.success ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+                        {smtpTestResult.message}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-2">

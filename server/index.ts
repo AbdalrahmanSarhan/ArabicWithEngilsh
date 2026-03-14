@@ -260,6 +260,14 @@ async function runDatabaseMigrations() {
         updated_at TIMESTAMP DEFAULT NOW()
       );
     `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS email_senders
+        ADD COLUMN IF NOT EXISTS provider VARCHAR(50) DEFAULT 'resend',
+        ADD COLUMN IF NOT EXISTS smtp_host VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS smtp_port INTEGER,
+        ADD COLUMN IF NOT EXISTS smtp_user VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS smtp_pass TEXT;
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

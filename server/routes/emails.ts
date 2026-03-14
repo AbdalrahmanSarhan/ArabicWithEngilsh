@@ -3,7 +3,7 @@ import { db } from '../db';
 import { emailTemplates, emailLogs, emailSettings, emailSenders, emailCategorySenders, registrations } from '@shared/schema';
 import { eq, inArray, desc } from 'drizzle-orm';
 import { requireAdminAuth, requirePermission } from './adminAuth';
-import { getResendClient, replaceVariables, getSenderForCategory } from '../utils/emailService';
+import { getResendClient, replaceVariables, getSenderForCategory, getSenderById, sendEmailWithSender, testSmtpConnection, encryptSmtpPassword } from '../utils/emailService';
 import { notifyAdmin } from '../utils/adminNotifications';
 
 const router = Router();
@@ -221,8 +221,6 @@ router.post('/send', async (req, res) => {
   try {
     const { templateId, recipientIds, customSubject, customBody, variables, senderId } = req.body;
     
-    const { client, fromEmail } = await getResendClient();
-    
     let template = null;
     if (templateId) {
       [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, templateId));
@@ -237,21 +235,14 @@ router.post('/send', async (req, res) => {
     
     const [settings] = await db.select().from(emailSettings).limit(1);
 
-    let senderName = settings?.fromName || 'عربي مع إنجليزي';
-    let senderEmail = fromEmail;
+    let selectedSender = null;
     if (senderId) {
-      const { getSenderById } = await import('../utils/emailService');
-      const selectedSender = await getSenderById(senderId);
-      if (selectedSender) {
-        senderName = selectedSender.name;
-        senderEmail = selectedSender.email;
+      selectedSender = await getSenderById(senderId);
+      if (!selectedSender) {
+        return res.status(404).json({ error: 'المرسل المحدد غير موجود أو معطل' });
       }
     } else {
-      const campaignSender = await getSenderForCategory('campaign');
-      if (campaignSender) {
-        senderName = campaignSender.name;
-        senderEmail = campaignSender.email;
-      }
+      selectedSender = await getSenderForCategory('campaign');
     }
     
     const results = [];
@@ -268,41 +259,28 @@ router.post('/send', async (req, res) => {
       const subject = replaceVariables(customSubject || template?.subject || '', recipientVariables);
       const bodyHtml = replaceVariables(customBody || template?.bodyHtml || '', recipientVariables);
       
-      try {
-        await client.emails.send({
-          from: `${senderName} <${senderEmail}>`,
-          to: recipient.email,
-          subject,
-          html: bodyHtml,
-          replyTo: settings?.replyTo || undefined
-        });
-        
-        await db.insert(emailLogs).values({
-          templateId: template?.id,
-          templateName: template?.name,
-          recipientEmail: recipient.email,
-          recipientName: recipient.fullName,
-          recipientType: recipient.paymentStatus === 'paid' ? 'paid' : 'registered',
-          subject,
-          status: 'sent',
-          sentAt: new Date()
-        });
-        
-        results.push({ email: recipient.email, success: true });
-      } catch (emailError: any) {
-        await db.insert(emailLogs).values({
-          templateId: template?.id,
-          templateName: template?.name,
-          recipientEmail: recipient.email,
-          recipientName: recipient.fullName,
-          recipientType: recipient.paymentStatus === 'paid' ? 'paid' : 'registered',
-          subject,
-          status: 'failed',
-          errorMessage: emailError.message
-        });
-        
-        results.push({ email: recipient.email, success: false, error: emailError.message });
-      }
+      const result = await sendEmailWithSender(
+        selectedSender,
+        recipient.email,
+        subject,
+        bodyHtml,
+        undefined,
+        settings?.replyTo || undefined
+      );
+
+      await db.insert(emailLogs).values({
+        templateId: template?.id,
+        templateName: template?.name,
+        recipientEmail: recipient.email,
+        recipientName: recipient.fullName,
+        recipientType: recipient.paymentStatus === 'paid' ? 'paid' : 'registered',
+        subject,
+        status: result.success ? 'sent' : 'failed',
+        errorMessage: result.error || null,
+        sentAt: new Date()
+      });
+
+      results.push({ email: recipient.email, success: result.success, error: result.error });
     }
     
     const sent = results.filter(r => r.success).length;
@@ -320,7 +298,8 @@ router.post('/send', async (req, res) => {
 router.get('/senders', async (_req, res) => {
   try {
     const senders = await db.select().from(emailSenders).orderBy(desc(emailSenders.createdAt));
-    res.json(senders);
+    const safeSenders = senders.map(({ smtpPass, ...rest }) => rest);
+    res.json(safeSenders);
   } catch (error) {
     console.error('Error fetching senders:', error);
     res.status(500).json({ error: 'Failed to fetch senders' });
@@ -329,9 +308,17 @@ router.get('/senders', async (_req, res) => {
 
 router.post('/senders', async (req, res) => {
   try {
-    const { name, email, label, isDefault } = req.body;
+    const { name, email, label, isDefault, provider, smtpHost, smtpPort, smtpUser, smtpPass } = req.body;
     if (!name || !email) {
       return res.status(400).json({ error: 'Name and email are required' });
+    }
+    if (provider === 'smtp') {
+      if (!smtpPass) {
+        return res.status(400).json({ error: 'SMTP app password is required for Google Workspace senders' });
+      }
+      if (!smtpHost || !smtpPort) {
+        return res.status(400).json({ error: 'SMTP host and port are required' });
+      }
     }
     if (isDefault) {
       await db.update(emailSenders).set({ isDefault: false });
@@ -340,9 +327,15 @@ router.post('/senders', async (req, res) => {
       name,
       email,
       label: label || null,
+      provider: provider || 'resend',
+      smtpHost: provider === 'smtp' ? (smtpHost || null) : null,
+      smtpPort: provider === 'smtp' ? (smtpPort || null) : null,
+      smtpUser: provider === 'smtp' ? (smtpUser || null) : null,
+      smtpPass: provider === 'smtp' && smtpPass ? encryptSmtpPassword(smtpPass) : null,
       isDefault: isDefault ?? false,
     }).returning();
-    res.json(sender);
+    const { smtpPass: _, ...safeSender } = sender;
+    res.json(safeSender);
   } catch (error) {
     console.error('Error creating sender:', error);
     res.status(500).json({ error: 'Failed to create sender' });
@@ -352,25 +345,39 @@ router.post('/senders', async (req, res) => {
 router.put('/senders/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, email, label, isDefault, isActive } = req.body;
+    const { name, email, label, isDefault, isActive, provider, smtpHost, smtpPort, smtpUser, smtpPass } = req.body;
     if (isDefault) {
       await db.update(emailSenders).set({ isDefault: false });
     }
+    if (provider === 'smtp' && !smtpHost) {
+      return res.status(400).json({ error: 'SMTP host is required for Google Workspace senders' });
+    }
+    const updateData: any = {
+      name,
+      email,
+      label: label || null,
+      provider: provider || 'resend',
+      smtpHost: provider === 'smtp' ? (smtpHost || null) : null,
+      smtpPort: provider === 'smtp' ? (smtpPort || null) : null,
+      smtpUser: provider === 'smtp' ? (smtpUser || null) : null,
+      isDefault,
+      isActive,
+      updatedAt: new Date(),
+    };
+    if (provider === 'smtp' && smtpPass) {
+      updateData.smtpPass = encryptSmtpPassword(smtpPass);
+    } else if (provider !== 'smtp') {
+      updateData.smtpPass = null;
+    }
     const [sender] = await db.update(emailSenders)
-      .set({
-        name,
-        email,
-        label: label || null,
-        isDefault,
-        isActive,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(emailSenders.id, id))
       .returning();
     if (!sender) {
       return res.status(404).json({ error: 'Sender not found' });
     }
-    res.json(sender);
+    const { smtpPass: _, ...safeSender } = sender;
+    res.json(safeSender);
   } catch (error) {
     console.error('Error updating sender:', error);
     res.status(500).json({ error: 'Failed to update sender' });
@@ -446,11 +453,22 @@ router.get('/verify-domain/:domain', async (req, res) => {
   }
 });
 
+router.post('/test-smtp', async (req, res) => {
+  try {
+    const { host, port, user, pass } = req.body;
+    if (!host || !port || !user || !pass) {
+      return res.status(400).json({ success: false, message: 'جميع الحقول مطلوبة' });
+    }
+    const result = await testSmtpConnection(host, port, user, pass);
+    res.json(result);
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 router.post('/send-test', async (req, res) => {
   try {
     const { templateId, testEmail, variables, senderId } = req.body;
-    
-    const { client, fromEmail } = await getResendClient();
     
     const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, templateId));
     if (!template) {
@@ -459,14 +477,11 @@ router.post('/send-test', async (req, res) => {
     
     const [settings] = await db.select().from(emailSettings).limit(1);
 
-    let senderName = settings?.fromName || 'عربي مع إنجليزي';
-    let senderEmail = fromEmail;
+    let selectedSender = null;
     if (senderId) {
-      const { getSenderById } = await import('../utils/emailService');
-      const selectedSender = await getSenderById(senderId);
-      if (selectedSender) {
-        senderName = selectedSender.name;
-        senderEmail = selectedSender.email;
+      selectedSender = await getSenderById(senderId);
+      if (!selectedSender) {
+        return res.status(404).json({ error: 'المرسل المحدد غير موجود أو معطل' });
       }
     }
     
@@ -481,13 +496,18 @@ router.post('/send-test', async (req, res) => {
     const subject = replaceVariables(template.subject, testVariables);
     const bodyHtml = replaceVariables(template.bodyHtml, testVariables);
     
-    await client.emails.send({
-      from: `${senderName} <${senderEmail}>`,
-      to: testEmail,
-      subject: `[تجريبي] ${subject}`,
-      html: bodyHtml,
-      replyTo: settings?.replyTo || undefined
-    });
+    const result = await sendEmailWithSender(
+      selectedSender,
+      testEmail,
+      `[تجريبي] ${subject}`,
+      bodyHtml,
+      undefined,
+      settings?.replyTo || undefined
+    );
+
+    if (!result.success) {
+      return res.status(500).json({ error: result.error || 'Failed to send test email' });
+    }
     
     res.json({ success: true, message: 'Test email sent successfully' });
   } catch (error: any) {

@@ -35,8 +35,8 @@ A ManyChat-style system with a Unified Inbox (color-coded, status indicators, se
 ### Incomplete Registration Follow-up
 Automated email reminder system for users who complete quick registration (step 1) but don't finish choosing a course (step 2+). A scheduler runs every 30 minutes, checks for registrations older than 1 hour with no `courseType`, and sends a branded reminder email with 3-step progress guide and CTA. Skips users who already completed registration under the same email or already received a reminder. Column: `registrations.reminder_sent_at`.
 
-### Official Email Addresses System
-Admin can manage multiple sender identities (e.g. `support@arwithen.com`, `rama@arwithen.com`) from the Email Settings tab. Tables: `email_senders` (name, email, label, isDefault, isActive) and `email_category_senders` (category→senderId mapping). Each email category (welcome, reminder, payment, campaign, etc.) can be assigned a specific sender. Automated emails (welcome, incomplete registration reminder) and manual campaigns use the assigned sender, falling back to the Resend default if none configured. API: `/api/emails/senders` (CRUD), `/api/emails/category-senders` (mapping). Backend: `getSenderForCategory()` and `getSenderById()` in emailService.ts.
+### Official Email Addresses System (Multi-Provider)
+Admin can manage multiple sender identities from the Email Settings tab, supporting two providers: **Resend** (API-based) and **Google Workspace** (SMTP via Nodemailer). Tables: `email_senders` (name, email, label, provider, smtpHost, smtpPort, smtpUser, smtpPass[encrypted], isDefault, isActive) and `email_category_senders` (category→senderId mapping). SMTP passwords are encrypted at-rest using AES-256-CBC. Each email category can be assigned a specific sender. Automated emails and manual campaigns use provider-aware sending (`sendEmailWithSender()`) that routes through Resend API or SMTP transport based on the sender's provider. Expanded sender labels: support, sales, personal, info, admin, employees, companies, special, marketing, education. Admin UI includes provider dropdown, conditional SMTP fields with pre-filled Google defaults, "اختبار الاتصال" connection test button, and provider badges (Resend/Google Workspace) on sender cards. API: `/api/emails/senders` (CRUD), `/api/emails/category-senders` (mapping), `/api/emails/test-smtp` (SMTP connection test). Backend: `getSenderForCategory()`, `getSenderById()`, `sendEmailWithSender()`, `sendViaSmtp()`, `testSmtpConnection()` in emailService.ts.
 
 ### File Storage & Email Management
 All file uploads use Replit's persistent Object Storage. A robust email system allows customizable templates, recipient filtering, and tracking.
@@ -114,6 +114,7 @@ Comprehensive SEO with dual server/client architecture: server-side meta injecti
 
 ## Email Service
 - Resend
+- Nodemailer (SMTP transport for Google Workspace)
 
 ## AI/LLM
 - OpenAI (via Replit AI Integrations)
