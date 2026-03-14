@@ -698,9 +698,19 @@ https://wa.me/96277958770
         <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكن استخدام Google Docs وGoogle Sheets للعمل على نفس الملف مع الفريق في نفس الوقت ومشاهدة التعديلات بشكل مباشر.</p>
       </div>
 
-      <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
         <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📅 تنظيم الاجتماعات والمواعيد</p>
         <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات بشكل مباشر.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">🤖 استخدام أدوات الذكاء الاصطناعي</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">الحساب يتيح أيضاً الوصول إلى النسخة المدفوعة من Google Gemini، والتي تساعد في كتابة المحتوى، تلخيص الملفات، توليد الأفكار، وتحسين العمل بشكل أسرع.</p>
+      </div>
+
+      <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📓 استخدام NotebookLM</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكنك أيضاً استخدام NotebookLM، وهي أداة ذكية تساعد في تحليل الملفات والمستندات، تلخيص المعلومات، والإجابة على الأسئلة بناءً على مصادر العمل.</p>
       </div>
     </div>
 
@@ -767,6 +777,12 @@ https://wa.me/96277958770
 
 📅 تنظيم الاجتماعات والمواعيد
 باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات.
+
+🤖 استخدام أدوات الذكاء الاصطناعي
+الحساب يتيح أيضاً الوصول إلى النسخة المدفوعة من Google Gemini، والتي تساعد في كتابة المحتوى، تلخيص الملفات، توليد الأفكار، وتحسين العمل بشكل أسرع.
+
+📓 استخدام NotebookLM
+يمكنك أيضاً استخدام NotebookLM، وهي أداة ذكية تساعد في تحليل الملفات والمستندات، تلخيص المعلومات، والإجابة على الأسئلة بناءً على مصادر العمل.
 
 🔐 طريقة تسجيل الدخول (المفضلة):
 1. افتحي متصفح Google Chrome.
