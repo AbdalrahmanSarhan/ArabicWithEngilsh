@@ -30,14 +30,18 @@ export function encryptSmtpPassword(plaintext: string): string {
 export function decryptSmtpPassword(ciphertext: string): string {
   try {
     const parts = ciphertext.split(':');
-    if (parts.length !== 2) return ciphertext;
+    if (parts.length !== 2) {
+      console.warn('SMTP password appears to be stored in legacy plaintext format');
+      return ciphertext;
+    }
     const iv = Buffer.from(parts[0], 'hex');
     const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
     let decrypted = decipher.update(parts[1], 'hex', 'utf8');
     decrypted += decipher.final('utf8');
     return decrypted;
-  } catch {
-    return ciphertext;
+  } catch (error) {
+    console.error('SMTP password decryption failed - check SMTP_ENCRYPTION_KEY or SESSION_SECRET configuration:', error);
+    throw new Error('Failed to decrypt SMTP password. Verify encryption key configuration.');
   }
 }
 

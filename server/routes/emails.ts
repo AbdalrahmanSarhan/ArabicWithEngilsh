@@ -349,8 +349,15 @@ router.put('/senders/:id', async (req, res) => {
     if (isDefault) {
       await db.update(emailSenders).set({ isDefault: false });
     }
-    if (provider === 'smtp' && !smtpHost) {
-      return res.status(400).json({ error: 'SMTP host is required for Google Workspace senders' });
+    if (provider === 'smtp') {
+      if (!smtpHost || !smtpPort) {
+        return res.status(400).json({ error: 'SMTP host and port are required for Google Workspace senders' });
+      }
+      const [existingSender] = await db.select().from(emailSenders).where(eq(emailSenders.id, id));
+      const hasExistingPass = existingSender?.smtpPass && existingSender.provider === 'smtp';
+      if (!smtpPass && !hasExistingPass) {
+        return res.status(400).json({ error: 'SMTP app password is required when setting up Google Workspace sender' });
+      }
     }
     const updateData: Partial<typeof emailSenders.$inferInsert> = {
       name,
