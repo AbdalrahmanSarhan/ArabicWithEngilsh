@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db';
 import { emailTemplates, emailLogs, emailSettings, emailSenders, emailCategorySenders, registrations } from '@shared/schema';
-import { eq, inArray, desc } from 'drizzle-orm';
+import { eq, inArray, desc, like, or, and, count } from 'drizzle-orm';
 import { requireAdminAuth, requirePermission } from './adminAuth';
 import { getResendClient, replaceVariables, getSenderForCategory, getSenderById, sendEmailWithSender, testSmtpConnection, encryptSmtpPassword } from '../utils/emailService';
 import { notifyAdmin } from '../utils/adminNotifications';
@@ -168,10 +168,54 @@ router.put('/settings', async (req, res) => {
   }
 });
 
-router.get('/logs', async (_req, res) => {
+router.get('/logs', async (req, res) => {
   try {
-    const logs = await db.select().from(emailLogs).orderBy(desc(emailLogs.createdAt)).limit(100);
-    res.json(logs);
+    const { search, status, page = '1', limit = '50' } = req.query;
+    const pageNum = Math.max(1, parseInt(page as string, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit as string, 10) || 50));
+    const offset = (pageNum - 1) * limitNum;
+
+    const conditions = [];
+    if (status && status !== 'all') {
+      const validStatuses = ['sent', 'failed', 'pending'];
+      if (validStatuses.includes(status as string)) {
+        conditions.push(eq(emailLogs.status, status as string));
+      }
+    }
+    if (search) {
+      const searchPattern = `%${search}%`;
+      conditions.push(
+        or(
+          like(emailLogs.subject, searchPattern),
+          like(emailLogs.recipientEmail, searchPattern),
+          like(emailLogs.recipientName, searchPattern),
+          like(emailLogs.senderEmail, searchPattern)
+        )!
+      );
+    }
+
+    const whereClause = conditions.length > 0
+      ? conditions.length === 1 ? conditions[0] : and(...conditions)
+      : undefined;
+
+    const [totalResult] = await db.select({ total: count() }).from(emailLogs).where(whereClause);
+    const total = totalResult?.total || 0;
+
+    const logs = await db.select().from(emailLogs)
+      .where(whereClause)
+      .orderBy(desc(emailLogs.createdAt))
+      .limit(limitNum)
+      .offset(offset);
+
+    res.json({
+      logs,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      }
+    });
   } catch (error) {
     console.error('Error fetching email logs:', error);
     res.status(500).json({ error: 'Failed to fetch logs' });
@@ -275,6 +319,9 @@ router.post('/send', async (req, res) => {
         recipientName: recipient.fullName,
         recipientType: recipient.paymentStatus === 'paid' ? 'paid' : 'registered',
         subject,
+        senderEmail: selectedSender?.email || null,
+        senderName: selectedSender?.name || null,
+        bodyHtml,
         status: result.success ? 'sent' : 'failed',
         errorMessage: result.error || null,
         sentAt: new Date()
@@ -292,6 +339,86 @@ router.post('/send', async (req, res) => {
   } catch (error: any) {
     console.error('Error sending emails:', error);
     res.status(500).json({ error: error.message || 'Failed to send emails' });
+  }
+});
+
+router.post('/compose-send', async (req, res) => {
+  try {
+    const { recipients: recipientEmails, subject, bodyHtml, senderId, templateId } = req.body;
+
+    if (!recipientEmails || !Array.isArray(recipientEmails) || recipientEmails.length === 0) {
+      return res.status(400).json({ error: 'يجب تحديد مستلم واحد على الأقل' });
+    }
+    if (!subject) {
+      return res.status(400).json({ error: 'الموضوع مطلوب' });
+    }
+    if (!bodyHtml) {
+      return res.status(400).json({ error: 'محتوى الرسالة مطلوب' });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const invalidEmails = recipientEmails.filter((e: string) => !emailRegex.test(e));
+    if (invalidEmails.length > 0) {
+      return res.status(400).json({ error: `عناوين بريد غير صالحة: ${invalidEmails.join(', ')}` });
+    }
+
+    let selectedSender = null;
+    if (senderId) {
+      selectedSender = await getSenderById(senderId);
+      if (!selectedSender) {
+        return res.status(404).json({ error: 'المرسل المحدد غير موجود أو معطل' });
+      }
+    } else {
+      selectedSender = await getSenderForCategory('general');
+    }
+
+    const [settings] = await db.select().from(emailSettings).limit(1);
+
+    let template = null;
+    if (templateId) {
+      [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, templateId));
+    }
+
+    const results = [];
+
+    for (const recipientEmail of recipientEmails) {
+      const result = await sendEmailWithSender(
+        selectedSender,
+        recipientEmail,
+        subject,
+        bodyHtml,
+        undefined,
+        settings?.replyTo || undefined
+      );
+
+      await db.insert(emailLogs).values({
+        templateId: template?.id || null,
+        templateName: template?.name || null,
+        recipientEmail,
+        recipientName: null,
+        recipientType: 'direct',
+        subject,
+        senderEmail: selectedSender?.email || null,
+        senderName: selectedSender?.name || null,
+        bodyHtml,
+        status: result.success ? 'sent' : 'failed',
+        errorMessage: result.error || null,
+        sentAt: new Date()
+      });
+
+      results.push({ email: recipientEmail, success: result.success, error: result.error });
+    }
+
+    const sent = results.filter(r => r.success).length;
+    const failed = results.filter(r => !r.success).length;
+
+    notifyAdmin('email_campaign', { templateName: template?.name || 'رسالة مباشرة', sent, failed });
+
+    res.json({ sent, failed, results });
+  } catch (error: unknown) {
+    console.error('Error sending compose email:', error);
+    const message = error instanceof Error ? error.message : 'Failed to send emails';
+    res.status(500).json({ error: message });
   }
 });
 

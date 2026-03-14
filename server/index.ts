@@ -268,6 +268,12 @@ async function runDatabaseMigrations() {
         ADD COLUMN IF NOT EXISTS smtp_user VARCHAR(255),
         ADD COLUMN IF NOT EXISTS smtp_pass TEXT;
     `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS email_logs
+        ADD COLUMN IF NOT EXISTS sender_email VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS sender_name VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS body_html TEXT;
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

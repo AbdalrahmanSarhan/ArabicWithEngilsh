@@ -5,7 +5,7 @@ import {
   Mail, Plus, Edit, Trash2, X, Save, Send,
   Users, Clock, CheckCircle, AlertCircle, AtSign, Star,
   Link as LinkIcon, Facebook, Instagram, Youtube, MessageCircle, Send as TelegramIcon,
-  Wifi, WifiOff, Shield
+  Wifi, WifiOff, Shield, PenLine, Search, Eye, ChevronLeft, ChevronRight, XCircle
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -66,6 +66,9 @@ interface EmailLog {
   recipientName?: string;
   recipientType?: string;
   subject: string;
+  senderEmail?: string;
+  senderName?: string;
+  bodyHtml?: string;
   status: string;
   errorMessage?: string;
   sentAt?: string;
@@ -119,7 +122,7 @@ const senderLabelOptions = [
 
 const Emails: React.FC = () => {
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<'templates' | 'send' | 'logs' | 'settings'>('templates');
+  const [activeTab, setActiveTab] = useState<'templates' | 'compose' | 'send' | 'logs' | 'settings'>('templates');
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [logs, setLogs] = useState<EmailLog[]>([]);
@@ -157,6 +160,21 @@ const Emails: React.FC = () => {
   const [smtpTestResult, setSmtpTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [testingSmtp, setTestingSmtp] = useState(false);
 
+  const [composeEmails, setComposeEmails] = useState<string[]>([]);
+  const [composeEmailInput, setComposeEmailInput] = useState('');
+  const [composeSubject, setComposeSubject] = useState('');
+  const [composeBody, setComposeBody] = useState('');
+  const [composeSenderId, setComposeSenderId] = useState('');
+  const [composeTemplateId, setComposeTemplateId] = useState('');
+  const [composeSending, setComposeSending] = useState(false);
+  const [composeResult, setComposeResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  const [logSearch, setLogSearch] = useState('');
+  const [logStatusFilter, setLogStatusFilter] = useState<'all' | 'sent' | 'failed'>('all');
+  const [logPage, setLogPage] = useState(1);
+  const [logPagination, setLogPagination] = useState({ page: 1, limit: 50, total: 0, totalPages: 0 });
+  const [viewingLog, setViewingLog] = useState<EmailLog | null>(null);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -165,21 +183,33 @@ const Emails: React.FC = () => {
     fetchRecipients();
   }, [recipientFilter]);
 
+  const fetchLogs = async (page = 1, search = '', status = 'all') => {
+    try {
+      const params = new URLSearchParams({ page: String(page), limit: '50' });
+      if (search) params.set('search', search);
+      if (status !== 'all') params.set('status', status);
+      const res = await axios.get(`/api/emails/logs?${params}`, { withCredentials: true });
+      setLogs(res.data.logs);
+      setLogPagination(res.data.pagination);
+    } catch (error) {
+      console.error('Error fetching logs:', error);
+    }
+  };
+
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [templatesRes, logsRes, settingsRes, sendersRes, catSendersRes] = await Promise.all([
+      const [templatesRes, settingsRes, sendersRes, catSendersRes] = await Promise.all([
         axios.get('/api/emails/templates', { withCredentials: true }),
-        axios.get('/api/emails/logs', { withCredentials: true }),
         axios.get('/api/emails/settings', { withCredentials: true }),
         axios.get('/api/emails/senders', { withCredentials: true }),
         axios.get('/api/emails/category-senders', { withCredentials: true }),
       ]);
       setTemplates(templatesRes.data);
-      setLogs(logsRes.data);
       setSettings(settingsRes.data || {});
       setSenders(sendersRes.data);
       setCategorySenderMappings(catSendersRes.data);
+      await fetchLogs(1, '', 'all');
     } catch (error) {
       console.error('Error fetching email data:', error);
     } finally {
@@ -429,9 +459,87 @@ const Emails: React.FC = () => {
     setActiveTab('send');
   };
 
+  const handleAddComposeEmail = () => {
+    const email = composeEmailInput.trim();
+    if (!email) return;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showToast({ type: 'warning', title: 'عنوان البريد غير صالح' });
+      return;
+    }
+    if (composeEmails.includes(email)) {
+      showToast({ type: 'warning', title: 'البريد مضاف مسبقاً' });
+      return;
+    }
+    setComposeEmails([...composeEmails, email]);
+    setComposeEmailInput('');
+  };
+
+  const handleComposeTemplateChange = (templateId: string) => {
+    setComposeTemplateId(templateId);
+    if (templateId) {
+      const tmpl = templates.find(t => t.id === templateId);
+      if (tmpl) {
+        setComposeSubject(tmpl.subject);
+        setComposeBody(tmpl.bodyHtml);
+      }
+    }
+  };
+
+  const handleComposeSend = async () => {
+    if (composeEmails.length === 0) {
+      showToast({ type: 'warning', title: 'الرجاء إضافة مستلم واحد على الأقل' });
+      return;
+    }
+    if (!composeSubject) {
+      showToast({ type: 'warning', title: 'الرجاء كتابة الموضوع' });
+      return;
+    }
+    if (!composeBody) {
+      showToast({ type: 'warning', title: 'الرجاء كتابة محتوى الرسالة' });
+      return;
+    }
+    try {
+      setComposeSending(true);
+      setComposeResult(null);
+      const res = await axios.post('/api/emails/compose-send', {
+        recipients: composeEmails,
+        subject: composeSubject,
+        bodyHtml: composeBody,
+        senderId: composeSenderId || undefined,
+        templateId: composeTemplateId || undefined,
+      }, { withCredentials: true });
+      setComposeResult(res.data);
+      showToast({ type: 'success', title: `تم إرسال ${res.data.sent} رسالة بنجاح` });
+      fetchLogs(1, logSearch, logStatusFilter);
+    } catch (error: unknown) {
+      const axiosErr = error as { response?: { data?: { error?: string } } };
+      showToast({ type: 'error', title: axiosErr.response?.data?.error || 'حدث خطأ أثناء الإرسال' });
+    } finally {
+      setComposeSending(false);
+    }
+  };
+
+  const handleLogSearch = () => {
+    setLogPage(1);
+    fetchLogs(1, logSearch, logStatusFilter);
+  };
+
+  const handleLogStatusChange = (status: 'all' | 'sent' | 'failed') => {
+    setLogStatusFilter(status);
+    setLogPage(1);
+    fetchLogs(1, logSearch, status);
+  };
+
+  const handleLogPageChange = (newPage: number) => {
+    setLogPage(newPage);
+    fetchLogs(newPage, logSearch, logStatusFilter);
+  };
+
   const tabs = [
     { id: 'templates', label: 'القوالب', icon: Mail },
-    { id: 'send', label: 'إرسال', icon: Send },
+    { id: 'compose', label: 'رسالة جديدة', icon: PenLine },
+    { id: 'send', label: 'إرسال للمسجلين', icon: Send },
     { id: 'logs', label: 'السجل', icon: Clock },
     { id: 'settings', label: 'الإعدادات', icon: Users }
   ];
@@ -543,6 +651,130 @@ const Emails: React.FC = () => {
                 </motion.div>
               ))
             )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'compose' && (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch space-y-4">
+            <h3 className="font-semibold text-sketch-pencil dark:text-dark-50 flex items-center gap-2">
+              <PenLine className="w-5 h-5 text-primary-500" />
+              إرسال رسالة جديدة
+            </h3>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">إلى (المستلمين)</label>
+              <div className="flex gap-2 mb-2">
+                <input
+                  type="email"
+                  value={composeEmailInput}
+                  onChange={(e) => setComposeEmailInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddComposeEmail(); } }}
+                  placeholder="أدخل عنوان البريد واضغط Enter أو أضف"
+                  className="flex-1 px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                  dir="ltr"
+                />
+                <button
+                  onClick={handleAddComposeEmail}
+                  className="sketch-button px-4 py-2"
+                >
+                  أضف
+                </button>
+              </div>
+              {composeEmails.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {composeEmails.map(email => (
+                    <span key={email} className="inline-flex items-center gap-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 px-3 py-1 rounded-full text-sm">
+                      <span dir="ltr">{email}</span>
+                      <button onClick={() => setComposeEmails(composeEmails.filter(e => e !== email))} className="hover:text-red-500">
+                        <XCircle className="w-4 h-4" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">المرسل</label>
+                <select
+                  value={composeSenderId}
+                  onChange={(e) => setComposeSenderId(e.target.value)}
+                  className="w-full px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                >
+                  <option value="">المرسل الافتراضي</option>
+                  {senders.filter(s => s.isActive).map(sender => (
+                    <option key={sender.id} value={sender.id}>{sender.name} ({sender.email})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">اختيار قالب (اختياري)</label>
+                <select
+                  value={composeTemplateId}
+                  onChange={(e) => handleComposeTemplateChange(e.target.value)}
+                  className="w-full px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+                >
+                  <option value="">بدون قالب</option>
+                  {templates.filter(t => t.isActive).map(t => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">الموضوع</label>
+              <input
+                type="text"
+                value={composeSubject}
+                onChange={(e) => setComposeSubject(e.target.value)}
+                placeholder="موضوع الرسالة"
+                className="w-full px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-sketch-pencil dark:text-dark-100 mb-1">محتوى الرسالة (HTML)</label>
+              <textarea
+                value={composeBody}
+                onChange={(e) => setComposeBody(e.target.value)}
+                placeholder="محتوى الرسالة بصيغة HTML"
+                rows={10}
+                className="w-full px-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 font-mono text-sm"
+                dir="ltr"
+              />
+            </div>
+
+            {composeResult && (
+              <div className={`p-3 rounded-lg ${composeResult.failed > 0 ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800' : 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'}`}>
+                <div className="flex items-center gap-2 text-sm">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <span className="text-green-700 dark:text-green-300">تم إرسال {composeResult.sent} رسالة</span>
+                  {composeResult.failed > 0 && (
+                    <>
+                      <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
+                      <span className="text-red-700 dark:text-red-300">فشل {composeResult.failed} رسالة</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={handleComposeSend}
+              disabled={composeSending || composeEmails.length === 0}
+              className="sketch-button w-full py-3 flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {composeSending ? (
+                <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+              ) : (
+                <Send className="w-5 h-5" />
+              )}
+              {composeSending ? 'جاري الإرسال...' : `إرسال إلى ${composeEmails.length} مستلم`}
+            </button>
           </div>
         </div>
       )}
@@ -726,53 +958,213 @@ const Emails: React.FC = () => {
       )}
 
       {activeTab === 'logs' && (
-        <div className="bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-dark-700">
-                <tr>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">المستلم</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">العنوان</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">الحالة</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">التاريخ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-dark-600">
-                {logs.length === 0 ? (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-dark-800 sketch-border p-4 shadow-sketch">
+            <div className="flex flex-wrap gap-3 items-center">
+              <div className="flex-1 min-w-[200px] relative">
+                <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  value={logSearch}
+                  onChange={(e) => setLogSearch(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleLogSearch(); }}
+                  placeholder="بحث بالموضوع أو البريد..."
+                  className="w-full pr-10 pl-3 py-2 sketch-border rounded-lg bg-white dark:bg-dark-700 text-sketch-pencil dark:text-dark-50 text-sm"
+                />
+              </div>
+              <button onClick={handleLogSearch} className="sketch-button px-4 py-2 text-sm">بحث</button>
+              <div className="flex gap-1">
+                {(['all', 'sent', 'failed'] as const).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => handleLogStatusChange(s)}
+                    className={`px-3 py-2 rounded-lg text-sm transition-colors ${
+                      logStatusFilter === s
+                        ? 'bg-primary-500 text-white'
+                        : 'bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-dark-100 hover:bg-gray-200 dark:hover:bg-dark-600'
+                    }`}
+                  >
+                    {s === 'all' && 'الكل'}
+                    {s === 'sent' && 'ناجح'}
+                    {s === 'failed' && 'فاشل'}
+                  </button>
+                ))}
+              </div>
+              <span className="text-sm text-gray-500 dark:text-dark-400">{logPagination.total} رسالة</span>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 dark:bg-dark-700">
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-gray-500 dark:text-dark-400">
-                      لا توجد رسائل مرسلة بعد
-                    </td>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">المرسل</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">المستلم</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">الموضوع</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">الحالة</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">التاريخ</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-sketch-pencil dark:text-dark-100">تفاصيل</th>
                   </tr>
-                ) : (
-                  logs.map(log => (
-                    <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-dark-700">
-                      <td className="px-4 py-3">
-                        <div className="text-sm text-sketch-pencil dark:text-dark-50">{log.recipientName}</div>
-                        <div className="text-xs text-gray-500 dark:text-dark-400">{log.recipientEmail}</div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-sketch-pencil dark:text-dark-100">{log.subject}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${
-                          log.status === 'sent'
-                            ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
-                            : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-                        }`}>
-                          {log.status === 'sent' ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                          {log.status === 'sent' ? 'تم الإرسال' : 'فشل'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-500 dark:text-dark-400">
-                        {new Date(log.sentAt || log.createdAt).toLocaleString('ar-SA')}
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-dark-600">
+                  {logs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-dark-400">
+                        لا توجد رسائل مرسلة بعد
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    logs.map(log => (
+                      <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-dark-700">
+                        <td className="px-4 py-3">
+                          <div className="text-sm text-sketch-pencil dark:text-dark-50">{log.senderName || '-'}</div>
+                          <div className="text-xs text-gray-500 dark:text-dark-400" dir="ltr">{log.senderEmail || '-'}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="text-sm text-sketch-pencil dark:text-dark-50">{log.recipientName || '-'}</div>
+                          <div className="text-xs text-gray-500 dark:text-dark-400" dir="ltr">{log.recipientEmail}</div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-sketch-pencil dark:text-dark-100 max-w-[200px] truncate">{log.subject}</td>
+                        <td className="px-4 py-3">
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${
+                            log.status === 'sent'
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                              : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                          }`}>
+                            {log.status === 'sent' ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                            {log.status === 'sent' ? 'تم الإرسال' : 'فشل'}
+                          </span>
+                          {log.errorMessage && (
+                            <div className="text-xs text-red-500 mt-1 max-w-[150px] truncate" title={log.errorMessage}>{log.errorMessage}</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-500 dark:text-dark-400 whitespace-nowrap">
+                          {new Date(log.sentAt || log.createdAt).toLocaleString('ar-SA')}
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => setViewingLog(log)}
+                            className="text-primary-500 hover:text-primary-600 p-1"
+                            title="عرض التفاصيل"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
+
+          {logPagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2">
+              <button
+                onClick={() => handleLogPageChange(logPage - 1)}
+                disabled={logPage <= 1}
+                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-700 disabled:opacity-30 text-sketch-pencil dark:text-dark-100"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <span className="text-sm text-sketch-pencil dark:text-dark-100">
+                صفحة {logPagination.page} من {logPagination.totalPages}
+              </span>
+              <button
+                onClick={() => handleLogPageChange(logPage + 1)}
+                disabled={logPage >= logPagination.totalPages}
+                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-700 disabled:opacity-30 text-sketch-pencil dark:text-dark-100"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
       )}
+
+      <AnimatePresence>
+        {viewingLog && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            onClick={() => setViewingLog(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              className="bg-white dark:bg-dark-800 sketch-border shadow-sketch w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-dark-600">
+                <h3 className="font-semibold text-sketch-pencil dark:text-dark-50 flex items-center gap-2">
+                  <Eye className="w-5 h-5 text-primary-500" />
+                  تفاصيل الرسالة
+                </h3>
+                <button onClick={() => setViewingLog(null)} className="p-1 hover:bg-gray-100 dark:hover:bg-dark-700 rounded">
+                  <X className="w-5 h-5 text-gray-500" />
+                </button>
+              </div>
+              <div className="p-4 space-y-3 overflow-y-auto flex-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                    <div className="text-xs text-gray-500 dark:text-dark-400 mb-1">المرسل</div>
+                    <div className="text-sm text-sketch-pencil dark:text-dark-50">{viewingLog.senderName || '-'}</div>
+                    <div className="text-xs text-gray-500 dark:text-dark-400" dir="ltr">{viewingLog.senderEmail || '-'}</div>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                    <div className="text-xs text-gray-500 dark:text-dark-400 mb-1">المستلم</div>
+                    <div className="text-sm text-sketch-pencil dark:text-dark-50">{viewingLog.recipientName || '-'}</div>
+                    <div className="text-xs text-gray-500 dark:text-dark-400" dir="ltr">{viewingLog.recipientEmail}</div>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                    <div className="text-xs text-gray-500 dark:text-dark-400 mb-1">الحالة</div>
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${
+                      viewingLog.status === 'sent'
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                        : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+                    }`}>
+                      {viewingLog.status === 'sent' ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                      {viewingLog.status === 'sent' ? 'تم الإرسال' : 'فشل'}
+                    </span>
+                    {viewingLog.errorMessage && (
+                      <div className="text-xs text-red-500 mt-2">{viewingLog.errorMessage}</div>
+                    )}
+                  </div>
+                  <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                    <div className="text-xs text-gray-500 dark:text-dark-400 mb-1">التاريخ</div>
+                    <div className="text-sm text-sketch-pencil dark:text-dark-50">
+                      {new Date(viewingLog.sentAt || viewingLog.createdAt).toLocaleString('ar-SA')}
+                    </div>
+                    {viewingLog.templateName && (
+                      <div className="text-xs text-gray-500 dark:text-dark-400 mt-1">القالب: {viewingLog.templateName}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                  <div className="text-xs text-gray-500 dark:text-dark-400 mb-1">الموضوع</div>
+                  <div className="text-sm text-sketch-pencil dark:text-dark-50">{viewingLog.subject}</div>
+                </div>
+                {viewingLog.bodyHtml && (
+                  <div className="bg-gray-50 dark:bg-dark-700 rounded-lg p-3">
+                    <div className="text-xs text-gray-500 dark:text-dark-400 mb-2">محتوى الرسالة</div>
+                    <iframe
+                      sandbox=""
+                      srcDoc={viewingLog.bodyHtml}
+                      className="w-full bg-white rounded border border-gray-200 dark:border-dark-600"
+                      style={{ minHeight: '200px', maxHeight: '300px' }}
+                      title="محتوى الرسالة"
+                    />
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {activeTab === 'settings' && (
         <div className="space-y-6">

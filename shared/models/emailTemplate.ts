@@ -46,6 +46,10 @@ export const emailLogs = pgTable("email_logs", {
   
   subject: varchar("subject", { length: 500 }).notNull(),
   
+  senderEmail: varchar("sender_email", { length: 255 }),
+  senderName: varchar("sender_name", { length: 255 }),
+  bodyHtml: text("body_html"),
+  
   status: varchar("status", { length: 50 }).default("pending"),
   
   errorMessage: text("error_message"),
