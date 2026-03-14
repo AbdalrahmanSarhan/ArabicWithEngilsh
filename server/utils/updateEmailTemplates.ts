@@ -674,43 +674,48 @@ https://wa.me/96277958770
       <h3 style="color: #065f46; margin: 0 0 16px 0; font-size: 18px; font-weight: 700; text-align: center;">✨ أهم المميزات</h3>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📧 إيميل رسمي باسم الشركة</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكنك استخدام هذا الإيميل للتواصل مع الفريق أو العملاء باسم الشركة، مما يعطي احترافية وثقة أكبر في العمل.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">💾 مساحة تخزين 2 تيرابايت</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يوفر الحساب مساحة تخزين سحابية تصل إلى 2 تيرابايت لحفظ الملفات والمستندات ومشاركتها مع الفريق.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📹 تسجيل الاجتماعات والمحاضرات</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">من خلال Google Meet يمكن تسجيل الاجتماعات أو المحاضرات، ويتم حفظ التسجيل تلقائياً على Google Drive للرجوع إليه لاحقاً أو مشاركته مع الفريق.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📧 بريد إلكتروني آمن بنطاق الشركة</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">عنوان بريد إلكتروني آمن لمؤسستك في نطاق خاص، بالإضافة إلى تنسيقات مخصّصة وميزة دمج البريد.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">⏰ اجتماعات بدون انقطاع</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">في الحساب المجاني تكون الاجتماعات الجماعية محدودة بمدة زمنية معينة، بينما في حساب العمل يمكن أن تستمر الاجتماعات لفترة أطول دون انقطاع.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">🤖 Gemini - المساعد المستنِد إلى الذكاء الاصطناعي</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">Gemini، المساعد المستنِد إلى الذكاء الاصطناعي في Gmail ومستندات Google وMeet والمزيد.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📁 تخزين ملفات العمل</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكن حفظ الملفات على Google Drive ومشاركتها مع الفريق بسهولة، بحيث تكون جميع ملفات العمل منظمة وفي مكان واحد.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📓 NotebookLM مع وصول موسَّع</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">NotebookLM مع وصول موسَّع إلى الميزات لتحليل الملفات والمستندات وتلخيص المعلومات.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">👥 العمل على الملفات مع الفريق</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكن استخدام Google Docs وGoogle Sheets للعمل على نفس الملف مع الفريق في نفس الوقت ومشاهدة التعديلات بشكل مباشر.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">💬 تطبيق Gemini مع وصول موسَّع</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">التحدّث مع الذكاء الاصطناعي في تطبيق Gemini مع وصول موسَّع إلى النماذج والميزات.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📅 تنظيم الاجتماعات والمواعيد</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات بشكل مباشر.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📹 اجتماعات فيديو متقدمة</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">اجتماعات فيديو تضمّ 150 مشاركاً مع ميزتَي التسجيل وإلغاء الضوضاء.</p>
       </div>
 
       <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">🤖 استخدام أدوات الذكاء الاصطناعي</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">الحساب يتيح أيضاً الوصول إلى النسخة المدفوعة من Google Gemini، والتي تساعد في كتابة المحتوى، تلخيص الملفات، توليد الأفكار، وتحسين العمل بشكل أسرع.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📅 صفحات حجز المواعيد</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">باستخدام Google Calendar يمكن إنشاء صفحات حجز مواعيد ومعرفة مواعيد الاجتماعات واستلام الدعوات.</p>
+      </div>
+
+      <div style="margin-bottom: 14px; padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">✍️ التوقيع الإلكتروني</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">التوقيع الإلكتروني مع مستندات Google وملفات PDF.</p>
       </div>
 
       <div style="padding: 12px; background: #ffffff; border-radius: 8px; border: 2px solid #e2e8f0;">
-        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">📓 استخدام NotebookLM</p>
-        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">يمكنك أيضاً استخدام NotebookLM، وهي أداة ذكية تساعد في تحليل الملفات والمستندات، تلخيص المعلومات، والإجابة على الأسئلة بناءً على مصادر العمل.</p>
+        <p style="color: #2c3e50; margin: 0 0 4px 0; font-size: 15px; font-weight: 700;">🔄 أداة نقل البيانات</p>
+        <p style="color: #4a5568; margin: 0; font-size: 14px; line-height: 1.7;">أداة Google Workspace Migrate لنقل البيانات بسهولة.</p>
       </div>
     </div>
 
@@ -760,29 +765,32 @@ https://wa.me/96277958770
 
 ✨ أهم المميزات:
 
-📧 إيميل رسمي باسم الشركة
-يمكنك استخدام هذا الإيميل للتواصل مع الفريق أو العملاء باسم الشركة.
+💾 مساحة تخزين 2 تيرابايت
+يوفر الحساب مساحة تخزين سحابية تصل إلى 2 تيرابايت لحفظ الملفات والمستندات ومشاركتها مع الفريق.
 
-📹 تسجيل الاجتماعات والمحاضرات
-من خلال Google Meet يمكن تسجيل الاجتماعات ويتم حفظ التسجيل تلقائياً على Google Drive.
+📧 بريد إلكتروني آمن بنطاق الشركة
+عنوان بريد إلكتروني آمن لمؤسستك في نطاق خاص، بالإضافة إلى تنسيقات مخصّصة وميزة دمج البريد.
 
-⏰ اجتماعات بدون انقطاع
-في حساب العمل يمكن أن تستمر الاجتماعات لفترة أطول دون انقطاع.
+🤖 Gemini - المساعد المستنِد إلى الذكاء الاصطناعي
+Gemini، المساعد المستنِد إلى الذكاء الاصطناعي في Gmail ومستندات Google وMeet والمزيد.
 
-📁 تخزين ملفات العمل
-يمكن حفظ الملفات على Google Drive ومشاركتها مع الفريق بسهولة.
+📓 NotebookLM مع وصول موسَّع
+NotebookLM مع وصول موسَّع إلى الميزات لتحليل الملفات والمستندات وتلخيص المعلومات.
 
-👥 العمل على الملفات مع الفريق
-يمكن استخدام Google Docs وGoogle Sheets للعمل على نفس الملف مع الفريق.
+💬 تطبيق Gemini مع وصول موسَّع
+التحدّث مع الذكاء الاصطناعي في تطبيق Gemini مع وصول موسَّع إلى النماذج والميزات.
 
-📅 تنظيم الاجتماعات والمواعيد
-باستخدام Google Calendar يمكن معرفة مواعيد الاجتماعات واستلام الدعوات.
+📹 اجتماعات فيديو متقدمة
+اجتماعات فيديو تضمّ 150 مشاركاً مع ميزتَي التسجيل وإلغاء الضوضاء.
 
-🤖 استخدام أدوات الذكاء الاصطناعي
-الحساب يتيح أيضاً الوصول إلى النسخة المدفوعة من Google Gemini، والتي تساعد في كتابة المحتوى، تلخيص الملفات، توليد الأفكار، وتحسين العمل بشكل أسرع.
+📅 صفحات حجز المواعيد
+باستخدام Google Calendar يمكن إنشاء صفحات حجز مواعيد ومعرفة مواعيد الاجتماعات واستلام الدعوات.
 
-📓 استخدام NotebookLM
-يمكنك أيضاً استخدام NotebookLM، وهي أداة ذكية تساعد في تحليل الملفات والمستندات، تلخيص المعلومات، والإجابة على الأسئلة بناءً على مصادر العمل.
+✍️ التوقيع الإلكتروني
+التوقيع الإلكتروني مع مستندات Google وملفات PDF.
+
+🔄 أداة نقل البيانات
+أداة Google Workspace Migrate لنقل البيانات بسهولة.
 
 🔐 طريقة تسجيل الدخول (المفضلة):
 1. افتحي متصفح Google Chrome.
