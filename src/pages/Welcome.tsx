@@ -772,9 +772,9 @@ const Welcome: React.FC = () => {
                                     </span>
                                     <span className="text-xs text-sketch-pencil font-medium">$</span>
                                   </div>
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (
-                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
-                                      -{(service as any).adjustmentPercent || (service as any).discountPercent}%
+                                  {(service as any).hasDiscount && (service as any).showOnWebsite && ((service as any).discountPercent > 0 || (service as any).adjustmentType === 'markup') && (
+                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-500 border-orange-200' : 'bg-red-50 text-red-500 border-red-200'}`}>
+                                      {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
                                     </span>
                                   )}
                                 </div>
