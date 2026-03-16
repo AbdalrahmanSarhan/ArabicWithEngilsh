@@ -11,21 +11,153 @@ function applyAdjustment(price: number, percent: number, type: string): number {
   return Math.round(price * (100 - percent) / 100);
 }
 
+interface AppliedAdjustmentInfo {
+  id: string;
+  nameAr: string;
+  adjustmentType: string;
+  adjustmentPercent: number;
+  sortOrder: number;
+}
+
+function getActiveDiscounts(allDiscounts: typeof globalDiscounts.$inferSelect[]) {
+  const now = new Date();
+  return allDiscounts
+    .filter(d => {
+      if (d.startDate && new Date(d.startDate) > now) return false;
+      if (d.endDate && new Date(d.endDate) < now) return false;
+      return true;
+    })
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+}
+
+function applyStackedAdjustmentsToCourse(
+  course: typeof courses.$inferSelect,
+  activeDiscounts: typeof globalDiscounts.$inferSelect[]
+) {
+  let individualPrice = course.individualPrice || 0;
+  let duoPrice = course.duoPrice || 0;
+  let groupPrice = course.groupPrice || 0;
+  let anyShowOnWebsite = false;
+  const appliedAdjustments: AppliedAdjustmentInfo[] = [];
+
+  for (const adj of activeDiscounts) {
+    const courseCreatedAfterDiscount = course.createdAt && adj.createdAt
+      && new Date(course.createdAt) > new Date(adj.createdAt);
+    const applies = adj.applyToAll ||
+      (adj.appliedCourseIds && adj.appliedCourseIds.includes(course.id)) ||
+      (adj.applyToNewCourses && courseCreatedAfterDiscount);
+
+    if (!applies) continue;
+
+    const percent = adj.adjustmentPercent || adj.discountPercent || 0;
+    const type = adj.adjustmentType || 'discount';
+
+    if (percent === 0) continue;
+
+    individualPrice = applyAdjustment(individualPrice, percent, type);
+    duoPrice = applyAdjustment(duoPrice, percent, type);
+    groupPrice = applyAdjustment(groupPrice, percent, type);
+
+    if (adj.showOnWebsite !== false) anyShowOnWebsite = true;
+
+    appliedAdjustments.push({
+      id: adj.id,
+      nameAr: adj.nameAr,
+      adjustmentType: type,
+      adjustmentPercent: percent,
+      sortOrder: adj.sortOrder ?? 0,
+    });
+  }
+
+  const hasDiscount = appliedAdjustments.length > 0;
+  const origIndividual = course.individualPrice || 0;
+  const effectiveDiscountPercent = hasDiscount && origIndividual > 0
+    ? Math.round(((origIndividual - individualPrice) / origIndividual) * 100)
+    : 0;
+
+  return {
+    ...course,
+    originalIndividualPrice: course.individualPrice,
+    originalDuoPrice: course.duoPrice,
+    originalGroupPrice: course.groupPrice,
+    individualPrice: hasDiscount ? individualPrice : course.individualPrice,
+    duoPrice: hasDiscount ? duoPrice : course.duoPrice,
+    groupPrice: hasDiscount ? groupPrice : course.groupPrice,
+    discountPercent: Math.max(0, effectiveDiscountPercent),
+    adjustmentType: appliedAdjustments.length > 0 ? appliedAdjustments[appliedAdjustments.length - 1].adjustmentType : 'discount',
+    adjustmentPercent: Math.abs(effectiveDiscountPercent),
+    discountName: appliedAdjustments.map(a => a.nameAr).join(' + '),
+    hasDiscount,
+    showOnWebsite: anyShowOnWebsite,
+    appliedAdjustments,
+  };
+}
+
+function applyStackedAdjustmentsToService(
+  service: typeof services.$inferSelect,
+  activeDiscounts: typeof globalDiscounts.$inferSelect[]
+) {
+  let priceFrom = service.priceFrom || 0;
+  let priceTo = service.priceTo || 0;
+  let anyShowOnWebsite = false;
+  const appliedAdjustments: AppliedAdjustmentInfo[] = [];
+
+  for (const adj of activeDiscounts) {
+    if (!adj.applyToServices) continue;
+    const applies = adj.applyToAll ||
+      (adj.appliedServiceIds && adj.appliedServiceIds.includes(service.id));
+    if (!applies) continue;
+
+    const percent = adj.adjustmentPercent || adj.discountPercent || 0;
+    const type = adj.adjustmentType || 'discount';
+
+    if (percent === 0) continue;
+
+    priceFrom = applyAdjustment(priceFrom, percent, type);
+    priceTo = applyAdjustment(priceTo, percent, type);
+
+    if (adj.showOnWebsite !== false) anyShowOnWebsite = true;
+
+    appliedAdjustments.push({
+      id: adj.id,
+      nameAr: adj.nameAr,
+      adjustmentType: type,
+      adjustmentPercent: percent,
+      sortOrder: adj.sortOrder ?? 0,
+    });
+  }
+
+  const hasDiscount = appliedAdjustments.length > 0;
+  const origFrom = service.priceFrom || 0;
+  const effectiveDiscountPercent = hasDiscount && origFrom > 0
+    ? Math.round(((origFrom - priceFrom) / origFrom) * 100)
+    : 0;
+
+  return {
+    ...service,
+    originalPriceFrom: service.priceFrom,
+    originalPriceTo: service.priceTo,
+    priceFrom: hasDiscount && service.priceFrom ? priceFrom : service.priceFrom,
+    priceTo: hasDiscount && service.priceTo ? priceTo : service.priceTo,
+    discountPercent: Math.max(0, effectiveDiscountPercent),
+    adjustmentType: appliedAdjustments.length > 0 ? appliedAdjustments[appliedAdjustments.length - 1].adjustmentType : 'discount',
+    adjustmentPercent: Math.abs(effectiveDiscountPercent),
+    discountName: appliedAdjustments.map(a => a.nameAr).join(' + '),
+    hasDiscount,
+    showOnWebsite: anyShowOnWebsite,
+    appliedAdjustments,
+  };
+}
+
 export function registerGlobalDiscountRoutes(app: Express): void {
   app.get("/api/global-discounts/active", async (_req, res) => {
     try {
-      const now = new Date();
       const allDiscounts = await db.select().from(globalDiscounts)
         .where(eq(globalDiscounts.isActive, true))
-        .orderBy(desc(globalDiscounts.createdAt));
+        .orderBy(asc(globalDiscounts.sortOrder), desc(globalDiscounts.createdAt));
 
-      const activeDiscounts = allDiscounts.filter(d => {
-        if (d.startDate && new Date(d.startDate) > now) return false;
-        if (d.endDate && new Date(d.endDate) < now) return false;
-        return true;
-      });
-
-      res.json(activeDiscounts);
+      const active = getActiveDiscounts(allDiscounts);
+      res.json(active);
     } catch (error) {
       console.error("Error fetching active discounts:", error);
       res.status(500).json({ message: "Failed to fetch discounts" });
@@ -34,8 +166,6 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.get("/api/courses/with-discounts", async (_req, res) => {
     try {
-      const now = new Date();
-
       const allCourses = await db.select().from(courses)
         .where(eq(courses.isActive, true))
         .orderBy(asc(courses.sortOrder), desc(courses.createdAt));
@@ -43,69 +173,11 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       const allDiscounts = await db.select().from(globalDiscounts)
         .where(eq(globalDiscounts.isActive, true));
 
-      const activeDiscounts = allDiscounts.filter(d => {
-        if (d.startDate && new Date(d.startDate) > now) return false;
-        if (d.endDate && new Date(d.endDate) < now) return false;
-        return true;
-      });
+      const activeDiscounts = getActiveDiscounts(allDiscounts);
 
-      const coursesWithDiscounts = allCourses.map(course => {
-        let bestPercent = 0;
-        let bestType = 'discount';
-        let bestName = '';
-        let bestShowOnWebsite = true;
-
-        for (const adj of activeDiscounts) {
-          const courseCreatedAfterDiscount = course.createdAt && adj.createdAt
-            && new Date(course.createdAt) > new Date(adj.createdAt);
-          const applies = adj.applyToAll ||
-            (adj.appliedCourseIds && adj.appliedCourseIds.includes(course.id)) ||
-            (adj.applyToNewCourses && courseCreatedAfterDiscount);
-
-          if (!applies) continue;
-
-          const percent = adj.adjustmentPercent || adj.discountPercent || 0;
-          const type = adj.adjustmentType || 'discount';
-
-          if (percent > bestPercent) {
-            bestPercent = percent;
-            bestType = type;
-            bestName = adj.nameAr;
-            bestShowOnWebsite = adj.showOnWebsite !== false;
-          }
-        }
-
-        if (bestPercent === 0) {
-          return {
-            ...course,
-            originalIndividualPrice: course.individualPrice,
-            originalDuoPrice: course.duoPrice,
-            originalGroupPrice: course.groupPrice,
-            discountPercent: 0,
-            adjustmentType: 'discount',
-            adjustmentPercent: 0,
-            discountName: '',
-            hasDiscount: false,
-            showOnWebsite: false,
-          };
-        }
-
-        return {
-          ...course,
-          originalIndividualPrice: course.individualPrice,
-          originalDuoPrice: course.duoPrice,
-          originalGroupPrice: course.groupPrice,
-          individualPrice: applyAdjustment(course.individualPrice || 0, bestPercent, bestType),
-          duoPrice: applyAdjustment(course.duoPrice || 0, bestPercent, bestType),
-          groupPrice: applyAdjustment(course.groupPrice || 0, bestPercent, bestType),
-          discountPercent: bestType === 'discount' ? bestPercent : 0,
-          adjustmentType: bestType,
-          adjustmentPercent: bestPercent,
-          discountName: bestName,
-          hasDiscount: true,
-          showOnWebsite: bestShowOnWebsite,
-        };
-      });
+      const coursesWithDiscounts = allCourses.map(course =>
+        applyStackedAdjustmentsToCourse(course, activeDiscounts)
+      );
 
       res.json(coursesWithDiscounts);
     } catch (error) {
@@ -116,8 +188,6 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.get("/api/services/with-discounts", async (_req, res) => {
     try {
-      const now = new Date();
-
       const allServices = await db.select().from(services)
         .where(eq(services.isActive, true))
         .orderBy(desc(services.createdAt));
@@ -125,65 +195,11 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       const allDiscounts = await db.select().from(globalDiscounts)
         .where(eq(globalDiscounts.isActive, true));
 
-      const activeDiscounts = allDiscounts.filter(d => {
-        if (d.startDate && new Date(d.startDate) > now) return false;
-        if (d.endDate && new Date(d.endDate) < now) return false;
-        return true;
-      });
+      const activeDiscounts = getActiveDiscounts(allDiscounts);
 
-      const servicesWithDiscounts = allServices.map(service => {
-        let bestPercent = 0;
-        let bestType = 'discount';
-        let bestName = '';
-        let bestShowOnWebsite = true;
-
-        for (const adj of activeDiscounts) {
-          if (!adj.applyToServices) continue;
-
-          const applies = adj.applyToAll ||
-            (adj.appliedServiceIds && adj.appliedServiceIds.includes(service.id));
-
-          if (!applies) continue;
-
-          const percent = adj.adjustmentPercent || adj.discountPercent || 0;
-          const type = adj.adjustmentType || 'discount';
-
-          if (percent > bestPercent) {
-            bestPercent = percent;
-            bestType = type;
-            bestName = adj.nameAr;
-            bestShowOnWebsite = adj.showOnWebsite !== false;
-          }
-        }
-
-        if (bestPercent === 0) {
-          return {
-            ...service,
-            originalPriceFrom: service.priceFrom,
-            originalPriceTo: service.priceTo,
-            discountPercent: 0,
-            adjustmentType: 'discount',
-            adjustmentPercent: 0,
-            discountName: '',
-            hasDiscount: false,
-            showOnWebsite: false,
-          };
-        }
-
-        return {
-          ...service,
-          originalPriceFrom: service.priceFrom,
-          originalPriceTo: service.priceTo,
-          priceFrom: service.priceFrom ? applyAdjustment(service.priceFrom, bestPercent, bestType) : null,
-          priceTo: service.priceTo ? applyAdjustment(service.priceTo, bestPercent, bestType) : null,
-          discountPercent: bestType === 'discount' ? bestPercent : 0,
-          adjustmentType: bestType,
-          adjustmentPercent: bestPercent,
-          discountName: bestName,
-          hasDiscount: true,
-          showOnWebsite: bestShowOnWebsite,
-        };
-      });
+      const servicesWithDiscounts = allServices.map(service =>
+        applyStackedAdjustmentsToService(service, activeDiscounts)
+      );
 
       res.json(servicesWithDiscounts);
     } catch (error) {
@@ -201,60 +217,13 @@ export function registerGlobalDiscountRoutes(app: Express): void {
         return res.status(404).json({ message: "Service not found" });
       }
 
-      const now = new Date();
       const allDiscounts = await db.select().from(globalDiscounts)
         .where(eq(globalDiscounts.isActive, true));
 
-      const activeDiscounts = allDiscounts.filter(d => {
-        if (d.startDate && new Date(d.startDate) > now) return false;
-        if (d.endDate && new Date(d.endDate) < now) return false;
-        return true;
-      });
+      const activeDiscounts = getActiveDiscounts(allDiscounts);
+      const result = applyStackedAdjustmentsToService(service, activeDiscounts);
 
-      let bestPercent = 0;
-      let bestType = 'discount';
-      let bestName = '';
-      let bestShowOnWebsite = true;
-
-      for (const adj of activeDiscounts) {
-        if (!adj.applyToServices) continue;
-        const applies = adj.applyToAll ||
-          (adj.appliedServiceIds && adj.appliedServiceIds.includes(service.id));
-        if (!applies) continue;
-
-        const percent = adj.adjustmentPercent || adj.discountPercent || 0;
-        const type = adj.adjustmentType || 'discount';
-
-        if (percent > bestPercent) {
-          bestPercent = percent;
-          bestType = type;
-          bestName = adj.nameAr;
-          bestShowOnWebsite = adj.showOnWebsite !== false;
-        }
-      }
-
-      if (bestPercent === 0) {
-        return res.json({
-          ...service,
-          originalPriceFrom: service.priceFrom,
-          originalPriceTo: service.priceTo,
-          hasDiscount: false,
-          showOnWebsite: false,
-        });
-      }
-
-      res.json({
-        ...service,
-        originalPriceFrom: service.priceFrom,
-        originalPriceTo: service.priceTo,
-        priceFrom: service.priceFrom ? applyAdjustment(service.priceFrom, bestPercent, bestType) : null,
-        priceTo: service.priceTo ? applyAdjustment(service.priceTo, bestPercent, bestType) : null,
-        adjustmentType: bestType,
-        adjustmentPercent: bestPercent,
-        discountName: bestName,
-        hasDiscount: true,
-        showOnWebsite: bestShowOnWebsite,
-      });
+      res.json(result);
     } catch (error) {
       console.error("Error fetching service with discounts:", error);
       res.status(500).json({ message: "Failed to fetch service" });
@@ -264,7 +233,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
   app.get("/api/admin/global-discounts", requireAdminAuth, requirePermission("discounts"), async (_req, res) => {
     try {
       const allDiscounts = await db.select().from(globalDiscounts)
-        .orderBy(desc(globalDiscounts.createdAt));
+        .orderBy(asc(globalDiscounts.sortOrder), desc(globalDiscounts.createdAt));
       res.json(allDiscounts);
     } catch (error) {
       console.error("Error fetching discounts:", error);
@@ -274,7 +243,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.post("/api/admin/global-discounts", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, appliedServiceIds, applyToAll, applyToNewCourses, applyToServices, isActive, showOnWebsite, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, appliedServiceIds, applyToAll, applyToNewCourses, applyToServices, isActive, showOnWebsite, startDate, endDate, sortOrder } = req.body;
       const type = adjustmentType || 'discount';
       const percent = adjustmentPercent ?? discountPercent ?? 0;
 
@@ -299,6 +268,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
         applyToAll: applyToAll || false,
         applyToNewCourses: applyToNewCourses || false,
         applyToServices: applyToServices || false,
+        sortOrder: sortOrder ?? 0,
         isActive: isActive !== false,
         showOnWebsite: showOnWebsite !== false,
         startDate: startDate ? new Date(startDate) : null,
@@ -314,7 +284,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
   app.put("/api/admin/global-discounts/:id", requireAdminAuth, requirePermission("discounts"), async (req, res) => {
     try {
-      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, appliedServiceIds, applyToAll, applyToNewCourses, applyToServices, isActive, showOnWebsite, startDate, endDate } = req.body;
+      const { nameAr, nameEn, adjustmentType, adjustmentPercent, discountPercent, appliedCourseIds, appliedServiceIds, applyToAll, applyToNewCourses, applyToServices, isActive, showOnWebsite, startDate, endDate, sortOrder } = req.body;
       const type = adjustmentType || 'discount';
       const percent = adjustmentPercent ?? discountPercent ?? 0;
 
@@ -334,6 +304,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
           applyToAll,
           applyToNewCourses,
           applyToServices: applyToServices || false,
+          sortOrder: sortOrder ?? 0,
           isActive,
           showOnWebsite: showOnWebsite !== false,
           startDate: startDate ? new Date(startDate) : null,

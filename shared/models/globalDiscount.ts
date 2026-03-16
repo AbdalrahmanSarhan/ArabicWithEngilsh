@@ -17,6 +17,8 @@ export const globalDiscounts = pgTable("global_discounts", {
   applyToNewCourses: boolean("apply_to_new_courses").default(false),
   applyToServices: boolean("apply_to_services").default(false),
 
+  sortOrder: integer("sort_order").notNull().default(0),
+
   isActive: boolean("is_active").default(true),
   showOnWebsite: boolean("show_on_website").default(true),
 

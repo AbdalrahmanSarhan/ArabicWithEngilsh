@@ -4,7 +4,7 @@ import {
   Plus, Edit2, Trash2, Eye, EyeOff, Search, Save, X,
   Percent, Check, AlertTriangle, Calendar, BookOpen,
   CheckSquare, Square, ToggleLeft, ToggleRight,
-  TrendingDown, TrendingUp
+  TrendingDown, TrendingUp, Layers, ArrowDown
 } from 'lucide-react';
 
 interface DiscountItem {
@@ -19,6 +19,7 @@ interface DiscountItem {
   applyToAll: boolean;
   applyToNewCourses: boolean;
   applyToServices: boolean;
+  sortOrder: number;
   isActive: boolean;
   showOnWebsite: boolean;
   startDate?: string | null;
@@ -55,6 +56,7 @@ const emptyDiscount: Partial<DiscountItem> = {
   applyToAll: true,
   applyToNewCourses: true,
   applyToServices: false,
+  sortOrder: 0,
   isActive: true,
   showOnWebsite: true,
   startDate: null,
@@ -100,7 +102,8 @@ export default function GlobalDiscounts() {
   useEffect(() => { fetchData(); }, []);
 
   const handleCreate = () => {
-    setEditingDiscount({ ...emptyDiscount });
+    const maxOrder = discounts.length > 0 ? Math.max(...discounts.map(d => d.sortOrder ?? 0)) : 0;
+    setEditingDiscount({ ...emptyDiscount, sortOrder: maxOrder + 1 });
     setShowModal(true);
   };
 
@@ -111,6 +114,7 @@ export default function GlobalDiscounts() {
       adjustmentPercent: discount.adjustmentPercent || discount.discountPercent || 0,
       appliedServiceIds: discount.appliedServiceIds || [],
       applyToServices: discount.applyToServices || false,
+      sortOrder: discount.sortOrder ?? 0,
       showOnWebsite: discount.showOnWebsite !== false,
       startDate: discount.startDate ? new Date(discount.startDate).toISOString().slice(0, 16) : null,
       endDate: discount.endDate ? new Date(discount.endDate).toISOString().slice(0, 16) : null,
@@ -137,6 +141,7 @@ export default function GlobalDiscounts() {
         applyToAll: editingDiscount.applyToAll || false,
         applyToNewCourses: editingDiscount.applyToNewCourses || false,
         applyToServices: editingDiscount.applyToServices || false,
+        sortOrder: editingDiscount.sortOrder ?? 0,
         isActive: editingDiscount.isActive !== false,
         showOnWebsite: editingDiscount.showOnWebsite !== false,
         startDate: editingDiscount.startDate || null,
@@ -231,7 +236,9 @@ export default function GlobalDiscounts() {
     setEditingDiscount({ ...editingDiscount, appliedServiceIds: [] });
   };
 
-  const filtered = discounts.filter(d =>
+  const sortedDiscounts = [...discounts].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+  const filtered = sortedDiscounts.filter(d =>
     d.nameAr.includes(searchQuery) ||
     (d.nameEn && d.nameEn.toLowerCase().includes(searchQuery.toLowerCase()))
   );
@@ -276,6 +283,31 @@ export default function GlobalDiscounts() {
     return Math.round(price * (100 - percent) / 100);
   };
 
+  const getActiveStackedDiscounts = (): DiscountItem[] => {
+    const now = new Date();
+    return sortedDiscounts.filter(d => {
+      if (!d.isActive) return false;
+      if (d.startDate && new Date(d.startDate) > now) return false;
+      if (d.endDate && new Date(d.endDate) < now) return false;
+      return true;
+    });
+  };
+
+  const calcStackedPrice = (basePrice: number): { finalPrice: number; steps: { name: string; type: string; percent: number; priceAfter: number }[] } => {
+    const activeAdjs = getActiveStackedDiscounts();
+    let currentPrice = basePrice;
+    const steps: { name: string; type: string; percent: number; priceAfter: number }[] = [];
+    for (const adj of activeAdjs) {
+      if (!adj.applyToAll) continue;
+      const percent = adj.adjustmentPercent || adj.discountPercent || 0;
+      const type = adj.adjustmentType || 'discount';
+      if (percent === 0) continue;
+      currentPrice = calcPrice(currentPrice, percent, type);
+      steps.push({ name: adj.nameAr, type, percent, priceAfter: currentPrice });
+    }
+    return { finalPrice: currentPrice, steps };
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -283,6 +315,8 @@ export default function GlobalDiscounts() {
       </div>
     );
   }
+
+  const activeCount = getActiveStackedDiscounts().length;
 
   return (
     <div className="space-y-6">
@@ -328,9 +362,42 @@ export default function GlobalDiscounts() {
           <li><strong>زيادة سعر:</strong> يُضاف نسبة على السعر الأصلي للدورة أو الخدمة</li>
           <li>يبقى السعر الأصلي محفوظاً في النظام</li>
           <li>يمكنك تحديد الدورات المشمولة أو تطبيقه على الكل</li>
-          <li>عند وجود أكثر من تعديل، يُطبق التعديل الأعلى نسبة</li>
+          <li><strong>تراكم التعديلات:</strong> عند وجود أكثر من تعديل نشط، يتم تطبيقهم بالترتيب فوق بعض حسب رقم الترتيب</li>
+          <li>استخدم زر العين لتعطيل/تفعيل أي تعديل بدون حذفه</li>
         </ul>
       </div>
+
+      {activeCount > 1 && courses.length > 0 && (() => {
+        const basePrice = courses[0]?.individualPrice || 380;
+        const { finalPrice, steps } = calcStackedPrice(basePrice);
+        if (steps.length === 0) return null;
+        return (
+          <div className="sketch-card p-4 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/10 dark:to-indigo-900/10 border-purple-200 dark:border-purple-800">
+            <div className="flex items-center gap-2 mb-3">
+              <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+              <p className="text-sm text-purple-700 dark:text-purple-300 font-bold">معاينة التعديلات التراكمية</p>
+              <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded-full">{steps.length} تعديل نشط</span>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap text-sm">
+              <span className="font-bold text-sketch-ink dark:text-white bg-white dark:bg-dark-700 px-3 py-1.5 rounded-lg border-2 border-gray-200 dark:border-dark-600">{basePrice}</span>
+              {steps.map((step, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <ArrowDown className="w-4 h-4 text-purple-400 rotate-[-90deg]" />
+                  <div className={`px-3 py-1.5 rounded-lg border-2 text-xs ${step.type === 'markup' ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300' : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300'}`}>
+                    <span className="font-bold">{step.type === 'markup' ? '+' : '-'}{step.percent}%</span>
+                    <span className="mx-1 opacity-50">|</span>
+                    <span>{step.name}</span>
+                    <span className="mx-1 opacity-50">→</span>
+                    <span className="font-bold">{step.priceAfter}</span>
+                  </div>
+                </div>
+              ))}
+              <ArrowDown className="w-4 h-4 text-purple-400 rotate-[-90deg]" />
+              <span className="font-bold text-lg text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/30 px-3 py-1.5 rounded-lg border-2 border-purple-300 dark:border-purple-700">{finalPrice}</span>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-sm">
@@ -380,10 +447,13 @@ export default function GlobalDiscounts() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${type === 'markup' ? 'bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30' : 'bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30'}`}>
-                      <span className={`text-lg font-bold ${type === 'markup' ? 'text-orange-600 dark:text-orange-400' : 'text-primary-600 dark:text-primary-400'}`}>
-                        {type === 'markup' ? '+' : '-'}{percent}%
-                      </span>
+                    <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                      <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${type === 'markup' ? 'bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30' : 'bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30'}`}>
+                        <span className={`text-lg font-bold ${type === 'markup' ? 'text-orange-600 dark:text-orange-400' : 'text-primary-600 dark:text-primary-400'}`}>
+                          {type === 'markup' ? '+' : '-'}{percent}%
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-sketch-pencil dark:text-gray-500 bg-gray-100 dark:bg-dark-600 px-1.5 py-0.5 rounded">#{discount.sortOrder ?? 0}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -559,46 +629,64 @@ export default function GlobalDiscounts() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">
-                    {editingDiscount.adjustmentType === 'markup' ? 'نسبة الزيادة *' : 'نسبة الخصم *'}
-                  </label>
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="range"
-                      min="0"
-                      max={editingDiscount.adjustmentType === 'markup' ? 200 : 100}
-                      value={editingDiscount.adjustmentPercent || 0}
-                      onChange={(e) => setEditingDiscount({ ...editingDiscount, adjustmentPercent: parseInt(e.target.value) })}
-                      className={`flex-1 ${editingDiscount.adjustmentType === 'markup' ? 'accent-orange-500' : 'accent-primary-500'}`}
-                    />
-                    <div className="flex items-center gap-1">
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="col-span-2">
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">
+                      {editingDiscount.adjustmentType === 'markup' ? 'نسبة الزيادة *' : 'نسبة الخصم *'}
+                    </label>
+                    <div className="flex items-center gap-4">
                       <input
-                        type="number"
+                        type="range"
                         min="0"
-                        max={editingDiscount.adjustmentType === 'markup' ? 500 : 100}
+                        max={editingDiscount.adjustmentType === 'markup' ? 200 : 100}
                         value={editingDiscount.adjustmentPercent || 0}
-                        onChange={(e) => {
-                          const max = editingDiscount.adjustmentType === 'markup' ? 500 : 100;
-                          setEditingDiscount({ ...editingDiscount, adjustmentPercent: Math.min(max, Math.max(0, parseInt(e.target.value) || 0)) });
-                        }}
-                        className="w-16 px-2 py-1.5 text-center text-sm sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white font-bold"
+                        onChange={(e) => setEditingDiscount({ ...editingDiscount, adjustmentPercent: parseInt(e.target.value) })}
+                        className={`flex-1 ${editingDiscount.adjustmentType === 'markup' ? 'accent-orange-500' : 'accent-primary-500'}`}
                       />
-                      <span className={`text-sm font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-500' : 'text-primary-500'}`}>%</span>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min="0"
+                          max={editingDiscount.adjustmentType === 'markup' ? 500 : 100}
+                          value={editingDiscount.adjustmentPercent || 0}
+                          onChange={(e) => {
+                            const max = editingDiscount.adjustmentType === 'markup' ? 500 : 100;
+                            setEditingDiscount({ ...editingDiscount, adjustmentPercent: Math.min(max, Math.max(0, parseInt(e.target.value) || 0)) });
+                          }}
+                          className="w-16 px-2 py-1.5 text-center text-sm sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white font-bold"
+                        />
+                        <span className={`text-sm font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-500' : 'text-primary-500'}`}>%</span>
+                      </div>
                     </div>
                   </div>
-                  {(editingDiscount.adjustmentPercent || 0) > 0 && courses.length > 0 && (
-                    <div className={`mt-2 p-2 sketch-border-sm text-xs ${editingDiscount.adjustmentType === 'markup' ? 'bg-orange-50 dark:bg-orange-900/10' : 'bg-green-50 dark:bg-green-900/10'}`}>
-                      <span className={editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}>
-                        مثال: دورة بسعر {courses[0]?.individualPrice || 380} ←{' '}
-                        {editingDiscount.adjustmentType === 'markup' ? 'بعد الزيادة' : 'بعد الخصم'}:{' '}
-                      </span>
-                      <span className={`font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}`}>
-                        {calcPrice(courses[0]?.individualPrice || 380, editingDiscount.adjustmentPercent || 0, editingDiscount.adjustmentType || 'discount')}
-                      </span>
-                    </div>
-                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">
+                      <Layers className="w-4 h-4 inline ml-1" />
+                      الترتيب
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={editingDiscount.sortOrder ?? 0}
+                      onChange={(e) => setEditingDiscount({ ...editingDiscount, sortOrder: Math.max(0, parseInt(e.target.value) || 0) })}
+                      className="w-full px-3 py-2 sketch-border bg-white dark:bg-dark-700 text-sketch-ink dark:text-white text-sm text-center font-bold"
+                    />
+                    <p className="text-[10px] text-sketch-pencil dark:text-gray-400 mt-1 text-center">الأصغر يُطبق أولاً</p>
+                  </div>
                 </div>
+
+                {(editingDiscount.adjustmentPercent || 0) > 0 && courses.length > 0 && (
+                  <div className={`p-2 sketch-border-sm text-xs ${editingDiscount.adjustmentType === 'markup' ? 'bg-orange-50 dark:bg-orange-900/10' : 'bg-green-50 dark:bg-green-900/10'}`}>
+                    <span className={editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}>
+                      مثال: دورة بسعر {courses[0]?.individualPrice || 380} ←{' '}
+                      {editingDiscount.adjustmentType === 'markup' ? 'بعد الزيادة' : 'بعد الخصم'}:{' '}
+                    </span>
+                    <span className={`font-bold ${editingDiscount.adjustmentType === 'markup' ? 'text-orange-700 dark:text-orange-300' : 'text-green-700 dark:text-green-300'}`}>
+                      {calcPrice(courses[0]?.individualPrice || 380, editingDiscount.adjustmentPercent || 0, editingDiscount.adjustmentType || 'discount')}
+                    </span>
+                  </div>
+                )}
 
                 <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-3">الدورات المشمولة</label>
