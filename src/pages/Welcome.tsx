@@ -763,7 +763,7 @@ const Welcome: React.FC = () => {
 
                               <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (
+                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
                                     <span className="text-xs text-gray-400 line-through font-cairo">{(service as any).originalIndividualPrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-0.5">

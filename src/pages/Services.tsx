@@ -346,7 +346,7 @@ const Services: React.FC = () => {
                         {/* Footer: Price + CTA */}
                         <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
                           <div className="flex items-center gap-1.5">
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (
+                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
                               <span className="text-xs text-gray-400 line-through font-cairo">
                                 {(service as any).originalIndividualPrice}$
                               </span>
@@ -499,7 +499,7 @@ const Services: React.FC = () => {
                             <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
                               {service.showPricing && service.priceFrom ? (
                                 <div className="flex items-center gap-1.5">
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (
+                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (service as any).adjustmentType !== 'markup' && (
                                     <span className="text-xs text-gray-400 line-through font-cairo">
                                       {(service as any).originalPriceFrom}$
                                     </span>

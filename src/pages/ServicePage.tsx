@@ -411,7 +411,7 @@ const ServicePage: React.FC = () => {
                               {course.sessionsPerPackage} جلسة • {course.sessionDurationMinutes} دقيقة/جلسة
                             </p>
                             <div className="flex items-center gap-1">
-                              {(course as any).hasDiscount && (course as any).showOnWebsite && (course as any).originalIndividualPrice && (
+                              {(course as any).hasDiscount && (course as any).showOnWebsite && (course as any).originalIndividualPrice && (course as any).adjustmentType !== 'markup' && (
                                 <span className="text-xs text-gray-400 line-through">
                                   {(course as any).originalIndividualPrice}$
                                 </span>
@@ -454,7 +454,7 @@ const ServicePage: React.FC = () => {
                     )}
                   </h2>
                   <div className="flex items-center gap-3">
-                    {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (
+                    {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (service as any).adjustmentType !== 'markup' && (
                       <span className="text-xl text-gray-400 line-through font-cairo">
                         {(service as any).originalPriceFrom}
                         {(service as any).originalPriceTo && (service as any).originalPriceTo !== (service as any).originalPriceFrom && (
