@@ -209,6 +209,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           pdfUrl: c.pdfUrl || '',
           allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
           valueBreakdown: c.valueBreakdown || [],
+          isFeatured: c.isFeatured || false,
           slug: c.slug || '',
           icon: c.icon || 'BookOpen',
           iconColor: c.iconColor || '#3498db',

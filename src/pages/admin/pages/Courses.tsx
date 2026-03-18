@@ -16,6 +16,8 @@ interface ExtendedCourse extends Partial<Course> {
   valueBreakdown?: string[];
   nameEn?: string;
   descriptionEn?: string;
+  isFeatured?: boolean;
+  objectives?: string[];
 }
 
 const LEVEL_OPTIONS = [
@@ -40,11 +42,13 @@ const Courses: React.FC = () => {
   const [, setDeleting] = useState<number | null>(null);
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
-    courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group']
+    courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'],
+    isFeatured: false, objectives: []
   });
   const [isSaving, setIsSaving] = useState(false);
   const [newFeature, setNewFeature] = useState('');
   const [newValueItem, setNewValueItem] = useState('');
+  const [newObjective, setNewObjective] = useState('');
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; courseId: number} | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
@@ -109,7 +113,8 @@ const Courses: React.FC = () => {
         courseType: newCourse.category || 'conversation',
         courseCategory: newCourse.courseCategory || null,
         level: (newCourse.levels && newCourse.levels.length > 0) ? newCourse.levels.join(',') : 'all',
-        overview: newCourse.overview || null,
+        overview: (newCourse.objectives && newCourse.objectives.length > 0) ? newCourse.objectives.join('|') : (newCourse.overview || null),
+        isFeatured: newCourse.isFeatured || false,
         notes: newCourse.notes || null,
         pdfUrl: pdfUrl || null,
         individualPrice: newCourse.basePrice,
@@ -148,7 +153,7 @@ const Courses: React.FC = () => {
       setShowCourseModal(false);
       setEditingCourse(null);
       setTouchedFields({});
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'] });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], isFeatured: false, objectives: [] });
     } catch (error) {
       console.error('Error saving course:', error);
       setSaveError('حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى.');
@@ -177,6 +182,8 @@ const Courses: React.FC = () => {
       courseCategory: course.courseCategory || '',
       levels: levelsArr,
       overview: course.overview || '',
+      objectives: course.overview ? course.overview.split('|').filter(Boolean) : [],
+      isFeatured: course.isFeatured || false,
       notes: course.notes || '',
       pdfFile: null,
       pdfUrl: course.pdfUrl || '',
@@ -245,6 +252,17 @@ const Courses: React.FC = () => {
 
   const removeValueItem = (index: number) => {
     setNewCourse(prev => ({ ...prev, valueBreakdown: (prev.valueBreakdown || []).filter((_, i) => i !== index) }));
+  };
+
+  const addObjective = () => {
+    if (newObjective.trim()) {
+      setNewCourse(prev => ({ ...prev, objectives: [...(prev.objectives || []), newObjective.trim()] }));
+      setNewObjective('');
+    }
+  };
+
+  const removeObjective = (index: number) => {
+    setNewCourse(prev => ({ ...prev, objectives: (prev.objectives || []).filter((_, i) => i !== index) }));
   };
 
   const sortedCourses = [...courses].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
@@ -321,7 +339,7 @@ const Courses: React.FC = () => {
               بطاقات
             </button>
           </div>
-          <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+          <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [], isFeatured: false, objectives: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
             <Plus className="w-4 h-4" />
             إضافة دورة
           </button>
@@ -797,9 +815,49 @@ const Courses: React.FC = () => {
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة</label>
                     <input type="text" value={newCourse.courseCategory || ''} onChange={e => setNewCourse({...newCourse, courseCategory: e.target.value})} placeholder="مثال: مكثفة، عادية، VIP..." className="sketch-input w-full py-2" />
                   </div>
+                  <div className="flex items-center justify-between p-3 bg-gold-50 dark:bg-gold-900/20 sketch-border-sm border-gold-300 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Star className="w-4 h-4 text-gold-500" />
+                      <div>
+                        <span className="text-sm font-bold text-sketch-ink dark:text-white">دورة مميزة</span>
+                        <p className="text-xs text-sketch-pencil dark:text-gray-400">تظهر بعرض كامل مع تفاصيل الأهداف والمميزات</p>
+                      </div>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newCourse.isFeatured || false}
+                        onChange={(e) => setNewCourse({...newCourse, isFeatured: e.target.checked})}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-gold-500"></div>
+                    </label>
+                  </div>
+
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نبذة عن الدورة</label>
-                    <textarea value={newCourse.overview || ''} onChange={e => setNewCourse({...newCourse, overview: e.target.value})} placeholder="نبذة مختصرة عن محتوى الدورة وأهدافها..." rows={3} className="sketch-input w-full py-2" />
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">أهداف الدورة</label>
+                    <div className="flex gap-2 mb-2">
+                      <input type="text" value={newObjective} onChange={e => setNewObjective(e.target.value)} onKeyPress={e => e.key === 'Enter' && addObjective()} placeholder="مثال: كسر حاجز الخوف من التحدث" className="sketch-input flex-1 py-2" />
+                      <button onClick={addObjective} className="sketch-button-primary px-3 py-2" title="إضافة">
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    {(newCourse.objectives || []).length > 0 && (
+                      <div className="space-y-1 p-2 bg-blue-50 dark:bg-blue-900/20 sketch-border-sm border-blue-300">
+                        {(newCourse.objectives || []).map((obj, i) => (
+                          <div key={i} className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-sketch-ink dark:text-gray-300">
+                              <CheckCircle className="w-3 h-3 text-blue-500" />
+                              {obj}
+                            </span>
+                            <button onClick={() => removeObjective(i)} className="text-accent-500 hover:text-accent-600 p-1" title="حذف">
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">تظهر في القسم المميز عند تفعيل "دورة مميزة"</p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">ملاحظات للمدرب</label>

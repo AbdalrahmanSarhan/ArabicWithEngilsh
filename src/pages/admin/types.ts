@@ -111,4 +111,5 @@ export interface Course {
   sortOrder?: number;
   duoPrice?: number;
   groupPrice?: number;
+  isFeatured?: boolean;
 }

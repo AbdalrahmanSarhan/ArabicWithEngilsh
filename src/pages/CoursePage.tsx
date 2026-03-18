@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, ArrowLeft, Check, AlertCircle,
+  ArrowRight, ArrowLeft, Check, AlertCircle, CheckCircle,
   Sparkles, BookOpen, Star, Clock, Users,
   MessageCircle, Target, Building, Briefcase,
   Compass, Baby, GraduationCap, Zap, Gift,
@@ -386,11 +386,24 @@ const CoursePage: React.FC = () => {
                       <div className={`w-9 h-9 rounded-xl ${accent.bg} flex items-center justify-center`}>
                         <Sparkles className={`w-4.5 h-4.5 ${accent.text}`} />
                       </div>
-                      <h2 className="text-base font-bold text-sketch-ink dark:text-white font-cairo">نظرة عامة</h2>
+                      <h2 className="text-base font-bold text-sketch-ink dark:text-white font-cairo">
+                        {course.overview.includes('|') ? 'أهداف الدورة' : 'نظرة عامة'}
+                      </h2>
                     </div>
-                    <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] whitespace-pre-line text-[14px]">
-                      {course.overview}
-                    </p>
+                    {course.overview.includes('|') ? (
+                      <ul className="space-y-2">
+                        {course.overview.split('|').filter(Boolean).map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-sketch-pencil dark:text-gray-300 text-[14px]">
+                            <CheckCircle className={`w-4 h-4 ${accent.text} mt-0.5 flex-shrink-0`} />
+                            <span className="leading-[1.9]">{item.trim()}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] whitespace-pre-line text-[14px]">
+                        {course.overview}
+                      </p>
+                    )}
                   </motion.div>
                 )}
 
