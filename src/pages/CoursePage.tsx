@@ -314,17 +314,23 @@ const CoursePage: React.FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center gap-6">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2 mb-4">
-                      {course.hasDiscount && course.showOnWebsite && (
-                        <motion.span
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", delay: 0.3 }}
-                          className="inline-flex items-center gap-1.5 bg-yellow-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-yellow-300/25"
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          {course.adjustmentType === 'markup' ? 'سعر خاص' : `خصم ${course.discountPercent || course.adjustmentPercent}%`}
-                        </motion.span>
-                      )}
+                      {(() => {
+                        const origPrice = course.originalIndividualPrice || 0;
+                        const currPrice = course.individualPrice || 0;
+                        const isRealDiscount = course.hasDiscount && course.showOnWebsite && origPrice > currPrice;
+                        const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                        return isRealDiscount && pctDiff > 0 ? (
+                          <motion.span
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: "spring", delay: 0.3 }}
+                            className="inline-flex items-center gap-1.5 bg-yellow-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-yellow-300/25"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            خصم {pctDiff}%
+                          </motion.span>
+                        ) : null;
+                      })()}
                     </div>
 
                     <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-cairo mb-2 text-white leading-tight drop-shadow-sm">

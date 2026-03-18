@@ -343,20 +343,37 @@ const Services: React.FC = () => {
 
                         <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
                           <div className="flex items-center gap-1.5 flex-shrink-0">
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
-                              <span className="text-xs text-gray-400 line-through font-cairo">{(service as any).originalIndividualPrice}$</span>
-                            )}
-                            <div className="flex items-baseline gap-0.5">
-                              <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                {service.individualPrice}
-                              </span>
-                              <span className="text-xs text-sketch-pencil font-medium">$</span>
-                            </div>
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && ((service as any).discountPercent > 0 || (service as any).adjustmentType === 'markup') && (
-                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-500 border-orange-200' : 'bg-red-50 text-red-500 border-red-200'}`}>
-                                {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
-                              </span>
-                            )}
+                            {(() => {
+                              const s = service as any;
+                              const origPrice = s.originalIndividualPrice || 0;
+                              const currPrice = service.individualPrice || 0;
+                              const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
+                              const isRealMarkup = s.hasDiscount && s.showOnWebsite && origPrice < currPrice;
+                              const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                              return (
+                                <>
+                                  {isRealDiscount && (
+                                    <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                  )}
+                                  <div className="flex items-baseline gap-0.5">
+                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {currPrice}
+                                    </span>
+                                    <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                  </div>
+                                  {isRealDiscount && pctDiff > 0 && (
+                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
+                                      -{pctDiff}%
+                                    </span>
+                                  )}
+                                  {isRealMarkup && pctDiff > 0 && (
+                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-orange-50 text-orange-500 border-orange-200">
+                                      +{pctDiff}%
+                                    </span>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </div>
                           <Link to={`/courses/${service.slug}`} className="flex-shrink-0">
                             <motion.span whileHover={{ y: -1, scale: 1.03 }} whileTap={{ scale: 0.97 }}
@@ -482,21 +499,32 @@ const Services: React.FC = () => {
 
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-primary-200 dark:border-dark-600">
                           <div className="flex items-center gap-3">
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
-                              <span className="text-sm text-gray-400 line-through font-cairo">{(service as any).originalIndividualPrice}$</span>
-                            )}
-                            <div className="flex items-baseline gap-1">
-                              <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                              <span className={`text-3xl sm:text-4xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                {service.individualPrice}
-                              </span>
-                              <span className="text-sm text-sketch-pencil font-medium">$</span>
-                            </div>
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (
-                              <span className={`text-xs font-bold px-2 py-1 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
-                                {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
-                              </span>
-                            )}
+                            {(() => {
+                              const s = service as any;
+                              const origPrice = s.originalIndividualPrice || 0;
+                              const currPrice = service.individualPrice || 0;
+                              const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
+                              const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                              return (
+                                <>
+                                  {isRealDiscount && (
+                                    <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                  )}
+                                  <div className="flex items-baseline gap-1">
+                                    <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
+                                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {currPrice}
+                                    </span>
+                                    <span className="text-sm text-sketch-pencil font-medium">$</span>
+                                  </div>
+                                  {isRealDiscount && pctDiff > 0 && (
+                                    <span className="text-xs font-bold px-2 py-1 rounded-md bg-red-50 text-red-500 border border-red-200">
+                                      -{pctDiff}%
+                                    </span>
+                                  )}
+                                </>
+                              );
+                            })()}
                           </div>
                           <Link to={`/courses/${service.slug}`}>
                             <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} className="sketch-button text-sm sm:text-base py-3 px-6 sm:px-8">
@@ -631,22 +659,31 @@ const Services: React.FC = () => {
                             <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
                               {service.showPricing && service.priceFrom ? (
                                 <div className="flex items-center gap-1.5">
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalPriceFrom && (service as any).adjustmentType !== 'markup' && (
-                                    <span className="text-xs text-gray-400 line-through font-cairo">
-                                      {(service as any).originalPriceFrom}$
-                                    </span>
-                                  )}
-                                  <div className="flex items-baseline gap-0.5">
-                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-sketch-ink dark:text-white'}`}>
-                                      {service.priceFrom}
-                                    </span>
-                                    <span className="text-xs text-sketch-pencil font-medium">$</span>
-                                  </div>
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (
-                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
-                                      {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent}%
-                                    </span>
-                                  )}
+                                  {(() => {
+                                    const s = service as any;
+                                    const origFrom = s.originalPriceFrom || 0;
+                                    const currFrom = service.priceFrom || 0;
+                                    const isRealDiscount = s.hasDiscount && s.showOnWebsite && origFrom > currFrom;
+                                    const pctDiff = origFrom > 0 ? Math.round(Math.abs(origFrom - currFrom) / origFrom * 100) : 0;
+                                    return (
+                                      <>
+                                        {isRealDiscount && (
+                                          <span className="text-xs text-gray-400 line-through font-cairo">{origFrom}$</span>
+                                        )}
+                                        <div className="flex items-baseline gap-0.5">
+                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                            {currFrom}
+                                          </span>
+                                          <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                        </div>
+                                        {isRealDiscount && pctDiff > 0 && (
+                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
+                                            -{pctDiff}%
+                                          </span>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
                                 </div>
                               ) : (
                                 <span className="text-sm text-primary-500 dark:text-primary-400">اعرف المزيد</span>

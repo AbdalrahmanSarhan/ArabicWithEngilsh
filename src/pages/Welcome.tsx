@@ -763,20 +763,37 @@ const Welcome: React.FC = () => {
 
                               <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
                                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
-                                    <span className="text-xs text-gray-400 line-through font-cairo">{(service as any).originalIndividualPrice}$</span>
-                                  )}
-                                  <div className="flex items-baseline gap-0.5">
-                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                      {service.individualPrice}
-                                    </span>
-                                    <span className="text-xs text-sketch-pencil font-medium">$</span>
-                                  </div>
-                                  {(service as any).hasDiscount && (service as any).showOnWebsite && ((service as any).discountPercent > 0 || (service as any).adjustmentType === 'markup') && (
-                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-500 border-orange-200' : 'bg-red-50 text-red-500 border-red-200'}`}>
-                                      {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
-                                    </span>
-                                  )}
+                                  {(() => {
+                                    const s = service as any;
+                                    const origPrice = s.originalIndividualPrice || 0;
+                                    const currPrice = service.individualPrice || 0;
+                                    const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
+                                    const isRealMarkup = s.hasDiscount && s.showOnWebsite && origPrice < currPrice;
+                                    const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                                    return (
+                                      <>
+                                        {isRealDiscount && (
+                                          <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                        )}
+                                        <div className="flex items-baseline gap-0.5">
+                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                            {currPrice}
+                                          </span>
+                                          <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                        </div>
+                                        {isRealDiscount && pctDiff > 0 && (
+                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
+                                            -{pctDiff}%
+                                          </span>
+                                        )}
+                                        {isRealMarkup && pctDiff > 0 && (
+                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-orange-50 text-orange-500 border-orange-200">
+                                            +{pctDiff}%
+                                          </span>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
                                 </div>
                                 <Link to={`/courses/${service.slug}`} className="flex-shrink-0">
                                   <motion.span whileHover={{ y: -1, scale: 1.03 }} whileTap={{ scale: 0.97 }}
