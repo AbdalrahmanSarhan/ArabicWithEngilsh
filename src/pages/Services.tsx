@@ -5,7 +5,7 @@ import {
   MessageCircle, BookOpen, Target, Star, Building, 
   Clock, Users, ArrowLeft,
   Sparkles, GraduationCap, Award, Zap, Gift,
-  CheckCircle2, TrendingUp, Heart, Mic, Baby
+  Baby
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -165,7 +165,7 @@ const Services: React.FC = () => {
         '@type': 'ListItem',
         position: i + 1,
         name: s.nameAr,
-        url: `${baseUrl}/register`,
+        url: `${baseUrl}/courses/${s.slug}`,
       })),
       ...dynamicServices.map((s, i) => ({
         '@type': 'ListItem',
@@ -276,7 +276,7 @@ const Services: React.FC = () => {
             ) : (
               <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
-                {services.filter(s => !s.overview).map((service, index) => {
+                {services.map((service, index) => {
                   const IconComponent =
                     (service.icon && serviceIconMap[service.icon]) || courseIconMap[service.courseType] || MessageCircle;
                   const colorClass =
@@ -372,187 +372,6 @@ const Services: React.FC = () => {
                 })}
               </div>
 
-              {services.filter(s => s.overview).map((service, index) => {
-                const objectives = service.overview ? service.overview.split('|') : [];
-                const IconComponent = courseIconMap[service.courseType] || MessageCircle;
-                const colorClass = courseColorMap[service.courseType] || "from-primary-500 to-primary-600";
-                
-                return (
-                  <motion.div
-                    key={service.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="mt-10 sm:mt-14"
-                  >
-                    <div className="relative sketch-card overflow-hidden bg-gradient-to-br from-primary-50/90 via-white to-gold-50/60 dark:from-dark-800 dark:via-dark-800 dark:to-dark-700 border-primary-300 dark:border-dark-600">
-                      <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary-400 via-gold-400 to-accent-400"></div>
-                      <div className="absolute top-4 left-4 opacity-10">
-                        <Mic className="w-24 h-24 text-primary-400" />
-                      </div>
-                      <div className="absolute bottom-4 right-4 opacity-10">
-                        <MessageCircle className="w-20 h-20 text-gold-400" />
-                      </div>
-
-                      <div className="relative z-10 p-5 sm:p-8">
-                        <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 mb-6">
-                          <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                            <IconComponent className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h3 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white font-cairo">
-                                {service.nameAr}
-                              </h3>
-                              {service.nameEn && (
-                                <p className="text-xs text-sketch-pencil dark:text-gray-400 font-medium" lang="en" dir="ltr">
-                                  {service.nameEn}
-                                </p>
-                              )}
-                            </div>
-                            <p className="text-base sm:text-lg text-sketch-pencil dark:text-gray-300 leading-relaxed max-w-3xl">
-                              {service.descriptionAr}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2 mt-3">
-                              <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-1.5 text-sm">
-                                <Clock className="w-4 h-4 text-primary-500" />
-                                <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
-                              </div>
-                              <div className="flex items-center gap-1.5 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-3 py-1.5 text-sm">
-                                <Users className="w-4 h-4 text-primary-500" />
-                                <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6">
-                          <div className="bg-white/80 dark:bg-dark-700/80 sketch-border-sm p-4 sm:p-5">
-                            <div className="flex items-center gap-2 mb-3">
-                              <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/40 sketch-border-sm flex items-center justify-center">
-                                <Target className="w-4 h-4 text-primary-600 dark:text-primary-400" />
-                              </div>
-                              <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo">
-                                أهداف الدورة
-                              </h4>
-                            </div>
-                            <div className="space-y-2">
-                              {objectives.slice(0, 4).map((obj, idx) => (
-                                <motion.div
-                                  key={idx}
-                                  initial={{ opacity: 0, x: 10 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: 0.3 + idx * 0.05 }}
-                                  className="flex items-start gap-2"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-primary-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{obj}</span>
-                                </motion.div>
-                              ))}
-                              {objectives.length > 4 && objectives.slice(4).map((obj, idx) => (
-                                <motion.div
-                                  key={`extra-${idx}`}
-                                  initial={{ opacity: 0, x: 10 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: 0.5 + idx * 0.05 }}
-                                  className="flex items-start gap-2"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-primary-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{obj}</span>
-                                </motion.div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="bg-white/80 dark:bg-dark-700/80 sketch-border-sm p-4 sm:p-5">
-                            <div className="flex items-center gap-2 mb-3">
-                              <div className="w-8 h-8 bg-gold-100 dark:bg-gold-900/40 sketch-border-sm flex items-center justify-center">
-                                <Star className="w-4 h-4 text-gold-600 dark:text-gold-400" />
-                              </div>
-                              <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo">
-                                مميزات الدورة
-                              </h4>
-                            </div>
-                            <div className="space-y-2">
-                              {service.tags && service.tags.map((tag, idx) => (
-                                <motion.div
-                                  key={idx}
-                                  initial={{ opacity: 0, x: 10 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: 0.35 + idx * 0.05 }}
-                                  className="flex items-start gap-2"
-                                >
-                                  <Sparkles className="w-3.5 h-3.5 text-gold-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{tag}</span>
-                                </motion.div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="bg-white/80 dark:bg-dark-700/80 sketch-border-sm p-4 sm:p-5">
-                            <div className="flex items-center gap-2 mb-3">
-                              <div className="w-8 h-8 bg-success-100 dark:bg-success-900/40 sketch-border-sm flex items-center justify-center">
-                                <Gift className="w-4 h-4 text-success-600 dark:text-success-400" />
-                              </div>
-                              <h4 className="text-sm sm:text-base font-bold text-sketch-ink dark:text-white font-cairo">
-                                ماذا ستحصل عليه
-                              </h4>
-                            </div>
-                            <div className="space-y-2">
-                              {service.valueBreakdown && service.valueBreakdown.map((item, idx) => (
-                                <motion.div
-                                  key={idx}
-                                  initial={{ opacity: 0, x: 10 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: 0.4 + idx * 0.05 }}
-                                  className="flex items-start gap-2"
-                                >
-                                  <Heart className="w-3.5 h-3.5 text-success-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-xs sm:text-sm text-sketch-pencil dark:text-gray-400 leading-relaxed">{item}</span>
-                                </motion.div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-primary-200 dark:border-dark-600">
-                          <div className="flex items-center gap-3">
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (service as any).originalIndividualPrice && (service as any).adjustmentType !== 'markup' && (
-                              <span className="text-sm text-gray-400 line-through font-cairo">
-                                {(service as any).originalIndividualPrice}$
-                              </span>
-                            )}
-                            <div className="flex items-baseline gap-1">
-                              <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                              <span className={`text-3xl sm:text-4xl font-bold font-cairo ${(service as any).hasDiscount && (service as any).showOnWebsite ? ((service as any).adjustmentType === 'markup' ? 'text-orange-600' : 'text-primary-600 dark:text-primary-400') : 'text-sketch-ink dark:text-white'}`}>
-                                {service.individualPrice}
-                              </span>
-                              <span className="text-sm text-sketch-pencil font-medium">$</span>
-                            </div>
-                            {(service as any).hasDiscount && (service as any).showOnWebsite && (
-                              <span className={`text-xs font-bold px-2 py-1 rounded-md ${(service as any).adjustmentType === 'markup' ? 'bg-orange-50 text-orange-600 border border-orange-200' : 'bg-red-50 text-red-500 border border-red-200'}`}>
-                                {(service as any).adjustmentType === 'markup' ? '+' : '-'}{(service as any).adjustmentPercent || (service as any).discountPercent}%
-                              </span>
-                            )}
-                          </div>
-                          
-                          <Link to={`/courses/${service.slug}`}>
-                            <motion.button
-                              whileHover={{ x: -3, y: -3 }}
-                              whileTap={{ x: 2, y: 2 }}
-                              className="sketch-button text-sm sm:text-base py-3 px-6 sm:px-8"
-                            >
-                              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
-                              <span>عرض التفاصيل والتسجيل</span>
-                              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </motion.button>
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
               </div>
             )}
 
