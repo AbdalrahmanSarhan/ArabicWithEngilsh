@@ -414,20 +414,19 @@ const ServicePage: React.FC = () => {
                               {(() => {
                                 const c = course as any;
                                 const origPrice = c.originalIndividualPrice || 0;
-                                const displayPrice = c.adminPrice || course.individualPrice || 0;
-                                const hasGlobalDiscount = !c.adminPrice && c.hasDiscount && c.showOnWebsite && origPrice > (course.individualPrice || 0);
-                                const discountedPrice = hasGlobalDiscount ? (course.individualPrice || 0) : 0;
-                                const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
+                                const currentPrice = course.individualPrice || 0;
+                                const hasDiscount = c.hasDiscount && c.showOnWebsite && origPrice > currentPrice;
+                                const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
                                 return (
                                   <>
-                                    {hasGlobalDiscount && (
+                                    {hasDiscount && (
                                       <span className="text-xs text-gray-400 line-through">{origPrice}$</span>
                                     )}
                                     <span className="font-bold text-primary-600 dark:text-primary-400">
-                                      {hasGlobalDiscount ? discountedPrice : displayPrice}
+                                      {currentPrice}
                                     </span>
                                     <span className="text-xs text-sketch-pencil">$</span>
-                                    {hasGlobalDiscount && pctDiff > 0 && (
+                                    {hasDiscount && pctDiff > 0 && (
                                       <span className="text-[8px] font-bold px-1 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
                                         -{pctDiff}%
                                       </span>

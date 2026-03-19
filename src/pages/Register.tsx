@@ -390,6 +390,7 @@ const Register: React.FC = () => {
         desc: c.descriptionAr,
         basePrice: c.individualPrice,
         originalBasePrice: c.originalIndividualPrice || c.individualPrice,
+        adminPrice: c.adminPrice || null,
         sessions: c.sessionsPerPackage,
         duration: c.sessionDurationMinutes,
         details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),

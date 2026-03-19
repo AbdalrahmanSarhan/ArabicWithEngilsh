@@ -766,22 +766,21 @@ const Welcome: React.FC = () => {
                                   {(() => {
                                     const s = service as any;
                                     const origPrice = s.originalIndividualPrice || 0;
-                                    const displayPrice = s.adminPrice || service.individualPrice || 0;
-                                    const hasGlobalDiscount = !s.adminPrice && s.hasDiscount && s.showOnWebsite && origPrice > (service.individualPrice || 0);
-                                    const discountedPrice = hasGlobalDiscount ? (service.individualPrice || 0) : 0;
-                                    const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
+                                    const currentPrice = service.individualPrice || 0;
+                                    const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
+                                    const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
                                     return (
                                       <>
-                                        {hasGlobalDiscount && (
+                                        {hasDiscount && (
                                           <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
                                         )}
                                         <div className="flex items-baseline gap-0.5">
-                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasGlobalDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                            {hasGlobalDiscount ? discountedPrice : displayPrice}
+                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                            {currentPrice}
                                           </span>
                                           <span className="text-xs text-sketch-pencil font-medium">$</span>
                                         </div>
-                                        {hasGlobalDiscount && pctDiff > 0 && (
+                                        {hasDiscount && pctDiff > 0 && (
                                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
                                             -{pctDiff}%
                                           </span>

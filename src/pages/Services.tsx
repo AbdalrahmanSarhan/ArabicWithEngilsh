@@ -345,24 +345,22 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             {(() => {
                               const s = service as any;
-                              const displayPrice = s.adminPrice || service.individualPrice || 0;
-                              const hasGlobalDiscount = s.hasDiscount && s.showOnWebsite && s.originalIndividualPrice > (service.individualPrice || 0);
-                              const origForDiscount = hasGlobalDiscount ? (s.adminPrice || s.originalIndividualPrice) : 0;
-                              const discountedPrice = hasGlobalDiscount ? (service.individualPrice || 0) : 0;
-                              const showDiscount = hasGlobalDiscount && origForDiscount > discountedPrice && !s.adminPrice;
-                              const pctDiff = showDiscount && origForDiscount > 0 ? Math.round((1 - discountedPrice / origForDiscount) * 100) : 0;
+                              const currentPrice = service.individualPrice || 0;
+                              const origPrice = s.originalIndividualPrice || 0;
+                              const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
+                              const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
                               return (
                                 <>
-                                  {showDiscount && (
-                                    <span className="text-xs text-gray-400 line-through font-cairo">{origForDiscount}$</span>
+                                  {hasDiscount && (
+                                    <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-0.5">
-                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${showDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                      {showDiscount ? discountedPrice : displayPrice}
+                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {currentPrice}
                                     </span>
                                     <span className="text-xs text-sketch-pencil font-medium">$</span>
                                   </div>
-                                  {showDiscount && pctDiff > 0 && (
+                                  {hasDiscount && pctDiff > 0 && (
                                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
                                       -{pctDiff}%
                                     </span>
@@ -497,24 +495,23 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-3">
                             {(() => {
                               const s = service as any;
-                              const displayPrice = s.adminPrice || service.individualPrice || 0;
-                              const hasGlobalDiscount = !s.adminPrice && s.hasDiscount && s.showOnWebsite && s.originalIndividualPrice > (service.individualPrice || 0);
-                              const origPrice = hasGlobalDiscount ? s.originalIndividualPrice : 0;
-                              const discountedPrice = hasGlobalDiscount ? (service.individualPrice || 0) : 0;
-                              const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
+                              const currentPrice = service.individualPrice || 0;
+                              const origPrice = s.originalIndividualPrice || 0;
+                              const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
+                              const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
                               return (
                                 <>
-                                  {hasGlobalDiscount && (
+                                  {hasDiscount && (
                                     <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-1">
                                     <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${hasGlobalDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                      {hasGlobalDiscount ? discountedPrice : displayPrice}
+                                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {currentPrice}
                                     </span>
                                     <span className="text-sm text-sketch-pencil font-medium">$</span>
                                   </div>
-                                  {hasGlobalDiscount && pctDiff > 0 && (
+                                  {hasDiscount && pctDiff > 0 && (
                                     <span className="text-xs font-bold px-2 py-1 rounded-md bg-red-50 text-red-500 border border-red-200">
                                       -{pctDiff}%
                                     </span>

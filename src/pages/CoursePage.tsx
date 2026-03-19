@@ -92,7 +92,7 @@ const CoursePage: React.FC = () => {
       }
 
       try {
-        const res = await fetch(`/api/courses/slug/${slug}`);
+        const res = await fetch(`/api/courses/slug/${slug}/with-discounts`);
         if (res.ok) {
           const data = await res.json();
           if (!data.isActive) {
@@ -316,10 +316,10 @@ const CoursePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       {(() => {
                         const origPrice = course.originalIndividualPrice || 0;
-                        const hasGlobalDiscount = !(course as any).adminPrice && course.hasDiscount && course.showOnWebsite && origPrice > (course.individualPrice || 0);
-                        const discountedPrice = hasGlobalDiscount ? (course.individualPrice || 0) : 0;
-                        const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
-                        return hasGlobalDiscount && pctDiff > 0 ? (
+                        const currentPrice = course.individualPrice || 0;
+                        const hasDiscount = course.hasDiscount && course.showOnWebsite && origPrice > currentPrice;
+                        const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                        return hasDiscount && pctDiff > 0 ? (
                           <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}

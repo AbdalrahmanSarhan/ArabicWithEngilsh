@@ -34,9 +34,14 @@ function applyStackedAdjustmentsToCourse(
   course: typeof courses.$inferSelect,
   activeDiscounts: typeof globalDiscounts.$inferSelect[]
 ) {
-  let individualPrice = course.individualPrice || 0;
-  let duoPrice = course.duoPrice || 0;
-  let groupPrice = course.groupPrice || 0;
+  const adminPrice = (course as any).adminPrice as number | null;
+  const baseIndividual = adminPrice || course.individualPrice || 0;
+  const baseDuo = course.duoPrice || 0;
+  const baseGroup = course.groupPrice || 0;
+
+  let individualPrice = baseIndividual;
+  let duoPrice = baseDuo;
+  let groupPrice = baseGroup;
   let anyShowOnWebsite = false;
   const appliedAdjustments: AppliedAdjustmentInfo[] = [];
 
@@ -70,19 +75,18 @@ function applyStackedAdjustmentsToCourse(
   }
 
   const hasDiscount = appliedAdjustments.length > 0;
-  const origIndividual = course.individualPrice || 0;
-  const effectiveDiscountPercent = hasDiscount && origIndividual > 0
-    ? Math.round(((origIndividual - individualPrice) / origIndividual) * 100)
+  const effectiveDiscountPercent = hasDiscount && baseIndividual > 0
+    ? Math.round(((baseIndividual - individualPrice) / baseIndividual) * 100)
     : 0;
 
   return {
     ...course,
-    originalIndividualPrice: course.individualPrice,
-    originalDuoPrice: course.duoPrice,
-    originalGroupPrice: course.groupPrice,
-    individualPrice: hasDiscount ? individualPrice : course.individualPrice,
-    duoPrice: hasDiscount ? duoPrice : course.duoPrice,
-    groupPrice: hasDiscount ? groupPrice : course.groupPrice,
+    originalIndividualPrice: baseIndividual,
+    originalDuoPrice: baseDuo,
+    originalGroupPrice: baseGroup,
+    individualPrice: hasDiscount ? individualPrice : baseIndividual,
+    duoPrice: hasDiscount ? duoPrice : baseDuo,
+    groupPrice: hasDiscount ? groupPrice : baseGroup,
     discountPercent: Math.max(0, effectiveDiscountPercent),
     adjustmentType: appliedAdjustments.length > 0 ? appliedAdjustments[appliedAdjustments.length - 1].adjustmentType : 'discount',
     adjustmentPercent: Math.abs(effectiveDiscountPercent),
@@ -161,6 +165,28 @@ export function registerGlobalDiscountRoutes(app: Express): void {
     } catch (error) {
       console.error("Error fetching active discounts:", error);
       res.status(500).json({ message: "Failed to fetch discounts" });
+    }
+  });
+
+  app.get("/api/courses/slug/:slug/with-discounts", async (req, res) => {
+    try {
+      const [course] = await db.select().from(courses)
+        .where(eq(courses.slug, req.params.slug));
+
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      const allDiscounts = await db.select().from(globalDiscounts)
+        .where(eq(globalDiscounts.isActive, true));
+
+      const activeDiscounts = getActiveDiscounts(allDiscounts);
+      const result = applyStackedAdjustmentsToCourse(course, activeDiscounts);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching course with discounts:", error);
+      res.status(500).json({ message: "Failed to fetch course" });
     }
   });
 
