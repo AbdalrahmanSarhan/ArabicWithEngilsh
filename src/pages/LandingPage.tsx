@@ -365,8 +365,11 @@ const LandingPage: React.FC = () => {
         const { data } = await axios.get(`/api/landing-pages/slug/${slug}`);
         setPage(data);
         
-        if (data.couponCode && !getSavedCoupon()) {
-          validateAndSaveCouponFromUrl(data.couponCode).catch(() => {});
+        if (data.couponCode) {
+          const existing = getSavedCoupon();
+          if (!existing || existing.code !== data.couponCode.toUpperCase()) {
+            validateAndSaveCouponFromUrl(data.couponCode).catch(() => {});
+          }
         }
         
         if (data.seoTitle) document.title = data.seoTitle;

@@ -17,6 +17,7 @@ export function getSavedCoupon(): SavedCoupon | null {
     const maxAge = 7 * 24 * 60 * 60 * 1000;
     if (Date.now() - coupon.savedAt > maxAge) {
       removeSavedCoupon();
+      window.dispatchEvent(new CustomEvent('coupon-expired', { detail: { message: 'انتهت صلاحية كود الخصم المحفوظ' } }));
       return null;
     }
     return coupon;
@@ -56,7 +57,17 @@ export async function validateAndSaveCouponFromUrl(code: string): Promise<{ succ
       saveCoupon(saved);
       return { success: true, coupon: saved };
     }
-    return { success: false, message: data.message || 'كود الخصم غير صالح' };
+    const msg = data.message === 'Coupon expired'
+      ? 'عذراً، هذا العرض انتهت صلاحيته'
+      : data.message === 'Coupon not found'
+        ? 'عذراً، كود الخصم غير صالح'
+        : data.message === 'Coupon usage limit reached'
+          ? 'عذراً، تم استنفاد عدد مرات استخدام هذا الكود'
+          : data.message === 'Coupon not yet valid'
+            ? 'عذراً، هذا العرض لم يبدأ بعد'
+            : 'كود الخصم غير صالح';
+    window.dispatchEvent(new CustomEvent('coupon-error', { detail: { message: msg } }));
+    return { success: false, message: msg };
   } catch {
     return { success: false, message: 'حدث خطأ في التحقق من الكود' };
   }
@@ -70,6 +81,10 @@ export async function revalidateSavedCoupon(): Promise<boolean> {
     const data = await res.json();
     if (!data.valid) {
       removeSavedCoupon();
+      const msg = data.message === 'Coupon expired'
+        ? 'انتهت صلاحية كود الخصم المحفوظ'
+        : 'كود الخصم لم يعد صالحاً';
+      window.dispatchEvent(new CustomEvent('coupon-expired', { detail: { message: msg } }));
       return false;
     }
     return true;

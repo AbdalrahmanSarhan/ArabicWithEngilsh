@@ -97,6 +97,7 @@ const Register: React.FC = () => {
     couponCode: '',
     couponApplied: false,
     couponDiscount: 0,
+    couponDiscountType: 'percentage' as string,
     paymentMethod: '',
     cardNumber: '',
     cardExpiry: '',
@@ -265,7 +266,8 @@ const Register: React.FC = () => {
               ...prev,
               couponCode: validateData.coupon.code,
               couponApplied: true,
-              couponDiscount: validateData.coupon.discountValue
+              couponDiscount: validateData.coupon.discountValue,
+              couponDiscountType: validateData.coupon.discountType || 'percentage'
             }));
           } else {
             removeSavedCoupon();
@@ -282,7 +284,8 @@ const Register: React.FC = () => {
               ...prev,
               couponCode: couponData.coupon.code,
               couponApplied: true,
-              couponDiscount: couponData.coupon.discountValue
+              couponDiscount: couponData.coupon.discountValue,
+              couponDiscountType: couponData.coupon.discountType || 'percentage'
             }));
           }
         }
@@ -488,7 +491,8 @@ const Register: React.FC = () => {
     const participantCount = isIndividual ? 1 : (1 + formData.friends.length);
     const friendsDiscountPercent = isIndividual ? 0 : Math.min(formData.friends.length, 5) * 5;
     const durationDiscountPercent = dur?.discount || 0;
-    const couponDiscountPercent = formData.couponApplied ? formData.couponDiscount : 0;
+    const couponDiscountValue = formData.couponApplied ? formData.couponDiscount : 0;
+    const couponDiscountType = formData.couponDiscountType || 'percentage';
     
     const pricePerPersonPerMonth = courseBasePrice;
     const subtotalPerPerson = pricePerPersonPerMonth * months;
@@ -500,7 +504,10 @@ const Register: React.FC = () => {
     const durationDiscountAmount = Math.round(afterFriendsDiscount * durationDiscountPercent / 100);
     const afterDurationDiscount = afterFriendsDiscount - durationDiscountAmount;
     
-    const couponDiscountAmount = Math.round(afterDurationDiscount * couponDiscountPercent / 100);
+    const couponDiscountAmount = couponDiscountType === 'fixed'
+      ? Math.min(couponDiscountValue, afterDurationDiscount)
+      : Math.round(afterDurationDiscount * couponDiscountValue / 100);
+    const couponDiscountPercent = couponDiscountType === 'percentage' ? couponDiscountValue : 0;
     const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
     
     const hasCoursePurchase = formData.trainerPreference === 'now' && formData.courseType;
@@ -525,6 +532,8 @@ const Register: React.FC = () => {
       durationDiscountAmount,
       couponDiscountPercent,
       couponDiscountAmount,
+      couponDiscountType,
+      couponDiscountValue,
       subtotalPerPerson,
       subtotalAll,
       afterFriendsDiscount,
@@ -557,6 +566,7 @@ const Register: React.FC = () => {
           ...prev, 
           couponApplied: true, 
           couponDiscount: data.coupon.discountValue,
+          couponDiscountType: data.coupon.discountType || 'percentage',
           couponCode: data.coupon.code
         }));
       } else {
@@ -2014,9 +2024,11 @@ const Register: React.FC = () => {
                         <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
                           <div className="flex items-center gap-2">
                             <CheckCircle className="w-5 h-5 text-success-500" />
-                            <span className="font-bold text-success-700 text-sm">{formData.couponCode} — خصم {formData.couponDiscount}%</span>
+                            <span className="font-bold text-success-700 text-sm">
+                              {formData.couponCode} — خصم {formData.couponDiscountType === 'fixed' ? `$${formData.couponDiscount}` : `${formData.couponDiscount}%`}
+                            </span>
                           </div>
-                          <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0 }))} className="text-accent-500 p-1">
+                          <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0, couponDiscountType: 'percentage' }))} className="text-accent-500 p-1">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -2057,13 +2069,32 @@ const Register: React.FC = () => {
                       )}
 
                       <div className="sketch-frame bg-primary-500 text-white p-4 sm:p-5 border-sketch-ink">
-                        <div className="flex items-center justify-between">
-                          <span className="text-white/80">المبلغ الإجمالي</span>
-                          <div>
-                            <span className="text-3xl font-bold">{calculatePrice()}</span>
-                            <span className="text-lg mr-1">$</span>
-                          </div>
-                        </div>
+                        {(() => {
+                          const p = getOrderPricing();
+                          const hasAnySavings = p.totalSavings > 0;
+                          return (
+                            <>
+                              <div className="flex items-center justify-between">
+                                <span className="text-white/80">المبلغ الإجمالي</span>
+                                <div className="flex items-center gap-2">
+                                  {hasAnySavings && (
+                                    <span className="text-white/50 line-through text-lg">${p.subtotalAll + p.assessmentFee}</span>
+                                  )}
+                                  <div>
+                                    <span className="text-3xl font-bold">{p.finalTotal}</span>
+                                    <span className="text-lg mr-1">$</span>
+                                  </div>
+                                </div>
+                              </div>
+                              {hasAnySavings && (
+                                <div className="mt-2 pt-2 border-t border-white/20 flex items-center justify-between">
+                                  <span className="text-white/70 text-xs">وفّرت</span>
+                                  <span className="text-sm font-bold text-yellow-300">${p.totalSavings}</span>
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
 
                       <div>
