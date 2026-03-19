@@ -414,22 +414,20 @@ const ServicePage: React.FC = () => {
                               {(() => {
                                 const c = course as any;
                                 const origPrice = c.originalIndividualPrice || 0;
-                                const basePrice = course.individualPrice || 0;
-                                const hasAdminDiscount = c.adminPrice && c.adminPrice < basePrice;
-                                const currPrice = hasAdminDiscount ? c.adminPrice : basePrice;
-                                const showOrigPrice = hasAdminDiscount ? basePrice : ((c.hasDiscount && c.showOnWebsite && origPrice > currPrice) ? origPrice : 0);
-                                const isRealDiscount = showOrigPrice > currPrice;
-                                const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
+                                const displayPrice = c.adminPrice || course.individualPrice || 0;
+                                const hasGlobalDiscount = !c.adminPrice && c.hasDiscount && c.showOnWebsite && origPrice > (course.individualPrice || 0);
+                                const discountedPrice = hasGlobalDiscount ? (course.individualPrice || 0) : 0;
+                                const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
                                 return (
                                   <>
-                                    {isRealDiscount && showOrigPrice > 0 && (
-                                      <span className="text-xs text-gray-400 line-through">{showOrigPrice}$</span>
+                                    {hasGlobalDiscount && (
+                                      <span className="text-xs text-gray-400 line-through">{origPrice}$</span>
                                     )}
-                                    <span className={`font-bold ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-primary-600 dark:text-primary-400'}`}>
-                                      {currPrice}
+                                    <span className="font-bold text-primary-600 dark:text-primary-400">
+                                      {hasGlobalDiscount ? discountedPrice : displayPrice}
                                     </span>
                                     <span className="text-xs text-sketch-pencil">$</span>
-                                    {isRealDiscount && pctDiff > 0 && (
+                                    {hasGlobalDiscount && pctDiff > 0 && (
                                       <span className="text-[8px] font-bold px-1 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
                                         -{pctDiff}%
                                       </span>

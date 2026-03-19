@@ -696,7 +696,7 @@ const Courses: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                        السعر <span className="text-accent-500">*</span>
+                        سعر المدرب <span className="text-accent-500">*</span>
                       </label>
                       <div className="relative">
                         <input 
@@ -717,53 +717,7 @@ const Courses: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  {/* Price Preview */}
-                  {newCourse.basePrice && newCourse.basePrice > 0 && (
-                    <div className="p-3 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
-                      <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">معاينة الأسعار{newCourse.useAdminPrice && newCourse.adminPrice ? ' (بعد التعديل):' : ':'}</p>
-                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-                        <div>
-                          <p className="text-xs text-sketch-pencil">فردي</p>
-                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
-                            <div>
-                              <p className="text-xs text-gray-400 line-through">${newCourse.basePrice}</p>
-                              <p className="font-bold text-primary-600">${newCourse.adminPrice}</p>
-                            </div>
-                          ) : (
-                            <p className="font-bold text-success-600">${newCourse.basePrice}</p>
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-xs text-sketch-pencil">ثنائي</p>
-                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
-                            <div>
-                              <p className="text-xs text-gray-400 line-through">${Math.round(newCourse.basePrice * 0.85)}</p>
-                              <p className="font-bold text-primary-600">${Math.round(newCourse.adminPrice * 0.85)}</p>
-                            </div>
-                          ) : (
-                            <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.85)}</p>
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-xs text-sketch-pencil">جماعي</p>
-                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
-                            <div>
-                              <p className="text-xs text-gray-400 line-through">${Math.round(newCourse.basePrice * 0.7)}</p>
-                              <p className="font-bold text-primary-600">${Math.round(newCourse.adminPrice * 0.7)}</p>
-                            </div>
-                          ) : (
-                            <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.7)}</p>
-                          )}
-                        </div>
-                      </div>
-                      {newCourse.useAdminPrice && newCourse.adminPrice && newCourse.basePrice > newCourse.adminPrice && (
-                        <p className="text-xs text-red-500 font-bold mt-2 text-center">
-                          خصم {Math.round((1 - newCourse.adminPrice / newCourse.basePrice) * 100)}%
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  {/* Admin Price Override */}
+                  {/* Admin Price (Platform Price) */}
                   <div className="space-y-2">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -775,35 +729,67 @@ const Courses: React.FC = () => {
                         }}
                         className="w-4 h-4 rounded border-gray-300"
                       />
-                      <span className="text-sm font-medium text-sketch-ink dark:text-white">تعديل سعر العرض (خصم)</span>
-                      <DollarSign className="w-3.5 h-3.5 text-red-500" />
+                      <span className="text-sm font-medium text-sketch-ink dark:text-white">تحديد سعر المنصة</span>
+                      <DollarSign className="w-3.5 h-3.5 text-primary-500" />
                     </label>
                     <p className="text-xs text-sketch-pencil dark:text-gray-400 mr-6">
-                      حدد سعر مخفض للعرض بدون تغيير السعر الأساسي الذي وضعه المدرب
+                      سعر المنصة هو السعر الذي يظهر للطلاب. يمكنك رفعه عن سعر المدرب ({newCourse.basePrice ? `$${newCourse.basePrice}` : ''}) ثم عمل خصومات لاحقاً
                     </p>
                     {newCourse.useAdminPrice && (
-                      <div className="mr-6">
+                      <div className="mr-6 space-y-2">
                         <div className="relative">
                           <input
                             type="number"
                             value={newCourse.adminPrice || ''}
                             onChange={e => setNewCourse({...newCourse, adminPrice: Number(e.target.value) || null})}
                             min={0}
-                            max={newCourse.basePrice || 9999}
-                            placeholder="سعر العرض"
-                            className="sketch-input w-full py-2 pl-6 border-red-300 focus:border-red-400"
+                            placeholder="سعر المنصة"
+                            className="sketch-input w-full py-2 pl-6 border-primary-300 focus:border-primary-400"
                           />
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">$</span>
                         </div>
-                        {newCourse.adminPrice && newCourse.basePrice && newCourse.adminPrice >= newCourse.basePrice && (
-                          <p className="text-xs text-orange-500 mt-1 flex items-center gap-1">
+                        {newCourse.adminPrice && newCourse.basePrice && newCourse.adminPrice > newCourse.basePrice && (
+                          <p className="text-xs text-success-600 mt-1 flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            ربح المنصة: ${newCourse.adminPrice - newCourse.basePrice} لكل طالب ({Math.round(((newCourse.adminPrice - newCourse.basePrice) / newCourse.basePrice) * 100)}% زيادة)
+                          </p>
+                        )}
+                        {newCourse.adminPrice && newCourse.basePrice && newCourse.adminPrice === newCourse.basePrice && (
+                          <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                             <AlertCircle className="w-3 h-3" />
-                            سعر العرض يجب أن يكون أقل من السعر الأساسي (${newCourse.basePrice})
+                            سعر المنصة مساوي لسعر المدرب - لا فرق
                           </p>
                         )}
                       </div>
                     )}
                   </div>
+                  {/* Price Preview */}
+                  {newCourse.basePrice && newCourse.basePrice > 0 && (
+                    <div className="p-3 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
+                      <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">
+                        {newCourse.useAdminPrice && newCourse.adminPrice ? 'ما يراه الطالب:' : 'معاينة الأسعار:'}
+                      </p>
+                      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+                        <div>
+                          <p className="text-xs text-sketch-pencil">فردي</p>
+                          <p className="font-bold text-success-600">${newCourse.useAdminPrice && newCourse.adminPrice ? newCourse.adminPrice : newCourse.basePrice}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-sketch-pencil">ثنائي</p>
+                          <p className="font-bold text-success-600">${Math.round((newCourse.useAdminPrice && newCourse.adminPrice ? newCourse.adminPrice : newCourse.basePrice) * 0.85)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-sketch-pencil">جماعي</p>
+                          <p className="font-bold text-success-600">${Math.round((newCourse.useAdminPrice && newCourse.adminPrice ? newCourse.adminPrice : newCourse.basePrice) * 0.7)}</p>
+                        </div>
+                      </div>
+                      {newCourse.useAdminPrice && newCourse.adminPrice && newCourse.adminPrice !== newCourse.basePrice && (
+                        <p className="text-[10px] text-gray-400 mt-2 text-center">
+                          سعر المدرب الأصلي: فردي ${newCourse.basePrice} • ثنائي ${Math.round(newCourse.basePrice * 0.85)} • جماعي ${Math.round(newCourse.basePrice * 0.7)}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
                 {/* Section: Level & Participation */}
                 <div className="space-y-3">

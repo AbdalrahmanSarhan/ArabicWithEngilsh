@@ -97,8 +97,7 @@ export function validateCourse(data: any): ValidationResult {
     adminPrice: (() => {
       if (data.adminPrice == null || data.adminPrice === '') return null;
       const ap = Math.abs(Number(data.adminPrice));
-      const ip = Math.abs(Number(data.individualPrice)) || 0;
-      if (ap <= 0 || ap >= ip) return null;
+      if (ap <= 0) return null;
       return ap;
     })(),
     sessionsPerPackage: Math.min(Math.abs(Number(data.sessionsPerPackage)) || 12, 100),

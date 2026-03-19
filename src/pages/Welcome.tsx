@@ -766,32 +766,24 @@ const Welcome: React.FC = () => {
                                   {(() => {
                                     const s = service as any;
                                     const origPrice = s.originalIndividualPrice || 0;
-                                    const basePrice = service.individualPrice || 0;
-                                    const hasAdminDiscount = s.adminPrice && s.adminPrice < basePrice;
-                                    const currPrice = hasAdminDiscount ? s.adminPrice : basePrice;
-                                    const showOrigPrice = hasAdminDiscount ? basePrice : ((s.hasDiscount && s.showOnWebsite && origPrice > currPrice) ? origPrice : 0);
-                                    const isRealDiscount = showOrigPrice > currPrice;
-                                    const isRealMarkup = !hasAdminDiscount && s.hasDiscount && s.showOnWebsite && origPrice > 0 && origPrice < currPrice;
-                                    const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
+                                    const displayPrice = s.adminPrice || service.individualPrice || 0;
+                                    const hasGlobalDiscount = !s.adminPrice && s.hasDiscount && s.showOnWebsite && origPrice > (service.individualPrice || 0);
+                                    const discountedPrice = hasGlobalDiscount ? (service.individualPrice || 0) : 0;
+                                    const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
                                     return (
                                       <>
-                                        {isRealDiscount && showOrigPrice > 0 && (
-                                          <span className="text-xs text-gray-400 line-through font-cairo">{showOrigPrice}$</span>
+                                        {hasGlobalDiscount && (
+                                          <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
                                         )}
                                         <div className="flex items-baseline gap-0.5">
-                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                            {currPrice}
+                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasGlobalDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                            {hasGlobalDiscount ? discountedPrice : displayPrice}
                                           </span>
                                           <span className="text-xs text-sketch-pencil font-medium">$</span>
                                         </div>
-                                        {isRealDiscount && pctDiff > 0 && (
+                                        {hasGlobalDiscount && pctDiff > 0 && (
                                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
                                             -{pctDiff}%
-                                          </span>
-                                        )}
-                                        {isRealMarkup && pctDiff > 0 && (
-                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-orange-50 text-orange-500 border-orange-200">
-                                            +{pctDiff}%
                                           </span>
                                         )}
                                       </>

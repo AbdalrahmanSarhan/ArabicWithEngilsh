@@ -131,7 +131,7 @@ const CoursePage: React.FC = () => {
               ...(data.individualPrice ? {
                 offers: {
                   '@type': 'Offer',
-                  price: data.adminPrice && data.adminPrice < data.individualPrice ? data.adminPrice : data.individualPrice,
+                  price: data.adminPrice || data.individualPrice,
                   priceCurrency: 'USD',
                   availability: 'https://schema.org/InStock',
                   url: `${baseUrl}/register?course=${data.courseType}`,
@@ -316,13 +316,10 @@ const CoursePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       {(() => {
                         const origPrice = course.originalIndividualPrice || 0;
-                        const basePrice = course.individualPrice || 0;
-                        const hasAdminDiscount = (course as any).adminPrice && (course as any).adminPrice < basePrice;
-                        const currPrice = hasAdminDiscount ? (course as any).adminPrice : basePrice;
-                        const showOrigPrice = hasAdminDiscount ? basePrice : ((course.hasDiscount && course.showOnWebsite && origPrice > currPrice) ? origPrice : 0);
-                        const isRealDiscount = showOrigPrice > currPrice;
-                        const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
-                        return isRealDiscount && pctDiff > 0 ? (
+                        const hasGlobalDiscount = !(course as any).adminPrice && course.hasDiscount && course.showOnWebsite && origPrice > (course.individualPrice || 0);
+                        const discountedPrice = hasGlobalDiscount ? (course.individualPrice || 0) : 0;
+                        const pctDiff = hasGlobalDiscount && origPrice > 0 ? Math.round((1 - discountedPrice / origPrice) * 100) : 0;
+                        return hasGlobalDiscount && pctDiff > 0 ? (
                           <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
