@@ -3,9 +3,9 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   MessageCircle, BookOpen, Target, Star, Building, 
-  Clock, Users, ArrowLeft,
+  Clock, Users, ArrowLeft, Tag, DollarSign,
   Sparkles, GraduationCap, Award, Zap, Gift,
-  Baby, CheckCircle2, Heart
+  Baby, CheckCircle2, Heart, Check, Flame, TrendingUp
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -298,6 +298,14 @@ const Services: React.FC = () => {
                     ? service.valueBreakdown
                     : courseValueBreakdown[service.courseType] || [];
                   
+                  const s = service as any;
+                  const currentPrice = service.individualPrice || 0;
+                  const origPrice = s.originalIndividualPrice || 0;
+                  const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
+                  const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                  const savings = hasDiscount ? origPrice - currentPrice : 0;
+                  const isFeaturedCourse = (service as any).isFeatured;
+                  
                   return (
                     <motion.article
                       key={service.id}
@@ -305,97 +313,121 @@ const Services: React.FC = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.08 }}
-                      whileHover={{ y: -4 }}
-                      className="sketch-card group"
+                      whileHover={{ y: -6, boxShadow: '0 12px 40px rgba(0,0,0,0.12)' }}
+                      className={`relative overflow-hidden bg-white dark:bg-dark-800 rounded-2xl border-2 ${isFeaturedCourse ? 'border-primary-400 dark:border-primary-500 shadow-lg shadow-primary-100 dark:shadow-primary-900/20' : 'border-gray-200 dark:border-dark-600 shadow-md'} group transition-all duration-300`}
                       style={{ display: 'flex', flexDirection: 'column' }}
                     >
-                      <div className="p-4 sm:p-6 flex-1 flex flex-col">
+                      {(isFeaturedCourse || hasDiscount) && (
+                        <div className="flex items-center gap-2 px-4 pt-4 flex-wrap">
+                          {isFeaturedCourse && (
+                            <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                              <Flame className="w-3 h-3" />
+                              الأكثر طلباً
+                            </span>
+                          )}
+                          {hasDiscount && pctDiff > 0 && (
+                            <span className="inline-flex items-center gap-1 bg-gradient-to-r from-red-500 to-red-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                              🎉 -{pctDiff}%
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col">
                         <div className="flex items-start gap-3 mb-3">
-                          <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
-                            <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                            <IconComponent className="w-6 h-6 text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                            <h3 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo leading-tight">
                               {service.nameAr}
                             </h3>
                             {service.nameEn && (
-                              <p className="text-xs text-sketch-pencil dark:text-gray-400 font-medium truncate" lang="en" dir="ltr">
+                              <p className="text-[11px] text-sketch-pencil dark:text-gray-500 font-medium mt-0.5" lang="en" dir="ltr">
                                 {service.nameEn}
                               </p>
                             )}
                           </div>
                         </div>
 
-                        <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2">{service.descriptionAr}</p>
+                        <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-4 line-clamp-1">{service.descriptionAr}</p>
 
-                        <div className="flex flex-wrap items-center gap-2 mb-3">
-                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
-                            <Clock className="w-3 h-3 text-primary-500" />
-                            <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
+                        <div className="flex items-center gap-3 mb-4 text-xs text-sketch-pencil dark:text-gray-400">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-primary-500" />
+                            <span className="font-medium">{service.sessionDurationMinutes} دقيقة</span>
                           </div>
-                          <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
-                            <Users className="w-3 h-3 text-primary-500" />
-                            <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
+                          <div className="w-px h-3 bg-gray-300 dark:bg-dark-600" />
+                          <div className="flex items-center gap-1.5">
+                            <BookOpen className="w-3.5 h-3.5 text-primary-500" />
+                            <span className="font-medium">{service.sessionsPerPackage} جلسة</span>
                           </div>
                         </div>
 
                         {valueItems.length > 0 && (
-                          <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 rounded-xl p-3 flex-grow">
-                            <ul className="grid grid-cols-1 gap-1.5">
-                              {valueItems.slice(0, 3).map((item: string, idx: number) => (
-                                <li key={idx} className="flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400">
-                                  <Gift className="w-3 h-3 flex-shrink-0" />
-                                  <span className="truncate">{item}</span>
-                                </li>
-                              ))}
-                            </ul>
+                          <div className="space-y-2 mb-4 flex-grow">
+                            {valueItems.slice(0, 3).map((item: string, idx: number) => (
+                              <div key={idx} className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded-full bg-success-100 dark:bg-success-900/30 flex items-center justify-center flex-shrink-0">
+                                  <Check className="w-2.5 h-2.5 text-success-600 dark:text-success-400" />
+                                </div>
+                                <span className="text-xs text-sketch-ink dark:text-gray-300 truncate">{item}</span>
+                              </div>
+                            ))}
                           </div>
                         )}
 
                         <div className="flex-grow" />
 
-                        <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
-                          <div className="flex flex-col gap-1 flex-shrink-0">
-                            <div className="flex items-center gap-1.5">
-                              {(() => {
-                                const s = service as any;
-                                const currentPrice = service.individualPrice || 0;
-                                const origPrice = s.originalIndividualPrice || 0;
-                                const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                                const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
-                                return (
-                                  <>
-                                    {hasDiscount && (
-                                      <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
-                                    )}
-                                    <div className="flex items-baseline gap-0.5">
-                                      <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                        {currentPrice}
-                                      </span>
-                                      <span className="text-xs text-sketch-pencil font-medium">$</span>
-                                    </div>
-                                    {hasDiscount && pctDiff > 0 && (
-                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
-                                        -{pctDiff}%
-                                      </span>
-                                    )}
-                                  </>
-                                );
-                              })()}
+                        <div className="pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="flex items-baseline gap-2">
+                                <span className="text-2xl font-black font-cairo text-sketch-ink dark:text-white">
+                                  {currentPrice}$
+                                </span>
+                                {hasDiscount && (
+                                  <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                )}
+                              </div>
+                              {hasDiscount && savings > 0 && (
+                                <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-0.5">
+                                  وفّر {savings}$
+                                </p>
+                              )}
                             </div>
-                            {savedCoupon && (
-                              <span className="text-[10px] font-bold text-success-600 dark:text-success-400">
-                                + خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} بالكوبون
-                              </span>
+                            {hasDiscount && (
+                              <div className="flex items-center gap-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold px-2 py-1 rounded-lg">
+                                <TrendingUp className="w-3 h-3" />
+                                خصم المنصة
+                              </div>
                             )}
                           </div>
-                          <Link to={`/courses/${service.slug}`} className="flex-shrink-0">
-                            <motion.span whileHover={{ y: -1, scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                              className="sketch-button text-xs py-2.5 px-4 sm:px-5 inline-flex items-center gap-1 whitespace-nowrap">
-                              <span>عرض التفاصيل</span>
-                              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                            </motion.span>
-                          </Link>
+
+                          {savedCoupon && (
+                            <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-2">
+                              <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400" />
+                              <span className="text-[11px] font-bold text-success-700 dark:text-success-300">
+                                🎟 {savedCoupon.code} تم تطبيقه — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="flex gap-2">
+                            <Link to={`/courses/${service.slug}#pricing`} className="flex-1">
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                                className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-sm py-2.5 rounded-xl transition-all shadow-md shadow-primary-200 dark:shadow-primary-900/30">
+                                احجز مكانك
+                              </motion.button>
+                            </Link>
+                            <Link to={`/courses/${service.slug}`}>
+                              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                                className="border-2 border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-500 text-sketch-pencil dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 font-medium text-sm py-2.5 px-4 rounded-xl transition-all flex items-center gap-1">
+                                <span>التفاصيل</span>
+                                <ArrowLeft className="w-3.5 h-3.5" />
+                              </motion.button>
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     </motion.article>
@@ -512,47 +544,50 @@ const Services: React.FC = () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-primary-200 dark:border-dark-600">
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-3">
-                              {(() => {
-                                const s = service as any;
-                                const currentPrice = service.individualPrice || 0;
-                                const origPrice = s.originalIndividualPrice || 0;
-                                const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                                const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
-                                return (
-                                  <>
-                                    {hasDiscount && (
-                                      <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
-                                    )}
-                                    <div className="flex items-baseline gap-1">
-                                      <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                                      <span className={`text-3xl sm:text-4xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                        {currentPrice}
-                                      </span>
-                                      <span className="text-sm text-sketch-pencil font-medium">$</span>
-                                    </div>
-                                    {hasDiscount && pctDiff > 0 && (
-                                      <span className="text-xs font-bold px-2 py-1 rounded-md bg-red-50 text-red-500 border border-red-200">
-                                        -{pctDiff}%
-                                      </span>
-                                    )}
-                                  </>
-                                );
-                              })()}
-                            </div>
-                            {savedCoupon && (
-                              <span className="text-xs font-bold text-success-600 dark:text-success-400">
-                                + خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} بالكوبون
-                              </span>
-                            )}
+                          {(() => {
+                            const s2 = service as any;
+                            const cp = service.individualPrice || 0;
+                            const op = s2.originalIndividualPrice || 0;
+                            const hd = s2.hasDiscount && s2.showOnWebsite && op > cp;
+                            const pd = hd && op > 0 ? Math.round((1 - cp / op) * 100) : 0;
+                            const sv = hd ? op - cp : 0;
+                            return (
+                              <div className="flex flex-col gap-1">
+                                <div className="flex items-baseline gap-2">
+                                  <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
+                                  <span className="text-3xl sm:text-4xl font-black font-cairo text-sketch-ink dark:text-white">{cp}$</span>
+                                  {hd && <span className="text-sm text-gray-400 line-through font-cairo">{op}$</span>}
+                                  {hd && pd > 0 && (
+                                    <span className="text-xs font-bold px-2 py-1 rounded-full bg-red-500 text-white">-{pd}%</span>
+                                  )}
+                                </div>
+                                {hd && sv > 0 && (
+                                  <p className="text-sm font-bold text-success-600 dark:text-success-400">وفّر {sv}$</p>
+                                )}
+                                {savedCoupon && (
+                                  <div className="flex items-center gap-2 mt-1 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-1.5">
+                                    <Tag className="w-3.5 h-3.5 text-success-600" />
+                                    <span className="text-xs font-bold text-success-700 dark:text-success-300">
+                                      🎟 {savedCoupon.code} — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                          <div className="flex gap-3">
+                            <Link to={`/courses/${service.slug}#pricing`}>
+                              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-sm py-3 px-6 sm:px-8 rounded-xl shadow-md">
+                                احجز مكانك
+                              </motion.button>
+                            </Link>
+                            <Link to={`/courses/${service.slug}`}>
+                              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="border-2 border-gray-200 dark:border-dark-600 hover:border-primary-300 text-sketch-pencil dark:text-gray-400 hover:text-primary-600 font-medium text-sm py-3 px-5 rounded-xl flex items-center gap-1 transition-all">
+                                <span>التفاصيل</span>
+                                <ArrowLeft className="w-4 h-4" />
+                              </motion.button>
+                            </Link>
                           </div>
-                          <Link to={`/courses/${service.slug}`}>
-                            <motion.button whileHover={{ x: -3, y: -3 }} whileTap={{ x: 2, y: 2 }} className="sketch-button text-sm sm:text-base py-3 px-6 sm:px-8">
-                              <span>عرض التفاصيل والتسجيل</span>
-                              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </motion.button>
-                          </Link>
                         </div>
                       </div>
                     </div>
@@ -637,91 +672,80 @@ const Services: React.FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.08 }}
-                        whileHover={{ y: -6, rotate: -0.5 }}
-                        className="card-taped group"
+                        whileHover={{ y: -6, boxShadow: '0 12px 40px rgba(0,0,0,0.12)' }}
+                        className={`relative overflow-hidden bg-white dark:bg-dark-800 rounded-2xl border-2 ${service.isFeatured ? 'border-primary-400 dark:border-primary-500' : 'border-gray-200 dark:border-dark-600'} shadow-md group transition-all duration-300`}
                         style={{ display: 'flex', flexDirection: 'column' }}
                       >
+                        {service.isFeatured && (
+                          <div className="px-4 pt-4">
+                            <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                              <Flame className="w-3 h-3" />
+                              مميز
+                            </span>
+                          </div>
+                        )}
                         <Link to={`/services/${service.slug}`} className="flex-1 flex flex-col">
-                          <div className={`p-4 sm:p-5 sketch-border-sm bg-white dark:bg-dark-800 flex-1 flex flex-col`}>
+                          <div className="p-4 sm:p-5 flex-1 flex flex-col">
                             <div className="flex items-start gap-3 mb-3">
-                              <div className={`w-12 h-12 sm:w-14 sm:h-14 sketch-border-sm ${service.iconColor || 'bg-primary-500 text-white'} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
-                                <IconComponent className="w-6 h-6 sm:w-7 sm:h-7" />
+                              <div className={`w-12 h-12 rounded-xl ${service.iconColor || 'bg-gradient-to-br from-primary-500 to-primary-600 text-white'} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                                <IconComponent className="w-6 h-6" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                                <h3 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo leading-tight">
                                   {service.nameAr}
                                 </h3>
                                 {service.category && (
-                                  <span className="inline-block text-[10px] sm:text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 sketch-border-sm px-2 py-0.5">
+                                  <span className="inline-block text-[10px] bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-md px-2 py-0.5 mt-1">
                                     {service.category}
                                   </span>
                                 )}
                               </div>
-                              {service.isFeatured && (
-                                <Star className="w-5 h-5 text-gold-500 flex-shrink-0" />
-                              )}
                             </div>
                             
-                            <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2 flex-grow-0">
+                            <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-4 line-clamp-1">
                               {service.shortDescriptionAr || service.descriptionAr}
                             </p>
 
                             {service.features && service.features.length > 0 && (
-                              <div className="mb-3 flex-grow">
-                                {service.features.slice(0, 2).map((feature, idx) => (
-                                  <div key={idx} className="flex items-center gap-1.5 text-xs text-success-700 dark:text-success-400 mb-1">
-                                    <Zap className="w-3 h-3 flex-shrink-0" />
-                                    <span className="truncate">{feature}</span>
+                              <div className="space-y-2 mb-4 flex-grow">
+                                {service.features.slice(0, 3).map((feature, idx) => (
+                                  <div key={idx} className="flex items-center gap-2">
+                                    <div className="w-4 h-4 rounded-full bg-success-100 dark:bg-success-900/30 flex items-center justify-center flex-shrink-0">
+                                      <Check className="w-2.5 h-2.5 text-success-600 dark:text-success-400" />
+                                    </div>
+                                    <span className="text-xs text-sketch-ink dark:text-gray-300 truncate">{feature}</span>
                                   </div>
                                 ))}
                               </div>
                             )}
                             
-                            <div className="flex items-center justify-between pt-3 border-t-2 border-dashed border-sketch-border dark:border-dark-600 mt-auto">
-                              {service.showPricing && service.priceFrom ? (
-                                <div className="flex items-center gap-1.5">
-                                  {(() => {
-                                    const s = service as any;
-                                    const origFrom = s.originalPriceFrom || 0;
-                                    const currFrom = service.priceFrom || 0;
-                                    const hasDiscount = s.hasDiscount && s.showOnWebsite && origFrom > currFrom;
-                                    const pctDiff = hasDiscount && origFrom > 0 ? Math.round((1 - currFrom / origFrom) * 100) : 0;
-                                    return (
-                                      <>
-                                        {hasDiscount && (
-                                          <span className="text-xs text-gray-400 line-through font-cairo">{origFrom}$</span>
-                                        )}
-                                        <div className="flex items-baseline gap-0.5">
-                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                            {currFrom}
-                                          </span>
-                                          <span className="text-xs text-sketch-pencil font-medium">$</span>
+                            <div className="pt-3 border-t border-gray-100 dark:border-dark-600 mt-auto">
+                              <div className="flex items-center justify-between">
+                                {service.showPricing && service.priceFrom ? (
+                                  <div>
+                                    {(() => {
+                                      const s = service as any;
+                                      const origFrom = s.originalPriceFrom || 0;
+                                      const currFrom = service.priceFrom || 0;
+                                      const hasDiscount = s.hasDiscount && s.showOnWebsite && origFrom > currFrom;
+                                      return (
+                                        <div className="flex items-baseline gap-2">
+                                          <span className="text-xl font-black font-cairo text-sketch-ink dark:text-white">{currFrom}$</span>
+                                          {hasDiscount && <span className="text-xs text-gray-400 line-through">{origFrom}$</span>}
                                         </div>
-                                        {hasDiscount && pctDiff > 0 && (
-                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-red-50 text-red-500 border-red-200">
-                                            -{pctDiff}%
-                                          </span>
-                                        )}
-                                        {savedCoupon && (
-                                          <span className="text-[9px] font-bold text-success-600 dark:text-success-400 block w-full">
-                                            + كوبون
-                                          </span>
-                                        )}
-                                      </>
-                                    );
-                                  })()}
-                                </div>
-                              ) : (
-                                <span className="text-sm text-primary-500 dark:text-primary-400">اعرف المزيد</span>
-                              )}
-                              
-                              <motion.span
-                                whileHover={{ x: -2, y: -2 }}
-                                className="sketch-button text-xs py-2 px-3 sm:px-4 inline-flex items-center gap-1"
-                              >
-                                <span>التفاصيل</span>
-                                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                              </motion.span>
+                                      );
+                                    })()}
+                                  </div>
+                                ) : (
+                                  <span className="text-sm text-primary-500 dark:text-primary-400 font-medium">اعرف المزيد</span>
+                                )}
+                                
+                                <motion.span whileHover={{ scale: 1.02 }}
+                                  className="border-2 border-gray-200 dark:border-dark-600 hover:border-primary-300 text-sketch-pencil dark:text-gray-400 font-medium text-xs py-2 px-4 rounded-xl inline-flex items-center gap-1 transition-all">
+                                  <span>التفاصيل</span>
+                                  <ArrowLeft className="w-3 h-3" />
+                                </motion.span>
+                              </div>
                             </div>
                           </div>
                         </Link>
