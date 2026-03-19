@@ -217,6 +217,7 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           sortOrder: c.sortOrder || 0,
           duoPrice: c.duoPrice || 0,
           groupPrice: c.groupPrice || 0,
+          adminPrice: c.adminPrice || null,
         }));
         setCourses(mappedCourses);
       }

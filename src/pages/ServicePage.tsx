@@ -414,13 +414,16 @@ const ServicePage: React.FC = () => {
                               {(() => {
                                 const c = course as any;
                                 const origPrice = c.originalIndividualPrice || 0;
-                                const currPrice = course.individualPrice || 0;
-                                const isRealDiscount = c.hasDiscount && c.showOnWebsite && origPrice > currPrice;
-                                const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                                const basePrice = course.individualPrice || 0;
+                                const hasAdminDiscount = c.adminPrice && c.adminPrice < basePrice;
+                                const currPrice = hasAdminDiscount ? c.adminPrice : basePrice;
+                                const showOrigPrice = hasAdminDiscount ? basePrice : ((c.hasDiscount && c.showOnWebsite && origPrice > currPrice) ? origPrice : 0);
+                                const isRealDiscount = showOrigPrice > currPrice;
+                                const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
                                 return (
                                   <>
-                                    {isRealDiscount && (
-                                      <span className="text-xs text-gray-400 line-through">{origPrice}$</span>
+                                    {isRealDiscount && showOrigPrice > 0 && (
+                                      <span className="text-xs text-gray-400 line-through">{showOrigPrice}$</span>
                                     )}
                                     <span className={`font-bold ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-primary-600 dark:text-primary-400'}`}>
                                       {currPrice}

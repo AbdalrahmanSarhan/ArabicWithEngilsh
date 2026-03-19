@@ -47,6 +47,9 @@ All file uploads use Replit's persistent Object Storage. A robust email system a
 ### Admin Notifications
 A centralized notification system (`server/utils/adminNotifications.ts`) supports Telegram, WhatsApp, and email channels, configurable via admin settings. Notifications are non-blocking and triggered by 8 event types (registration, contact, discovery, etc.).
 
+### Admin Price Override (Course Discounts)
+Admin can set a custom sale price (`adminPrice`) on any course without changing the instructor's original base price (`individualPrice`). When `adminPrice` is set and less than `individualPrice`, the frontend displays the original price crossed out, the admin price as the current price, and a discount percentage badge. The admin form includes a toggle "تعديل سعر العرض (خصم)" with live price preview. Backend enforces `adminPrice < individualPrice`. Schema: `courses.admin_price` (nullable integer). Migration: `ALTER TABLE courses ADD COLUMN IF NOT EXISTS admin_price INTEGER`.
+
 ### Dynamic Services & Site Settings
 A dynamic service page system for SEO-friendly content and database-driven site settings for controlling CTAs, social media links, contact info, and registration parameters.
 

@@ -18,6 +18,8 @@ interface ExtendedCourse extends Partial<Course> {
   descriptionEn?: string;
   isFeatured?: boolean;
   objectives?: string[];
+  adminPrice?: number | null;
+  useAdminPrice?: boolean;
 }
 
 const LEVEL_OPTIONS = [
@@ -43,7 +45,7 @@ const Courses: React.FC = () => {
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
     courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'],
-    isFeatured: false, objectives: []
+    isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false
   });
   const [isSaving, setIsSaving] = useState(false);
   const [newFeature, setNewFeature] = useState('');
@@ -120,6 +122,7 @@ const Courses: React.FC = () => {
         individualPrice: newCourse.basePrice,
         duoPrice: Math.round((newCourse.basePrice || 380) * 0.85),
         groupPrice: Math.round((newCourse.basePrice || 380) * 0.7),
+        adminPrice: newCourse.useAdminPrice && newCourse.adminPrice ? newCourse.adminPrice : null,
         sessionsPerPackage: newCourse.sessions || 12,
         sessionDurationMinutes: newCourse.duration || 40,
         isActive: newCourse.status === 'active',
@@ -153,7 +156,7 @@ const Courses: React.FC = () => {
       setShowCourseModal(false);
       setEditingCourse(null);
       setTouchedFields({});
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], isFeatured: false, objectives: [] });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false });
     } catch (error) {
       console.error('Error saving course:', error);
       setSaveError('حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى.');
@@ -184,6 +187,8 @@ const Courses: React.FC = () => {
       overview: course.overview || '',
       objectives: course.overview ? course.overview.split('|').filter(Boolean) : [],
       isFeatured: course.isFeatured || false,
+      adminPrice: course.adminPrice || null,
+      useAdminPrice: !!course.adminPrice,
       notes: course.notes || '',
       pdfFile: null,
       pdfUrl: course.pdfUrl || '',
@@ -715,23 +720,90 @@ const Courses: React.FC = () => {
                   {/* Price Preview */}
                   {newCourse.basePrice && newCourse.basePrice > 0 && (
                     <div className="p-3 bg-success-50 dark:bg-success-900/20 sketch-border-sm border-success-300">
-                      <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">معاينة الأسعار:</p>
+                      <p className="text-xs text-success-700 dark:text-success-300 font-medium mb-2">معاينة الأسعار{newCourse.useAdminPrice && newCourse.adminPrice ? ' (بعد التعديل):' : ':'}</p>
                       <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
                         <div>
                           <p className="text-xs text-sketch-pencil">فردي</p>
-                          <p className="font-bold text-success-600">${newCourse.basePrice}</p>
+                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
+                            <div>
+                              <p className="text-xs text-gray-400 line-through">${newCourse.basePrice}</p>
+                              <p className="font-bold text-primary-600">${newCourse.adminPrice}</p>
+                            </div>
+                          ) : (
+                            <p className="font-bold text-success-600">${newCourse.basePrice}</p>
+                          )}
                         </div>
                         <div>
                           <p className="text-xs text-sketch-pencil">ثنائي</p>
-                          <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.85)}</p>
+                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
+                            <div>
+                              <p className="text-xs text-gray-400 line-through">${Math.round(newCourse.basePrice * 0.85)}</p>
+                              <p className="font-bold text-primary-600">${Math.round(newCourse.adminPrice * 0.85)}</p>
+                            </div>
+                          ) : (
+                            <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.85)}</p>
+                          )}
                         </div>
                         <div>
                           <p className="text-xs text-sketch-pencil">جماعي</p>
-                          <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.7)}</p>
+                          {newCourse.useAdminPrice && newCourse.adminPrice ? (
+                            <div>
+                              <p className="text-xs text-gray-400 line-through">${Math.round(newCourse.basePrice * 0.7)}</p>
+                              <p className="font-bold text-primary-600">${Math.round(newCourse.adminPrice * 0.7)}</p>
+                            </div>
+                          ) : (
+                            <p className="font-bold text-success-600">${Math.round(newCourse.basePrice * 0.7)}</p>
+                          )}
                         </div>
                       </div>
+                      {newCourse.useAdminPrice && newCourse.adminPrice && newCourse.basePrice > newCourse.adminPrice && (
+                        <p className="text-xs text-red-500 font-bold mt-2 text-center">
+                          خصم {Math.round((1 - newCourse.adminPrice / newCourse.basePrice) * 100)}%
+                        </p>
+                      )}
                     </div>
                   )}
+                  {/* Admin Price Override */}
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newCourse.useAdminPrice || false}
+                        onChange={e => {
+                          const checked = e.target.checked;
+                          setNewCourse({...newCourse, useAdminPrice: checked, adminPrice: checked ? (newCourse.adminPrice || newCourse.basePrice || 0) : null});
+                        }}
+                        className="w-4 h-4 rounded border-gray-300"
+                      />
+                      <span className="text-sm font-medium text-sketch-ink dark:text-white">تعديل سعر العرض (خصم)</span>
+                      <DollarSign className="w-3.5 h-3.5 text-red-500" />
+                    </label>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mr-6">
+                      حدد سعر مخفض للعرض بدون تغيير السعر الأساسي الذي وضعه المدرب
+                    </p>
+                    {newCourse.useAdminPrice && (
+                      <div className="mr-6">
+                        <div className="relative">
+                          <input
+                            type="number"
+                            value={newCourse.adminPrice || ''}
+                            onChange={e => setNewCourse({...newCourse, adminPrice: Number(e.target.value) || null})}
+                            min={0}
+                            max={newCourse.basePrice || 9999}
+                            placeholder="سعر العرض"
+                            className="sketch-input w-full py-2 pl-6 border-red-300 focus:border-red-400"
+                          />
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sketch-pencil">$</span>
+                        </div>
+                        {newCourse.adminPrice && newCourse.basePrice && newCourse.adminPrice >= newCourse.basePrice && (
+                          <p className="text-xs text-orange-500 mt-1 flex items-center gap-1">
+                            <AlertCircle className="w-3 h-3" />
+                            سعر العرض يجب أن يكون أقل من السعر الأساسي (${newCourse.basePrice})
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 {/* Section: Level & Participation */}
                 <div className="space-y-3">

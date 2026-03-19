@@ -345,15 +345,19 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             {(() => {
                               const s = service as any;
-                              const origPrice = s.originalIndividualPrice || 0;
-                              const currPrice = service.individualPrice || 0;
-                              const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
-                              const isRealMarkup = s.hasDiscount && s.showOnWebsite && origPrice < currPrice;
-                              const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                              const basePrice = service.individualPrice || 0;
+                              const hasAdminDiscount = s.adminPrice && s.adminPrice < basePrice;
+                              const displayPrice = hasAdminDiscount ? s.adminPrice : (s.hasDiscount && s.showOnWebsite ? basePrice : basePrice);
+                              const origPrice = hasAdminDiscount ? basePrice : (s.originalIndividualPrice || 0);
+                              const currPrice = hasAdminDiscount ? s.adminPrice : basePrice;
+                              const isRealDiscount = hasAdminDiscount || (s.hasDiscount && s.showOnWebsite && origPrice > currPrice);
+                              const isRealMarkup = !hasAdminDiscount && s.hasDiscount && s.showOnWebsite && origPrice > 0 && origPrice < currPrice;
+                              const showOrigPrice = isRealDiscount ? (hasAdminDiscount ? basePrice : origPrice) : 0;
+                              const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
                               return (
                                 <>
-                                  {isRealDiscount && (
-                                    <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                  {isRealDiscount && showOrigPrice > 0 && (
+                                    <span className="text-xs text-gray-400 line-through font-cairo">{showOrigPrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-0.5">
                                     <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
@@ -501,14 +505,16 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-3">
                             {(() => {
                               const s = service as any;
-                              const origPrice = s.originalIndividualPrice || 0;
-                              const currPrice = service.individualPrice || 0;
-                              const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
-                              const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                              const basePrice = service.individualPrice || 0;
+                              const hasAdminDiscount = s.adminPrice && s.adminPrice < basePrice;
+                              const currPrice = hasAdminDiscount ? s.adminPrice : basePrice;
+                              const showOrigPrice = hasAdminDiscount ? basePrice : ((s.hasDiscount && s.showOnWebsite && s.originalIndividualPrice > currPrice) ? s.originalIndividualPrice : 0);
+                              const isRealDiscount = showOrigPrice > currPrice;
+                              const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
                               return (
                                 <>
                                   {isRealDiscount && (
-                                    <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                    <span className="text-sm text-gray-400 line-through font-cairo">{showOrigPrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-1">
                                     <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>

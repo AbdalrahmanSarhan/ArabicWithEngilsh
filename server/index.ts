@@ -274,6 +274,10 @@ async function runDatabaseMigrations() {
         ADD COLUMN IF NOT EXISTS sender_name VARCHAR(255),
         ADD COLUMN IF NOT EXISTS body_html TEXT;
     `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS courses
+        ADD COLUMN IF NOT EXISTS admin_price INTEGER;
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

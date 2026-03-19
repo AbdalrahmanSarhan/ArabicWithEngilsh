@@ -94,6 +94,13 @@ export function validateCourse(data: any): ValidationResult {
     individualPrice: Math.abs(Number(data.individualPrice)) || 0,
     duoPrice: Math.abs(Number(data.duoPrice)) || 0,
     groupPrice: Math.abs(Number(data.groupPrice)) || 0,
+    adminPrice: (() => {
+      if (data.adminPrice == null || data.adminPrice === '') return null;
+      const ap = Math.abs(Number(data.adminPrice));
+      const ip = Math.abs(Number(data.individualPrice)) || 0;
+      if (ap <= 0 || ap >= ip) return null;
+      return ap;
+    })(),
     sessionsPerPackage: Math.min(Math.abs(Number(data.sessionsPerPackage)) || 12, 100),
     sessionDurationMinutes: Math.min(Math.abs(Number(data.sessionDurationMinutes)) || 40, 180),
     isActive: Boolean(data.isActive),

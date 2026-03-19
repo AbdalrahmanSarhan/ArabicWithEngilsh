@@ -31,6 +31,8 @@ export const courses = pgTable("courses", {
   duoPrice: integer("duo_price").default(125),
   groupPrice: integer("group_price").default(100),
   
+  adminPrice: integer("admin_price"),
+  
   sessionsPerPackage: integer("sessions_per_package").default(12),
   sessionDurationMinutes: integer("session_duration_minutes").default(60),
   

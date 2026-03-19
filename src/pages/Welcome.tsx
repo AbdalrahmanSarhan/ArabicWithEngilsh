@@ -766,14 +766,17 @@ const Welcome: React.FC = () => {
                                   {(() => {
                                     const s = service as any;
                                     const origPrice = s.originalIndividualPrice || 0;
-                                    const currPrice = service.individualPrice || 0;
-                                    const isRealDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currPrice;
-                                    const isRealMarkup = s.hasDiscount && s.showOnWebsite && origPrice < currPrice;
-                                    const pctDiff = origPrice > 0 ? Math.round(Math.abs(origPrice - currPrice) / origPrice * 100) : 0;
+                                    const basePrice = service.individualPrice || 0;
+                                    const hasAdminDiscount = s.adminPrice && s.adminPrice < basePrice;
+                                    const currPrice = hasAdminDiscount ? s.adminPrice : basePrice;
+                                    const showOrigPrice = hasAdminDiscount ? basePrice : ((s.hasDiscount && s.showOnWebsite && origPrice > currPrice) ? origPrice : 0);
+                                    const isRealDiscount = showOrigPrice > currPrice;
+                                    const isRealMarkup = !hasAdminDiscount && s.hasDiscount && s.showOnWebsite && origPrice > 0 && origPrice < currPrice;
+                                    const pctDiff = showOrigPrice > 0 ? Math.round(Math.abs(showOrigPrice - currPrice) / showOrigPrice * 100) : 0;
                                     return (
                                       <>
-                                        {isRealDiscount && (
-                                          <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                        {isRealDiscount && showOrigPrice > 0 && (
+                                          <span className="text-xs text-gray-400 line-through font-cairo">{showOrigPrice}$</span>
                                         )}
                                         <div className="flex items-baseline gap-0.5">
                                           <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
