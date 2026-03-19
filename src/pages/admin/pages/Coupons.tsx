@@ -9,6 +9,8 @@ const Coupons: React.FC = () => {
   const { coupons, setCoupons, filterStatus, setFilterStatus, searchQuery, setSearchQuery, refreshData } = useAdmin();
   const [showNewCouponModal, setShowNewCouponModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [newCoupon, setNewCoupon] = useState({
     code: '', discount: 10, type: 'percent' as 'percent' | 'fixed', usageLimit: 100, 
     expiryDate: '', nameAr: '', nameEn: '', minAmount: '' as string | number, 

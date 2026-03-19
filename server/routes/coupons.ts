@@ -107,9 +107,18 @@ export function registerCouponRoutes(app: Express): void {
   // Create new coupon
   app.post("/api/coupons", requireAdminAuth, async (req, res) => {
     try {
+      const body = req.body;
       const data: InsertCoupon = {
-        ...req.body,
-        code: req.body.code.toUpperCase(),
+        code: body.code?.toUpperCase(),
+        nameAr: body.nameAr || null,
+        nameEn: body.nameEn || null,
+        discountType: body.discountType || 'percentage',
+        discountValue: body.discountValue || 0,
+        validFrom: body.validFrom ? new Date(body.validFrom) : null,
+        validUntil: body.validUntil ? new Date(body.validUntil) : null,
+        maxUsage: body.maxUsage || null,
+        isActive: body.isActive !== undefined ? body.isActive : true,
+        isAutoApply: body.isAutoApply || false,
       };
       const [newCoupon] = await db.insert(coupons).values(data).returning();
       res.status(201).json(newCoupon);
@@ -122,9 +131,22 @@ export function registerCouponRoutes(app: Express): void {
   // Update coupon
   app.put("/api/coupons/:id", requireAdminAuth, async (req, res) => {
     try {
+      const body = req.body;
+      const updateData: Record<string, any> = { updatedAt: new Date() };
+      if (body.code !== undefined) updateData.code = body.code.toUpperCase();
+      if (body.nameAr !== undefined) updateData.nameAr = body.nameAr || null;
+      if (body.nameEn !== undefined) updateData.nameEn = body.nameEn || null;
+      if (body.discountType !== undefined) updateData.discountType = body.discountType;
+      if (body.discountValue !== undefined) updateData.discountValue = body.discountValue;
+      if (body.validFrom !== undefined) updateData.validFrom = body.validFrom ? new Date(body.validFrom) : null;
+      if (body.validUntil !== undefined) updateData.validUntil = body.validUntil ? new Date(body.validUntil) : null;
+      if (body.maxUsage !== undefined) updateData.maxUsage = body.maxUsage;
+      if (body.isActive !== undefined) updateData.isActive = body.isActive;
+      if (body.isAutoApply !== undefined) updateData.isAutoApply = body.isAutoApply;
+
       const [updated] = await db
         .update(coupons)
-        .set({ ...req.body, updatedAt: new Date() })
+        .set(updateData)
         .where(eq(coupons.id, req.params.id))
         .returning();
       if (!updated) {

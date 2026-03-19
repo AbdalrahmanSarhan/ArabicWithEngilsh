@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, ArrowLeft, Check, AlertCircle, CheckCircle,
-  Sparkles, BookOpen, Star, Clock, Users,
+  Sparkles, BookOpen, Star, Clock, Users, Tag,
   MessageCircle, Target, Building, Briefcase,
   Compass, Baby, GraduationCap, Zap, Gift,
   DollarSign, Rocket, Crown,
@@ -92,14 +92,6 @@ const CoursePage: React.FC = () => {
     window.addEventListener('coupon-changed', handleChange);
     return () => window.removeEventListener('coupon-changed', handleChange);
   }, []);
-
-  const applyCouponToPrice = (price: number) => {
-    if (!savedCoupon || !price) return price;
-    if (savedCoupon.discountType === 'percentage') {
-      return Math.round(price * (1 - savedCoupon.discountValue / 100));
-    }
-    return Math.max(0, price - savedCoupon.discountValue);
-  };
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -334,26 +326,35 @@ const CoursePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       {(() => {
                         const origPrice = course.originalIndividualPrice || 0;
-                        const basePrice = course.individualPrice || 0;
-                        const hasGlobalDiscount = course.hasDiscount && course.showOnWebsite && origPrice > basePrice;
-                        const hasCoupon = !!savedCoupon && basePrice > 0;
-                        const couponPrice = hasCoupon ? applyCouponToPrice(basePrice) : basePrice;
-                        const displayPrice = hasCoupon ? couponPrice : basePrice;
-                        const strikePrice = hasGlobalDiscount ? origPrice : (hasCoupon ? basePrice : 0);
-                        const showStrike = strikePrice > 0 && strikePrice > displayPrice;
-                        const pctDiff = showStrike && strikePrice > 0 ? Math.round((1 - displayPrice / strikePrice) * 100) : 0;
-                        const hasDiscount = showStrike;
-                        return hasDiscount && pctDiff > 0 ? (
-                          <motion.span
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ type: "spring", delay: 0.3 }}
-                            className="inline-flex items-center gap-1.5 bg-yellow-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-yellow-300/25"
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            خصم {pctDiff}%
-                          </motion.span>
-                        ) : null;
+                        const currentPrice = course.individualPrice || 0;
+                        const hasDiscount = course.hasDiscount && course.showOnWebsite && origPrice > currentPrice;
+                        const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                        return (
+                          <>
+                            {hasDiscount && pctDiff > 0 && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", delay: 0.3 }}
+                                className="inline-flex items-center gap-1.5 bg-yellow-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-yellow-300/25"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                خصم {pctDiff}%
+                              </motion.span>
+                            )}
+                            {savedCoupon && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", delay: 0.4 }}
+                                className="inline-flex items-center gap-1.5 bg-green-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-green-300/25"
+                              >
+                                <Tag className="w-3 h-3" />
+                                كوبون: {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} إضافي
+                              </motion.span>
+                            )}
+                          </>
+                        );
                       })()}
                     </div>
 
@@ -637,32 +638,23 @@ const CoursePage: React.FC = () => {
                                         <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
                                           {pkg.sessions} جلسة × {pkg.duration} دقيقة
                                         </div>
-                                        {(() => {
-                                          const hasCoupon = !!savedCoupon && pkg.priceUSD > 0;
-                                          const finalPrice = hasCoupon ? applyCouponToPrice(pkg.priceUSD) : pkg.priceUSD;
-                                          return (
-                                            <>
-                                              <div className="flex items-baseline gap-1">
-                                                {hasCoupon && finalPrice < pkg.priceUSD && (
-                                                  <span className="text-sm text-gray-400 line-through font-cairo">{pkg.priceUSD}$</span>
-                                                )}
-                                                <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
-                                                  {finalPrice}
-                                                </span>
-                                                <span className="text-sm text-sketch-pencil font-bold">$</span>
-                                              </div>
-                                              <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
-                                                {hasCoupon && finalPrice < pkg.priceUSD
-                                                  ? `${Math.round(finalPrice * (pkg.priceJOD / pkg.priceUSD))} دينار أردني`
-                                                  : `${pkg.priceJOD} دينار أردني`
-                                                }
-                                              </div>
-                                            </>
-                                          );
-                                        })()}
+                                        <div className="flex items-baseline gap-1">
+                                          <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
+                                            {pkg.priceUSD}
+                                          </span>
+                                          <span className="text-sm text-sketch-pencil font-bold">$</span>
+                                        </div>
+                                        <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
+                                          {pkg.priceJOD} دينار أردني
+                                        </div>
+                                        {savedCoupon && (
+                                          <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
+                                            + خصم {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} بالكوبون
+                                          </div>
+                                        )}
                                       </div>
                                       <div className={`${accent.badge} rounded-xl px-3 py-1.5 text-xs font-bold`}>
-                                        {Math.round((savedCoupon ? applyCouponToPrice(pkg.priceUSD) : pkg.priceUSD) / pkg.sessions)}$ / جلسة
+                                        {Math.round(pkg.priceUSD / pkg.sessions)}$ / جلسة
                                       </div>
                                     </div>
                                   </motion.div>
