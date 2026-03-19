@@ -23,6 +23,7 @@ interface LandingPage {
   showCountdown?: boolean;
   countdownEndDate?: string;
   countdownTitle?: string;
+  couponCode?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -72,6 +73,7 @@ const emptyPage: Partial<LandingPage> = {
   showCountdown: false,
   countdownEndDate: '',
   countdownTitle: '',
+  couponCode: '',
   utmSource: '',
   utmMedium: '',
   utmCampaign: '',
@@ -577,6 +579,12 @@ const LandingPages: React.FC = () => {
                     <input type="text" value={editingPage.ctaButtonLink || ''} onChange={e => setEditingPage({ ...editingPage, ctaButtonLink: e.target.value })} className="border border-gray-200 dark:border-dark-600 dark:bg-dark-700 rounded-xl px-4 py-2.5 text-gray-900 dark:text-white" placeholder="رابط الزر" dir="ltr" />
                     <input type="text" value={editingPage.ctaWhatsappNumber || ''} onChange={e => setEditingPage({ ...editingPage, ctaWhatsappNumber: e.target.value })} className="border border-gray-200 dark:border-dark-600 dark:bg-dark-700 rounded-xl px-4 py-2.5 text-gray-900 dark:text-white" placeholder="رقم واتساب (مثال: 962791234567)" dir="ltr" />
                   </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 font-cairo">كوبون خصم مربوط</h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">عند ربط كوبون، سيتم تفعيله تلقائياً لأي زائر لهذه الصفحة</p>
+                  <input type="text" value={editingPage.couponCode || ''} onChange={e => setEditingPage({ ...editingPage, couponCode: e.target.value.toUpperCase() })} className="w-full border border-gray-200 dark:border-dark-600 dark:bg-dark-700 rounded-xl px-4 py-2.5 text-gray-900 dark:text-white" placeholder="كود الكوبون (مثال: EID2026)" dir="ltr" />
                 </div>
 
                 <div>

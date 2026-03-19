@@ -8,6 +8,8 @@ import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
 import { captureUtmParams } from './utils/utm';
 import { trackPageView } from './utils/analytics';
+import CouponCatcher from './components/CouponCatcher';
+import CouponBanner from './components/CouponBanner';
 
 const Welcome = React.lazy(() => import('./pages/Welcome'));
 const FloatingWhatsApp = React.lazy(() => import('./components/FloatingWhatsApp'));
@@ -148,6 +150,8 @@ const AppContent: React.FC = () => {
 
   return (
     <div dir={dir} className="font-tajawal">
+      <CouponCatcher />
+      <CouponBanner />
       <ContentProtection>
         <Suspense fallback={<PageLoader />}>
           <Routes>

@@ -64,7 +64,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
     : 'rounded-xl border-gray-200/60 dark:border-dark-600';
 
   return (
-    <header role="banner" className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <header role="banner" style={{ top: 'var(--coupon-banner-h, 0px)' }} className={`fixed left-0 right-0 z-50 transition-all duration-300 ${
       isSketch 
         ? 'bg-white dark:bg-dark-900 border-b-[2.5px] border-gray-300 dark:border-dark-600' 
         : 'bg-white/80 dark:bg-dark-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-dark-700/50'

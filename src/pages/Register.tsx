@@ -18,6 +18,7 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { useToast } from '../components/ui/ToastContainer';
 import { useSiteSettings } from '../hooks/useSiteSettings';
+import { getSavedCoupon, removeSavedCoupon } from '../utils/couponStorage';
 
 interface CourseFromDB {
   id: string;
@@ -250,7 +251,26 @@ const Register: React.FC = () => {
           setPaymentMethods(transformedMethods);
         }
         
-        if (couponRes.ok) {
+        const savedCoupon = getSavedCoupon();
+        if (savedCoupon) {
+          const validateRes = await fetch(`/api/coupons/validate/${encodeURIComponent(savedCoupon.code)}`);
+          const validateData = await validateRes.json();
+          if (validateData.valid && validateData.coupon) {
+            setAutoCoupon({
+              code: validateData.coupon.code,
+              discount: validateData.coupon.discountValue,
+              nameAr: validateData.coupon.nameAr || savedCoupon.nameAr || 'خصم خاص'
+            });
+            setFormData(prev => ({
+              ...prev,
+              couponCode: validateData.coupon.code,
+              couponApplied: true,
+              couponDiscount: validateData.coupon.discountValue
+            }));
+          } else {
+            removeSavedCoupon();
+          }
+        } else if (couponRes.ok) {
           const couponData = await couponRes.json();
           if (couponData && couponData.coupon && couponData.coupon.code) {
             setAutoCoupon({

@@ -27,6 +27,8 @@ export const landingPages = pgTable("landing_pages", {
   countdownEndDate: varchar("countdown_end_date"),
   countdownTitle: varchar("countdown_title"),
   
+  couponCode: varchar("coupon_code", { length: 50 }),
+  
   utmSource: varchar("utm_source"),
   utmMedium: varchar("utm_medium"),
   utmCampaign: varchar("utm_campaign"),

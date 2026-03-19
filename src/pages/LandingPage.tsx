@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
+import { validateAndSaveCouponFromUrl, getSavedCoupon } from '../utils/couponStorage';
 
 interface LandingPageSection {
   type: 'features' | 'testimonials' | 'stats' | 'text' | 'cta' | 'faq';
@@ -30,6 +31,7 @@ interface LandingPageData {
   showCountdown?: boolean;
   countdownEndDate?: string;
   countdownTitle?: string;
+  couponCode?: string;
   seoTitle?: string;
   seoDescription?: string;
 }
@@ -362,6 +364,11 @@ const LandingPage: React.FC = () => {
       try {
         const { data } = await axios.get(`/api/landing-pages/slug/${slug}`);
         setPage(data);
+        
+        if (data.couponCode && !getSavedCoupon()) {
+          validateAndSaveCouponFromUrl(data.couponCode).catch(() => {});
+        }
+        
         if (data.seoTitle) document.title = data.seoTitle;
         else document.title = `${data.titleAr} | عربي مع إنجليزي`;
         const metaDesc = document.querySelector('meta[name="description"]');

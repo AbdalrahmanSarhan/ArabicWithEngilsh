@@ -1886,3 +1886,7 @@ nav[aria-label] * {
     height: auto !important;
   }
 }
+
+:root {
+  --coupon-banner-h: 0px;
+}
