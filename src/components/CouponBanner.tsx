@@ -48,7 +48,7 @@ const CouponBanner: React.FC = () => {
           <Tag className="w-3.5 h-3.5" />
         </div>
         <span className="font-bold font-cairo text-xs sm:text-sm truncate">
-          تم تفعيل خصم {discountLabel} — {coupon.nameAr} 🎉
+          تم تفعيل خصم {discountLabel} — {coupon.nameAr}
         </span>
         <span className="text-emerald-100 text-xs hidden sm:inline flex-shrink-0">
           ({coupon.code})

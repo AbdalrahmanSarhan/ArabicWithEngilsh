@@ -327,7 +327,7 @@ const Services: React.FC = () => {
                           )}
                           {hasDiscount && pctDiff > 0 && (
                             <span className="inline-flex items-center gap-1 bg-gradient-to-r from-red-500 to-red-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
-                              🎉 -{pctDiff}%
+                              -{pctDiff}%
                             </span>
                           )}
                         </div>
@@ -408,7 +408,7 @@ const Services: React.FC = () => {
                             <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-2">
                               <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400" />
                               <span className="text-[11px] font-bold text-success-700 dark:text-success-300">
-                                🎟 {savedCoupon.code} تم تطبيقه — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                {savedCoupon.code} تم تطبيقه — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
                               </span>
                             </div>
                           )}
@@ -568,7 +568,7 @@ const Services: React.FC = () => {
                                   <div className="flex items-center gap-2 mt-1 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-1.5">
                                     <Tag className="w-3.5 h-3.5 text-success-600" />
                                     <span className="text-xs font-bold text-success-700 dark:text-success-300">
-                                      🎟 {savedCoupon.code} — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                      {savedCoupon.code} — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
                                     </span>
                                   </div>
                                 )}

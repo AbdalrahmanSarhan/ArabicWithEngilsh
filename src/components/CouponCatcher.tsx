@@ -54,7 +54,7 @@ const CouponCatcher: React.FC = () => {
         const label = result.coupon.discountType === 'percentage'
           ? `${result.coupon.discountValue}%`
           : `$${result.coupon.discountValue}`;
-        showToast({ type: 'success', title: `تم تفعيل خصم ${label} — ${result.coupon.nameAr} 🎉` });
+        showToast({ type: 'success', title: `تم تفعيل خصم ${label} — ${result.coupon.nameAr}` });
       }
       params.delete('coupon');
       const newSearch = params.toString();

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search, Loader2 } from 'lucide-react';
+import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search, Loader2, Sparkles } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Coupon } from '../types';
@@ -176,7 +176,10 @@ const Coupons: React.FC = () => {
                 <span className="text-sketch-ink dark:text-white">{coupon.expiryDate || 'غير محدد'}</span>
               </div>
               {coupon.isAutoApply && (
-                <div className="text-xs text-primary-500 font-bold">✨ تطبيق تلقائي</div>
+                <div className="flex items-center gap-1 text-xs text-primary-500 font-bold">
+                  <Sparkles className="w-3 h-3" />
+                  تطبيق تلقائي
+                </div>
               )}
             </div>
             <div className="flex gap-2">
