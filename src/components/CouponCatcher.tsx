@@ -65,7 +65,7 @@ const CouponCatcher: React.FC = () => {
 
   useEffect(() => {
     setProcessed(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   return null;
 };

@@ -252,6 +252,7 @@ const Register: React.FC = () => {
           setPaymentMethods(transformedMethods);
         }
         
+        let couponApplied = false;
         const savedCoupon = getSavedCoupon();
         if (savedCoupon) {
           const validateRes = await fetch(`/api/coupons/validate/${encodeURIComponent(savedCoupon.code)}`);
@@ -269,10 +270,12 @@ const Register: React.FC = () => {
               couponDiscount: validateData.coupon.discountValue,
               couponDiscountType: validateData.coupon.discountType || 'percentage'
             }));
+            couponApplied = true;
           } else {
             removeSavedCoupon();
           }
-        } else if (couponRes.ok) {
+        }
+        if (!couponApplied && couponRes.ok) {
           const couponData = await couponRes.json();
           if (couponData && couponData.coupon && couponData.coupon.code) {
             setAutoCoupon({
