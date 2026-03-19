@@ -142,15 +142,19 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         } catch (e) {
           console.error('Error parsing coupons:', e);
         }
-        const mappedCoupons: Coupon[] = couponsData.map((c: any, index: number) => ({
-          id: index + 1,
+        const mappedCoupons: Coupon[] = couponsData.map((c: any) => ({
+          id: c.id,
           code: c.code,
           discount: c.discountValue,
           type: c.discountType === 'percentage' ? 'percent' : 'fixed',
           usageLimit: c.maxUsage || 0,
           usedCount: c.currentUsage || 0,
           expiryDate: c.validUntil ? new Date(c.validUntil).toISOString().split('T')[0] : '',
+          validFrom: c.validFrom ? new Date(c.validFrom).toISOString().split('T')[0] : '',
           status: c.isActive ? 'active' : 'disabled',
+          nameAr: c.nameAr || '',
+          nameEn: c.nameEn || '',
+          isAutoApply: c.isAutoApply || false,
         }));
         setCoupons(mappedCoupons);
       }

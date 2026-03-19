@@ -15,6 +15,7 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
+import { getSavedCoupon } from '../utils/couponStorage';
 
 interface PricingPackage {
   planType: string;
@@ -82,6 +83,23 @@ const CoursePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activePlan, setActivePlan] = useState<string>('');
+  const [savedCoupon, setSavedCoupon] = useState<{code: string; discountType: string; discountValue: number; nameAr?: string} | null>(null);
+
+  useEffect(() => {
+    const coupon = getSavedCoupon();
+    if (coupon) setSavedCoupon(coupon);
+    const handleChange = () => setSavedCoupon(getSavedCoupon());
+    window.addEventListener('coupon-changed', handleChange);
+    return () => window.removeEventListener('coupon-changed', handleChange);
+  }, []);
+
+  const applyCouponToPrice = (price: number) => {
+    if (!savedCoupon || !price) return price;
+    if (savedCoupon.discountType === 'percentage') {
+      return Math.round(price * (1 - savedCoupon.discountValue / 100));
+    }
+    return Math.max(0, price - savedCoupon.discountValue);
+  };
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -316,9 +334,15 @@ const CoursePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       {(() => {
                         const origPrice = course.originalIndividualPrice || 0;
-                        const currentPrice = course.individualPrice || 0;
-                        const hasDiscount = course.hasDiscount && course.showOnWebsite && origPrice > currentPrice;
-                        const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                        const basePrice = course.individualPrice || 0;
+                        const hasGlobalDiscount = course.hasDiscount && course.showOnWebsite && origPrice > basePrice;
+                        const hasCoupon = !!savedCoupon && basePrice > 0;
+                        const couponPrice = hasCoupon ? applyCouponToPrice(basePrice) : basePrice;
+                        const displayPrice = hasCoupon ? couponPrice : basePrice;
+                        const strikePrice = hasGlobalDiscount ? origPrice : (hasCoupon ? basePrice : 0);
+                        const showStrike = strikePrice > 0 && strikePrice > displayPrice;
+                        const pctDiff = showStrike && strikePrice > 0 ? Math.round((1 - displayPrice / strikePrice) * 100) : 0;
+                        const hasDiscount = showStrike;
                         return hasDiscount && pctDiff > 0 ? (
                           <motion.span
                             initial={{ scale: 0 }}
@@ -613,18 +637,32 @@ const CoursePage: React.FC = () => {
                                         <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
                                           {pkg.sessions} جلسة × {pkg.duration} دقيقة
                                         </div>
-                                        <div className="flex items-baseline gap-1">
-                                          <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
-                                            {pkg.priceUSD}
-                                          </span>
-                                          <span className="text-sm text-sketch-pencil font-bold">$</span>
-                                        </div>
-                                        <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
-                                          {pkg.priceJOD} دينار أردني
-                                        </div>
+                                        {(() => {
+                                          const hasCoupon = !!savedCoupon && pkg.priceUSD > 0;
+                                          const finalPrice = hasCoupon ? applyCouponToPrice(pkg.priceUSD) : pkg.priceUSD;
+                                          return (
+                                            <>
+                                              <div className="flex items-baseline gap-1">
+                                                {hasCoupon && finalPrice < pkg.priceUSD && (
+                                                  <span className="text-sm text-gray-400 line-through font-cairo">{pkg.priceUSD}$</span>
+                                                )}
+                                                <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
+                                                  {finalPrice}
+                                                </span>
+                                                <span className="text-sm text-sketch-pencil font-bold">$</span>
+                                              </div>
+                                              <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
+                                                {hasCoupon && finalPrice < pkg.priceUSD
+                                                  ? `${Math.round(finalPrice * (pkg.priceJOD / pkg.priceUSD))} دينار أردني`
+                                                  : `${pkg.priceJOD} دينار أردني`
+                                                }
+                                              </div>
+                                            </>
+                                          );
+                                        })()}
                                       </div>
                                       <div className={`${accent.badge} rounded-xl px-3 py-1.5 text-xs font-bold`}>
-                                        {Math.round(pkg.priceUSD / pkg.sessions)}$ / جلسة
+                                        {Math.round((savedCoupon ? applyCouponToPrice(pkg.priceUSD) : pkg.priceUSD) / pkg.sessions)}$ / جلسة
                                       </div>
                                     </div>
                                   </motion.div>

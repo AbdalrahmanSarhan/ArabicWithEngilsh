@@ -12,6 +12,7 @@ import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
+import { getSavedCoupon } from '../utils/couponStorage';
 
 interface CourseService {
   id: string;
@@ -61,6 +62,26 @@ const Services: React.FC = () => {
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
   const [loading, setLoading] = useState(true);
+  const [savedCoupon, setSavedCoupon] = useState<{code: string; discountType: string; discountValue: number; nameAr?: string} | null>(null);
+
+  useEffect(() => {
+    const coupon = getSavedCoupon();
+    if (coupon) setSavedCoupon(coupon);
+    const handleChange = () => {
+      const c = getSavedCoupon();
+      setSavedCoupon(c);
+    };
+    window.addEventListener('coupon-changed', handleChange);
+    return () => window.removeEventListener('coupon-changed', handleChange);
+  }, []);
+
+  const applyCouponToPrice = (price: number) => {
+    if (!savedCoupon || !price) return price;
+    if (savedCoupon.discountType === 'percentage') {
+      return Math.round(price * (1 - savedCoupon.discountValue / 100));
+    }
+    return Math.max(0, price - savedCoupon.discountValue);
+  };
 
   const courseIconMap: Record<string, any> = {
     conversation: MessageCircle,
@@ -345,22 +366,27 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             {(() => {
                               const s = service as any;
-                              const currentPrice = service.individualPrice || 0;
+                              const basePrice = service.individualPrice || 0;
                               const origPrice = s.originalIndividualPrice || 0;
-                              const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                              const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                              const hasGlobalDiscount = s.hasDiscount && s.showOnWebsite && origPrice > basePrice;
+                              const hasCoupon = !!savedCoupon && basePrice > 0;
+                              const couponPrice = hasCoupon ? applyCouponToPrice(basePrice) : basePrice;
+                              const displayPrice = hasCoupon ? couponPrice : basePrice;
+                              const strikePrice = hasGlobalDiscount ? origPrice : (hasCoupon ? basePrice : 0);
+                              const showStrike = strikePrice > 0 && strikePrice > displayPrice;
+                              const pctDiff = showStrike && strikePrice > 0 ? Math.round((1 - displayPrice / strikePrice) * 100) : 0;
                               return (
                                 <>
-                                  {hasDiscount && (
-                                    <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                  {showStrike && (
+                                    <span className="text-xs text-gray-400 line-through font-cairo">{strikePrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-0.5">
-                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                      {currentPrice}
+                                    <span className={`text-xl sm:text-2xl font-bold font-cairo ${showStrike ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {displayPrice}
                                     </span>
                                     <span className="text-xs text-sketch-pencil font-medium">$</span>
                                   </div>
-                                  {hasDiscount && pctDiff > 0 && (
+                                  {showStrike && pctDiff > 0 && (
                                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
                                       -{pctDiff}%
                                     </span>
@@ -495,23 +521,28 @@ const Services: React.FC = () => {
                           <div className="flex items-center gap-3">
                             {(() => {
                               const s = service as any;
-                              const currentPrice = service.individualPrice || 0;
+                              const basePrice = service.individualPrice || 0;
                               const origPrice = s.originalIndividualPrice || 0;
-                              const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                              const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                              const hasGlobalDiscount = s.hasDiscount && s.showOnWebsite && origPrice > basePrice;
+                              const hasCoupon = !!savedCoupon && basePrice > 0;
+                              const couponPrice = hasCoupon ? applyCouponToPrice(basePrice) : basePrice;
+                              const displayPrice = hasCoupon ? couponPrice : basePrice;
+                              const strikePrice = hasGlobalDiscount ? origPrice : (hasCoupon ? basePrice : 0);
+                              const showStrike = strikePrice > 0 && strikePrice > displayPrice;
+                              const pctDiff = showStrike && strikePrice > 0 ? Math.round((1 - displayPrice / strikePrice) * 100) : 0;
                               return (
                                 <>
-                                  {hasDiscount && (
-                                    <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                  {showStrike && (
+                                    <span className="text-sm text-gray-400 line-through font-cairo">{strikePrice}$</span>
                                   )}
                                   <div className="flex items-baseline gap-1">
                                     <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                      {currentPrice}
+                                    <span className={`text-3xl sm:text-4xl font-bold font-cairo ${showStrike ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                      {displayPrice}
                                     </span>
                                     <span className="text-sm text-sketch-pencil font-medium">$</span>
                                   </div>
-                                  {hasDiscount && pctDiff > 0 && (
+                                  {showStrike && pctDiff > 0 && (
                                     <span className="text-xs font-bold px-2 py-1 rounded-md bg-red-50 text-red-500 border border-red-200">
                                       -{pctDiff}%
                                     </span>
@@ -658,19 +689,24 @@ const Services: React.FC = () => {
                                     const origFrom = s.originalPriceFrom || 0;
                                     const currFrom = service.priceFrom || 0;
                                     const isRealDiscount = s.hasDiscount && s.showOnWebsite && origFrom > currFrom;
-                                    const pctDiff = origFrom > 0 ? Math.round(Math.abs(origFrom - currFrom) / origFrom * 100) : 0;
+                                    const hasCoupon = !!savedCoupon && currFrom > 0;
+                                    const couponPrice = hasCoupon ? applyCouponToPrice(currFrom) : currFrom;
+                                    const displayPrice = hasCoupon ? couponPrice : currFrom;
+                                    const strikePrice = isRealDiscount ? origFrom : (hasCoupon ? currFrom : 0);
+                                    const showStrike = strikePrice > 0 && strikePrice > displayPrice;
+                                    const pctDiff = showStrike && strikePrice > 0 ? Math.round((1 - displayPrice / strikePrice) * 100) : 0;
                                     return (
                                       <>
-                                        {isRealDiscount && (
-                                          <span className="text-xs text-gray-400 line-through font-cairo">{origFrom}$</span>
+                                        {showStrike && (
+                                          <span className="text-xs text-gray-400 line-through font-cairo">{strikePrice}$</span>
                                         )}
                                         <div className="flex items-baseline gap-0.5">
-                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                            {currFrom}
+                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${showStrike ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                            {displayPrice}
                                           </span>
                                           <span className="text-xs text-sketch-pencil font-medium">$</span>
                                         </div>
-                                        {isRealDiscount && pctDiff > 0 && (
+                                        {showStrike && pctDiff > 0 && (
                                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
                                             -{pctDiff}%
                                           </span>

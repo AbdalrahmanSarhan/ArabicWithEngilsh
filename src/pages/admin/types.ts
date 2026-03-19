@@ -30,7 +30,7 @@ export interface Registration {
 }
 
 export interface Coupon {
-  id: number;
+  id: string;
   code: string;
   discount: number;
   type: 'percent' | 'fixed';
@@ -39,6 +39,10 @@ export interface Coupon {
   expiryDate: string;
   status: 'active' | 'expired' | 'disabled';
   minAmount?: number;
+  nameAr?: string;
+  nameEn?: string;
+  isAutoApply?: boolean;
+  validFrom?: string;
 }
 
 export interface Payment {

@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search } from 'lucide-react';
+import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search, Loader2 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Coupon } from '../types';
 
 const Coupons: React.FC = () => {
-  const { coupons, setCoupons, filterStatus, setFilterStatus, searchQuery, setSearchQuery } = useAdmin();
+  const { coupons, setCoupons, filterStatus, setFilterStatus, searchQuery, setSearchQuery, refreshData } = useAdmin();
   const [showNewCouponModal, setShowNewCouponModal] = useState(false);
-  const [newCoupon, setNewCoupon] = useState<Partial<Coupon>>({
-    code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', status: 'active'
+  const [saving, setSaving] = useState(false);
+  const [newCoupon, setNewCoupon] = useState({
+    code: '', discount: 10, type: 'percent' as 'percent' | 'fixed', usageLimit: 100, 
+    expiryDate: '', nameAr: '', nameEn: '', minAmount: '' as string | number, 
+    isAutoApply: false, validFrom: ''
   });
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; onConfirm: () => void} | null>(null);
 
@@ -17,32 +20,83 @@ const Coupons: React.FC = () => {
     .filter(c => filterStatus === 'all' || c.status === filterStatus)
     .filter(c => searchQuery === '' || c.code.toLowerCase().includes(searchQuery.toLowerCase()));
 
-  const handleCouponStatusChange = (id: number, newStatus: 'active' | 'disabled') => {
-    setCoupons(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
+  const handleCouponStatusChange = async (id: string, newStatus: 'active' | 'disabled') => {
+    try {
+      const res = await fetch(`/api/coupons/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ isActive: newStatus === 'active' }),
+      });
+      if (res.ok) {
+        setCoupons(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
+      }
+    } catch (error) {
+      console.error('Error updating coupon status:', error);
+    }
   };
 
-  const handleDeleteCoupon = (id: number) => {
-    setCoupons(prev => prev.filter(c => c.id !== id));
+  const handleDeleteCoupon = async (id: string) => {
+    try {
+      const res = await fetch(`/api/coupons/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setCoupons(prev => prev.filter(c => c.id !== id));
+      }
+    } catch (error) {
+      console.error('Error deleting coupon:', error);
+    }
     setShowConfirmDialog(null);
   };
 
-  const handleCreateCoupon = () => {
-    if (newCoupon.code && newCoupon.discount && newCoupon.expiryDate) {
-      const coupon: Coupon = {
-        id: coupons.length + 1,
+  const handleCreateCoupon = async () => {
+    if (!newCoupon.code || !newCoupon.discount || !newCoupon.expiryDate) return;
+    setSaving(true);
+    try {
+      const body = {
         code: newCoupon.code.toUpperCase(),
-        discount: newCoupon.discount,
-        type: newCoupon.type || 'percent',
-        usageLimit: newCoupon.usageLimit || 100,
-        usedCount: 0,
-        expiryDate: newCoupon.expiryDate,
-        status: 'active',
-        minAmount: newCoupon.minAmount
+        discountType: newCoupon.type === 'percent' ? 'percentage' : 'fixed',
+        discountValue: newCoupon.discount,
+        maxUsage: newCoupon.usageLimit || null,
+        validUntil: new Date(newCoupon.expiryDate + 'T23:59:59').toISOString(),
+        validFrom: newCoupon.validFrom ? new Date(newCoupon.validFrom + 'T00:00:00').toISOString() : null,
+        nameAr: newCoupon.nameAr || null,
+        nameEn: newCoupon.nameEn || null,
+        isAutoApply: newCoupon.isAutoApply,
+        isActive: true,
       };
-      setCoupons(prev => [coupon, ...prev]);
-      setShowNewCouponModal(false);
-      setNewCoupon({ code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', status: 'active' });
+      const res = await fetch('/api/coupons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        const mapped: Coupon = {
+          id: created.id,
+          code: created.code,
+          discount: created.discountValue,
+          type: created.discountType === 'percentage' ? 'percent' : 'fixed',
+          usageLimit: created.maxUsage || 0,
+          usedCount: created.currentUsage || 0,
+          expiryDate: created.validUntil ? new Date(created.validUntil).toISOString().split('T')[0] : '',
+          validFrom: created.validFrom ? new Date(created.validFrom).toISOString().split('T')[0] : '',
+          status: created.isActive ? 'active' : 'disabled',
+          nameAr: created.nameAr || '',
+          nameEn: created.nameEn || '',
+          isAutoApply: created.isAutoApply || false,
+        };
+        setCoupons(prev => [mapped, ...prev]);
+        setShowNewCouponModal(false);
+        setNewCoupon({ code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', nameAr: '', nameEn: '', minAmount: '', isAutoApply: false, validFrom: '' });
+      }
+    } catch (error) {
+      console.error('Error creating coupon:', error);
     }
+    setSaving(false);
   };
 
   const copyToClipboard = (code: string) => {
@@ -98,6 +152,9 @@ const Coupons: React.FC = () => {
               </div>
               {getStatusBadge(coupon.status)}
             </div>
+            {coupon.nameAr && (
+              <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-2">{coupon.nameAr}</p>
+            )}
             <div className="space-y-2 mb-4">
               <div className="flex justify-between text-sm">
                 <span className="text-sketch-pencil dark:text-gray-400">الخصم:</span>
@@ -105,20 +162,19 @@ const Coupons: React.FC = () => {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-sketch-pencil dark:text-gray-400">الاستخدام:</span>
-                <span className="text-sketch-ink dark:text-white">{coupon.usedCount}/{coupon.usageLimit}</span>
+                <span className="text-sketch-ink dark:text-white">{coupon.usedCount}/{coupon.usageLimit || '∞'}</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-dark-600 h-2 sketch-border-sm overflow-hidden">
-                <div className="h-full bg-primary-500" style={{ width: `${(coupon.usedCount / coupon.usageLimit) * 100}%` }} />
-              </div>
+              {coupon.usageLimit > 0 && (
+                <div className="w-full bg-gray-200 dark:bg-dark-600 h-2 sketch-border-sm overflow-hidden">
+                  <div className="h-full bg-primary-500" style={{ width: `${(coupon.usedCount / coupon.usageLimit) * 100}%` }} />
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-sketch-pencil dark:text-gray-400">الانتهاء:</span>
-                <span className="text-sketch-ink dark:text-white">{coupon.expiryDate}</span>
+                <span className="text-sketch-ink dark:text-white">{coupon.expiryDate || 'غير محدد'}</span>
               </div>
-              {coupon.minAmount && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-sketch-pencil dark:text-gray-400">الحد الأدنى:</span>
-                  <span className="text-sketch-ink dark:text-white">${coupon.minAmount}</span>
-                </div>
+              {coupon.isAutoApply && (
+                <div className="text-xs text-primary-500 font-bold">✨ تطبيق تلقائي</div>
               )}
             </div>
             <div className="flex gap-2">
@@ -137,7 +193,7 @@ const Coupons: React.FC = () => {
       <AnimatePresence>
         {showNewCouponModal && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowNewCouponModal(false)}>
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white dark:bg-dark-800 sketch-border shadow-sketch">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white dark:bg-dark-800 sketch-border shadow-sketch max-h-[90vh] overflow-y-auto">
               <div className="p-4 border-b-2 border-dashed border-sketch-border dark:border-dark-600 flex items-center justify-between">
                 <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
                   <Plus className="w-5 h-5 text-primary-500" />
@@ -151,6 +207,16 @@ const Coupons: React.FC = () => {
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">كود الكوبون</label>
                   <input type="text" value={newCoupon.code} onChange={e => setNewCoupon({...newCoupon, code: e.target.value.toUpperCase()})} placeholder="مثال: WELCOME20" className="sketch-input w-full py-2 font-mono uppercase" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الاسم بالعربي</label>
+                    <input type="text" value={newCoupon.nameAr} onChange={e => setNewCoupon({...newCoupon, nameAr: e.target.value})} placeholder="مثال: خصم الترحيب" className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الاسم بالإنجليزي</label>
+                    <input type="text" value={newCoupon.nameEn} onChange={e => setNewCoupon({...newCoupon, nameEn: e.target.value})} placeholder="Welcome Discount" className="sketch-input w-full py-2" />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -171,17 +237,27 @@ const Coupons: React.FC = () => {
                     <input type="number" value={newCoupon.usageLimit} onChange={e => setNewCoupon({...newCoupon, usageLimit: Number(e.target.value)})} className="sketch-input w-full py-2" />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ الانتهاء</label>
-                    <input type="date" value={newCoupon.expiryDate} onChange={e => setNewCoupon({...newCoupon, expiryDate: e.target.value})} className="sketch-input w-full py-2" />
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ البدء (اختياري)</label>
+                    <input type="date" value={newCoupon.validFrom} onChange={e => setNewCoupon({...newCoupon, validFrom: e.target.value})} className="sketch-input w-full py-2" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">الحد الأدنى للطلب (اختياري)</label>
-                  <input type="number" value={newCoupon.minAmount || ''} onChange={e => setNewCoupon({...newCoupon, minAmount: Number(e.target.value) || undefined})} placeholder="$0" className="sketch-input w-full py-2" />
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ الانتهاء</label>
+                  <input type="date" value={newCoupon.expiryDate} onChange={e => setNewCoupon({...newCoupon, expiryDate: e.target.value})} className="sketch-input w-full py-2" />
                 </div>
-                <button onClick={handleCreateCoupon} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2">
-                  <Plus className="w-4 h-4" />
-                  إنشاء الكوبون
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="isAutoApply"
+                    checked={newCoupon.isAutoApply}
+                    onChange={e => setNewCoupon({...newCoupon, isAutoApply: e.target.checked})}
+                    className="w-4 h-4"
+                  />
+                  <label htmlFor="isAutoApply" className="text-sm font-medium text-sketch-ink dark:text-white">تطبيق تلقائي عند التسجيل</label>
+                </div>
+                <button onClick={handleCreateCoupon} disabled={saving || !newCoupon.code || !newCoupon.discount || !newCoupon.expiryDate} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2 disabled:opacity-50">
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                  {saving ? 'جاري الحفظ...' : 'إنشاء الكوبون'}
                 </button>
               </div>
             </motion.div>
