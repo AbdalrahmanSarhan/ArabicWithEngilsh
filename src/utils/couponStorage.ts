@@ -73,6 +73,14 @@ export async function validateAndSaveCouponFromUrl(code: string): Promise<{ succ
   }
 }
 
+export function applyCouponDiscount(price: number, coupon: SavedCoupon | null): number {
+  if (!coupon || price <= 0) return price;
+  if (coupon.discountType === 'percentage') {
+    return Math.round(price * (1 - coupon.discountValue / 100));
+  }
+  return Math.max(0, price - coupon.discountValue);
+}
+
 export async function revalidateSavedCoupon(): Promise<boolean> {
   const saved = getSavedCoupon();
   if (!saved) return false;

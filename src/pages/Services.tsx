@@ -29,7 +29,7 @@ import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from "../utils/seo";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import PublicFooter from "../components/layout/PublicFooter";
 import Breadcrumbs from "../components/ui/Breadcrumbs";
-import { getSavedCoupon } from "../utils/couponStorage";
+import { getSavedCoupon, applyCouponDiscount } from "../utils/couponStorage";
 
 interface CourseService {
   id: string;
@@ -353,13 +353,17 @@ const Services: React.FC = () => {
                         : courseValueBreakdown[service.courseType] || [];
 
                     const s = service as any;
-                    const finalPrice = service.individualPrice || 0;
+                    const platformPrice = service.individualPrice || 0;
                     const origPrice = s.originalIndividualPrice || 0;
-                    const hasDiscount =
+                    const hasPlatformDiscount =
                       s.hasDiscount &&
                       s.showOnWebsite &&
-                      origPrice > finalPrice;
-                    const savings = hasDiscount ? origPrice - finalPrice : 0;
+                      origPrice > platformPrice;
+                    const displayPrice = savedCoupon ? applyCouponDiscount(platformPrice, savedCoupon) : platformPrice;
+                    const hasAnyDiscount = hasPlatformDiscount || (savedCoupon && displayPrice < platformPrice);
+                    const showStrikethrough = (hasPlatformDiscount ? origPrice : platformPrice) > displayPrice;
+                    const strikethroughPrice = hasPlatformDiscount ? origPrice : platformPrice;
+                    const savings = showStrikethrough ? strikethroughPrice - displayPrice : 0;
                     const discountName = s.discountName || "";
                     const isFeaturedCourse = (service as any).isFeatured;
 
@@ -455,17 +459,17 @@ const Services: React.FC = () => {
                             <div>
                               <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                  {finalPrice}$
+                                  {displayPrice}$
                                 </span>
-                                {hasDiscount && (
+                                {showStrikethrough && (
                                   <span className="text-sm text-gray-400 line-through font-cairo">
-                                    {origPrice}$
+                                    {strikethroughPrice}$
                                   </span>
                                 )}
                               </div>
-                              {hasDiscount && savings > 0 && (
+                              {savings > 0 && (
                                 <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
-                                  وفّر {savings}$
+                                  أنت توفر {savings}$
                                 </p>
                               )}
                             </div>
@@ -477,7 +481,7 @@ const Services: React.FC = () => {
                                   كوبون {savedCoupon.code} مُفعّل
                                 </span>
                               </div>
-                            ) : hasDiscount ? (
+                            ) : hasPlatformDiscount ? (
                               <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
                                 <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                                 <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
@@ -691,7 +695,10 @@ const Services: React.FC = () => {
                                 const op = s2.originalIndividualPrice || 0;
                                 const hd =
                                   s2.hasDiscount && s2.showOnWebsite && op > fp;
-                                const sv = hd ? op - fp : 0;
+                                const dp = savedCoupon ? applyCouponDiscount(fp, savedCoupon) : fp;
+                                const stPrice = hd ? op : fp;
+                                const showSt = stPrice > dp;
+                                const sv = showSt ? stPrice - dp : 0;
                                 const dn = s2.discountName || "";
                                 return (
                                   <div className="flex flex-col gap-1.5">
@@ -700,17 +707,17 @@ const Services: React.FC = () => {
                                         يبدأ من
                                       </span>
                                       <span className="text-3xl sm:text-4xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                        {fp}$
+                                        {dp}$
                                       </span>
-                                      {hd && (
+                                      {showSt && (
                                         <span className="text-sm text-gray-400 line-through font-cairo">
-                                          {op}$
+                                          {stPrice}$
                                         </span>
                                       )}
                                     </div>
-                                    {hd && sv > 0 && (
+                                    {sv > 0 && (
                                       <p className="text-sm font-bold text-success-600 dark:text-success-400">
-                                        لقد وفرت {sv}$
+                                        أنت توفر {sv}$
                                       </p>
                                     )}
                                     {savedCoupon ? (

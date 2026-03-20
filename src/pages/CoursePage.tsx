@@ -15,7 +15,7 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
-import { getSavedCoupon } from '../utils/couponStorage';
+import { getSavedCoupon, applyCouponDiscount } from '../utils/couponStorage';
 
 interface PricingPackage {
   planType: string;
@@ -632,30 +632,39 @@ const CoursePage: React.FC = () => {
                                       </div>
                                     )}
 
-                                    <div className="flex items-center justify-between">
-                                      <div>
-                                        <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
-                                          {pkg.sessions} جلسة × {pkg.duration} دقيقة
-                                        </div>
-                                        <div className="flex items-baseline gap-1">
-                                          <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
-                                            {pkg.priceUSD}
-                                          </span>
-                                          <span className="text-sm text-sketch-pencil font-bold">$</span>
-                                        </div>
-                                        <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
-                                          {pkg.priceJOD} دينار أردني
-                                        </div>
-                                        {savedCoupon && (
-                                          <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
-                                            كوبون {savedCoupon.code} مُفعّل
+                                    {(() => {
+                                      const pkgDisplayPrice = savedCoupon ? applyCouponDiscount(pkg.priceUSD, savedCoupon) : pkg.priceUSD;
+                                      const pkgHasCouponDiscount = savedCoupon && pkgDisplayPrice < pkg.priceUSD;
+                                      return (
+                                        <div className="flex items-center justify-between">
+                                          <div>
+                                            <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
+                                              {pkg.sessions} جلسة × {pkg.duration} دقيقة
+                                            </div>
+                                            <div className="flex items-baseline gap-1">
+                                              <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
+                                                {pkgDisplayPrice}
+                                              </span>
+                                              <span className="text-sm text-sketch-pencil font-bold">$</span>
+                                              {pkgHasCouponDiscount && (
+                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{pkg.priceUSD}$</span>
+                                              )}
+                                            </div>
+                                            <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
+                                              {pkg.priceJOD} دينار أردني
+                                            </div>
+                                            {savedCoupon && (
+                                              <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
+                                                كوبون {savedCoupon.code} مُفعّل
+                                              </div>
+                                            )}
                                           </div>
-                                        )}
-                                      </div>
-                                      <div className={`${accent.badge} rounded-xl px-3 py-1.5 text-xs font-bold`}>
-                                        {Math.round(pkg.priceUSD / pkg.sessions)}$ / جلسة
-                                      </div>
-                                    </div>
+                                          <div className={`${accent.badge} rounded-xl px-3 py-1.5 text-xs font-bold`}>
+                                            {Math.round(pkgDisplayPrice / pkg.sessions)}$ / جلسة
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
                                   </motion.div>
                                 );
                             })}

@@ -46,7 +46,7 @@ import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
 import QuickRegisterModal from "../components/QuickRegisterModal";
-import { getSavedCoupon } from '../utils/couponStorage';
+import { getSavedCoupon, applyCouponDiscount } from '../utils/couponStorage';
 
 interface PricingPackage {
   planType: string;
@@ -720,10 +720,13 @@ const Welcome: React.FC = () => {
                           : courseValueBreakdown[service.courseType] || [];
 
                         const s = service as any;
-                        const finalPrice = service.individualPrice || 0;
+                        const platformPrice = service.individualPrice || 0;
                         const origPrice = s.originalIndividualPrice || 0;
-                        const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > finalPrice;
-                        const savings = hasDiscount ? origPrice - finalPrice : 0;
+                        const hasPlatformDiscount = s.hasDiscount && s.showOnWebsite && origPrice > platformPrice;
+                        const displayPrice = savedCoupon ? applyCouponDiscount(platformPrice, savedCoupon) : platformPrice;
+                        const strikethroughPrice = hasPlatformDiscount ? origPrice : platformPrice;
+                        const showStrikethrough = strikethroughPrice > displayPrice;
+                        const savings = showStrikethrough ? strikethroughPrice - displayPrice : 0;
                         const discountName = s.discountName || '';
                         const isFeaturedCourse = s.isFeatured;
 
@@ -798,15 +801,15 @@ const Welcome: React.FC = () => {
                                 <div>
                                   <div className="flex items-baseline gap-2">
                                     <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                      {finalPrice}$
+                                      {displayPrice}$
                                     </span>
-                                    {hasDiscount && (
-                                      <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                    {showStrikethrough && (
+                                      <span className="text-sm text-gray-400 line-through font-cairo">{strikethroughPrice}$</span>
                                     )}
                                   </div>
-                                  {hasDiscount && savings > 0 && (
+                                  {savings > 0 && (
                                     <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
-                                       وفّر {savings}$
+                                      أنت توفر {savings}$
                                     </p>
                                   )}
                                 </div>
@@ -818,7 +821,7 @@ const Welcome: React.FC = () => {
                                       كوبون {savedCoupon.code} مُفعّل
                                     </span>
                                   </div>
-                                ) : hasDiscount ? (
+                                ) : hasPlatformDiscount ? (
                                   <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
                                     <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                                     <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
