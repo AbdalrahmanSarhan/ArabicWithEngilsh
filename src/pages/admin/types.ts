@@ -117,4 +117,6 @@ export interface Course {
   groupPrice?: number;
   adminPrice?: number | null;
   isFeatured?: boolean;
+  pricingType?: string;
+  sessionsPerMonth?: number | null;
 }

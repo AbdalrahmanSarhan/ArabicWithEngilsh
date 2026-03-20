@@ -33,6 +33,9 @@ export const courses = pgTable("courses", {
   
   adminPrice: integer("admin_price"),
   
+  pricingType: varchar("pricing_type", { length: 50 }).default("duration-based"),
+  sessionsPerMonth: integer("sessions_per_month"),
+  
   sessionsPerPackage: integer("sessions_per_package").default(12),
   sessionDurationMinutes: integer("session_duration_minutes").default(60),
   

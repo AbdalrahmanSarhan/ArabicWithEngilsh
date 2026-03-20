@@ -64,9 +64,14 @@ export function validateCourse(data: any): ValidationResult {
     errors.push('مدة الجلسة يجب أن تكون رقماً موجباً');
   }
 
-  const validCourseTypes = ['conversation', 'foundation', 'ielts', 'kids', 'embassy', 'exam', 'business', 'general'];
+  const validCourseTypes = ['conversation', 'foundation', 'ielts', 'kids', 'embassy', 'exam', 'business', 'general', 'assessment'];
   if (data.courseType && !validCourseTypes.includes(data.courseType)) {
     errors.push('نوع الدورة غير صالح');
+  }
+
+  const validPricingTypes = ['duration-based', 'one-time'];
+  if (data.pricingType && !validPricingTypes.includes(data.pricingType)) {
+    errors.push('نوع التسعير غير صالح');
   }
 
   const validLevels = ['all', 'beginner', 'elementary', 'intermediate', 'advanced'];
@@ -100,6 +105,8 @@ export function validateCourse(data: any): ValidationResult {
       if (ap <= 0) return null;
       return ap;
     })(),
+    pricingType: validPricingTypes.includes(data.pricingType) ? data.pricingType : 'duration-based',
+    sessionsPerMonth: data.sessionsPerMonth != null ? Math.min(Math.abs(Number(data.sessionsPerMonth)) || 0, 100) : null,
     sessionsPerPackage: Math.min(Math.abs(Number(data.sessionsPerPackage)) || 12, 100),
     sessionDurationMinutes: Math.min(Math.abs(Number(data.sessionDurationMinutes)) || 40, 180),
     isActive: Boolean(data.isActive),

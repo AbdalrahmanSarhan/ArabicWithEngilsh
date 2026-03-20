@@ -222,6 +222,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           duoPrice: c.duoPrice || 0,
           groupPrice: c.groupPrice || 0,
           adminPrice: c.adminPrice || null,
+          pricingType: c.pricingType || 'duration-based',
+          sessionsPerMonth: c.sessionsPerMonth || null,
         }));
         setCourses(mappedCourses);
       }

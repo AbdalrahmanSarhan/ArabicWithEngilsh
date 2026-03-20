@@ -51,6 +51,8 @@ interface CourseService {
   overview?: string;
   notes?: string;
   valueBreakdown?: string[];
+  pricingType?: string;
+  sessionsPerMonth?: number | null;
 }
 
 interface DynamicService {
@@ -461,6 +463,9 @@ const Services: React.FC = () => {
                                 <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
                                   {displayPrice}$
                                 </span>
+                                {service.pricingType !== 'one-time' && (
+                                  <span className="text-xs text-sketch-pencil dark:text-gray-400 font-medium">/شهرياً</span>
+                                )}
                                 {showStrikethrough && (
                                   <span className="text-sm text-gray-400 line-through font-cairo">
                                     {strikethroughPrice}$
@@ -703,9 +708,11 @@ const Services: React.FC = () => {
                                 return (
                                   <div className="flex flex-col gap-1.5">
                                     <div className="flex items-baseline gap-2">
-                                      <span className="text-xs text-sketch-pencil dark:text-gray-400">
-                                        يبدأ من
-                                      </span>
+                                      {service.pricingType !== 'one-time' && (
+                                        <span className="text-xs text-sketch-pencil dark:text-gray-400">
+                                          شهرياً
+                                        </span>
+                                      )}
                                       <span className="text-3xl sm:text-4xl font-black font-cairo text-primary-600 dark:text-primary-400">
                                         {dp}$
                                       </span>

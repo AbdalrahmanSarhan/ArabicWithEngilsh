@@ -20,7 +20,16 @@ interface ExtendedCourse extends Partial<Course> {
   objectives?: string[];
   adminPrice?: number | null;
   useAdminPrice?: boolean;
+  pricingType?: string;
+  sessionsPerMonth?: number | null;
 }
+
+const ONE_TIME_CATEGORIES = ['embassy', 'assessment'];
+
+const PRICING_TYPE_OPTIONS = [
+  { id: 'duration-based', label: 'حسب المدة (اشتراك)', desc: 'المستخدم يختار مدة الاشتراك (شهر، شهرين، ...)' },
+  { id: 'one-time', label: 'سعر ثابت (مرة واحدة)', desc: 'جلسة واحدة أو خدمة بسعر ثابت' },
+];
 
 const LEVEL_OPTIONS = [
   { id: 'all', label: 'جميع المستويات' },
@@ -45,7 +54,7 @@ const Courses: React.FC = () => {
   const [newCourse, setNewCourse] = useState<ExtendedCourse>({
     name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [],
     courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'],
-    isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false
+    isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false, pricingType: 'duration-based', sessionsPerMonth: null
   });
   const [isSaving, setIsSaving] = useState(false);
   const [newFeature, setNewFeature] = useState('');
@@ -123,6 +132,8 @@ const Courses: React.FC = () => {
         duoPrice: Math.round((newCourse.basePrice || 380) * 0.85),
         groupPrice: Math.round((newCourse.basePrice || 380) * 0.7),
         adminPrice: newCourse.useAdminPrice && newCourse.adminPrice ? newCourse.adminPrice : null,
+        pricingType: newCourse.pricingType || 'duration-based',
+        sessionsPerMonth: newCourse.sessionsPerMonth || null,
         sessionsPerPackage: newCourse.sessions || 12,
         sessionDurationMinutes: newCourse.duration || 40,
         isActive: newCourse.status === 'active',
@@ -156,7 +167,7 @@ const Courses: React.FC = () => {
       setShowCourseModal(false);
       setEditingCourse(null);
       setTouchedFields({});
-      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false });
+      setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', features: [], courseCategory: '', levels: ['all'], overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], isFeatured: false, objectives: [], adminPrice: null, useAdminPrice: false, pricingType: 'duration-based', sessionsPerMonth: null });
     } catch (error) {
       console.error('Error saving course:', error);
       setSaveError('حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى.');
@@ -189,6 +200,8 @@ const Courses: React.FC = () => {
       isFeatured: course.isFeatured || false,
       adminPrice: course.adminPrice || null,
       useAdminPrice: !!course.adminPrice,
+      pricingType: course.pricingType || (ONE_TIME_CATEGORIES.includes(course.category) ? 'one-time' : 'duration-based'),
+      sessionsPerMonth: course.sessionsPerMonth || null,
       notes: course.notes || '',
       pdfFile: null,
       pdfUrl: course.pdfUrl || '',
@@ -344,7 +357,7 @@ const Courses: React.FC = () => {
               بطاقات
             </button>
           </div>
-          <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [], isFeatured: false, objectives: [] }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
+          <button onClick={() => { setEditingCourse(null); setNewCourse({ name: '', description: '', sessions: 12, duration: 40, basePrice: 380, status: 'active', category: 'conversation', levels: ['all'], features: [], courseCategory: '', overview: '', notes: '', pdfFile: null, pdfUrl: '', allowedPlans: ['individual', 'duo', 'group'], valueBreakdown: [], isFeatured: false, objectives: [], pricingType: 'duration-based', sessionsPerMonth: null }); setShowCourseModal(true); }} className="sketch-button-primary flex items-center gap-2 px-4 py-2">
             <Plus className="w-4 h-4" />
             إضافة دورة
           </button>
@@ -624,7 +637,11 @@ const Courses: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">التصنيف</label>
-                      <select value={newCourse.category} onChange={e => setNewCourse({...newCourse, category: e.target.value})} className="sketch-input w-full py-2">
+                      <select value={newCourse.category} onChange={e => {
+                        const cat = e.target.value;
+                        const suggestedPricingType = ONE_TIME_CATEGORIES.includes(cat) ? 'one-time' : 'duration-based';
+                        setNewCourse({...newCourse, category: cat, pricingType: suggestedPricingType});
+                      }} className="sketch-input w-full py-2">
                         <option value="conversation">محادثة</option>
                         <option value="foundation">تأسيس</option>
                         <option value="ielts">IELTS</option>
@@ -644,6 +661,20 @@ const Courses: React.FC = () => {
                       </select>
                     </div>
                   </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-2">نوع التسعير</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {PRICING_TYPE_OPTIONS.map(opt => (
+                        <label key={opt.id} className={`flex flex-col p-3 sketch-border-sm cursor-pointer transition-all ${newCourse.pricingType === opt.id ? 'bg-primary-100 border-primary-400 dark:bg-primary-900/30' : 'bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600'}`}>
+                          <div className="flex items-center gap-2">
+                            <input type="radio" name="pricingType" checked={newCourse.pricingType === opt.id} onChange={() => setNewCourse({...newCourse, pricingType: opt.id})} className="w-4 h-4 text-primary-500" />
+                            <span className="text-sm font-bold text-sketch-ink dark:text-white">{opt.label}</span>
+                          </div>
+                          <span className="text-xs text-sketch-pencil dark:text-gray-400 mt-1 mr-6">{opt.desc}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Section: Sessions & Pricing */}
@@ -652,10 +683,10 @@ const Courses: React.FC = () => {
                     <DollarSign className="w-4 h-4 text-success-500" />
                     <h4 className="font-bold text-sm text-sketch-ink dark:text-white">الجلسات والتسعير</h4>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className={`grid grid-cols-1 ${newCourse.pricingType === 'duration-based' ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                        عدد الجلسات <span className="text-accent-500">*</span>
+                        {newCourse.pricingType === 'one-time' ? 'عدد الجلسات' : 'إجمالي الجلسات'} <span className="text-accent-500">*</span>
                       </label>
                       <input 
                         type="number" 
@@ -694,9 +725,25 @@ const Courses: React.FC = () => {
                         </p>
                       )}
                     </div>
+                    {newCourse.pricingType === 'duration-based' && (
+                      <div>
+                        <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
+                          جلسات/شهر
+                        </label>
+                        <input 
+                          type="number" 
+                          value={newCourse.sessionsPerMonth || ''} 
+                          onChange={e => setNewCourse({...newCourse, sessionsPerMonth: Number(e.target.value) || null})} 
+                          min={1}
+                          placeholder={`${newCourse.sessions || 12}`}
+                          className="sketch-input w-full py-2" 
+                        />
+                        <p className="text-xs text-sketch-pencil mt-1">عدد الجلسات شهرياً (للعرض مع خيارات المدة)</p>
+                      </div>
+                    )}
                     <div>
                       <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">
-                        سعر المدرب <span className="text-accent-500">*</span>
+                        {newCourse.pricingType === 'one-time' ? 'السعر' : 'سعر المدرب'} <span className="text-accent-500">*</span>
                       </label>
                       <div className="relative">
                         <input 

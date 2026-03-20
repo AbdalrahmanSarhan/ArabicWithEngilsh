@@ -431,26 +431,29 @@ const Register: React.FC = () => {
         originalGroupPrice: c.originalGroupPrice || c.groupPrice,
         duoPrice: c.duoPrice,
         groupPrice: c.groupPrice,
+        pricingType: c.pricingType || 'duration-based',
+        sessionsPerMonth: c.sessionsPerMonth || null,
+        slug: c.slug || '',
       }));
     }
     return [
-      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation, allowedPlans: ['individual', 'duo', 'group'] },
-      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation, allowedPlans: ['individual', 'duo', 'group'] },
-      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts, allowedPlans: ['individual', 'duo', 'group'] },
-      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids, allowedPlans: ['individual', 'duo', 'group'] },
-      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'] },
+      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 12 },
+      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 15 },
+      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 15 },
+      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 12 },
+      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'], pricingType: 'one-time', sessionsPerMonth: null },
     ];
   }, [dbCourses]);
 
   const prefilledCourse = useMemo(() => {
     if (!condensedMode || courseTypes.length === 0) return null;
-    return courseTypes.find((c: any) => c.courseType === courseSlugParam || c.id === courseSlugParam || c.id === formData.courseType) || null;
+    return courseTypes.find((c: any) => c.courseType === courseSlugParam || c.id === courseSlugParam || c.slug === courseSlugParam || c.id === formData.courseType) || null;
   }, [condensedMode, courseTypes, courseSlugParam, formData.courseType]);
 
   useEffect(() => {
     const slug = pendingCourseSlugRef.current;
     if (!slug || courseTypes.length === 0) return;
-    const match = courseTypes.find((c: any) => c.courseType === slug || c.id === slug);
+    const match = courseTypes.find((c: any) => c.courseType === slug || c.id === slug || c.slug === slug);
     if (match) {
       pendingCourseSlugRef.current = null;
       setFormData(prev => prev.courseType !== match.id ? { ...prev, courseType: match.id } : prev);
@@ -458,6 +461,18 @@ const Register: React.FC = () => {
       setCondensedMode(false);
     }
   }, [courseTypes]);
+
+  const selectedCourseData = useMemo(() => {
+    return courseTypes.find((c: any) => c.id === formData.courseType) || null;
+  }, [courseTypes, formData.courseType]);
+
+  const isOneTimeCourse = selectedCourseData?.pricingType === 'one-time';
+
+  React.useEffect(() => {
+    if (isOneTimeCourse && formData.packageDuration !== '1') {
+      setFormData(prev => ({ ...prev, packageDuration: '1' }));
+    }
+  }, [isOneTimeCourse, formData.courseType]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
@@ -1788,6 +1803,9 @@ const Register: React.FC = () => {
                             <span className="text-xs text-sketch-pencil mt-0.5">{course.desc}</span>
                             <div className="mt-1 flex items-baseline justify-center gap-1">
                               <span className="text-sm font-bold text-primary-600">{course.basePrice}$</span>
+                              {(course as any).pricingType !== 'one-time' && (
+                                <span className="text-[10px] text-sketch-pencil">/شهرياً</span>
+                              )}
                               {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
                                 <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
                               )}
@@ -1876,10 +1894,14 @@ const Register: React.FC = () => {
 
                 {((currentStep === 4 && !condensedMode) || (currentStep === 3 && condensedMode)) && (
                   <motion.div key="step4" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
+                    {!isOneTimeCourse && (
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-3">اختر المدة</label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {durations.map((dur) => (
+                        {durations.map((dur) => {
+                          const spm = selectedCourseData?.sessionsPerMonth || selectedCourseData?.sessions || 12;
+                          const totalSessions = spm * dur.months;
+                          return (
                           <button
                             key={dur.id}
                             type="button"
@@ -1887,14 +1909,17 @@ const Register: React.FC = () => {
                             className={`option-sketch text-center p-3 ${formData.packageDuration === dur.id ? 'selected' : ''}`}
                           >
                             <span className="font-bold text-sketch-ink block">{dur.label}</span>
+                            <span className="text-[11px] text-primary-600 dark:text-primary-400 font-medium block">{totalSessions} جلسة</span>
                             <span className="text-xs text-sketch-pencil">{dur.tag}</span>
                             {dur.discount > 0 && (
                               <span className="text-xs text-success-600 font-medium block mt-1">خصم {dur.discount}%</span>
                             )}
                           </button>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
+                    )}
 
                     <div>
                       <label className="block text-sm font-bold text-sketch-ink mb-3">نوع التعلم</label>
@@ -1999,10 +2024,10 @@ const Register: React.FC = () => {
                       </div>
                     )}
 
-                    {formData.courseType && formData.packageDuration && (
+                    {formData.courseType && (isOneTimeCourse || formData.packageDuration) && (
                       <div className="sketch-frame bg-primary-50 border-primary-200 p-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-sketch-pencil text-sm">المبلغ المبدئي</span>
+                          <span className="text-sketch-pencil text-sm">{isOneTimeCourse ? 'السعر' : 'المبلغ المبدئي'}</span>
                           <div>
                             <span className="text-2xl font-bold text-primary-600">{calculatePrice()}</span>
                             <span className="text-lg mr-1 text-primary-500">$</span>
@@ -2020,8 +2045,8 @@ const Register: React.FC = () => {
                         whileHover={{ y: -2 }}
                         type="button"
                         onClick={nextStep}
-                        disabled={!formData.packageDuration}
-                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!formData.packageDuration ? 'opacity-60' : ''}`}
+                        disabled={!isOneTimeCourse && !formData.packageDuration}
+                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!isOneTimeCourse && !formData.packageDuration ? 'opacity-60' : ''}`}
                       >
                         <span className="flex items-center justify-center gap-2">
                           التالي
@@ -2386,7 +2411,7 @@ const Register: React.FC = () => {
                               <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
                             )}
                           </div>
-                          <div className="text-xs text-sketch-pencil">السعر</div>
+                          <div className="text-xs text-sketch-pencil">{(course as any).pricingType === 'one-time' ? 'السعر' : 'شهرياً'}</div>
                         </div>
                       </div>
                       <ul className="space-y-2 mb-4">

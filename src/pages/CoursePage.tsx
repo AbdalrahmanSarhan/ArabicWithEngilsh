@@ -52,6 +52,8 @@ interface CourseData {
   adjustmentType?: string;
   adjustmentPercent?: number;
   discountPercent?: number;
+  pricingType?: string;
+  sessionsPerMonth?: number | null;
 }
 
 const iconMap: Record<string, any> = {
@@ -558,7 +560,7 @@ const CoursePage: React.FC = () => {
                             <DollarSign className="w-4 h-4 text-white" />
                           </div>
                           <span className="text-base font-bold text-sketch-ink dark:text-white font-cairo">
-                            الأسعار والباقات
+                            {course.pricingType === 'one-time' ? 'السعر' : 'الأسعار والباقات'}
                           </span>
                         </div>
                       </div>
