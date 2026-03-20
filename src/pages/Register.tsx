@@ -451,8 +451,11 @@ const Register: React.FC = () => {
   }, [condensedMode, courseTypes, courseSlugParam, formData.courseType]);
 
   useEffect(() => {
-    const slug = pendingCourseSlugRef.current;
-    if (!slug || courseTypes.length === 0) return;
+    if (courseTypes.length === 0) return;
+    const slug = pendingCourseSlugRef.current || courseSlugParam;
+    if (!slug) return;
+    const currentCourseExists = formData.courseType && courseTypes.some((c: any) => c.id === formData.courseType);
+    if (currentCourseExists && !pendingCourseSlugRef.current) return;
     const match = courseTypes.find((c: any) => c.courseType === slug || c.id === slug || c.slug === slug);
     if (match) {
       pendingCourseSlugRef.current = null;
