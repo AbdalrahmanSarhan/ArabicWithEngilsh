@@ -33,10 +33,6 @@ const CouponBanner: React.FC = () => {
 
   if (!coupon || dismissed) return null;
 
-  const discountLabel = coupon.discountType === 'percentage'
-    ? `${coupon.discountValue}%`
-    : `$${coupon.discountValue}`;
-
   return (
     <div
       className="fixed left-0 right-0 z-[60] bg-gradient-to-l from-emerald-600 via-emerald-500 to-teal-500 text-white shadow-lg"
@@ -48,7 +44,7 @@ const CouponBanner: React.FC = () => {
           <Tag className="w-3.5 h-3.5" />
         </div>
         <span className="font-bold font-cairo text-xs sm:text-sm truncate">
-          تم تفعيل خصم {discountLabel} — {coupon.nameAr}
+          تم تفعيل {coupon.nameAr}
         </span>
         <span className="text-emerald-100 text-xs hidden sm:inline flex-shrink-0">
           ({coupon.code})

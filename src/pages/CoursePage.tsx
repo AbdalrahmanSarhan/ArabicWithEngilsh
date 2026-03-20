@@ -331,7 +331,17 @@ const CoursePage: React.FC = () => {
                         const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
                         return (
                           <>
-                            {hasDiscount && pctDiff > 0 && (
+                            {savedCoupon ? (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", delay: 0.3 }}
+                                className="inline-flex items-center gap-1.5 bg-green-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-green-300/25"
+                              >
+                                <Tag className="w-3 h-3" />
+                                كوبون {savedCoupon.code} مُفعّل
+                              </motion.span>
+                            ) : hasDiscount ? (
                               <motion.span
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
@@ -339,20 +349,9 @@ const CoursePage: React.FC = () => {
                                 className="inline-flex items-center gap-1.5 bg-yellow-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-yellow-300/25"
                               >
                                 <Sparkles className="w-3 h-3" />
-                                خصم {pctDiff}%
+                                {course.discountName ? `${course.discountName} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
                               </motion.span>
-                            )}
-                            {savedCoupon && (
-                              <motion.span
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ type: "spring", delay: 0.4 }}
-                                className="inline-flex items-center gap-1.5 bg-green-400/25 backdrop-blur-sm rounded-full px-3 py-1.5 text-xs text-white font-bold border border-green-300/25"
-                              >
-                                <Tag className="w-3 h-3" />
-                                كوبون: {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} إضافي
-                              </motion.span>
-                            )}
+                            ) : null}
                           </>
                         );
                       })()}
@@ -649,7 +648,7 @@ const CoursePage: React.FC = () => {
                                         </div>
                                         {savedCoupon && (
                                           <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
-                                            + خصم {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `$${savedCoupon.discountValue}`} بالكوبون
+                                            كوبون {savedCoupon.code} مُفعّل
                                           </div>
                                         )}
                                       </div>

@@ -38,12 +38,14 @@ import {
   Hotel,
   Eye,
   FileText,
+  Tag,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
 import QuickRegisterModal from "../components/QuickRegisterModal";
+import { getSavedCoupon } from '../utils/couponStorage';
 
 interface PricingPackage {
   planType: string;
@@ -78,6 +80,7 @@ interface CourseService {
   adjustmentType?: string;
   adjustmentPercent?: number;
   discountPercent?: number;
+  discountName?: string;
 }
 
 interface DynamicService {
@@ -112,6 +115,17 @@ const Welcome: React.FC = () => {
   const [realLifeSituations, setRealLifeSituations] = useState<{id: string; emoji: string; icon: string; title: string; phrase: string; desc: string; link: string; color: string; sortOrder: number}[]>([]);
   const [featuredArticles, setFeaturedArticles] = useState<any[]>([]);
   const [showQuickRegister, setShowQuickRegister] = useState(false);
+  const [savedCoupon, setSavedCoupon] = useState<{code: string; discountType: string; discountValue: number; nameAr?: string} | null>(null);
+
+  useEffect(() => {
+    const handleChange = () => {
+      const coupon = getSavedCoupon();
+      setSavedCoupon(coupon);
+    };
+    handleChange();
+    window.addEventListener('coupon-changed', handleChange);
+    return () => window.removeEventListener('coupon-changed', handleChange);
+  }, []);
 
   const situationIconMap: Record<string, any> = {
     Plane, Briefcase, UtensilsCrossed, ShoppingCart, Stethoscope, Hotel,
@@ -768,24 +782,38 @@ const Welcome: React.FC = () => {
                                     const origPrice = s.originalIndividualPrice || 0;
                                     const currentPrice = service.individualPrice || 0;
                                     const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                                    const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
+                                    const savings = hasDiscount ? origPrice - currentPrice : 0;
+                                    const dn = s.discountName || '';
                                     return (
-                                      <>
-                                        {hasDiscount && (
-                                          <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
-                                        )}
-                                        <div className="flex items-baseline gap-0.5">
-                                          <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                            {currentPrice}
-                                          </span>
-                                          <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                      <div className="flex flex-col items-end gap-1">
+                                        <div className="flex items-baseline gap-1.5">
+                                          {hasDiscount && (
+                                            <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                          )}
+                                          <div className="flex items-baseline gap-0.5">
+                                            <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
+                                              {currentPrice}
+                                            </span>
+                                            <span className="text-xs text-sketch-pencil font-medium">$</span>
+                                          </div>
                                         </div>
-                                        {hasDiscount && pctDiff > 0 && (
-                                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-red-50 text-red-500 border-red-200">
-                                            -{pctDiff}%
+                                        {hasDiscount && savings > 0 && (
+                                          <span className="text-[10px] font-bold text-success-600 dark:text-success-400">
+                                            أنت توفر {savings}$
                                           </span>
                                         )}
-                                      </>
+                                        {savedCoupon ? (
+                                          <span className="text-[10px] font-bold text-success-600 dark:text-success-400 flex items-center gap-1">
+                                            <Tag className="w-2.5 h-2.5" />
+                                            كوبون {savedCoupon.code} مُفعّل
+                                          </span>
+                                        ) : hasDiscount ? (
+                                          <span className="text-[10px] font-bold text-primary-600 dark:text-primary-400 flex items-center gap-1">
+                                            <Sparkles className="w-2.5 h-2.5" />
+                                            {dn ? `${dn} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
+                                          </span>
+                                        ) : null}
+                                      </div>
                                     );
                                   })()}
                                 </div>

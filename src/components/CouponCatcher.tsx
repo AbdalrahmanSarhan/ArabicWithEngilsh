@@ -51,10 +51,7 @@ const CouponCatcher: React.FC = () => {
 
     validateAndSaveCouponFromUrl(couponCode).then((result) => {
       if (result.success && result.coupon) {
-        const label = result.coupon.discountType === 'percentage'
-          ? `${result.coupon.discountValue}%`
-          : `$${result.coupon.discountValue}`;
-        showToast({ type: 'success', title: `تم تفعيل خصم ${label} — ${result.coupon.nameAr}` });
+        showToast({ type: 'success', title: `تم تفعيل ${result.coupon.nameAr} — كوبون ${result.coupon.code} مُفعّل` });
       }
       params.delete('coupon');
       const newSearch = params.toString();

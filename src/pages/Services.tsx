@@ -389,23 +389,21 @@ const Services: React.FC = () => {
                             )}
                           </div>
 
-                          {hasDiscount && (
-                            <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
-                              <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
-                              <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
-                                {discountName ? `تم تطبيق ${discountName} تلقائياً` : 'تم تطبيق الخصم تلقائياً'}
-                              </span>
-                            </div>
-                          )}
-
-                          {savedCoupon && (
+                          {savedCoupon ? (
                             <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-2">
                               <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400 flex-shrink-0" />
                               <span className="text-[11px] font-bold text-success-700 dark:text-success-300">
-                                كوبون {savedCoupon.code} مفعّل — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                كوبون {savedCoupon.code} مُفعّل
                               </span>
                             </div>
-                          )}
+                          ) : hasDiscount ? (
+                            <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
+                              <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
+                              <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
+                                {discountName ? `${discountName} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
+                              </span>
+                            </div>
+                          ) : null}
 
                           <div className="flex gap-2">
                             <Link to={`/register?course=${service.slug}`} className="flex-1">
@@ -555,22 +553,21 @@ const Services: React.FC = () => {
                                 {hd && sv > 0 && (
                                   <p className="text-sm font-bold text-success-600 dark:text-success-400">لقد وفرت {sv}$</p>
                                 )}
-                                {hd && (
-                                  <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-1.5">
-                                    <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
-                                    <span className="text-xs font-bold text-primary-700 dark:text-primary-300">
-                                      {dn ? `تم تطبيق ${dn} تلقائياً` : 'تم تطبيق الخصم تلقائياً'}
-                                    </span>
-                                  </div>
-                                )}
-                                {savedCoupon && (
+                                {savedCoupon ? (
                                   <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-1.5">
                                     <Tag className="w-3.5 h-3.5 text-success-600 flex-shrink-0" />
                                     <span className="text-xs font-bold text-success-700 dark:text-success-300">
-                                      كوبون {savedCoupon.code} مفعّل — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                      كوبون {savedCoupon.code} مُفعّل
                                     </span>
                                   </div>
-                                )}
+                                ) : hd ? (
+                                  <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-1.5">
+                                    <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
+                                    <span className="text-xs font-bold text-primary-700 dark:text-primary-300">
+                                      {dn ? `${dn} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
+                                    </span>
+                                  </div>
+                                ) : null}
                               </div>
                             );
                           })()}
