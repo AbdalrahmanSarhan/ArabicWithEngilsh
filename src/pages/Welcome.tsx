@@ -806,7 +806,7 @@ const Welcome: React.FC = () => {
                                   </div>
                                   {hasDiscount && savings > 0 && (
                                     <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
-                                      أنت توفر {savings}$
+                                       وفّر {savings}$
                                     </p>
                                   )}
                                 </div>
