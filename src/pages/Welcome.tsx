@@ -39,6 +39,7 @@ import {
   Eye,
   FileText,
   Tag,
+  Flame,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
@@ -718,6 +719,14 @@ const Welcome: React.FC = () => {
                           ? service.valueBreakdown 
                           : courseValueBreakdown[service.courseType] || [];
 
+                        const s = service as any;
+                        const finalPrice = service.individualPrice || 0;
+                        const origPrice = s.originalIndividualPrice || 0;
+                        const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > finalPrice;
+                        const savings = hasDiscount ? origPrice - finalPrice : 0;
+                        const discountName = s.discountName || '';
+                        const isFeaturedCourse = s.isFeatured;
+
                         return (
                           <motion.article
                             key={service.id}
@@ -725,105 +734,114 @@ const Welcome: React.FC = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.08 }}
-                            whileHover={{ y: -4 }}
-                            className="sketch-card group"
+                            whileHover={{ y: -6, boxShadow: '0 12px 40px rgba(0,0,0,0.12)' }}
+                            className={`relative overflow-hidden bg-white dark:bg-dark-800 rounded-2xl border-2 ${isFeaturedCourse ? 'border-primary-400 dark:border-primary-500 shadow-lg shadow-primary-100 dark:shadow-primary-900/20' : 'border-gray-200 dark:border-dark-600 shadow-md'} group transition-all duration-300`}
                             style={{ display: 'flex', flexDirection: 'column' }}
                             role="listitem"
                           >
-                            <div className="p-4 sm:p-6 flex-1 flex flex-col">
+                            {isFeaturedCourse && (
+                              <div className="px-4 pt-4">
+                                <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                                  <Flame className="w-3 h-3" />
+                                  الأكثر طلباً
+                                </span>
+                              </div>
+                            )}
+
+                            <div className="p-4 sm:p-5 flex-1 flex flex-col">
                               <div className="flex items-start gap-3 mb-3">
-                                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
-                                  <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                                  <IconComponent className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <h3 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white font-cairo leading-tight mb-1">
+                                  <h3 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo leading-tight">
                                     {service.nameAr}
                                   </h3>
                                   {service.nameEn && (
-                                    <p className="text-xs text-sketch-pencil dark:text-gray-400 font-medium truncate" lang="en" dir="ltr">
+                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-500 font-medium mt-0.5" lang="en" dir="ltr">
                                       {service.nameEn}
                                     </p>
                                   )}
                                 </div>
                               </div>
 
-                              <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-3 line-clamp-2">{service.descriptionAr}</p>
+                              <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-4 line-clamp-1">{service.descriptionAr}</p>
 
-                              <div className="flex flex-wrap items-center gap-2 mb-3">
-                                <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
-                                  <Clock className="w-3 h-3 text-primary-500" />
-                                  <span className="text-sketch-ink dark:text-white font-medium">{service.sessionsPerPackage} جلسة</span>
+                              <div className="flex items-center gap-3 mb-4 text-xs text-sketch-pencil dark:text-gray-400">
+                                <div className="flex items-center gap-1.5">
+                                  <Clock className="w-3.5 h-3.5 text-primary-500" />
+                                  <span className="font-medium">{service.sessionDurationMinutes} دقيقة</span>
                                 </div>
-                                <div className="flex items-center gap-1 bg-primary-50 dark:bg-primary-900/30 rounded-lg px-2.5 py-1.5 text-xs">
-                                  <Users className="w-3 h-3 text-primary-500" />
-                                  <span className="text-sketch-ink dark:text-white font-medium">{service.sessionDurationMinutes} دقيقة</span>
+                                <div className="w-px h-3 bg-gray-300 dark:bg-dark-600" />
+                                <div className="flex items-center gap-1.5">
+                                  <BookOpen className="w-3.5 h-3.5 text-primary-500" />
+                                  <span className="font-medium">{service.sessionsPerPackage} جلسة</span>
                                 </div>
                               </div>
 
                               {valueItems.length > 0 && (
-                                <div className="mb-3 bg-gradient-to-br from-white/60 to-primary-50/60 dark:from-dark-800/60 dark:to-primary-900/20 rounded-xl p-3 flex-grow">
-                                  <ul className="grid grid-cols-1 gap-1.5">
-                                    {valueItems.slice(0, 3).map((item: string, idx: number) => (
-                                      <li key={idx} className="flex items-center gap-1.5 text-xs text-primary-700 dark:text-primary-400">
-                                        <Gift className="w-3 h-3 flex-shrink-0" />
-                                        <span className="truncate">{item}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
+                                <div className="space-y-2 mb-4 flex-grow">
+                                  {valueItems.slice(0, 3).map((item: string, idx: number) => (
+                                    <div key={idx} className="flex items-center gap-2">
+                                      <div className="w-4 h-4 rounded-full bg-success-100 dark:bg-success-900/30 flex items-center justify-center flex-shrink-0">
+                                        <Check className="w-2.5 h-2.5 text-success-600 dark:text-success-400" />
+                                      </div>
+                                      <span className="text-xs text-sketch-ink dark:text-gray-300 truncate">{item}</span>
+                                    </div>
+                                  ))}
                                 </div>
                               )}
 
                               <div className="flex-grow" />
 
-                              <div className="flex items-center justify-between gap-2 pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto flex-wrap">
-                                <div className="flex items-center gap-1.5 flex-shrink-0">
-                                  {(() => {
-                                    const s = service as any;
-                                    const origPrice = s.originalIndividualPrice || 0;
-                                    const currentPrice = service.individualPrice || 0;
-                                    const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                                    const savings = hasDiscount ? origPrice - currentPrice : 0;
-                                    const dn = s.discountName || '';
-                                    return (
-                                      <div className="flex flex-col items-end gap-1">
-                                        <div className="flex items-baseline gap-1.5">
-                                          {hasDiscount && (
-                                            <span className="text-xs text-gray-400 line-through font-cairo">{origPrice}$</span>
-                                          )}
-                                          <div className="flex items-baseline gap-0.5">
-                                            <span className={`text-xl sm:text-2xl font-bold font-cairo ${hasDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                                              {currentPrice}
-                                            </span>
-                                            <span className="text-xs text-sketch-pencil font-medium">$</span>
-                                          </div>
-                                        </div>
-                                        {hasDiscount && savings > 0 && (
-                                          <span className="text-[10px] font-bold text-success-600 dark:text-success-400">
-                                            أنت توفر {savings}$
-                                          </span>
-                                        )}
-                                        {savedCoupon ? (
-                                          <span className="text-[10px] font-bold text-success-600 dark:text-success-400 flex items-center gap-1">
-                                            <Tag className="w-2.5 h-2.5" />
-                                            كوبون {savedCoupon.code} مُفعّل
-                                          </span>
-                                        ) : hasDiscount ? (
-                                          <span className="text-[10px] font-bold text-primary-600 dark:text-primary-400 flex items-center gap-1">
-                                            <Sparkles className="w-2.5 h-2.5" />
-                                            {dn ? `${dn} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                    );
-                                  })()}
+                              <div className="pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto space-y-3">
+                                <div>
+                                  <div className="flex items-baseline gap-2">
+                                    <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
+                                      {finalPrice}$
+                                    </span>
+                                    {hasDiscount && (
+                                      <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
+                                    )}
+                                  </div>
+                                  {hasDiscount && savings > 0 && (
+                                    <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
+                                      أنت توفر {savings}$
+                                    </p>
+                                  )}
                                 </div>
-                                <Link to={`/courses/${service.slug}`} className="flex-shrink-0">
-                                  <motion.span whileHover={{ y: -1, scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                                    className="sketch-button text-xs py-2.5 px-4 sm:px-5 inline-flex items-center gap-1 whitespace-nowrap">
-                                    <span>عرض التفاصيل</span>
-                                    <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                  </motion.span>
-                                </Link>
+
+                                {savedCoupon ? (
+                                  <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-2">
+                                    <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400 flex-shrink-0" />
+                                    <span className="text-[11px] font-bold text-success-700 dark:text-success-300">
+                                      كوبون {savedCoupon.code} مُفعّل
+                                    </span>
+                                  </div>
+                                ) : hasDiscount ? (
+                                  <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
+                                    <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
+                                    <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
+                                      {discountName ? `${discountName} مُفعّل` : 'تم تطبيق الخصم تلقائياً'}
+                                    </span>
+                                  </div>
+                                ) : null}
+
+                                <div className="flex gap-2">
+                                  <Link to={`/register?course=${service.slug}`} className="flex-1">
+                                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                                      className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-sm py-2.5 rounded-xl transition-all shadow-md shadow-primary-200 dark:shadow-primary-900/30">
+                                      احجز مكانك
+                                    </motion.button>
+                                  </Link>
+                                  <Link to={`/courses/${service.slug}`}>
+                                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                                      className="border-2 border-gray-200 dark:border-dark-600 hover:border-primary-300 dark:hover:border-primary-500 text-sketch-pencil dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 font-medium text-sm py-2.5 px-4 rounded-xl transition-all flex items-center gap-1">
+                                      <span>التفاصيل</span>
+                                      <ArrowLeft className="w-3.5 h-3.5" />
+                                    </motion.button>
+                                  </Link>
+                                </div>
                               </div>
                             </div>
                           </motion.article>
