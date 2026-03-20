@@ -299,11 +299,11 @@ const Services: React.FC = () => {
                     : courseValueBreakdown[service.courseType] || [];
                   
                   const s = service as any;
-                  const currentPrice = service.individualPrice || 0;
+                  const finalPrice = service.individualPrice || 0;
                   const origPrice = s.originalIndividualPrice || 0;
-                  const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > currentPrice;
-                  const pctDiff = hasDiscount && origPrice > 0 ? Math.round((1 - currentPrice / origPrice) * 100) : 0;
-                  const savings = hasDiscount ? origPrice - currentPrice : 0;
+                  const hasDiscount = s.hasDiscount && s.showOnWebsite && origPrice > finalPrice;
+                  const savings = hasDiscount ? origPrice - finalPrice : 0;
+                  const discountName = s.discountName || '';
                   const isFeaturedCourse = (service as any).isFeatured;
                   
                   return (
@@ -317,19 +317,12 @@ const Services: React.FC = () => {
                       className={`relative overflow-hidden bg-white dark:bg-dark-800 rounded-2xl border-2 ${isFeaturedCourse ? 'border-primary-400 dark:border-primary-500 shadow-lg shadow-primary-100 dark:shadow-primary-900/20' : 'border-gray-200 dark:border-dark-600 shadow-md'} group transition-all duration-300`}
                       style={{ display: 'flex', flexDirection: 'column' }}
                     >
-                      {(isFeaturedCourse || hasDiscount) && (
-                        <div className="flex items-center gap-2 px-4 pt-4 flex-wrap">
-                          {isFeaturedCourse && (
-                            <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
-                              <Flame className="w-3 h-3" />
-                              الأكثر طلباً
-                            </span>
-                          )}
-                          {hasDiscount && pctDiff > 0 && (
-                            <span className="inline-flex items-center gap-1 bg-gradient-to-r from-red-500 to-red-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
-                              -{pctDiff}%
-                            </span>
-                          )}
+                      {isFeaturedCourse && (
+                        <div className="px-4 pt-4">
+                          <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                            <Flame className="w-3 h-3" />
+                            الأكثر طلباً
+                          </span>
                         </div>
                       )}
 
@@ -380,41 +373,42 @@ const Services: React.FC = () => {
                         <div className="flex-grow" />
 
                         <div className="pt-4 border-t border-gray-100 dark:border-dark-600 mt-auto space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="flex items-baseline gap-2">
-                                <span className="text-2xl font-black font-cairo text-sketch-ink dark:text-white">
-                                  {currentPrice}$
-                                </span>
-                                {hasDiscount && (
-                                  <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
-                                )}
-                              </div>
-                              {hasDiscount && savings > 0 && (
-                                <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-0.5">
-                                  وفّر {savings}$
-                                </p>
+                          <div>
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
+                                {finalPrice}$
+                              </span>
+                              {hasDiscount && (
+                                <span className="text-sm text-gray-400 line-through font-cairo">{origPrice}$</span>
                               )}
                             </div>
-                            {hasDiscount && (
-                              <div className="flex items-center gap-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold px-2 py-1 rounded-lg">
-                                <TrendingUp className="w-3 h-3" />
-                                خصم المنصة
-                              </div>
+                            {hasDiscount && savings > 0 && (
+                              <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
+                                أنت توفر {savings}$
+                              </p>
                             )}
                           </div>
 
+                          {hasDiscount && (
+                            <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-2">
+                              <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
+                              <span className="text-[11px] font-bold text-primary-700 dark:text-primary-300">
+                                {discountName ? `تم تطبيق ${discountName} تلقائياً` : 'تم تطبيق الخصم تلقائياً'}
+                              </span>
+                            </div>
+                          )}
+
                           {savedCoupon && (
                             <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-2">
-                              <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400" />
+                              <Tag className="w-3.5 h-3.5 text-success-600 dark:text-success-400 flex-shrink-0" />
                               <span className="text-[11px] font-bold text-success-700 dark:text-success-300">
-                                {savedCoupon.code} تم تطبيقه — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                كوبون {savedCoupon.code} مفعّل — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
                               </span>
                             </div>
                           )}
 
                           <div className="flex gap-2">
-                            <Link to={`/courses/${service.slug}#pricing`} className="flex-1">
+                            <Link to={`/register?course=${service.slug}`} className="flex-1">
                               <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                                 className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-sm py-2.5 rounded-xl transition-all shadow-md shadow-primary-200 dark:shadow-primary-900/30">
                                 احجز مكانك
@@ -546,29 +540,34 @@ const Services: React.FC = () => {
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t-2 border-dashed border-primary-200 dark:border-dark-600">
                           {(() => {
                             const s2 = service as any;
-                            const cp = service.individualPrice || 0;
+                            const fp = service.individualPrice || 0;
                             const op = s2.originalIndividualPrice || 0;
-                            const hd = s2.hasDiscount && s2.showOnWebsite && op > cp;
-                            const pd = hd && op > 0 ? Math.round((1 - cp / op) * 100) : 0;
-                            const sv = hd ? op - cp : 0;
+                            const hd = s2.hasDiscount && s2.showOnWebsite && op > fp;
+                            const sv = hd ? op - fp : 0;
+                            const dn = s2.discountName || '';
                             return (
-                              <div className="flex flex-col gap-1">
+                              <div className="flex flex-col gap-1.5">
                                 <div className="flex items-baseline gap-2">
                                   <span className="text-xs text-sketch-pencil dark:text-gray-400">يبدأ من</span>
-                                  <span className="text-3xl sm:text-4xl font-black font-cairo text-sketch-ink dark:text-white">{cp}$</span>
+                                  <span className="text-3xl sm:text-4xl font-black font-cairo text-primary-600 dark:text-primary-400">{fp}$</span>
                                   {hd && <span className="text-sm text-gray-400 line-through font-cairo">{op}$</span>}
-                                  {hd && pd > 0 && (
-                                    <span className="text-xs font-bold px-2 py-1 rounded-full bg-red-500 text-white">-{pd}%</span>
-                                  )}
                                 </div>
                                 {hd && sv > 0 && (
-                                  <p className="text-sm font-bold text-success-600 dark:text-success-400">وفّر {sv}$</p>
+                                  <p className="text-sm font-bold text-success-600 dark:text-success-400">أنت توفر {sv}$</p>
+                                )}
+                                {hd && (
+                                  <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-1.5">
+                                    <Sparkles className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
+                                    <span className="text-xs font-bold text-primary-700 dark:text-primary-300">
+                                      {dn ? `تم تطبيق ${dn} تلقائياً` : 'تم تطبيق الخصم تلقائياً'}
+                                    </span>
+                                  </div>
                                 )}
                                 {savedCoupon && (
-                                  <div className="flex items-center gap-2 mt-1 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-1.5">
-                                    <Tag className="w-3.5 h-3.5 text-success-600" />
+                                  <div className="flex items-center gap-2 bg-success-50 dark:bg-success-900/20 rounded-lg px-3 py-1.5">
+                                    <Tag className="w-3.5 h-3.5 text-success-600 flex-shrink-0" />
                                     <span className="text-xs font-bold text-success-700 dark:text-success-300">
-                                      {savedCoupon.code} — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
+                                      كوبون {savedCoupon.code} مفعّل — خصم إضافي {savedCoupon.discountType === 'percentage' ? `${savedCoupon.discountValue}%` : `${savedCoupon.discountValue}$`}
                                     </span>
                                   </div>
                                 )}
@@ -576,7 +575,7 @@ const Services: React.FC = () => {
                             );
                           })()}
                           <div className="flex gap-3">
-                            <Link to={`/courses/${service.slug}#pricing`}>
+                            <Link to={`/register?course=${service.slug}`}>
                               <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-sm py-3 px-6 sm:px-8 rounded-xl shadow-md">
                                 احجز مكانك
                               </motion.button>
