@@ -42,6 +42,8 @@ export interface Coupon {
   nameAr?: string;
   nameEn?: string;
   isAutoApply?: boolean;
+  showInRegister?: boolean;
+  descriptionAr?: string;
   validFrom?: string;
 }
 

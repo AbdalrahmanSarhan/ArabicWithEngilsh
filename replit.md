@@ -53,8 +53,8 @@ Admin panels for trainer, guide, and feedback management. An AI-powered assistan
 ### Analytics
 A comprehensive, built-in analytics system tracks website visits and visitor behavior without external services.
 
-### Smart Auto-Apply Coupon System
-URL-based coupon capture and landing page-linked coupons automatically apply discounts. Coupons are saved to localStorage, displayed in a persistent banner, and auto-applied on the registration page. Course/services pages display adjusted prices with strikethrough originals. Admin CRUD for coupons is provided.
+### Smart Coupon & Promotions System
+URL-based coupon capture and landing page-linked coupons automatically apply discounts. Coupons are saved to localStorage, displayed in a persistent banner, and auto-applied on the registration page. Course/services pages display adjusted prices with strikethrough originals. Admin CRUD for coupons includes `showInRegister` toggle and `descriptionAr` field. A public `/api/coupons/available` endpoint returns active, valid, browsable coupons. The payment step in registration shows a Careem/Talabat-style "العروض المتاحة" expandable drawer where users can browse and one-tap apply available promotions. The main coupons listing endpoint (`/api/coupons`) is admin-only.
 
 ### Marketing & Growth
 Campaign landing pages (`/l/:slug`) are admin-built, SEO-optimized, and branded marketing pages with configurable sections and UTM tracking. SEO-optimized guide content (31 articles) targets high-volume Arabic keywords. Discovery Quiz results pages include social sharing options.

@@ -25,6 +25,8 @@ export const coupons = pgTable("coupons", {
   // Status
   isActive: boolean("is_active").default(true),
   isAutoApply: boolean("is_auto_apply").default(false), // Auto-apply for pre-launch
+  showInRegister: boolean("show_in_register").default(false),
+  descriptionAr: varchar("description_ar", { length: 500 }),
   
   // Timestamps
   createdAt: timestamp("created_at").defaultNow(),

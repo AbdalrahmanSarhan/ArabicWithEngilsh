@@ -5,8 +5,8 @@ import { eq, desc, and } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 
 export function registerCouponRoutes(app: Express): void {
-  // Get all coupons
-  app.get("/api/coupons", async (_req, res) => {
+  // Get all coupons (admin only)
+  app.get("/api/coupons", requireAdminAuth, async (_req, res) => {
     try {
       const allCoupons = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
       res.json(allCoupons);
@@ -60,6 +60,43 @@ export function registerCouponRoutes(app: Express): void {
     } catch (error) {
       console.error("Error validating coupon:", error);
       res.status(500).json({ message: "Failed to validate coupon" });
+    }
+  });
+
+  // Get available public coupons for register page
+  app.get("/api/coupons/available", async (_req, res) => {
+    try {
+      const now = new Date();
+      const allPublic = await db
+        .select()
+        .from(coupons)
+        .where(
+          and(
+            eq(coupons.isActive, true),
+            eq(coupons.showInRegister, true)
+          )
+        )
+        .orderBy(desc(coupons.discountValue));
+
+      const validCoupons = allPublic.filter(c => {
+        if (c.validFrom && new Date(c.validFrom) > now) return false;
+        if (c.validUntil && new Date(c.validUntil) < now) return false;
+        if (c.maxUsage && c.currentUsage && c.currentUsage >= c.maxUsage) return false;
+        return true;
+      });
+
+      res.json(validCoupons.map(c => ({
+        code: c.code,
+        nameAr: c.nameAr,
+        nameEn: c.nameEn,
+        descriptionAr: c.descriptionAr,
+        discountType: c.discountType,
+        discountValue: c.discountValue,
+        validUntil: c.validUntil,
+      })));
+    } catch (error) {
+      console.error("Error fetching available coupons:", error);
+      res.status(500).json({ message: "Failed to fetch available coupons" });
     }
   });
 
@@ -119,6 +156,8 @@ export function registerCouponRoutes(app: Express): void {
         maxUsage: body.maxUsage || null,
         isActive: body.isActive !== undefined ? body.isActive : true,
         isAutoApply: body.isAutoApply || false,
+        showInRegister: body.showInRegister || false,
+        descriptionAr: body.descriptionAr || null,
       };
       const [newCoupon] = await db.insert(coupons).values(data).returning();
       res.status(201).json(newCoupon);
@@ -143,6 +182,8 @@ export function registerCouponRoutes(app: Express): void {
       if (body.maxUsage !== undefined) updateData.maxUsage = body.maxUsage;
       if (body.isActive !== undefined) updateData.isActive = body.isActive;
       if (body.isAutoApply !== undefined) updateData.isAutoApply = body.isAutoApply;
+      if (body.showInRegister !== undefined) updateData.showInRegister = body.showInRegister;
+      if (body.descriptionAr !== undefined) updateData.descriptionAr = body.descriptionAr || null;
 
       const [updated] = await db
         .update(coupons)

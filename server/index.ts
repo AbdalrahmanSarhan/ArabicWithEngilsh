@@ -282,6 +282,11 @@ async function runDatabaseMigrations() {
       ALTER TABLE IF EXISTS landing_pages
         ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(50);
     `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS coupons
+        ADD COLUMN IF NOT EXISTS show_in_register BOOLEAN DEFAULT false,
+        ADD COLUMN IF NOT EXISTS description_ar VARCHAR(500);
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

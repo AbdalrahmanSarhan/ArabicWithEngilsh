@@ -14,7 +14,7 @@ const Coupons: React.FC = () => {
   const [newCoupon, setNewCoupon] = useState({
     code: '', discount: 10, type: 'percent' as 'percent' | 'fixed', usageLimit: 100, 
     expiryDate: '', nameAr: '', nameEn: '', minAmount: '' as string | number, 
-    isAutoApply: false, validFrom: ''
+    isAutoApply: false, showInRegister: false, descriptionAr: '', validFrom: ''
   });
   const [showConfirmDialog, setShowConfirmDialog] = useState<{show: boolean; action: string; target: string; onConfirm: () => void} | null>(null);
 
@@ -67,6 +67,8 @@ const Coupons: React.FC = () => {
         nameAr: newCoupon.nameAr || null,
         nameEn: newCoupon.nameEn || null,
         isAutoApply: newCoupon.isAutoApply,
+        showInRegister: newCoupon.showInRegister,
+        descriptionAr: newCoupon.descriptionAr || null,
         isActive: true,
       };
       const res = await fetch('/api/coupons', {
@@ -90,10 +92,12 @@ const Coupons: React.FC = () => {
           nameAr: created.nameAr || '',
           nameEn: created.nameEn || '',
           isAutoApply: created.isAutoApply || false,
+          showInRegister: created.showInRegister || false,
+          descriptionAr: created.descriptionAr || '',
         };
         setCoupons(prev => [mapped, ...prev]);
         setShowNewCouponModal(false);
-        setNewCoupon({ code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', nameAr: '', nameEn: '', minAmount: '', isAutoApply: false, validFrom: '' });
+        setNewCoupon({ code: '', discount: 10, type: 'percent', usageLimit: 100, expiryDate: '', nameAr: '', nameEn: '', minAmount: '', isAutoApply: false, showInRegister: false, descriptionAr: '', validFrom: '' });
       }
     } catch (error) {
       console.error('Error creating coupon:', error);
@@ -181,11 +185,32 @@ const Coupons: React.FC = () => {
                   تطبيق تلقائي
                 </div>
               )}
+              {coupon.showInRegister && (
+                <div className="flex items-center gap-1 text-xs text-gold-600 font-bold">
+                  <Tag className="w-3 h-3" />
+                  يظهر في العروض
+                </div>
+              )}
             </div>
             <div className="flex gap-2">
               <button onClick={() => handleCouponStatusChange(coupon.id, coupon.status === 'active' ? 'disabled' : 'active')} disabled={coupon.status === 'expired'} className={`flex-1 sketch-button py-2 flex items-center justify-center gap-1 text-sm disabled:opacity-50 ${coupon.status === 'active' ? 'bg-gray-500 border-gray-600' : 'bg-success-500 border-success-600'}`}>
                 {coupon.status === 'active' ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                 {coupon.status === 'active' ? 'تعطيل' : 'تفعيل'}
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    const res = await fetch(`/api/coupons/${coupon.id}`, {
+                      method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                      body: JSON.stringify({ showInRegister: !coupon.showInRegister }),
+                    });
+                    if (res.ok) setCoupons(prev => prev.map(c => c.id === coupon.id ? { ...c, showInRegister: !c.showInRegister } : c));
+                  } catch (error) { console.error('Error toggling show in register:', error); }
+                }}
+                className={`sketch-button py-2 px-2 flex items-center justify-center gap-1 text-sm ${coupon.showInRegister ? 'bg-gold-500 border-gold-600 text-white' : 'bg-white border-gray-300 text-gray-500'}`}
+                title={coupon.showInRegister ? 'مخفي من العروض' : 'إظهار في العروض'}
+              >
+                <Sparkles className="w-3 h-3" />
               </button>
               <button onClick={() => setShowConfirmDialog({ show: true, action: 'حذف', target: coupon.code, onConfirm: () => handleDeleteCoupon(coupon.id) })} className="sketch-button-secondary border-accent-300 text-accent-600 p-2">
                 <Trash2 className="w-4 h-4" />
@@ -250,15 +275,19 @@ const Coupons: React.FC = () => {
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ الانتهاء</label>
                   <input type="date" value={newCoupon.expiryDate} onChange={e => setNewCoupon({...newCoupon, expiryDate: e.target.value})} className="sketch-input w-full py-2" />
                 </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="isAutoApply"
-                    checked={newCoupon.isAutoApply}
-                    onChange={e => setNewCoupon({...newCoupon, isAutoApply: e.target.checked})}
-                    className="w-4 h-4"
-                  />
-                  <label htmlFor="isAutoApply" className="text-sm font-medium text-sketch-ink dark:text-white">تطبيق تلقائي عند التسجيل</label>
+                <div>
+                  <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">وصف العرض (اختياري)</label>
+                  <input type="text" value={newCoupon.descriptionAr} onChange={e => setNewCoupon({...newCoupon, descriptionAr: e.target.value})} placeholder="مثال: خصم خاص للطلاب الجدد" className="sketch-input w-full py-2" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" id="isAutoApply" checked={newCoupon.isAutoApply} onChange={e => setNewCoupon({...newCoupon, isAutoApply: e.target.checked})} className="w-4 h-4" />
+                    <label htmlFor="isAutoApply" className="text-sm font-medium text-sketch-ink dark:text-white">تطبيق تلقائي عند التسجيل</label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" id="showInRegister" checked={newCoupon.showInRegister} onChange={e => setNewCoupon({...newCoupon, showInRegister: e.target.checked})} className="w-4 h-4" />
+                    <label htmlFor="showInRegister" className="text-sm font-medium text-sketch-ink dark:text-white">إظهار في قائمة العروض للطلاب</label>
+                  </div>
                 </div>
                 <button onClick={handleCreateCoupon} disabled={saving || !newCoupon.code || !newCoupon.discount || !newCoupon.expiryDate} className="sketch-button-primary w-full py-2 flex items-center justify-center gap-2 disabled:opacity-50">
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}

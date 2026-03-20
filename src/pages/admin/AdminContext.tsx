@@ -155,6 +155,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           nameAr: c.nameAr || '',
           nameEn: c.nameEn || '',
           isAutoApply: c.isAutoApply || false,
+          showInRegister: c.showInRegister || false,
+          descriptionAr: c.descriptionAr || '',
         }));
         setCoupons(mappedCoupons);
       }

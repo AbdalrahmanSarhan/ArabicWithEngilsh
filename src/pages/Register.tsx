@@ -137,6 +137,11 @@ const Register: React.FC = () => {
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [availableCoupons, setAvailableCoupons] = useState<Array<{
+    code: string; nameAr: string; descriptionAr?: string;
+    discountType: string; discountValue: number; validUntil?: string;
+  }>>([]);
+  const [showOffersDrawer, setShowOffersDrawer] = useState(false);
 
   const defaultCountryCodes = [
     { code: '+962', country: 'الأردن', flag: '🇯🇴' },
@@ -211,10 +216,11 @@ const Register: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [coursesRes, paymentRes, couponRes] = await Promise.all([
+        const [coursesRes, paymentRes, couponRes, availableRes] = await Promise.all([
           fetch('/api/courses/with-discounts'),
           fetch('/api/payment-settings'),
-          fetch('/api/coupons/auto-apply')
+          fetch('/api/coupons/auto-apply'),
+          fetch('/api/coupons/available')
         ]);
         
         if (coursesRes.ok) {
@@ -290,6 +296,13 @@ const Register: React.FC = () => {
               couponDiscount: couponData.coupon.discountValue,
               couponDiscountType: couponData.coupon.discountType || 'percentage'
             }));
+          }
+        }
+
+        if (availableRes.ok) {
+          const availableData = await availableRes.json();
+          if (Array.isArray(availableData)) {
+            setAvailableCoupons(availableData);
           }
         }
       } catch (error) {
@@ -575,7 +588,7 @@ const Register: React.FC = () => {
 
   const calculatePrice = () => getOrderPricing().finalTotal;
 
-  const [_couponError, setCouponError] = useState('');
+  const [couponError, setCouponError] = useState('');
   const [_couponLoading, setCouponLoading] = useState(false);
   
   const applyCoupon = async () => {
@@ -2076,20 +2089,111 @@ const Register: React.FC = () => {
                           </button>
                         </div>
                       ) : (
-                        <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={formData.couponCode}
-                              onChange={(e) => setFormData(prev => ({ ...prev, couponCode: e.target.value }))}
-                              placeholder="كود الخصم"
-                              className="flex-1 sketch-input text-sm"
-                              dir="ltr"
-                            />
-                            <button type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50">
-                              تطبيق
-                            </button>
+                        <div className="space-y-3">
+                          <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={formData.couponCode}
+                                onChange={(e) => { setFormData(prev => ({ ...prev, couponCode: e.target.value })); setCouponError(''); }}
+                                placeholder="كود الخصم"
+                                className="flex-1 sketch-input text-sm"
+                                dir="ltr"
+                              />
+                              <button type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50">
+                                تطبيق
+                              </button>
+                            </div>
+                            {couponError && (
+                              <p className="text-xs text-accent-600 mt-1.5">{couponError}</p>
+                            )}
                           </div>
+
+                          {availableCoupons.length > 0 && (
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => setShowOffersDrawer(!showOffersDrawer)}
+                                className="w-full flex items-center justify-between px-3 py-2.5 sketch-border-sm bg-gradient-to-l from-gold-50 to-primary-50 border-gold-300 hover:from-gold-100 hover:to-primary-100 transition-colors"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <Sparkles className="w-4 h-4 text-gold-500" />
+                                  <span className="text-sm font-bold text-sketch-ink">العروض المتاحة</span>
+                                  <span className="bg-gold-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{availableCoupons.length}</span>
+                                </div>
+                                <ChevronLeft className={`w-4 h-4 text-sketch-pencil transition-transform ${showOffersDrawer ? 'rotate-90' : '-rotate-90'}`} />
+                              </button>
+
+                              <AnimatePresence>
+                                {showOffersDrawer && (
+                                  <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="overflow-hidden"
+                                  >
+                                    <div className="pt-2 space-y-2">
+                                      {availableCoupons.filter(c => c.code !== formData.couponCode).map((offer) => (
+                                        <motion.button
+                                          key={offer.code}
+                                          type="button"
+                                          whileHover={{ scale: 1.01 }}
+                                          whileTap={{ scale: 0.98 }}
+                                          onClick={async () => {
+                                            try {
+                                              const res = await fetch(`/api/coupons/validate/${encodeURIComponent(offer.code)}`);
+                                              const data = await res.json();
+                                              if (data.valid && data.coupon) {
+                                                setFormData(prev => ({
+                                                  ...prev,
+                                                  couponCode: data.coupon.code,
+                                                  couponApplied: true,
+                                                  couponDiscount: data.coupon.discountValue,
+                                                  couponDiscountType: data.coupon.discountType || 'percentage',
+                                                }));
+                                                setShowOffersDrawer(false);
+                                                setCouponError('');
+                                              } else {
+                                                setCouponError(data.message || 'هذا العرض لم يعد متاحاً');
+                                                setAvailableCoupons(prev => prev.filter(c => c.code !== offer.code));
+                                              }
+                                            } catch {
+                                              setCouponError('حدث خطأ، حاول مرة أخرى');
+                                            }
+                                          }}
+                                          className="w-full flex items-center gap-3 p-3 sketch-border-sm bg-white hover:bg-gold-50 transition-colors text-right"
+                                        >
+                                          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-lg flex items-center justify-center shadow-sm">
+                                            <span className="text-white font-black text-sm">
+                                              {offer.discountType === 'percentage' ? `${offer.discountValue}%` : `$${offer.discountValue}`}
+                                            </span>
+                                          </div>
+                                          <div className="flex-1 min-w-0">
+                                            <div className="font-bold text-sm text-sketch-ink truncate">{offer.nameAr || offer.code}</div>
+                                            {offer.descriptionAr && (
+                                              <div className="text-xs text-sketch-pencil truncate">{offer.descriptionAr}</div>
+                                            )}
+                                            <div className="flex items-center gap-2 mt-0.5">
+                                              <span className="text-[10px] font-mono text-primary-500 bg-primary-50 px-1.5 py-0.5 rounded">{offer.code}</span>
+                                              {offer.validUntil && (
+                                                <span className="text-[10px] text-sketch-pencil">
+                                                  حتى {new Date(offer.validUntil).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' })}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                          <div className="flex-shrink-0 text-xs font-bold text-primary-500">
+                                            تطبيق
+                                          </div>
+                                        </motion.button>
+                                      ))}
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )}
                         </div>
                       )}
 
