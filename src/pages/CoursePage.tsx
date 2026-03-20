@@ -23,6 +23,8 @@ interface PricingPackage {
   duration: number;
   priceUSD: number;
   priceJOD: number;
+  originalPriceUSD?: number;
+  originalPriceJOD?: number;
 }
 
 interface CourseData {
@@ -634,7 +636,10 @@ const CoursePage: React.FC = () => {
 
                                     {(() => {
                                       const pkgDisplayPrice = savedCoupon ? applyCouponDiscount(pkg.priceUSD, savedCoupon) : pkg.priceUSD;
-                                      const pkgHasCouponDiscount = savedCoupon && pkgDisplayPrice < pkg.priceUSD;
+                                      const pkgOrigPrice = (course.showOnWebsite !== false && pkg.originalPriceUSD) ? pkg.originalPriceUSD : pkg.priceUSD;
+                                      const hasAnyDiscount = pkgOrigPrice > pkgDisplayPrice;
+                                      const strikethroughPrice = pkgOrigPrice > pkg.priceUSD ? pkgOrigPrice : (savedCoupon && pkgDisplayPrice < pkg.priceUSD ? pkg.priceUSD : 0);
+                                      const totalSavings = hasAnyDiscount ? pkgOrigPrice - pkgDisplayPrice : 0;
                                       return (
                                         <div className="flex items-center justify-between">
                                           <div>
@@ -646,16 +651,16 @@ const CoursePage: React.FC = () => {
                                                 {pkgDisplayPrice}
                                               </span>
                                               <span className="text-sm text-sketch-pencil font-bold">$</span>
-                                              {pkgHasCouponDiscount && (
-                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{pkg.priceUSD}$</span>
+                                              {strikethroughPrice > 0 && (
+                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{strikethroughPrice}$</span>
                                               )}
                                             </div>
                                             <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
                                               {pkg.priceJOD} دينار أردني
                                             </div>
-                                            {savedCoupon && (
+                                            {totalSavings > 0 && (
                                               <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
-                                                كوبون {savedCoupon.code} مُفعّل
+                                                أنت توفر ${totalSavings}
                                               </div>
                                             )}
                                           </div>

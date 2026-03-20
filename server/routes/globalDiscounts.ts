@@ -79,6 +79,20 @@ function applyStackedAdjustmentsToCourse(
     ? Math.round(((baseIndividual - individualPrice) / baseIndividual) * 100)
     : 0;
 
+  const originalPackages = (course as any).pricingPackages as Array<{planType: string; sessions: number; duration: number; priceUSD: number; priceJOD: number}> | null;
+  let discountedPackages = originalPackages;
+  if (hasDiscount && originalPackages && originalPackages.length > 0) {
+    discountedPackages = originalPackages.map(pkg => {
+      let pkgPriceUSD = pkg.priceUSD;
+      let pkgPriceJOD = pkg.priceJOD;
+      for (const adj of appliedAdjustments) {
+        pkgPriceUSD = applyAdjustment(pkgPriceUSD, adj.adjustmentPercent, adj.adjustmentType);
+        pkgPriceJOD = applyAdjustment(pkgPriceJOD, adj.adjustmentPercent, adj.adjustmentType);
+      }
+      return { ...pkg, priceUSD: pkgPriceUSD, priceJOD: pkgPriceJOD, originalPriceUSD: pkg.priceUSD, originalPriceJOD: pkg.priceJOD };
+    });
+  }
+
   return {
     ...course,
     originalIndividualPrice: baseIndividual,
@@ -87,6 +101,7 @@ function applyStackedAdjustmentsToCourse(
     individualPrice: hasDiscount ? individualPrice : baseIndividual,
     duoPrice: hasDiscount ? duoPrice : baseDuo,
     groupPrice: hasDiscount ? groupPrice : baseGroup,
+    pricingPackages: discountedPackages,
     discountPercent: Math.max(0, effectiveDiscountPercent),
     adjustmentType: appliedAdjustments.length > 0 ? appliedAdjustments[appliedAdjustments.length - 1].adjustmentType : 'discount',
     adjustmentPercent: Math.abs(effectiveDiscountPercent),
