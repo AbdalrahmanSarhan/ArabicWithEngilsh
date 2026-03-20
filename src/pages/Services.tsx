@@ -553,7 +553,7 @@ const Services: React.FC = () => {
                                   {hd && <span className="text-sm text-gray-400 line-through font-cairo">{op}$</span>}
                                 </div>
                                 {hd && sv > 0 && (
-                                  <p className="text-sm font-bold text-success-600 dark:text-success-400">أنت توفر {sv}$</p>
+                                  <p className="text-sm font-bold text-success-600 dark:text-success-400">لقد وفرت {sv}$</p>
                                 )}
                                 {hd && (
                                   <div className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg px-3 py-1.5">
