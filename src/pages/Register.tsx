@@ -2071,7 +2071,7 @@ const Register: React.FC = () => {
                               {formData.couponCode} — خصم {formData.couponDiscountType === 'fixed' ? `$${formData.couponDiscount}` : `${formData.couponDiscount}%`}
                             </span>
                           </div>
-                          <button type="button" onClick={() => setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0, couponDiscountType: 'percentage' }))} className="text-accent-500 p-1">
+                          <button type="button" onClick={() => { removeSavedCoupon(); setAutoCoupon(null); setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0, couponDiscountType: 'percentage' })); }} className="text-accent-500 p-1">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -2118,6 +2118,42 @@ const Register: React.FC = () => {
                           const originalTotal = p.originalSubtotalAll + p.assessmentFee;
                           return (
                             <>
+                              <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-white/70">{p.courseLabel} × {p.months} {p.months === 1 ? 'شهر' : p.months === 2 ? 'شهرين' : 'أشهر'}{p.participantCount > 1 ? ` × ${p.participantCount} أشخاص` : ''}</span>
+                                  <span className="text-white/90 font-medium">{p.originalSubtotalAll}$</span>
+                                </div>
+                                {p.platformDiscountAmount > 0 && (
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-yellow-200/80">خصم المنصة</span>
+                                    <span className="text-yellow-200/90">-{p.platformDiscountAmount}$</span>
+                                  </div>
+                                )}
+                                {p.friendsDiscountAmount > 0 && (
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-yellow-200/80">خصم الأصدقاء ({p.friendsDiscountPercent}%)</span>
+                                    <span className="text-yellow-200/90">-{p.friendsDiscountAmount}$</span>
+                                  </div>
+                                )}
+                                {p.durationDiscountAmount > 0 && (
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-yellow-200/80">خصم المدة ({p.durationDiscountPercent}%)</span>
+                                    <span className="text-yellow-200/90">-{p.durationDiscountAmount}$</span>
+                                  </div>
+                                )}
+                                {p.couponDiscountAmount > 0 && (
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-yellow-200/80">كوبون {formData.couponCode} ({p.couponDiscountType === 'fixed' ? `$${p.couponDiscountValue}` : `${p.couponDiscountValue}%`})</span>
+                                    <span className="text-yellow-200/90">-{p.couponDiscountAmount}$</span>
+                                  </div>
+                                )}
+                                {p.assessmentFee > 0 && (
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-white/70">حصة تحديد المستوى</span>
+                                    <span className="text-white/90">+{p.assessmentFee}$</span>
+                                  </div>
+                                )}
+                              </div>
                               <div className="flex items-center justify-between">
                                 <span className="text-white/80">المبلغ الإجمالي</span>
                                 <div className="flex items-center gap-2">
