@@ -489,6 +489,7 @@ const Register: React.FC = () => {
     const dur = durations.find(d => d.id === formData.packageDuration);
     
     const courseBasePrice = course?.basePrice || 120;
+    const courseOriginalPrice = (course as any)?.originalBasePrice || courseBasePrice;
     const months = dur?.months || 1;
     const isIndividual = formData.selectedPlan === 'individual' || formData.selectedPlan === '';
     const participantCount = isIndividual ? 1 : (1 + formData.friends.length);
@@ -500,6 +501,9 @@ const Register: React.FC = () => {
     const pricePerPersonPerMonth = courseBasePrice;
     const subtotalPerPerson = pricePerPersonPerMonth * months;
     const subtotalAll = subtotalPerPerson * participantCount;
+    
+    const originalSubtotalAll = courseOriginalPrice * months * participantCount;
+    const platformDiscountAmount = originalSubtotalAll - subtotalAll;
     
     const friendsDiscountAmount = Math.round(subtotalAll * friendsDiscountPercent / 100);
     const afterFriendsDiscount = subtotalAll - friendsDiscountAmount;
@@ -517,13 +521,14 @@ const Register: React.FC = () => {
     const assessmentFee = formData.wantsAssessment ? (hasCoursePurchase ? 0 : assessmentFeeAmount) : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
     
-    const totalSavings = friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
+    const totalSavings = platformDiscountAmount + friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
     
     const planLabel = isIndividual ? 'فردي' : `مع ${formData.friends.length} ${formData.friends.length === 1 ? 'صديق' : 'أصدقاء'}`;
     
     return {
       courseLabel: course?.label || '',
       courseBasePrice,
+      courseOriginalPrice,
       pricePerPersonPerMonth,
       months,
       participantCount,
@@ -531,6 +536,7 @@ const Register: React.FC = () => {
       planLabel,
       friendsDiscountPercent,
       friendsDiscountAmount,
+      platformDiscountAmount,
       durationDiscountPercent,
       durationDiscountAmount,
       couponDiscountPercent,
@@ -539,6 +545,7 @@ const Register: React.FC = () => {
       couponDiscountValue,
       subtotalPerPerson,
       subtotalAll,
+      originalSubtotalAll,
       afterFriendsDiscount,
       afterDurationDiscount,
       afterCouponDiscount,
@@ -1779,7 +1786,12 @@ const Register: React.FC = () => {
                             </div>
                             <span className="font-bold text-sm text-sketch-ink">{course.label}</span>
                             <span className="text-xs text-sketch-pencil mt-0.5">{course.desc}</span>
-                            <div className="mt-1 text-sm font-bold text-primary-600">{course.basePrice}$</div>
+                            <div className="mt-1 flex items-baseline justify-center gap-1">
+                              <span className="text-sm font-bold text-primary-600">{course.basePrice}$</span>
+                              {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
+                                <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
+                              )}
+                            </div>
                             {formData.courseType === course.id && (
                               <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
                                 <CheckCircle className="w-5 h-5 text-primary-500" />
@@ -2075,13 +2087,14 @@ const Register: React.FC = () => {
                         {(() => {
                           const p = getOrderPricing();
                           const hasAnySavings = p.totalSavings > 0;
+                          const originalTotal = p.originalSubtotalAll + p.assessmentFee;
                           return (
                             <>
                               <div className="flex items-center justify-between">
                                 <span className="text-white/80">المبلغ الإجمالي</span>
                                 <div className="flex items-center gap-2">
-                                  {hasAnySavings && (
-                                    <span className="text-white/50 line-through text-lg">${p.subtotalAll + p.assessmentFee}</span>
+                                  {hasAnySavings && originalTotal > p.finalTotal && (
+                                    <span className="text-white/50 line-through text-lg">${originalTotal}</span>
                                   )}
                                   <div>
                                     <span className="text-3xl font-bold">{p.finalTotal}</span>
@@ -2367,7 +2380,12 @@ const Register: React.FC = () => {
                         </div>
                         <div className="w-px h-8 bg-primary-200"></div>
                         <div className="text-center flex-1">
-                          <div className="text-xl font-bold text-primary-600">{course.basePrice}$</div>
+                          <div className="flex items-baseline justify-center gap-1">
+                            <span className="text-xl font-bold text-primary-600">{course.basePrice}$</span>
+                            {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
+                              <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
+                            )}
+                          </div>
                           <div className="text-xs text-sketch-pencil">السعر</div>
                         </div>
                       </div>
