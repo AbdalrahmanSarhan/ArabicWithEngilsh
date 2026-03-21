@@ -18,7 +18,9 @@ interface ExchangeRate {
   createdAt: string | null;
 }
 
-const emptyRate: Omit<ExchangeRate, 'id'> = {
+type NewExchangeRate = Omit<ExchangeRate, 'id' | 'updatedAt' | 'createdAt'>;
+
+const emptyRate: NewExchangeRate = {
   currencyCode: '',
   currencyNameAr: '',
   currencyNameEn: '',
@@ -37,7 +39,7 @@ const ExchangeRates: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Partial<ExchangeRate>>({});
   const [showAdd, setShowAdd] = useState(false);
-  const [newRate, setNewRate] = useState<Omit<ExchangeRate, 'id'>>(emptyRate);
+  const [newRate, setNewRate] = useState<NewExchangeRate>(emptyRate);
   const [saving, setSaving] = useState(false);
 
   const fetchRates = async () => {
