@@ -38,21 +38,65 @@ const CurrencyContext = createContext<CurrencyContextType>({
 export const useCurrency = () => useContext(CurrencyContext);
 
 const dialCodeToCurrency: Record<string, string> = {
+  // Arab countries
   '+962': 'JOD', '+966': 'SAR', '+971': 'AED', '+965': 'KWD',
   '+973': 'BHD', '+974': 'QAR', '+968': 'OMR', '+20': 'EGP',
   '+964': 'IQD', '+961': 'LBP', '+963': 'SYP', '+967': 'YER',
   '+212': 'MAD', '+213': 'DZD', '+216': 'TND', '+249': 'SDG',
-  '+218': 'LYD', '+44': 'GBP', '+33': 'EUR', '+49': 'EUR',
-  '+90': 'TRY', '+1': 'USD',
+  '+218': 'LYD', '+970': 'ILS', '+222': 'MRU', '+252': 'SOS',
+  '+253': 'DJF', '+269': 'KMF',
+  // Europe
+  '+44': 'GBP', '+33': 'EUR', '+49': 'EUR', '+34': 'EUR', '+39': 'EUR',
+  '+31': 'EUR', '+32': 'EUR', '+43': 'EUR', '+351': 'EUR', '+353': 'EUR',
+  '+358': 'EUR', '+30': 'EUR', '+352': 'EUR', '+356': 'EUR', '+357': 'EUR',
+  '+421': 'EUR', '+386': 'EUR', '+372': 'EUR', '+371': 'EUR', '+370': 'EUR', '+385': 'EUR',
+  '+46': 'SEK', '+47': 'NOK', '+45': 'DKK', '+48': 'PLN', '+420': 'CZK',
+  '+36': 'HUF', '+40': 'RON', '+359': 'BGN', '+41': 'CHF',
+  // Turkey
+  '+90': 'TRY',
+  // Americas
+  '+1': 'USD', '+52': 'MXN', '+55': 'BRL', '+54': 'ARS', '+56': 'CLP', '+57': 'COP',
+  // Asia Pacific
+  '+91': 'INR', '+92': 'PKR', '+880': 'BDT', '+60': 'MYR', '+62': 'IDR', '+65': 'SGD',
+  '+66': 'THB', '+63': 'PHP', '+84': 'VND', '+81': 'JPY', '+82': 'KRW', '+86': 'CNY',
+  '+852': 'HKD', '+886': 'TWD', '+61': 'AUD', '+64': 'NZD',
+  // Africa (non-Arab)
+  '+234': 'NGN', '+27': 'ZAR', '+254': 'KES', '+233': 'GHS', '+251': 'ETB', '+255': 'TZS',
+  // Central Asia
+  '+7': 'RUB', '+380': 'UAH', '+995': 'GEL', '+994': 'AZN',
 };
 
 const localeToCurrency: Record<string, string> = {
+  // Arab countries
   'ar-JO': 'JOD', 'ar-SA': 'SAR', 'ar-AE': 'AED', 'ar-KW': 'KWD',
   'ar-BH': 'BHD', 'ar-QA': 'QAR', 'ar-OM': 'OMR', 'ar-EG': 'EGP',
   'ar-IQ': 'IQD', 'ar-LB': 'LBP', 'ar-SY': 'SYP', 'ar-YE': 'YER',
   'ar-MA': 'MAD', 'ar-DZ': 'DZD', 'ar-TN': 'TND', 'ar-SD': 'SDG',
-  'ar-LY': 'LYD', 'en-GB': 'GBP', 'fr-FR': 'EUR', 'de-DE': 'EUR',
-  'tr-TR': 'TRY', 'en-US': 'USD',
+  'ar-LY': 'LYD', 'ar-PS': 'ILS', 'ar-MR': 'MRU', 'ar-SO': 'SOS',
+  'ar-DJ': 'DJF', 'ar-KM': 'KMF',
+  // Europe
+  'en-GB': 'GBP', 'fr-FR': 'EUR', 'de-DE': 'EUR', 'de-AT': 'EUR',
+  'es-ES': 'EUR', 'it-IT': 'EUR', 'nl-NL': 'EUR', 'nl-BE': 'EUR',
+  'pt-PT': 'EUR', 'el-GR': 'EUR', 'fi-FI': 'EUR', 'fr-BE': 'EUR',
+  'sv-SE': 'SEK', 'nb-NO': 'NOK', 'nn-NO': 'NOK', 'da-DK': 'DKK',
+  'pl-PL': 'PLN', 'cs-CZ': 'CZK', 'hu-HU': 'HUF', 'ro-RO': 'RON',
+  'bg-BG': 'BGN', 'de-CH': 'CHF', 'fr-CH': 'CHF', 'it-CH': 'CHF',
+  // Turkey
+  'tr-TR': 'TRY',
+  // Americas
+  'en-US': 'USD', 'en-CA': 'CAD', 'fr-CA': 'CAD', 'es-MX': 'MXN',
+  'pt-BR': 'BRL', 'es-AR': 'ARS', 'es-CL': 'CLP', 'es-CO': 'COP',
+  // Asia Pacific
+  'hi-IN': 'INR', 'en-IN': 'INR', 'ur-PK': 'PKR', 'bn-BD': 'BDT',
+  'ms-MY': 'MYR', 'id-ID': 'IDR', 'en-SG': 'SGD', 'th-TH': 'THB',
+  'fil-PH': 'PHP', 'vi-VN': 'VND', 'ja-JP': 'JPY', 'ko-KR': 'KRW',
+  'zh-CN': 'CNY', 'zh-TW': 'TWD', 'zh-HK': 'HKD',
+  'en-AU': 'AUD', 'en-NZ': 'NZD',
+  // Africa
+  'en-NG': 'NGN', 'en-ZA': 'ZAR', 'sw-KE': 'KES', 'en-KE': 'KES',
+  'en-GH': 'GHS', 'am-ET': 'ETB', 'sw-TZ': 'TZS',
+  // Central Asia
+  'ru-RU': 'RUB', 'uk-UA': 'UAH', 'ka-GE': 'GEL', 'az-AZ': 'AZN',
 };
 
 function detectCurrencyFromLocale(availableCodes: string[]): string | null {
@@ -74,11 +118,15 @@ function detectCurrencyFromLocale(availableCodes: string[]): string | null {
 }
 
 function roundPrice(amount: number, currencyCode: string): string {
-  if (['LBP', 'SYP', 'IQD', 'YER', 'SDG'].includes(currencyCode)) {
+  const roundTo100 = ['LBP', 'SYP', 'IQD', 'YER', 'SDG', 'VND', 'KRW', 'IDR', 'CLP', 'COP', 'UZS', 'KZT'];
+  const roundToWhole = ['EGP', 'MAD', 'DZD', 'TRY', 'INR', 'PKR', 'BDT', 'PHP', 'THB', 'MXN', 'BRL',
+    'ARS', 'NGN', 'KES', 'GHS', 'ETB', 'TZS', 'RUB', 'UAH', 'HUF', 'CZK', 'PLN',
+    'SEK', 'NOK', 'DKK', 'RON', 'BGN', 'ZAR', 'JPY', 'CNY', 'TWD', 'SOS', 'DJF', 'KMF', 'MRU'];
+  if (roundTo100.includes(currencyCode)) {
     const rounded = Math.round(amount / 100) * 100;
     return rounded.toLocaleString('en-US', { maximumFractionDigits: 0 });
   }
-  if (['EGP', 'MAD', 'DZD', 'TRY'].includes(currencyCode)) {
+  if (roundToWhole.includes(currencyCode)) {
     return Math.round(amount).toLocaleString('en-US', { maximumFractionDigits: 0 });
   }
   if (amount >= 1) {

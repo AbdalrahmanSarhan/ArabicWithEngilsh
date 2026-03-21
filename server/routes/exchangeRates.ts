@@ -18,12 +18,29 @@ interface ExchangeRateUpdate {
 }
 
 const countryToCurrency: Record<string, string> = {
+  // Arab countries
   JO: 'JOD', SA: 'SAR', AE: 'AED', KW: 'KWD', BH: 'BHD', QA: 'QAR', OM: 'OMR',
   EG: 'EGP', IQ: 'IQD', LB: 'LBP', SY: 'SYP', YE: 'YER', MA: 'MAD', DZ: 'DZD',
-  TN: 'TND', SD: 'SDG', LY: 'LYD', GB: 'GBP', FR: 'EUR', DE: 'EUR', IT: 'EUR',
-  ES: 'EUR', NL: 'EUR', BE: 'EUR', AT: 'EUR', PT: 'EUR', IE: 'EUR', FI: 'EUR',
-  GR: 'EUR', TR: 'TRY', US: 'USD', CA: 'USD', PS: 'ILS', IL: 'ILS',
-  MR: 'MAD', SO: 'USD', DJ: 'USD', KM: 'EUR',
+  TN: 'TND', SD: 'SDG', LY: 'LYD', PS: 'ILS', IL: 'ILS',
+  MR: 'MRU', SO: 'SOS', DJ: 'DJF', KM: 'KMF',
+  // Europe
+  GB: 'GBP', FR: 'EUR', DE: 'EUR', IT: 'EUR', ES: 'EUR', NL: 'EUR', BE: 'EUR',
+  AT: 'EUR', PT: 'EUR', IE: 'EUR', FI: 'EUR', GR: 'EUR', LU: 'EUR', MT: 'EUR',
+  CY: 'EUR', SK: 'EUR', SI: 'EUR', EE: 'EUR', LV: 'EUR', LT: 'EUR', HR: 'EUR',
+  SE: 'SEK', NO: 'NOK', DK: 'DKK', PL: 'PLN', CZ: 'CZK', HU: 'HUF',
+  RO: 'RON', BG: 'BGN', CH: 'CHF',
+  // Turkey
+  TR: 'TRY',
+  // Americas
+  US: 'USD', CA: 'CAD', MX: 'MXN', BR: 'BRL', AR: 'ARS', CL: 'CLP', CO: 'COP',
+  // Asia Pacific
+  IN: 'INR', PK: 'PKR', BD: 'BDT', MY: 'MYR', ID: 'IDR', SG: 'SGD',
+  TH: 'THB', PH: 'PHP', VN: 'VND', JP: 'JPY', KR: 'KRW', CN: 'CNY',
+  HK: 'HKD', TW: 'TWD', AU: 'AUD', NZ: 'NZD',
+  // Africa (non-Arab)
+  NG: 'NGN', ZA: 'ZAR', KE: 'KES', GH: 'GHS', ET: 'ETB', TZ: 'TZS',
+  // Central Asia
+  RU: 'RUB', UA: 'UAH', KZ: 'KZT', UZ: 'UZS', GE: 'GEL', AZ: 'AZN',
 };
 
 let geoCache: Record<string, { country: string; currency: string; timestamp: number }> = {};

@@ -1039,7 +1039,7 @@ export async function seedAllData() {
     const existingRates = await db.select().from(exchangeRates);
     if (existingRates.length === 0) {
       console.log("Seeding exchange rates...");
-      await db.insert(exchangeRates).values([
+      const allRates = [
         { currencyCode: "USD", currencyNameAr: "دولار أمريكي", currencyNameEn: "US Dollar", symbol: "$", rateToUsd: 1, flag: "🇺🇸", dialCode: "+1", sortOrder: 0 },
         { currencyCode: "JOD", currencyNameAr: "دينار أردني", currencyNameEn: "Jordanian Dinar", symbol: "د.أ", rateToUsd: 0.709, flag: "🇯🇴", dialCode: "+962", sortOrder: 1 },
         { currencyCode: "SAR", currencyNameAr: "ريال سعودي", currencyNameEn: "Saudi Riyal", symbol: "ر.س", rateToUsd: 3.75, flag: "🇸🇦", dialCode: "+966", sortOrder: 2 },
@@ -1061,9 +1061,120 @@ export async function seedAllData() {
         { currencyCode: "GBP", currencyNameAr: "جنيه إسترليني", currencyNameEn: "British Pound", symbol: "£", rateToUsd: 0.79, flag: "🇬🇧", dialCode: "+44", sortOrder: 18 },
         { currencyCode: "EUR", currencyNameAr: "يورو", currencyNameEn: "Euro", symbol: "€", rateToUsd: 0.92, flag: "🇪🇺", dialCode: "+33", sortOrder: 19 },
         { currencyCode: "TRY", currencyNameAr: "ليرة تركية", currencyNameEn: "Turkish Lira", symbol: "₺", rateToUsd: 38.0, flag: "🇹🇷", dialCode: "+90", sortOrder: 20 },
-      ]);
+        // Arab countries - remaining
+        { currencyCode: "ILS", currencyNameAr: "شيكل", currencyNameEn: "Israeli Shekel", symbol: "₪", rateToUsd: 3.6, flag: "🇵🇸", dialCode: "+970", sortOrder: 21 },
+        { currencyCode: "MRU", currencyNameAr: "أوقية موريتانية", currencyNameEn: "Mauritanian Ouguiya", symbol: "أ.م", rateToUsd: 39.5, flag: "🇲🇷", dialCode: "+222", sortOrder: 22 },
+        { currencyCode: "SOS", currencyNameAr: "شلن صومالي", currencyNameEn: "Somali Shilling", symbol: "Sh", rateToUsd: 571, flag: "🇸🇴", dialCode: "+252", sortOrder: 23 },
+        { currencyCode: "DJF", currencyNameAr: "فرنك جيبوتي", currencyNameEn: "Djiboutian Franc", symbol: "Fdj", rateToUsd: 177.7, flag: "🇩🇯", dialCode: "+253", sortOrder: 24 },
+        { currencyCode: "KMF", currencyNameAr: "فرنك قمري", currencyNameEn: "Comorian Franc", symbol: "CF", rateToUsd: 453, flag: "🇰🇲", dialCode: "+269", sortOrder: 25 },
+        // Americas
+        { currencyCode: "CAD", currencyNameAr: "دولار كندي", currencyNameEn: "Canadian Dollar", symbol: "C$", rateToUsd: 1.44, flag: "🇨🇦", dialCode: "+1", sortOrder: 26 },
+        { currencyCode: "MXN", currencyNameAr: "بيزو مكسيكي", currencyNameEn: "Mexican Peso", symbol: "MX$", rateToUsd: 17.2, flag: "🇲🇽", dialCode: "+52", sortOrder: 27 },
+        { currencyCode: "BRL", currencyNameAr: "ريال برازيلي", currencyNameEn: "Brazilian Real", symbol: "R$", rateToUsd: 5.8, flag: "🇧🇷", dialCode: "+55", sortOrder: 28 },
+        { currencyCode: "ARS", currencyNameAr: "بيزو أرجنتيني", currencyNameEn: "Argentine Peso", symbol: "AR$", rateToUsd: 1050, flag: "🇦🇷", dialCode: "+54", sortOrder: 29 },
+        { currencyCode: "CLP", currencyNameAr: "بيزو تشيلي", currencyNameEn: "Chilean Peso", symbol: "CL$", rateToUsd: 980, flag: "🇨🇱", dialCode: "+56", sortOrder: 30 },
+        { currencyCode: "COP", currencyNameAr: "بيزو كولومبي", currencyNameEn: "Colombian Peso", symbol: "CO$", rateToUsd: 4150, flag: "🇨🇴", dialCode: "+57", sortOrder: 31 },
+        // Asia Pacific
+        { currencyCode: "INR", currencyNameAr: "روبية هندية", currencyNameEn: "Indian Rupee", symbol: "₹", rateToUsd: 86.5, flag: "🇮🇳", dialCode: "+91", sortOrder: 32 },
+        { currencyCode: "PKR", currencyNameAr: "روبية باكستانية", currencyNameEn: "Pakistani Rupee", symbol: "₨", rateToUsd: 278, flag: "🇵🇰", dialCode: "+92", sortOrder: 33 },
+        { currencyCode: "BDT", currencyNameAr: "تاكا بنغلاديشية", currencyNameEn: "Bangladeshi Taka", symbol: "৳", rateToUsd: 121, flag: "🇧🇩", dialCode: "+880", sortOrder: 34 },
+        { currencyCode: "MYR", currencyNameAr: "رينغت ماليزي", currencyNameEn: "Malaysian Ringgit", symbol: "RM", rateToUsd: 4.47, flag: "🇲🇾", dialCode: "+60", sortOrder: 35 },
+        { currencyCode: "IDR", currencyNameAr: "روبية إندونيسية", currencyNameEn: "Indonesian Rupiah", symbol: "Rp", rateToUsd: 16200, flag: "🇮🇩", dialCode: "+62", sortOrder: 36 },
+        { currencyCode: "SGD", currencyNameAr: "دولار سنغافوري", currencyNameEn: "Singapore Dollar", symbol: "S$", rateToUsd: 1.35, flag: "🇸🇬", dialCode: "+65", sortOrder: 37 },
+        { currencyCode: "THB", currencyNameAr: "بات تايلندي", currencyNameEn: "Thai Baht", symbol: "฿", rateToUsd: 33.8, flag: "🇹🇭", dialCode: "+66", sortOrder: 38 },
+        { currencyCode: "PHP", currencyNameAr: "بيزو فلبيني", currencyNameEn: "Philippine Peso", symbol: "₱", rateToUsd: 58, flag: "🇵🇭", dialCode: "+63", sortOrder: 39 },
+        { currencyCode: "VND", currencyNameAr: "دونغ فيتنامي", currencyNameEn: "Vietnamese Dong", symbol: "₫", rateToUsd: 25400, flag: "🇻🇳", dialCode: "+84", sortOrder: 40 },
+        { currencyCode: "JPY", currencyNameAr: "ين ياباني", currencyNameEn: "Japanese Yen", symbol: "¥", rateToUsd: 150, flag: "🇯🇵", dialCode: "+81", sortOrder: 41 },
+        { currencyCode: "KRW", currencyNameAr: "وون كوري", currencyNameEn: "South Korean Won", symbol: "₩", rateToUsd: 1430, flag: "🇰🇷", dialCode: "+82", sortOrder: 42 },
+        { currencyCode: "CNY", currencyNameAr: "يوان صيني", currencyNameEn: "Chinese Yuan", symbol: "¥", rateToUsd: 7.25, flag: "🇨🇳", dialCode: "+86", sortOrder: 43 },
+        { currencyCode: "HKD", currencyNameAr: "دولار هونغ كونغ", currencyNameEn: "Hong Kong Dollar", symbol: "HK$", rateToUsd: 7.82, flag: "🇭🇰", dialCode: "+852", sortOrder: 44 },
+        { currencyCode: "TWD", currencyNameAr: "دولار تايواني", currencyNameEn: "Taiwan Dollar", symbol: "NT$", rateToUsd: 32.5, flag: "🇹🇼", dialCode: "+886", sortOrder: 45 },
+        { currencyCode: "AUD", currencyNameAr: "دولار أسترالي", currencyNameEn: "Australian Dollar", symbol: "A$", rateToUsd: 1.57, flag: "🇦🇺", dialCode: "+61", sortOrder: 46 },
+        { currencyCode: "NZD", currencyNameAr: "دولار نيوزيلندي", currencyNameEn: "New Zealand Dollar", symbol: "NZ$", rateToUsd: 1.73, flag: "🇳🇿", dialCode: "+64", sortOrder: 47 },
+        // Europe (non-Euro)
+        { currencyCode: "CHF", currencyNameAr: "فرنك سويسري", currencyNameEn: "Swiss Franc", symbol: "CHF", rateToUsd: 0.88, flag: "🇨🇭", dialCode: "+41", sortOrder: 48 },
+        { currencyCode: "SEK", currencyNameAr: "كرونة سويدية", currencyNameEn: "Swedish Krona", symbol: "kr", rateToUsd: 10.5, flag: "🇸🇪", dialCode: "+46", sortOrder: 49 },
+        { currencyCode: "NOK", currencyNameAr: "كرونة نرويجية", currencyNameEn: "Norwegian Krone", symbol: "kr", rateToUsd: 10.9, flag: "🇳🇴", dialCode: "+47", sortOrder: 50 },
+        { currencyCode: "DKK", currencyNameAr: "كرونة دنماركية", currencyNameEn: "Danish Krone", symbol: "kr", rateToUsd: 6.87, flag: "🇩🇰", dialCode: "+45", sortOrder: 51 },
+        { currencyCode: "PLN", currencyNameAr: "زلوتي بولندي", currencyNameEn: "Polish Zloty", symbol: "zł", rateToUsd: 3.95, flag: "🇵🇱", dialCode: "+48", sortOrder: 52 },
+        { currencyCode: "CZK", currencyNameAr: "كرونة تشيكية", currencyNameEn: "Czech Koruna", symbol: "Kč", rateToUsd: 23.3, flag: "🇨🇿", dialCode: "+420", sortOrder: 53 },
+        { currencyCode: "HUF", currencyNameAr: "فورنت مجري", currencyNameEn: "Hungarian Forint", symbol: "Ft", rateToUsd: 375, flag: "🇭🇺", dialCode: "+36", sortOrder: 54 },
+        { currencyCode: "RON", currencyNameAr: "ليو روماني", currencyNameEn: "Romanian Leu", symbol: "lei", rateToUsd: 4.58, flag: "🇷🇴", dialCode: "+40", sortOrder: 55 },
+        { currencyCode: "BGN", currencyNameAr: "ليف بلغاري", currencyNameEn: "Bulgarian Lev", symbol: "лв", rateToUsd: 1.8, flag: "🇧🇬", dialCode: "+359", sortOrder: 56 },
+        // Africa (non-Arab)
+        { currencyCode: "NGN", currencyNameAr: "نايرا نيجيرية", currencyNameEn: "Nigerian Naira", symbol: "₦", rateToUsd: 1550, flag: "🇳🇬", dialCode: "+234", sortOrder: 57 },
+        { currencyCode: "ZAR", currencyNameAr: "راند جنوب أفريقي", currencyNameEn: "South African Rand", symbol: "R", rateToUsd: 18.2, flag: "🇿🇦", dialCode: "+27", sortOrder: 58 },
+        { currencyCode: "KES", currencyNameAr: "شلن كيني", currencyNameEn: "Kenyan Shilling", symbol: "KSh", rateToUsd: 129, flag: "🇰🇪", dialCode: "+254", sortOrder: 59 },
+        { currencyCode: "GHS", currencyNameAr: "سيدي غاني", currencyNameEn: "Ghanaian Cedi", symbol: "GH₵", rateToUsd: 15.8, flag: "🇬🇭", dialCode: "+233", sortOrder: 60 },
+        { currencyCode: "ETB", currencyNameAr: "بر إثيوبي", currencyNameEn: "Ethiopian Birr", symbol: "Br", rateToUsd: 127, flag: "🇪🇹", dialCode: "+251", sortOrder: 61 },
+        { currencyCode: "TZS", currencyNameAr: "شلن تنزاني", currencyNameEn: "Tanzanian Shilling", symbol: "TSh", rateToUsd: 2650, flag: "🇹🇿", dialCode: "+255", sortOrder: 62 },
+        // Central Asia / Eastern Europe
+        { currencyCode: "RUB", currencyNameAr: "روبل روسي", currencyNameEn: "Russian Ruble", symbol: "₽", rateToUsd: 96, flag: "🇷🇺", dialCode: "+7", sortOrder: 63 },
+        { currencyCode: "UAH", currencyNameAr: "هريفنيا أوكرانية", currencyNameEn: "Ukrainian Hryvnia", symbol: "₴", rateToUsd: 41.5, flag: "🇺🇦", dialCode: "+380", sortOrder: 64 },
+        { currencyCode: "GEL", currencyNameAr: "لاري جورجي", currencyNameEn: "Georgian Lari", symbol: "₾", rateToUsd: 2.73, flag: "🇬🇪", dialCode: "+995", sortOrder: 65 },
+        { currencyCode: "AZN", currencyNameAr: "مانات أذربيجاني", currencyNameEn: "Azerbaijani Manat", symbol: "₼", rateToUsd: 1.7, flag: "🇦🇿", dialCode: "+994", sortOrder: 66 },
+        { currencyCode: "KZT", currencyNameAr: "تنغة كازاخستاني", currencyNameEn: "Kazakhstani Tenge", symbol: "₸", rateToUsd: 510, flag: "🇰🇿", dialCode: "+7", sortOrder: 67 },
+        { currencyCode: "UZS", currencyNameAr: "سوم أوزبكي", currencyNameEn: "Uzbekistani Sum", symbol: "сўм", rateToUsd: 12800, flag: "🇺🇿", dialCode: "+998", sortOrder: 68 },
+      ];
+      await db.insert(exchangeRates).values(allRates);
       console.log("Exchange rates seeded");
     } else {
+      const existingCodes = existingRates.map(r => r.currencyCode);
+      const allRates = [
+        { currencyCode: "ILS", currencyNameAr: "شيكل", currencyNameEn: "Israeli Shekel", symbol: "₪", rateToUsd: 3.6, flag: "🇵🇸", dialCode: "+970", sortOrder: 21 },
+        { currencyCode: "MRU", currencyNameAr: "أوقية موريتانية", currencyNameEn: "Mauritanian Ouguiya", symbol: "أ.م", rateToUsd: 39.5, flag: "🇲🇷", dialCode: "+222", sortOrder: 22 },
+        { currencyCode: "SOS", currencyNameAr: "شلن صومالي", currencyNameEn: "Somali Shilling", symbol: "Sh", rateToUsd: 571, flag: "🇸🇴", dialCode: "+252", sortOrder: 23 },
+        { currencyCode: "DJF", currencyNameAr: "فرنك جيبوتي", currencyNameEn: "Djiboutian Franc", symbol: "Fdj", rateToUsd: 177.7, flag: "🇩🇯", dialCode: "+253", sortOrder: 24 },
+        { currencyCode: "KMF", currencyNameAr: "فرنك قمري", currencyNameEn: "Comorian Franc", symbol: "CF", rateToUsd: 453, flag: "🇰🇲", dialCode: "+269", sortOrder: 25 },
+        { currencyCode: "CAD", currencyNameAr: "دولار كندي", currencyNameEn: "Canadian Dollar", symbol: "C$", rateToUsd: 1.44, flag: "🇨🇦", dialCode: "+1", sortOrder: 26 },
+        { currencyCode: "MXN", currencyNameAr: "بيزو مكسيكي", currencyNameEn: "Mexican Peso", symbol: "MX$", rateToUsd: 17.2, flag: "🇲🇽", dialCode: "+52", sortOrder: 27 },
+        { currencyCode: "BRL", currencyNameAr: "ريال برازيلي", currencyNameEn: "Brazilian Real", symbol: "R$", rateToUsd: 5.8, flag: "🇧🇷", dialCode: "+55", sortOrder: 28 },
+        { currencyCode: "ARS", currencyNameAr: "بيزو أرجنتيني", currencyNameEn: "Argentine Peso", symbol: "AR$", rateToUsd: 1050, flag: "🇦🇷", dialCode: "+54", sortOrder: 29 },
+        { currencyCode: "CLP", currencyNameAr: "بيزو تشيلي", currencyNameEn: "Chilean Peso", symbol: "CL$", rateToUsd: 980, flag: "🇨🇱", dialCode: "+56", sortOrder: 30 },
+        { currencyCode: "COP", currencyNameAr: "بيزو كولومبي", currencyNameEn: "Colombian Peso", symbol: "CO$", rateToUsd: 4150, flag: "🇨🇴", dialCode: "+57", sortOrder: 31 },
+        { currencyCode: "INR", currencyNameAr: "روبية هندية", currencyNameEn: "Indian Rupee", symbol: "₹", rateToUsd: 86.5, flag: "🇮🇳", dialCode: "+91", sortOrder: 32 },
+        { currencyCode: "PKR", currencyNameAr: "روبية باكستانية", currencyNameEn: "Pakistani Rupee", symbol: "₨", rateToUsd: 278, flag: "🇵🇰", dialCode: "+92", sortOrder: 33 },
+        { currencyCode: "BDT", currencyNameAr: "تاكا بنغلاديشية", currencyNameEn: "Bangladeshi Taka", symbol: "৳", rateToUsd: 121, flag: "🇧🇩", dialCode: "+880", sortOrder: 34 },
+        { currencyCode: "MYR", currencyNameAr: "رينغت ماليزي", currencyNameEn: "Malaysian Ringgit", symbol: "RM", rateToUsd: 4.47, flag: "🇲🇾", dialCode: "+60", sortOrder: 35 },
+        { currencyCode: "IDR", currencyNameAr: "روبية إندونيسية", currencyNameEn: "Indonesian Rupiah", symbol: "Rp", rateToUsd: 16200, flag: "🇮🇩", dialCode: "+62", sortOrder: 36 },
+        { currencyCode: "SGD", currencyNameAr: "دولار سنغافوري", currencyNameEn: "Singapore Dollar", symbol: "S$", rateToUsd: 1.35, flag: "🇸🇬", dialCode: "+65", sortOrder: 37 },
+        { currencyCode: "THB", currencyNameAr: "بات تايلندي", currencyNameEn: "Thai Baht", symbol: "฿", rateToUsd: 33.8, flag: "🇹🇭", dialCode: "+66", sortOrder: 38 },
+        { currencyCode: "PHP", currencyNameAr: "بيزو فلبيني", currencyNameEn: "Philippine Peso", symbol: "₱", rateToUsd: 58, flag: "🇵🇭", dialCode: "+63", sortOrder: 39 },
+        { currencyCode: "VND", currencyNameAr: "دونغ فيتنامي", currencyNameEn: "Vietnamese Dong", symbol: "₫", rateToUsd: 25400, flag: "🇻🇳", dialCode: "+84", sortOrder: 40 },
+        { currencyCode: "JPY", currencyNameAr: "ين ياباني", currencyNameEn: "Japanese Yen", symbol: "¥", rateToUsd: 150, flag: "🇯🇵", dialCode: "+81", sortOrder: 41 },
+        { currencyCode: "KRW", currencyNameAr: "وون كوري", currencyNameEn: "South Korean Won", symbol: "₩", rateToUsd: 1430, flag: "🇰🇷", dialCode: "+82", sortOrder: 42 },
+        { currencyCode: "CNY", currencyNameAr: "يوان صيني", currencyNameEn: "Chinese Yuan", symbol: "¥", rateToUsd: 7.25, flag: "🇨🇳", dialCode: "+86", sortOrder: 43 },
+        { currencyCode: "HKD", currencyNameAr: "دولار هونغ كونغ", currencyNameEn: "Hong Kong Dollar", symbol: "HK$", rateToUsd: 7.82, flag: "🇭🇰", dialCode: "+852", sortOrder: 44 },
+        { currencyCode: "TWD", currencyNameAr: "دولار تايواني", currencyNameEn: "Taiwan Dollar", symbol: "NT$", rateToUsd: 32.5, flag: "🇹🇼", dialCode: "+886", sortOrder: 45 },
+        { currencyCode: "AUD", currencyNameAr: "دولار أسترالي", currencyNameEn: "Australian Dollar", symbol: "A$", rateToUsd: 1.57, flag: "🇦🇺", dialCode: "+61", sortOrder: 46 },
+        { currencyCode: "NZD", currencyNameAr: "دولار نيوزيلندي", currencyNameEn: "New Zealand Dollar", symbol: "NZ$", rateToUsd: 1.73, flag: "🇳🇿", dialCode: "+64", sortOrder: 47 },
+        { currencyCode: "CHF", currencyNameAr: "فرنك سويسري", currencyNameEn: "Swiss Franc", symbol: "CHF", rateToUsd: 0.88, flag: "🇨🇭", dialCode: "+41", sortOrder: 48 },
+        { currencyCode: "SEK", currencyNameAr: "كرونة سويدية", currencyNameEn: "Swedish Krona", symbol: "kr", rateToUsd: 10.5, flag: "🇸🇪", dialCode: "+46", sortOrder: 49 },
+        { currencyCode: "NOK", currencyNameAr: "كرونة نرويجية", currencyNameEn: "Norwegian Krone", symbol: "kr", rateToUsd: 10.9, flag: "🇳🇴", dialCode: "+47", sortOrder: 50 },
+        { currencyCode: "DKK", currencyNameAr: "كرونة دنماركية", currencyNameEn: "Danish Krone", symbol: "kr", rateToUsd: 6.87, flag: "🇩🇰", dialCode: "+45", sortOrder: 51 },
+        { currencyCode: "PLN", currencyNameAr: "زلوتي بولندي", currencyNameEn: "Polish Zloty", symbol: "zł", rateToUsd: 3.95, flag: "🇵🇱", dialCode: "+48", sortOrder: 52 },
+        { currencyCode: "CZK", currencyNameAr: "كرونة تشيكية", currencyNameEn: "Czech Koruna", symbol: "Kč", rateToUsd: 23.3, flag: "🇨🇿", dialCode: "+420", sortOrder: 53 },
+        { currencyCode: "HUF", currencyNameAr: "فورنت مجري", currencyNameEn: "Hungarian Forint", symbol: "Ft", rateToUsd: 375, flag: "🇭🇺", dialCode: "+36", sortOrder: 54 },
+        { currencyCode: "RON", currencyNameAr: "ليو روماني", currencyNameEn: "Romanian Leu", symbol: "lei", rateToUsd: 4.58, flag: "🇷🇴", dialCode: "+40", sortOrder: 55 },
+        { currencyCode: "BGN", currencyNameAr: "ليف بلغاري", currencyNameEn: "Bulgarian Lev", symbol: "лв", rateToUsd: 1.8, flag: "🇧🇬", dialCode: "+359", sortOrder: 56 },
+        { currencyCode: "NGN", currencyNameAr: "نايرا نيجيرية", currencyNameEn: "Nigerian Naira", symbol: "₦", rateToUsd: 1550, flag: "🇳🇬", dialCode: "+234", sortOrder: 57 },
+        { currencyCode: "ZAR", currencyNameAr: "راند جنوب أفريقي", currencyNameEn: "South African Rand", symbol: "R", rateToUsd: 18.2, flag: "🇿🇦", dialCode: "+27", sortOrder: 58 },
+        { currencyCode: "KES", currencyNameAr: "شلن كيني", currencyNameEn: "Kenyan Shilling", symbol: "KSh", rateToUsd: 129, flag: "🇰🇪", dialCode: "+254", sortOrder: 59 },
+        { currencyCode: "GHS", currencyNameAr: "سيدي غاني", currencyNameEn: "Ghanaian Cedi", symbol: "GH₵", rateToUsd: 15.8, flag: "🇬🇭", dialCode: "+233", sortOrder: 60 },
+        { currencyCode: "ETB", currencyNameAr: "بر إثيوبي", currencyNameEn: "Ethiopian Birr", symbol: "Br", rateToUsd: 127, flag: "🇪🇹", dialCode: "+251", sortOrder: 61 },
+        { currencyCode: "TZS", currencyNameAr: "شلن تنزاني", currencyNameEn: "Tanzanian Shilling", symbol: "TSh", rateToUsd: 2650, flag: "🇹🇿", dialCode: "+255", sortOrder: 62 },
+        { currencyCode: "RUB", currencyNameAr: "روبل روسي", currencyNameEn: "Russian Ruble", symbol: "₽", rateToUsd: 96, flag: "🇷🇺", dialCode: "+7", sortOrder: 63 },
+        { currencyCode: "UAH", currencyNameAr: "هريفنيا أوكرانية", currencyNameEn: "Ukrainian Hryvnia", symbol: "₴", rateToUsd: 41.5, flag: "🇺🇦", dialCode: "+380", sortOrder: 64 },
+        { currencyCode: "GEL", currencyNameAr: "لاري جورجي", currencyNameEn: "Georgian Lari", symbol: "₾", rateToUsd: 2.73, flag: "🇬🇪", dialCode: "+995", sortOrder: 65 },
+        { currencyCode: "AZN", currencyNameAr: "مانات أذربيجاني", currencyNameEn: "Azerbaijani Manat", symbol: "₼", rateToUsd: 1.7, flag: "🇦🇿", dialCode: "+994", sortOrder: 66 },
+        { currencyCode: "KZT", currencyNameAr: "تنغة كازاخستاني", currencyNameEn: "Kazakhstani Tenge", symbol: "₸", rateToUsd: 510, flag: "🇰🇿", dialCode: "+7", sortOrder: 67 },
+        { currencyCode: "UZS", currencyNameAr: "سوم أوزبكي", currencyNameEn: "Uzbekistani Sum", symbol: "сўм", rateToUsd: 12800, flag: "🇺🇿", dialCode: "+998", sortOrder: 68 },
+      ];
+      const missing = allRates.filter(r => !existingCodes.includes(r.currencyCode));
+      if (missing.length > 0) {
+        await db.insert(exchangeRates).values(missing);
+        console.log(`Added ${missing.length} new exchange rate(s)`);
+      }
       console.log(`Found ${existingRates.length} exchange rate(s)`);
     }
 
