@@ -44,13 +44,13 @@ const CouponBanner: React.FC = () => {
           <Tag className="w-3.5 h-3.5" />
         </div>
         <span className="font-bold font-cairo text-xs sm:text-sm truncate">
-          تم تفعيل {coupon.nameAr}
+          🎉 {coupon.nameAr} مفعّل!
         </span>
         <span className="text-emerald-100 text-xs hidden sm:inline flex-shrink-0">
-          ({coupon.code})
+          كود: {coupon.code}
         </span>
         <span className="text-emerald-200 text-xs hidden lg:inline flex-shrink-0">
-          سيُطبَّق تلقائياً عند التسجيل
+          بينطبق لحاله وقت التسجيل
         </span>
         <button
           onClick={() => {

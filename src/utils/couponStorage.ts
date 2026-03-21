@@ -58,13 +58,13 @@ export async function validateAndSaveCouponFromUrl(code: string): Promise<{ succ
       return { success: true, coupon: saved };
     }
     const msg = data.message === 'Coupon expired'
-      ? 'عذراً، هذا العرض انتهت صلاحيته'
+      ? 'عذراً، هالعرض خلص وقته'
       : data.message === 'Coupon not found'
         ? 'عذراً، كود الخصم غير صالح'
         : data.message === 'Coupon usage limit reached'
-          ? 'عذراً، تم استنفاد عدد مرات استخدام هذا الكود'
+          ? 'عذراً، هالكود خلصت مرات استخدامه'
           : data.message === 'Coupon not yet valid'
-            ? 'عذراً، هذا العرض لم يبدأ بعد'
+            ? 'عذراً، هالعرض لسا ما بدأ'
             : 'كود الخصم غير صالح';
     window.dispatchEvent(new CustomEvent('coupon-error', { detail: { message: msg } }));
     return { success: false, message: msg };

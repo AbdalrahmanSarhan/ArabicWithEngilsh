@@ -182,10 +182,10 @@ const Register: React.FC = () => {
       newErrors.name = 'الاسم يجب أن يكون 3 أحرف على الأقل';
     }
     if (!formData.email || !isValidEmail(formData.email)) {
-      newErrors.email = 'البريد الإلكتروني غير صالح';
+      newErrors.email = 'الإيميل مش مضبوط';
     }
     if (!formData.phone || !isValidPhone(formData.phone)) {
-      newErrors.phone = 'رقم الهاتف غير صالح';
+      newErrors.phone = 'رقم الموبايل مش مضبوط';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -380,7 +380,7 @@ const Register: React.FC = () => {
     { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', students: '+600 طالب' },
   ];
   const defaultDreams = [
-    { id: 'career', label: 'التطور الوظيفي', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
+    { id: 'career', label: 'عشان الشغل والترقية', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
     { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', stat: '156 قبول جامعي' },
     { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', stat: '94% راضون تماماً' },
     { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', stat: '89 تأشيرة ناجحة' },
@@ -619,7 +619,7 @@ const Register: React.FC = () => {
           couponCode: data.coupon.code
         }));
       } else {
-        setCouponError(data.message || 'كود الخصم غير صالح');
+        setCouponError(data.message || 'كود الخصم مش مضبوط');
       }
     } catch (error) {
       console.error('Error validating coupon:', error);
@@ -667,8 +667,8 @@ const Register: React.FC = () => {
     if (formData.selectedPlan !== 'friends') return true;
     const errs: Record<string, string> = {};
     formData.friends.forEach((f, i) => {
-      if (!f.name || f.name.trim().length < 2) errs[`friend_name_${i}`] = 'اسم الصديق مطلوب';
-      if (!f.phone || !isValidPhone(f.phone)) errs[`friend_phone_${i}`] = 'رقم هاتف صالح مطلوب';
+      if (!f.name || f.name.trim().length < 2) errs[`friend_name_${i}`] = 'اكتب اسم صاحبك';
+      if (!f.phone || !isValidPhone(f.phone)) errs[`friend_phone_${i}`] = 'رقم موبايل صاحبك مش مضبوط';
     });
     if (formData.friends.length === 0) errs.friends = 'أضف صديق واحد على الأقل';
     setStepErrors(errs);
@@ -679,16 +679,16 @@ const Register: React.FC = () => {
     let error = '';
     switch (field) {
       case 'name':
-        if (!value || value.trim().length === 0) error = 'الاسم مطلوب';
+        if (!value || value.trim().length === 0) error = 'اكتب اسمك';
         else if (value.trim().length < 3) error = 'الاسم يجب أن يكون 3 أحرف على الأقل';
         break;
       case 'email':
-        if (!value || value.trim().length === 0) error = 'البريد الإلكتروني مطلوب';
-        else if (!isValidEmail(value)) error = 'البريد الإلكتروني غير صالح';
+        if (!value || value.trim().length === 0) error = 'اكتب الإيميل';
+        else if (!isValidEmail(value)) error = 'الإيميل مش مضبوط';
         break;
       case 'phone':
-        if (!value || value.trim().length === 0) error = 'رقم الهاتف مطلوب';
-        else if (!isValidPhone(value)) error = 'رقم الهاتف غير صالح';
+        if (!value || value.trim().length === 0) error = 'اكتب رقم الموبايل';
+        else if (!isValidPhone(value)) error = 'رقم الموبايل مش مضبوط';
         break;
     }
     setErrors(prev => {
@@ -973,7 +973,7 @@ const Register: React.FC = () => {
       subtitle: 'المواعيد تنفد بسرعة!'
     },
     4: {
-      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل التعلم؟</span>,
+      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> حابب تدرس لحالك ولا مع أصحابك؟</span>,
       subtitle: 'كل صديق = خصم إضافي!'
     },
     5: {
@@ -992,7 +992,7 @@ const Register: React.FC = () => {
       subtitle: 'حدد مستواك ووقتك المفضل — وننطلق!'
     },
     3: {
-      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل التعلم؟</span>,
+      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> حابب تدرس لحالك ولا مع أصحابك؟</span>,
       subtitle: 'كل صديق = خصم إضافي!'
     },
     4: {
@@ -1029,10 +1029,10 @@ const Register: React.FC = () => {
               <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-success-600" />
             </motion.div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
-              <span>تم التسجيل بنجاح!</span>
+              <span>أهلاً وسهلاً فيك!</span>
               <PartyPopper className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500" aria-hidden="true" />
             </h1>
-            <p className="text-sm sm:text-base text-sketch-pencil">شكراً لك {formData.name}! {submittedPath === 'wait' ? 'سنتواصل معك قريباً.' : 'تم تأكيد تسجيلك!'}</p>
+            <p className="text-sm sm:text-base text-sketch-pencil">شكراً {formData.name}! {submittedPath === 'wait' ? 'رح نتواصل معك قريب.' : 'تسجيلك تأكد!'}</p>
           </div>
 
           <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 overflow-hidden" role="region" aria-label="معلوماتك">
@@ -1079,21 +1079,21 @@ const Register: React.FC = () => {
           <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50" role="region" aria-label="ماذا يحدث بعد ذلك">
             <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" aria-hidden="true" />
-              ماذا يحدث بعد ذلك؟
+              شو رح يصير بعدين؟
             </h2>
             <div className="space-y-2.5 sm:space-y-3">
               {(() => {
                 const waitSteps = [
-                  'سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة',
-                  'سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك',
-                  ...(formData.wantsAssessment ? [`سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`] : []),
-                  'ستبدأ رحلتك التعليمية مع أفضل المدربين العرب'
+                  'رح نرن عليك أو نراسلك واتساب خلال 24 ساعة',
+                  'رح نساعدك تختار الدورة المناسبة لمستواك',
+                  ...(formData.wantsAssessment ? [`رح نرتب لك حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`] : []),
+                  'وبتبدأ رحلتك مع أفضل المدربين'
                 ];
                 const nowSteps = [
-                  'سيتم تعيين مدرب متخصص لك خلال 24 ساعة',
-                  ...(formData.wantsAssessment ? [`سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل`] : []),
-                  'ستتلقى رسالة بموعد أول جلسة عبر واتساب',
-                  'ستحصل على مواد تحضيرية لبداية قوية'
+                  'رح نعيّن لك مدرب متخصص خلال 24 ساعة',
+                  ...(formData.wantsAssessment ? [`رح نرتب لك حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) — فيها تحديد مستوى + خطة دراسة + تقرير`] : []),
+                  'رح توصلك رسالة واتساب بموعد أول جلسة',
+                  'رح نرسل لك مواد تحضيرية تبدأ فيها'
                 ];
                 const steps = submittedPath === 'wait' ? waitSteps : nowSteps;
                 const color = submittedPath === 'wait' ? 'bg-primary-500' : 'bg-success-500';
@@ -1234,7 +1234,7 @@ const Register: React.FC = () => {
                   <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-4">
                     <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
                       <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-                      <span>تسجيل مجاني — سنتواصل معك خلال 24 ساعة</span>
+                      <span>تسجيل مجاني — رح نتواصل معك خلال 24 ساعة</span>
                     </div>
 
                     <div>
@@ -1247,7 +1247,7 @@ const Register: React.FC = () => {
                           onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }}
                           onBlur={() => validateField('name', formData.name)}
                           className={`sketch-input w-full !pr-10 ${errors.name ? 'border-accent-500' : ''}`}
-                          placeholder="أدخل اسمك الكامل"
+                          placeholder="اكتب اسمك الكامل"
                           aria-invalid={!!errors.name}
                           aria-describedby={errors.name ? 'reg-name-error' : undefined}
                           autoComplete="name"
@@ -1395,7 +1395,7 @@ const Register: React.FC = () => {
                         }`}
                       >
                         <HelpCircle className="w-4 h-4" />
-                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش متأكد من مستواك؟'}
+                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش عارف شو مستواك؟'}
                       </button>
 
                       <AnimatePresence>
@@ -1457,7 +1457,7 @@ const Register: React.FC = () => {
                                     <Compass className="w-5 h-5 text-gold-600" />
                                   </div>
                                   <div className="flex-1">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اكتشف مسارك</h4>
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اعرف مستواك</h4>
                                     <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
                                       اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
                                     </p>
@@ -1584,7 +1584,7 @@ const Register: React.FC = () => {
                         }`}
                       >
                         <HelpCircle className="w-4 h-4" />
-                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش متأكد من مستواك؟'}
+                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش عارف شو مستواك؟'}
                       </button>
 
                       <AnimatePresence>
@@ -1638,7 +1638,7 @@ const Register: React.FC = () => {
                                     <Compass className="w-5 h-5 text-gold-600" />
                                   </div>
                                   <div className="flex-1">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اكتشف مسارك</h4>
+                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اعرف مستواك</h4>
                                     <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
                                       اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
                                     </p>
@@ -1770,7 +1770,7 @@ const Register: React.FC = () => {
                           <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
                         ) : (
                           <span className="flex items-center justify-center gap-2">
-                            {formData.trainerPreference === 'wait' ? 'تسجيل — سنتواصل معك' : 'التالي'}
+                            {formData.trainerPreference === 'wait' ? 'سجّل — رح نتواصل معك' : 'التالي'}
                             {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
                           </span>
                         )}
@@ -1907,7 +1907,7 @@ const Register: React.FC = () => {
                           <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
                         ) : (
                           <span className="flex items-center justify-center gap-2">
-                            {formData.trainerPreference === 'wait' ? 'تسجيل — سنتواصل معك' : 'التالي'}
+                            {formData.trainerPreference === 'wait' ? 'سجّل — رح نتواصل معك' : 'التالي'}
                             {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
                           </span>
                         )}
@@ -2242,7 +2242,7 @@ const Register: React.FC = () => {
                                 )}
                                 {p.friendsDiscountAmount > 0 && (
                                   <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">خصم الأصدقاء ({p.friendsDiscountPercent}%)</span>
+                                    <span className="text-yellow-200/80">خصم الأصحاب ({p.friendsDiscountPercent}%)</span>
                                     <span className="text-yellow-200/90">-{formatPrice(p.friendsDiscountAmount)}</span>
                                   </div>
                                 )}
@@ -2302,7 +2302,7 @@ const Register: React.FC = () => {
                               className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
                             >
                               {method.recommended && (
-                                <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">مُوصى به</span>
+                                <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">الأفضل ✓</span>
                               )}
                               <method.icon className={`w-5 h-5 flex-shrink-0 ${method.recommended ? 'text-success-600' : 'text-primary-600'}`} />
                               <div className="text-right">

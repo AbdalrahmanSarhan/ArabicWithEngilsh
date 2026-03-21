@@ -282,7 +282,7 @@ const Coupons: React.FC = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <input type="checkbox" id="isAutoApply" checked={newCoupon.isAutoApply} onChange={e => setNewCoupon({...newCoupon, isAutoApply: e.target.checked})} className="w-4 h-4" />
-                    <label htmlFor="isAutoApply" className="text-sm font-medium text-sketch-ink dark:text-white">تطبيق تلقائي عند التسجيل</label>
+                    <label htmlFor="isAutoApply" className="text-sm font-medium text-sketch-ink dark:text-white">تفعيل تلقائي على الرابط الرئيسي (بدون رابط خاص)</label>
                   </div>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" id="showInRegister" checked={newCoupon.showInRegister} onChange={e => setNewCoupon({...newCoupon, showInRegister: e.target.checked})} className="w-4 h-4" />
