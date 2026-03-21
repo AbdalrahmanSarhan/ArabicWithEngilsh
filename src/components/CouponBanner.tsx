@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Tag, Sparkles } from 'lucide-react';
-import { getSavedCoupon, removeSavedCoupon, type SavedCoupon } from '../utils/couponStorage';
+import { getSavedCoupon, removeSavedCoupon, trackCouponEvent, type SavedCoupon } from '../utils/couponStorage';
 
 const BANNER_HEIGHT = 40;
 
 const CouponBanner: React.FC = () => {
   const [coupon, setCoupon] = useState<SavedCoupon | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const trackedCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
     setCoupon(getSavedCoupon());
@@ -19,6 +20,13 @@ const CouponBanner: React.FC = () => {
     window.addEventListener('coupon-changed', handleChange);
     return () => window.removeEventListener('coupon-changed', handleChange);
   }, []);
+
+  useEffect(() => {
+    if (coupon && !dismissed && trackedCodeRef.current !== coupon.code) {
+      trackedCodeRef.current = coupon.code;
+      trackCouponEvent(coupon.code, 'banner_view');
+    }
+  }, [coupon, dismissed]);
 
   useEffect(() => {
     const isVisible = coupon && !dismissed;

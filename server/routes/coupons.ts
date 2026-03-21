@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { coupons, type InsertCoupon } from "@shared/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { coupons, type InsertCoupon, couponEvents, registrations } from "@shared/schema";
+import { eq, desc, and, sql, gte, lte, count, countDistinct } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 
 export function registerCouponRoutes(app: Express): void {
@@ -211,6 +211,136 @@ export function registerCouponRoutes(app: Express): void {
     } catch (error) {
       console.error("Error deleting coupon:", error);
       res.status(500).json({ message: "Failed to delete coupon" });
+    }
+  });
+
+  app.post("/api/coupons/track", async (req, res) => {
+    try {
+      const { couponCode, eventType, sessionId, page } = req.body;
+      if (!couponCode || !eventType) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      const validEvents = ["banner_view", "banner_click", "code_applied", "code_copied"];
+      if (!validEvents.includes(eventType)) {
+        return res.status(400).json({ message: "Invalid event type" });
+      }
+      await db.insert(couponEvents).values({
+        couponCode: couponCode.toUpperCase(),
+        eventType,
+        sessionId: sessionId || null,
+        page: page || null,
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error tracking coupon event:", error);
+      res.status(200).json({ ok: true });
+    }
+  });
+
+  app.get("/api/coupons/analytics", requireAdminAuth, async (req, res) => {
+    try {
+      const days = parseInt(req.query.days as string) || 30;
+      const since = new Date();
+      since.setDate(since.getDate() - days);
+
+      const eventStats = await db
+        .select({
+          couponCode: couponEvents.couponCode,
+          eventType: couponEvents.eventType,
+          total: count(),
+          uniqueSessions: countDistinct(couponEvents.sessionId),
+        })
+        .from(couponEvents)
+        .where(gte(couponEvents.createdAt, since))
+        .groupBy(couponEvents.couponCode, couponEvents.eventType);
+
+      const regStats = await db
+        .select({
+          couponCode: registrations.couponCode,
+          totalRegistrations: count(),
+          totalRevenue: sql<number>`COALESCE(SUM(${registrations.finalPrice}), 0)`,
+          totalDiscount: sql<number>`COALESCE(SUM(${registrations.couponDiscount}), 0)`,
+        })
+        .from(registrations)
+        .where(
+          and(
+            sql`${registrations.couponCode} IS NOT NULL`,
+            gte(registrations.createdAt, since)
+          )
+        )
+        .groupBy(registrations.couponCode);
+
+      const dailyEvents = await db
+        .select({
+          date: sql<string>`TO_CHAR(${couponEvents.createdAt}, 'YYYY-MM-DD')`,
+          couponCode: couponEvents.couponCode,
+          eventType: couponEvents.eventType,
+          total: count(),
+        })
+        .from(couponEvents)
+        .where(gte(couponEvents.createdAt, since))
+        .groupBy(
+          sql`TO_CHAR(${couponEvents.createdAt}, 'YYYY-MM-DD')`,
+          couponEvents.couponCode,
+          couponEvents.eventType
+        )
+        .orderBy(sql`TO_CHAR(${couponEvents.createdAt}, 'YYYY-MM-DD')`);
+
+      const allCoupons = await db.select().from(coupons).orderBy(desc(coupons.createdAt));
+
+      const analytics = allCoupons.map((c) => {
+        const events = eventStats.filter((e) => e.couponCode === c.code);
+        const reg = regStats.find((r) => r.couponCode === c.code);
+        const views = events.find((e) => e.eventType === "banner_view");
+        const clicks = events.find((e) => e.eventType === "banner_click");
+        const applied = events.find((e) => e.eventType === "code_applied");
+        const copied = events.find((e) => e.eventType === "code_copied");
+
+        const impressions = views?.total || 0;
+        const uniqueImpressions = views?.uniqueSessions || 0;
+        const totalClicks = (clicks?.total || 0) + (copied?.total || 0);
+        const totalApplied = applied?.total || 0;
+        const totalRegistrations = reg?.totalRegistrations || 0;
+
+        const clickRate = uniqueImpressions > 0 ? ((totalClicks / uniqueImpressions) * 100) : 0;
+        const conversionRate = uniqueImpressions > 0 ? ((totalRegistrations / uniqueImpressions) * 100) : 0;
+        const applyRate = uniqueImpressions > 0 ? ((totalApplied / uniqueImpressions) * 100) : 0;
+
+        return {
+          id: c.id,
+          code: c.code,
+          nameAr: c.nameAr,
+          nameEn: c.nameEn,
+          discountType: c.discountType,
+          discountValue: c.discountValue,
+          isActive: c.isActive,
+          isAutoApply: c.isAutoApply,
+          currentUsage: c.currentUsage || 0,
+          maxUsage: c.maxUsage,
+          impressions,
+          uniqueImpressions,
+          totalClicks,
+          totalApplied,
+          totalRegistrations,
+          totalRevenue: reg?.totalRevenue || 0,
+          totalDiscount: reg?.totalDiscount || 0,
+          clickRate: Math.round(clickRate * 10) / 10,
+          conversionRate: Math.round(conversionRate * 10) / 10,
+          applyRate: Math.round(applyRate * 10) / 10,
+        };
+      });
+
+      const daily = dailyEvents.map((d) => ({
+        date: d.date,
+        couponCode: d.couponCode,
+        eventType: d.eventType,
+        total: d.total,
+      }));
+
+      res.json({ analytics, daily, period: days });
+    } catch (error) {
+      console.error("Error fetching coupon analytics:", error);
+      res.status(500).json({ message: "Failed to fetch coupon analytics" });
     }
   });
 }

@@ -77,3 +77,6 @@ export * from "./models/landingPage";
 
 // Exchange Rate models
 export * from "./models/exchangeRate";
+
+// Coupon Event tracking models
+export * from "./models/couponEvent";

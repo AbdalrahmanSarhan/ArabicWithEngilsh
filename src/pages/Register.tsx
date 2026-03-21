@@ -57,7 +57,7 @@ import PublicNavbar from "../components/layout/PublicNavbar";
 import PublicFooter from "../components/layout/PublicFooter";
 import { useToast } from "../components/ui/ToastContainer";
 import { useSiteSettings } from "../hooks/useSiteSettings";
-import { getSavedCoupon, removeSavedCoupon } from "../utils/couponStorage";
+import { getSavedCoupon, removeSavedCoupon, trackCouponEvent } from "../utils/couponStorage";
 
 interface CourseFromDB {
   id: string;
@@ -331,6 +331,7 @@ const Register: React.FC = () => {
               nameAr:
                 validateData.coupon.nameAr || savedCoupon.nameAr || "خصم خاص",
             });
+            trackCouponEvent(validateData.coupon.code, 'code_applied');
             setFormData((prev) => ({
               ...prev,
               couponCode: validateData.coupon.code,
@@ -352,6 +353,7 @@ const Register: React.FC = () => {
               discount: couponData.coupon.discountValue,
               nameAr: couponData.coupon.nameAr || "خصم خاص",
             });
+            trackCouponEvent(couponData.coupon.code, 'code_applied');
             setFormData((prev) => ({
               ...prev,
               couponCode: couponData.coupon.code,
@@ -922,6 +924,7 @@ const Register: React.FC = () => {
       const data = await res.json();
 
       if (data.valid && data.coupon) {
+        trackCouponEvent(data.coupon.code, 'code_applied');
         setFormData((prev) => ({
           ...prev,
           couponApplied: true,
@@ -3379,6 +3382,7 @@ const Register: React.FC = () => {
                                                     data.valid &&
                                                     data.coupon
                                                   ) {
+                                                    trackCouponEvent(data.coupon.code, 'code_applied');
                                                     setFormData((prev) => ({
                                                       ...prev,
                                                       couponCode:

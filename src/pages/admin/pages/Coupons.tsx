@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search, Loader2, Sparkles } from 'lucide-react';
+import { Tag, Plus, Lock, Unlock, Trash2, X, Copy, AlertCircle, Search, Loader2, Sparkles, BarChart3 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Coupon } from '../types';
+import CouponAnalytics from './CouponAnalytics';
 
 const Coupons: React.FC = () => {
   const { coupons, setCoupons, filterStatus, setFilterStatus, searchQuery, setSearchQuery, refreshData } = useAdmin();
+  const [activeTab, setActiveTab] = useState<'manage' | 'analytics'>('manage');
   const [showNewCouponModal, setShowNewCouponModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -111,6 +113,32 @@ const Coupons: React.FC = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+      <div className="flex gap-2 mb-2">
+        <button
+          onClick={() => setActiveTab('manage')}
+          className={`px-4 py-2 text-sm font-medium sketch-border-sm transition-all flex items-center gap-2 ${
+            activeTab === 'manage'
+              ? 'bg-primary-500 text-white border-primary-600'
+              : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+          }`}
+        >
+          <Tag className="w-4 h-4" />
+          إدارة الكوبونات
+        </button>
+        <button
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2 text-sm font-medium sketch-border-sm transition-all flex items-center gap-2 ${
+            activeTab === 'analytics'
+              ? 'bg-primary-500 text-white border-primary-600'
+              : 'bg-white dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          التحليلات
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? <CouponAnalytics /> : <>
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex gap-2 flex-wrap">
           {['all', 'active', 'expired', 'disabled'].map(status => (
@@ -314,6 +342,7 @@ const Coupons: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      </>}
     </motion.div>
   );
 };

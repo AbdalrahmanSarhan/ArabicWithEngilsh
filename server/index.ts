@@ -305,6 +305,21 @@ async function runDatabaseMigrations() {
         updated_at TIMESTAMP DEFAULT NOW()
       );
     `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS coupon_events (
+        id SERIAL PRIMARY KEY,
+        coupon_code VARCHAR(50) NOT NULL,
+        event_type VARCHAR(30) NOT NULL,
+        session_id VARCHAR(100),
+        page VARCHAR(500),
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+    await pool.query(`
+      CREATE INDEX IF NOT EXISTS idx_coupon_events_code ON coupon_events(coupon_code);
+      CREATE INDEX IF NOT EXISTS idx_coupon_events_created_at ON coupon_events(created_at);
+      CREATE INDEX IF NOT EXISTS idx_coupon_events_type ON coupon_events(event_type);
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);
