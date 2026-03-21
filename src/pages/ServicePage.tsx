@@ -469,17 +469,16 @@ const ServicePage: React.FC = () => {
                         <>
                           {isRealDiscount && (
                             <span className="text-xl text-gray-400 line-through font-cairo">
-                              {origFrom}
+                              {formatPrice(origFrom)}
                               {s.originalPriceTo && s.originalPriceTo !== origFrom && (
-                                <span> - {s.originalPriceTo}</span>
+                                <span> - {formatPrice(s.originalPriceTo)}</span>
                               )}
-                              $
                             </span>
                           )}
                           <span className={`text-3xl sm:text-4xl font-bold font-cairo ${isRealDiscount ? 'text-primary-600 dark:text-primary-400' : 'text-sketch-ink dark:text-white'}`}>
-                            {service.priceFrom}
+                            {formatPrice(service.priceFrom)}
                             {service.priceTo && service.priceTo !== service.priceFrom && (
-                              <span> - {service.priceTo}</span>
+                              <span> - {formatPrice(service.priceTo)}</span>
                             )}
                           </span>
                           {isRealDiscount && pctDiff > 0 && (
@@ -490,9 +489,6 @@ const ServicePage: React.FC = () => {
                         </>
                       );
                     })()}
-                    <span className="text-lg text-sketch-pencil dark:text-gray-400">
-                      $
-                    </span>
                   </div>
                 </div>
               </motion.div>
