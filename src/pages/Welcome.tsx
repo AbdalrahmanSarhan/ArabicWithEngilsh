@@ -42,6 +42,7 @@ import {
   Flame,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
+import { useCurrency } from "../context/CurrencyContext";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import InteractivePreviews from "../components/InteractivePreviews";
 import FreeEbooks from "../components/FreeEbooks";
@@ -107,6 +108,7 @@ interface DynamicService {
 
 const Welcome: React.FC = () => {
   const { theme } = useTheme();
+  const { formatPrice } = useCurrency();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
@@ -801,15 +803,15 @@ const Welcome: React.FC = () => {
                                 <div>
                                   <div className="flex items-baseline gap-2">
                                     <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                      {displayPrice}$
+                                      {formatPrice(displayPrice)}
                                     </span>
                                     {showStrikethrough && (
-                                      <span className="text-sm text-gray-400 line-through font-cairo">{strikethroughPrice}$</span>
+                                      <span className="text-sm text-gray-400 line-through font-cairo">{formatPrice(strikethroughPrice)}</span>
                                     )}
                                   </div>
                                   {savings > 0 && (
                                     <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
-                                      أنت توفر {savings}$
+                                      أنت توفر {formatPrice(savings)}
                                     </p>
                                   )}
                                 </div>

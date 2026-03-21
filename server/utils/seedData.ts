@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql, eq } from "drizzle-orm";
 import { seedArticlesData } from "./seedArticles";
@@ -1034,6 +1034,37 @@ export async function seedAllData() {
       console.log("Welcome situations seeded");
     } else {
       console.log(`Found ${existingSituations.length} welcome situation(s)`);
+    }
+
+    const existingRates = await db.select().from(exchangeRates);
+    if (existingRates.length === 0) {
+      console.log("Seeding exchange rates...");
+      await db.insert(exchangeRates).values([
+        { currencyCode: "USD", currencyNameAr: "دولار أمريكي", currencyNameEn: "US Dollar", symbol: "$", rateToUsd: 1, flag: "🇺🇸", dialCode: "+1", sortOrder: 0 },
+        { currencyCode: "JOD", currencyNameAr: "دينار أردني", currencyNameEn: "Jordanian Dinar", symbol: "د.أ", rateToUsd: 0.709, flag: "🇯🇴", dialCode: "+962", sortOrder: 1 },
+        { currencyCode: "SAR", currencyNameAr: "ريال سعودي", currencyNameEn: "Saudi Riyal", symbol: "ر.س", rateToUsd: 3.75, flag: "🇸🇦", dialCode: "+966", sortOrder: 2 },
+        { currencyCode: "AED", currencyNameAr: "درهم إماراتي", currencyNameEn: "UAE Dirham", symbol: "د.إ", rateToUsd: 3.67, flag: "🇦🇪", dialCode: "+971", sortOrder: 3 },
+        { currencyCode: "KWD", currencyNameAr: "دينار كويتي", currencyNameEn: "Kuwaiti Dinar", symbol: "د.ك", rateToUsd: 0.307, flag: "🇰🇼", dialCode: "+965", sortOrder: 4 },
+        { currencyCode: "BHD", currencyNameAr: "دينار بحريني", currencyNameEn: "Bahraini Dinar", symbol: "د.ب", rateToUsd: 0.376, flag: "🇧🇭", dialCode: "+973", sortOrder: 5 },
+        { currencyCode: "QAR", currencyNameAr: "ريال قطري", currencyNameEn: "Qatari Riyal", symbol: "ر.ق", rateToUsd: 3.64, flag: "🇶🇦", dialCode: "+974", sortOrder: 6 },
+        { currencyCode: "OMR", currencyNameAr: "ريال عماني", currencyNameEn: "Omani Rial", symbol: "ر.ع", rateToUsd: 0.385, flag: "🇴🇲", dialCode: "+968", sortOrder: 7 },
+        { currencyCode: "EGP", currencyNameAr: "جنيه مصري", currencyNameEn: "Egyptian Pound", symbol: "ج.م", rateToUsd: 50.0, flag: "🇪🇬", dialCode: "+20", sortOrder: 8 },
+        { currencyCode: "IQD", currencyNameAr: "دينار عراقي", currencyNameEn: "Iraqi Dinar", symbol: "د.ع", rateToUsd: 1310, flag: "🇮🇶", dialCode: "+964", sortOrder: 9 },
+        { currencyCode: "LBP", currencyNameAr: "ليرة لبنانية", currencyNameEn: "Lebanese Pound", symbol: "ل.ل", rateToUsd: 89500, flag: "🇱🇧", dialCode: "+961", sortOrder: 10 },
+        { currencyCode: "SYP", currencyNameAr: "ليرة سورية", currencyNameEn: "Syrian Pound", symbol: "ل.س", rateToUsd: 13000, flag: "🇸🇾", dialCode: "+963", sortOrder: 11 },
+        { currencyCode: "YER", currencyNameAr: "ريال يمني", currencyNameEn: "Yemeni Rial", symbol: "ر.ي", rateToUsd: 250, flag: "🇾🇪", dialCode: "+967", sortOrder: 12 },
+        { currencyCode: "MAD", currencyNameAr: "درهم مغربي", currencyNameEn: "Moroccan Dirham", symbol: "د.م", rateToUsd: 10.0, flag: "🇲🇦", dialCode: "+212", sortOrder: 13 },
+        { currencyCode: "DZD", currencyNameAr: "دينار جزائري", currencyNameEn: "Algerian Dinar", symbol: "د.ج", rateToUsd: 135, flag: "🇩🇿", dialCode: "+213", sortOrder: 14 },
+        { currencyCode: "TND", currencyNameAr: "دينار تونسي", currencyNameEn: "Tunisian Dinar", symbol: "د.ت", rateToUsd: 3.1, flag: "🇹🇳", dialCode: "+216", sortOrder: 15 },
+        { currencyCode: "SDG", currencyNameAr: "جنيه سوداني", currencyNameEn: "Sudanese Pound", symbol: "ج.س", rateToUsd: 600, flag: "🇸🇩", dialCode: "+249", sortOrder: 16 },
+        { currencyCode: "LYD", currencyNameAr: "دينار ليبي", currencyNameEn: "Libyan Dinar", symbol: "د.ل", rateToUsd: 4.85, flag: "🇱🇾", dialCode: "+218", sortOrder: 17 },
+        { currencyCode: "GBP", currencyNameAr: "جنيه إسترليني", currencyNameEn: "British Pound", symbol: "£", rateToUsd: 0.79, flag: "🇬🇧", dialCode: "+44", sortOrder: 18 },
+        { currencyCode: "EUR", currencyNameAr: "يورو", currencyNameEn: "Euro", symbol: "€", rateToUsd: 0.92, flag: "🇪🇺", dialCode: "+33", sortOrder: 19 },
+        { currencyCode: "TRY", currencyNameAr: "ليرة تركية", currencyNameEn: "Turkish Lira", symbol: "₺", rateToUsd: 38.0, flag: "🇹🇷", dialCode: "+90", sortOrder: 20 },
+      ]);
+      console.log("Exchange rates seeded");
+    } else {
+      console.log(`Found ${existingRates.length} exchange rate(s)`);
     }
 
     console.log("Data seeding complete!");

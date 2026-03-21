@@ -53,6 +53,9 @@ Admin panels for trainer, guide, and feedback management. An AI-powered assistan
 ### Analytics
 A comprehensive, built-in analytics system tracks website visits and visitor behavior without external services.
 
+### Smart Currency System
+Auto-detects each visitor's country from browser locale/dial code and displays prices in their local currency (JOD, SAR, AED, EGP, etc.). Base prices are stored in USD; conversion is display-only using admin-managed exchange rates. The `exchange_rates` table stores 21 currencies with `rate_to_usd` field. `CurrencyContext` provides `formatPrice(usdAmount)` for all price displays. Smart rounding handles large-rate currencies (LBP, IQD round to nearest 100; EGP, TRY round to whole numbers). Users can manually override currency via dropdown in navbar. Admin CRUD at `/admin/exchange-rates` manages rates, activation, and sort order. Key files: `shared/models/exchangeRate.ts`, `server/routes/exchangeRates.ts`, `src/context/CurrencyContext.tsx`, `src/pages/admin/pages/ExchangeRates.tsx`.
+
 ### Smart Coupon & Promotions System
 URL-based coupon capture and landing page-linked coupons automatically apply discounts. Coupons are saved to localStorage, displayed in a persistent banner, and auto-applied on the registration page. Course/services pages display adjusted prices with strikethrough originals. Admin CRUD for coupons includes `showInRegister` toggle and `descriptionAr` field. A public `/api/coupons/available` endpoint returns active, valid, browsable coupons. The payment step in registration shows a Careem/Talabat-style "العروض المتاحة" expandable drawer where users can browse and one-tap apply available promotions. The main coupons listing endpoint (`/api/coupons`) is admin-only.
 

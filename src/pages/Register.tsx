@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { useCurrency } from '../context/CurrencyContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { useToast } from '../components/ui/ToastContainer';
@@ -73,6 +74,7 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { theme } = useTheme();
+  const { formatPrice } = useCurrency();
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
   const regSettings = settings?.registrationSettings;
@@ -1055,14 +1057,14 @@ const Register: React.FC = () => {
                 <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
                   <dt className="text-sketch-pencil text-sm flex-shrink-0">تحديد المستوى:</dt>
                   <dd className="font-bold text-success-600 text-sm">
-                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : `$${assessmentFeeAmount}`}
+                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : formatPrice(assessmentFeeAmount)}
                   </dd>
                 </div>
               )}
               {submittedPath === 'now' && (
                 <div className="flex justify-between items-center gap-2 py-2 min-w-0">
                   <dt className="text-sketch-pencil text-sm flex-shrink-0">المبلغ:</dt>
-                  <dd className="font-bold text-success-600 text-lg">${calculatePrice()}</dd>
+                  <dd className="font-bold text-success-600 text-lg">{formatPrice(calculatePrice())}</dd>
                 </div>
               )}
             </dl>
@@ -1415,7 +1417,7 @@ const Register: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">{formatPrice(assessmentFeeAmount)}</span>
                                       <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
                                     </div>
                                     <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
@@ -1601,7 +1603,7 @@ const Register: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
                                     <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">${assessmentFeeAmount}</span>
+                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">{formatPrice(assessmentFeeAmount)}</span>
                                       <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
                                     </div>
                                     <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
@@ -1818,12 +1820,12 @@ const Register: React.FC = () => {
                             <span className="font-bold text-sm text-sketch-ink">{course.label}</span>
                             <span className="text-xs text-sketch-pencil mt-0.5">{course.desc}</span>
                             <div className="mt-1 flex items-baseline justify-center gap-1">
-                              <span className="text-sm font-bold text-primary-600">{course.basePrice}$</span>
+                              <span className="text-sm font-bold text-primary-600">{formatPrice(course.basePrice)}</span>
                               {(course as any).pricingType !== 'one-time' && (
                                 <span className="text-[10px] text-sketch-pencil">/شهرياً</span>
                               )}
                               {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
-                                <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
+                                <span className="text-xs text-gray-400 line-through">{formatPrice((course as any).originalBasePrice)}</span>
                               )}
                             </div>
                             {formData.courseType === course.id && (
@@ -2045,8 +2047,7 @@ const Register: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <span className="text-sketch-pencil text-sm">{isOneTimeCourse ? 'السعر' : 'المبلغ المبدئي'}</span>
                           <div>
-                            <span className="text-2xl font-bold text-primary-600">{calculatePrice()}</span>
-                            <span className="text-lg mr-1 text-primary-500">$</span>
+                            <span className="text-2xl font-bold text-primary-600">{formatPrice(calculatePrice())}</span>
                           </div>
                         </div>
                       </div>
@@ -2206,11 +2207,11 @@ const Register: React.FC = () => {
                           </div>
                           {formData.trainerPreference === 'now' && formData.courseType ? (
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs text-sketch-pencil line-through">${assessmentFeeAmount}</span>
+                              <span className="text-xs text-sketch-pencil line-through">{formatPrice(assessmentFeeAmount)}</span>
                               <span className="text-sm font-bold text-success-600">مجانية ✓</span>
                             </div>
                           ) : (
-                            <span className="text-sm font-bold text-primary-600">${assessmentFeeAmount}</span>
+                            <span className="text-sm font-bold text-primary-600">{formatPrice(assessmentFeeAmount)}</span>
                           )}
                         </div>
                       )}
@@ -2225,36 +2226,36 @@ const Register: React.FC = () => {
                               <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
                                 <div className="flex items-center justify-between">
                                   <span className="text-white/70">{p.courseLabel} × {p.months} {p.months === 1 ? 'شهر' : p.months === 2 ? 'شهرين' : 'أشهر'}{p.participantCount > 1 ? ` × ${p.participantCount} أشخاص` : ''}</span>
-                                  <span className="text-white/90 font-medium">{p.originalSubtotalAll}$</span>
+                                  <span className="text-white/90 font-medium">{formatPrice(p.originalSubtotalAll)}</span>
                                 </div>
                                 {p.platformDiscountAmount > 0 && (
                                   <div className="flex items-center justify-between text-xs">
                                     <span className="text-yellow-200/80">خصم المنصة</span>
-                                    <span className="text-yellow-200/90">-{p.platformDiscountAmount}$</span>
+                                    <span className="text-yellow-200/90">-{formatPrice(p.platformDiscountAmount)}</span>
                                   </div>
                                 )}
                                 {p.friendsDiscountAmount > 0 && (
                                   <div className="flex items-center justify-between text-xs">
                                     <span className="text-yellow-200/80">خصم الأصدقاء ({p.friendsDiscountPercent}%)</span>
-                                    <span className="text-yellow-200/90">-{p.friendsDiscountAmount}$</span>
+                                    <span className="text-yellow-200/90">-{formatPrice(p.friendsDiscountAmount)}</span>
                                   </div>
                                 )}
                                 {p.durationDiscountAmount > 0 && (
                                   <div className="flex items-center justify-between text-xs">
                                     <span className="text-yellow-200/80">خصم المدة ({p.durationDiscountPercent}%)</span>
-                                    <span className="text-yellow-200/90">-{p.durationDiscountAmount}$</span>
+                                    <span className="text-yellow-200/90">-{formatPrice(p.durationDiscountAmount)}</span>
                                   </div>
                                 )}
                                 {p.couponDiscountAmount > 0 && (
                                   <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">كوبون {formData.couponCode} ({p.couponDiscountType === 'fixed' ? `$${p.couponDiscountValue}` : `${p.couponDiscountValue}%`})</span>
-                                    <span className="text-yellow-200/90">-{p.couponDiscountAmount}$</span>
+                                    <span className="text-yellow-200/80">كوبون {formData.couponCode} ({p.couponDiscountType === 'fixed' ? formatPrice(p.couponDiscountValue) : `${p.couponDiscountValue}%`})</span>
+                                    <span className="text-yellow-200/90">-{formatPrice(p.couponDiscountAmount)}</span>
                                   </div>
                                 )}
                                 {p.assessmentFee > 0 && (
                                   <div className="flex items-center justify-between text-xs">
                                     <span className="text-white/70">حصة تحديد المستوى</span>
-                                    <span className="text-white/90">+{p.assessmentFee}$</span>
+                                    <span className="text-white/90">+{formatPrice(p.assessmentFee)}</span>
                                   </div>
                                 )}
                               </div>
@@ -2262,18 +2263,17 @@ const Register: React.FC = () => {
                                 <span className="text-white/80">المبلغ الإجمالي</span>
                                 <div className="flex items-center gap-2">
                                   {hasAnySavings && originalTotal > p.finalTotal && (
-                                    <span className="text-white/50 line-through text-lg">${originalTotal}</span>
+                                    <span className="text-white/50 line-through text-lg">{formatPrice(originalTotal)}</span>
                                   )}
                                   <div>
-                                    <span className="text-3xl font-bold">{p.finalTotal}</span>
-                                    <span className="text-lg mr-1">$</span>
+                                    <span className="text-3xl font-bold">{formatPrice(p.finalTotal)}</span>
                                   </div>
                                 </div>
                               </div>
                               {hasAnySavings && (
                                 <div className="mt-2 pt-2 border-t border-white/20 flex items-center justify-between">
                                   <span className="text-white/70 text-xs">وفّرت</span>
-                                  <span className="text-sm font-bold text-yellow-300">${p.totalSavings}</span>
+                                  <span className="text-sm font-bold text-yellow-300">{formatPrice(p.totalSavings)}</span>
                                 </div>
                               )}
                             </>
@@ -2549,9 +2549,9 @@ const Register: React.FC = () => {
                         <div className="w-px h-8 bg-primary-200"></div>
                         <div className="text-center flex-1">
                           <div className="flex items-baseline justify-center gap-1">
-                            <span className="text-xl font-bold text-primary-600">{course.basePrice}$</span>
+                            <span className="text-xl font-bold text-primary-600">{formatPrice(course.basePrice)}</span>
                             {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
-                              <span className="text-xs text-gray-400 line-through">{(course as any).originalBasePrice}$</span>
+                              <span className="text-xs text-gray-400 line-through">{formatPrice((course as any).originalBasePrice)}</span>
                             )}
                           </div>
                           <div className="text-xs text-sketch-pencil">{(course as any).pricingType === 'one-time' ? 'السعر' : 'شهرياً'}</div>

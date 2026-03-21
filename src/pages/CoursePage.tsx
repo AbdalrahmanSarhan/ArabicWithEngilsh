@@ -11,6 +11,7 @@ import {
   Shield, Headphones, Video
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useCurrency } from '../context/CurrencyContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -81,6 +82,7 @@ const planTypeLabels: Record<string, { label: string; icon: any; desc: string }>
 };
 
 const CoursePage: React.FC = () => {
+  const { formatPrice } = useCurrency();
   const { slug } = useParams<{ slug: string }>();
   const { theme } = useTheme();
   const [course, setCourse] = useState<CourseData | null>(null);
@@ -650,24 +652,20 @@ const CoursePage: React.FC = () => {
                                             </div>
                                             <div className="flex items-baseline gap-1">
                                               <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
-                                                {pkgDisplayPrice}
+                                                {formatPrice(pkgDisplayPrice)}
                                               </span>
-                                              <span className="text-sm text-sketch-pencil font-bold">$</span>
                                               {strikethroughPrice > 0 && (
-                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{strikethroughPrice}$</span>
+                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{formatPrice(strikethroughPrice)}</span>
                                               )}
-                                            </div>
-                                            <div className="text-[11px] text-sketch-pencil dark:text-gray-500 mt-0.5">
-                                              {pkg.priceJOD} دينار أردني
                                             </div>
                                             {totalSavings > 0 && (
                                               <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
-                                                أنت توفر ${totalSavings}
+                                                أنت توفر {formatPrice(totalSavings)}
                                               </div>
                                             )}
                                           </div>
                                           <div className={`${accent.badge} rounded-xl px-3 py-1.5 text-xs font-bold`}>
-                                            {Math.round(pkgDisplayPrice / pkg.sessions)}$ / جلسة
+                                            {formatPrice(Math.round(pkgDisplayPrice / pkg.sessions))} / جلسة
                                           </div>
                                         </div>
                                       );

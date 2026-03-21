@@ -25,6 +25,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
+import { useCurrency } from "../context/CurrencyContext";
 import { setPageSEO, setJsonLd, cleanupSEO, getBaseUrl } from "../utils/seo";
 import PublicNavbar from "../components/layout/PublicNavbar";
 import PublicFooter from "../components/layout/PublicFooter";
@@ -78,6 +79,7 @@ interface DynamicService {
 
 const Services: React.FC = () => {
   const { theme } = useTheme();
+  const { formatPrice } = useCurrency();
   const [services, setServices] = useState<CourseService[]>([]);
   const [dynamicServices, setDynamicServices] = useState<DynamicService[]>([]);
   const [loading, setLoading] = useState(true);
@@ -461,20 +463,20 @@ const Services: React.FC = () => {
                             <div>
                               <div className="flex items-baseline gap-2">
                                 <span className="text-2xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                  {displayPrice}$
+                                  {formatPrice(displayPrice)}
                                 </span>
                                 {service.pricingType !== 'one-time' && (
                                   <span className="text-xs text-sketch-pencil dark:text-gray-400 font-medium">/شهرياً</span>
                                 )}
                                 {showStrikethrough && (
                                   <span className="text-sm text-gray-400 line-through font-cairo">
-                                    {strikethroughPrice}$
+                                    {formatPrice(strikethroughPrice)}
                                   </span>
                                 )}
                               </div>
                               {savings > 0 && (
                                 <p className="text-xs font-bold text-success-600 dark:text-success-400 mt-1">
-                                  أنت توفر {savings}$
+                                  أنت توفر {formatPrice(savings)}
                                 </p>
                               )}
                             </div>
@@ -714,17 +716,17 @@ const Services: React.FC = () => {
                                         </span>
                                       )}
                                       <span className="text-3xl sm:text-4xl font-black font-cairo text-primary-600 dark:text-primary-400">
-                                        {dp}$
+                                        {formatPrice(dp)}
                                       </span>
                                       {showSt && (
                                         <span className="text-sm text-gray-400 line-through font-cairo">
-                                          {stPrice}$
+                                          {formatPrice(stPrice)}
                                         </span>
                                       )}
                                     </div>
                                     {sv > 0 && (
                                       <p className="text-sm font-bold text-success-600 dark:text-success-400">
-                                        أنت توفر {sv}$
+                                        أنت توفر {formatPrice(sv)}
                                       </p>
                                     )}
                                     {savedCoupon ? (
@@ -939,11 +941,11 @@ const Services: React.FC = () => {
                                       return (
                                         <div className="flex items-baseline gap-2">
                                           <span className="text-xl font-black font-cairo text-sketch-ink dark:text-white">
-                                            {currFrom}$
+                                            {formatPrice(currFrom)}
                                           </span>
                                           {hasDiscount && (
                                             <span className="text-xs text-gray-400 line-through">
-                                              {origFrom}$
+                                              {formatPrice(origFrom)}
                                             </span>
                                           )}
                                         </div>

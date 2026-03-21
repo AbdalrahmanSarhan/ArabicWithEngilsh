@@ -74,3 +74,6 @@ export * from "./models/messaging";
 
 // Landing Page models
 export * from "./models/landingPage";
+
+// Exchange Rate models
+export * from "./models/exchangeRate";

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight, Clock } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import Logo from '../ui/Logo';
 
 type PageContext = 'home' | 'guide' | 'article' | 'register' | 'about' | 'utility' | 'course' | 'discovery' | 'default';
@@ -22,9 +23,12 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
   readingTimeLeft
 }) => {
   const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize, designStyle, toggleDesignStyle } = useTheme();
+  const { currency, setCurrency, rates } = useCurrency();
   const location = useLocation();
   const [showFontMenu, setShowFontMenu] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
+  const [showCurrencyMenu, setShowCurrencyMenu] = useState(false);
+  const [showMobileCurrencyMenu, setShowMobileCurrencyMenu] = useState(false);
   const mobileSettingsRef = useRef<HTMLDivElement>(null);
   
   const isHomePage = location.pathname === '/' || location.pathname === '/welcome';
@@ -180,6 +184,47 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-gold-500" /> : <Moon className="w-[18px] h-[18px] text-sketch-ink" />}
           </button>
 
+          {rates.length > 0 && (
+            <div className="hidden sm:block relative">
+              <button
+                onClick={() => setShowCurrencyMenu(!showCurrencyMenu)}
+                className={`h-10 px-2.5 ${btnBase} ${btnBorder} gap-1`}
+                title="العملة"
+                aria-label="تغيير العملة"
+                aria-expanded={showCurrencyMenu}
+              >
+                <span className="text-sm">{rates.find(r => r.currencyCode === currency)?.flag || '💲'}</span>
+                <span className="text-xs font-medium text-sketch-ink dark:text-white">{currency}</span>
+              </button>
+              {showCurrencyMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowCurrencyMenu(false)} />
+                  <div className={`absolute left-0 sm:right-0 sm:left-auto top-12 bg-white dark:bg-dark-800 border min-w-[200px] max-h-[300px] overflow-y-auto z-50 ${
+                    isSketch
+                      ? 'rounded border-[2.5px] border-gray-300 dark:border-dark-600 shadow-[4px_4px_0_rgba(44,62,80,0.12)]'
+                      : 'rounded-2xl border-gray-200/60 dark:border-dark-600 shadow-lg'
+                  }`}>
+                    {rates.map(rate => (
+                      <button
+                        key={rate.currencyCode}
+                        onClick={() => { setCurrency(rate.currencyCode); setShowCurrencyMenu(false); }}
+                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-right hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors ${
+                          currency === rate.currencyCode
+                            ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium'
+                            : 'text-sketch-ink dark:text-gray-300'
+                        }`}
+                      >
+                        <span className="text-base">{rate.flag}</span>
+                        <span className="flex-1">{rate.currencyNameAr}</span>
+                        <span className="text-xs text-sketch-pencil dark:text-gray-400">{rate.symbol}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Mobile settings button - visible only on mobile */}
           <div className="sm:hidden flex items-stretch" ref={mobileSettingsRef}>
             <button
@@ -224,6 +269,44 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
                       {theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
                     </span>
                   </button>
+
+                  <div className="h-px bg-gray-200 dark:bg-dark-600 my-1.5" />
+
+                  {rates.length > 0 && (
+                    <>
+                      <div className="h-px bg-gray-200 dark:bg-dark-600 my-1.5" />
+                      <div className="px-3 py-2">
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-2">العملة</div>
+                        <div className="relative">
+                          <button
+                            onClick={() => setShowMobileCurrencyMenu(!showMobileCurrencyMenu)}
+                            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-dark-700 border border-gray-200/60 dark:border-dark-600"
+                          >
+                            <span className="text-base">{rates.find(r => r.currencyCode === currency)?.flag}</span>
+                            <span className="text-sm text-sketch-ink dark:text-white flex-1 text-right">{rates.find(r => r.currencyCode === currency)?.currencyNameAr}</span>
+                            <span className="text-xs text-sketch-pencil dark:text-gray-400">{currency}</span>
+                          </button>
+                          {showMobileCurrencyMenu && (
+                            <div className="mt-1 max-h-[200px] overflow-y-auto rounded-lg border border-gray-200/60 dark:border-dark-600 bg-white dark:bg-dark-800">
+                              {rates.map(rate => (
+                                <button
+                                  key={rate.currencyCode}
+                                  onClick={() => { setCurrency(rate.currencyCode); setShowMobileCurrencyMenu(false); }}
+                                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-right hover:bg-primary-50 dark:hover:bg-primary-900/20 ${
+                                    currency === rate.currencyCode ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 font-medium' : 'text-sketch-ink dark:text-gray-300'
+                                  }`}
+                                >
+                                  <span>{rate.flag}</span>
+                                  <span className="flex-1">{rate.currencyNameAr}</span>
+                                  <span className="text-xs text-sketch-pencil dark:text-gray-400">{rate.symbol}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div className="h-px bg-gray-200 dark:bg-dark-600 my-1.5" />
 

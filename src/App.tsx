@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { AdminProvider } from './pages/admin/AdminContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { CurrencyProvider } from './context/CurrencyContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -67,6 +68,7 @@ const AdminUsers = React.lazy(() => import('./pages/admin/pages/AdminUsers'));
 const AdminEmails = React.lazy(() => import('./pages/admin/pages/Emails'));
 const AdminMessaging = React.lazy(() => import('./pages/admin/pages/Messaging'));
 const AdminLandingPages = React.lazy(() => import('./pages/admin/pages/LandingPages'));
+const AdminExchangeRates = React.lazy(() => import('./pages/admin/pages/ExchangeRates'));
 const LandingPage = React.lazy(() => import('./pages/LandingPage'));
 
 captureUtmParams();
@@ -140,6 +142,7 @@ const AppContent: React.FC = () => {
                 <Route path="discovery" element={<Suspense fallback={<PageLoader />}><AdminDiscovery /></Suspense>} />
                 <Route path="messaging" element={<Suspense fallback={<PageLoader />}><AdminMessaging /></Suspense>} />
                 <Route path="landing-pages" element={<Suspense fallback={<PageLoader />}><AdminLandingPages /></Suspense>} />
+                <Route path="exchange-rates" element={<Suspense fallback={<PageLoader />}><AdminExchangeRates /></Suspense>} />
               </Route>
             </Routes>
           </Suspense>
@@ -194,13 +197,15 @@ const App: React.FC = () => {
     <ErrorBoundary>
       <ThemeProvider>
         <LanguageProvider>
-          <ToastProvider>
-            <Router>
-              <ScrollToTop />
-              <PageTracker />
-              <AppContent />
-            </Router>
-          </ToastProvider>
+          <CurrencyProvider>
+            <ToastProvider>
+              <Router>
+                <ScrollToTop />
+                <PageTracker />
+                <AppContent />
+              </Router>
+            </ToastProvider>
+          </CurrencyProvider>
         </LanguageProvider>
       </ThemeProvider>
     </ErrorBoundary>

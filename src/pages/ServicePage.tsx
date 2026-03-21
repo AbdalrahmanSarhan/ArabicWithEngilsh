@@ -7,6 +7,7 @@ import {
   GraduationCap, Zap, AlertCircle
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useCurrency } from '../context/CurrencyContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
@@ -66,6 +67,7 @@ const iconMap: Record<string, any> = {
 const ServicePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { theme } = useTheme();
+  const { formatPrice } = useCurrency();
   const [service, setService] = useState<Service | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -420,12 +422,11 @@ const ServicePage: React.FC = () => {
                                 return (
                                   <>
                                     {hasDiscount && (
-                                      <span className="text-xs text-gray-400 line-through">{origPrice}$</span>
+                                      <span className="text-xs text-gray-400 line-through">{formatPrice(origPrice)}</span>
                                     )}
                                     <span className="font-bold text-primary-600 dark:text-primary-400">
-                                      {currentPrice}
+                                      {formatPrice(currentPrice)}
                                     </span>
-                                    <span className="text-xs text-sketch-pencil">$</span>
                                     {hasDiscount && pctDiff > 0 && (
                                       <span className="text-[8px] font-bold px-1 py-0.5 rounded-md bg-red-50 text-red-500 border border-red-200">
                                         -{pctDiff}%

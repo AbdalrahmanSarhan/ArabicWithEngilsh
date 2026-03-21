@@ -34,6 +34,7 @@ import { registerSiteSettingsRoutes } from "./routes/siteSettings";
 import { registerSitemapRoutes } from "./routes/sitemap";
 import { registerMessagingRoutes } from "./routes/messaging";
 import { registerLandingPageRoutes } from "./routes/landingPages";
+import { registerExchangeRateRoutes } from "./routes/exchangeRates";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -184,6 +185,7 @@ async function setupRoutes() {
   registerSitemapRoutes(app);
   registerMessagingRoutes(app);
   registerLandingPageRoutes(app);
+  registerExchangeRateRoutes(app);
   registerObjectStorageRoutes(app);
 
   // Serve static files in production
@@ -286,6 +288,22 @@ async function runDatabaseMigrations() {
       ALTER TABLE IF EXISTS coupons
         ADD COLUMN IF NOT EXISTS show_in_register BOOLEAN DEFAULT false,
         ADD COLUMN IF NOT EXISTS description_ar VARCHAR(500);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS exchange_rates (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        currency_code VARCHAR(10) NOT NULL UNIQUE,
+        currency_name_ar VARCHAR(100) NOT NULL,
+        currency_name_en VARCHAR(100) NOT NULL,
+        symbol VARCHAR(10) NOT NULL,
+        rate_to_usd REAL NOT NULL DEFAULT 1,
+        flag VARCHAR(10),
+        dial_code VARCHAR(10),
+        is_active BOOLEAN DEFAULT true,
+        sort_order INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
     `);
     console.log("Database migrations validated successfully");
   } catch (error) {
