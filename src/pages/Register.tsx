@@ -1,25 +1,63 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
-import { getUtmSource } from '../utils/utm';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  User, GraduationCap, ChevronLeft, ChevronRight,
-  BookOpen, MessageCircle, CheckCircle, Check,
-  Sparkles, Clock, Star, Briefcase, Plane,
-  Users, Percent, CreditCard, Trash2, Plus,
-  Smartphone, Building, Wallet, Lock, Target,
-  Rocket, HelpCircle, X, Globe, ShieldCheck,
-  Sprout, Sun, Moon, Sunset, Sunrise, Flame, PartyPopper,
-  Compass, Phone, Mail, ArrowLeft, Upload, Image, Copy, FileText
-} from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
-import { useCurrency, detectCurrencyFromDialCode } from '../context/CurrencyContext';
-import PublicNavbar from '../components/layout/PublicNavbar';
-import PublicFooter from '../components/layout/PublicFooter';
-import { useToast } from '../components/ui/ToastContainer';
-import { useSiteSettings } from '../hooks/useSiteSettings';
-import { getSavedCoupon, removeSavedCoupon } from '../utils/couponStorage';
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
+import { getUtmSource } from "../utils/utm";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  User,
+  GraduationCap,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  MessageCircle,
+  CheckCircle,
+  Check,
+  Sparkles,
+  Clock,
+  Star,
+  Briefcase,
+  Plane,
+  Users,
+  Percent,
+  CreditCard,
+  Trash2,
+  Plus,
+  Smartphone,
+  Building,
+  Wallet,
+  Lock,
+  Target,
+  Rocket,
+  HelpCircle,
+  X,
+  Globe,
+  ShieldCheck,
+  Sprout,
+  Sun,
+  Moon,
+  Sunset,
+  Sunrise,
+  Flame,
+  PartyPopper,
+  Compass,
+  Phone,
+  Mail,
+  ArrowLeft,
+  Upload,
+  Image,
+  Copy,
+  FileText,
+} from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
+import {
+  useCurrency,
+  detectCurrencyFromDialCode,
+} from "../context/CurrencyContext";
+import PublicNavbar from "../components/layout/PublicNavbar";
+import PublicFooter from "../components/layout/PublicFooter";
+import { useToast } from "../components/ui/ToastContainer";
+import { useSiteSettings } from "../hooks/useSiteSettings";
+import { getSavedCoupon, removeSavedCoupon } from "../utils/couponStorage";
 
 interface CourseFromDB {
   id: string;
@@ -40,8 +78,8 @@ interface Friend {
   phone: string;
 }
 
-const STORAGE_KEY = 'register_form_draft';
-const STORAGE_VERSION = 'v2';
+const STORAGE_KEY = "register_form_draft";
+const STORAGE_VERSION = "v2";
 
 const loadSavedFormData = () => {
   try {
@@ -50,7 +88,7 @@ const loadSavedFormData = () => {
       const parsed = JSON.parse(saved);
       if (parsed._version !== STORAGE_VERSION) {
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(STORAGE_KEY + '_step');
+        localStorage.removeItem(STORAGE_KEY + "_step");
         return null;
       }
       return {
@@ -64,7 +102,7 @@ const loadSavedFormData = () => {
 
 const loadSavedStep = () => {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY + '_step');
+    const saved = localStorage.getItem(STORAGE_KEY + "_step");
     if (saved) return parseInt(saved, 10) || 1;
   } catch {}
   return 1;
@@ -79,39 +117,39 @@ const Register: React.FC = () => {
   const { settings } = useSiteSettings();
   const regSettings = settings?.registrationSettings;
 
-  const whatsappNumber = settings?.socialLinks?.whatsapp || '962776812429';
+  const whatsappNumber = settings?.socialLinks?.whatsapp || "962776812429";
 
   const defaultFormData = {
     _version: STORAGE_VERSION,
-    name: '',
-    email: '',
-    countryCode: '+962',
-    phone: '',
-    level: '',
-    dream: '',
-    studyTime: '',
-    courseType: '',
-    trainerPreference: '',
+    name: "",
+    email: "",
+    countryCode: "+962",
+    phone: "",
+    level: "",
+    dream: "",
+    studyTime: "",
+    courseType: "",
+    trainerPreference: "",
     wantsAssessment: false,
-    selectedPlan: '',
-    packageDuration: '',
+    selectedPlan: "",
+    packageDuration: "",
     friends: [] as Friend[],
-    couponCode: '',
+    couponCode: "",
     couponApplied: false,
     couponDiscount: 0,
-    couponDiscountType: 'percentage' as string,
-    paymentMethod: '',
-    cardNumber: '',
-    cardExpiry: '',
-    cardCvv: '',
-    cardName: '',
+    couponDiscountType: "percentage" as string,
+    paymentMethod: "",
+    cardNumber: "",
+    cardExpiry: "",
+    cardCvv: "",
+    cardName: "",
     receiptImage: null as File | null,
   };
 
-  const courseSlugParam = searchParams.get('course');
+  const courseSlugParam = searchParams.get("course");
 
   const initialStep = () => {
-    const paramStep = searchParams.get('step');
+    const paramStep = searchParams.get("step");
     if (paramStep) {
       const s = parseInt(paramStep, 10);
       if (s >= 1 && s <= 5) return s;
@@ -129,8 +167,10 @@ const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [showUnsureOptions, setShowUnsureOptions] = useState(() => formData?.wantsAssessment || false);
-  const [submittedPath, setSubmittedPath] = useState<'wait' | 'now'>('wait');
+  const [showUnsureOptions, setShowUnsureOptions] = useState(
+    () => formData?.wantsAssessment || false,
+  );
+  const [submittedPath, setSubmittedPath] = useState<"wait" | "now">("wait");
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
@@ -139,53 +179,68 @@ const Register: React.FC = () => {
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [availableCoupons, setAvailableCoupons] = useState<Array<{
-    code: string; nameAr: string; descriptionAr?: string;
-    discountType: string; discountValue: number; validUntil?: string;
-  }>>([]);
+  const [availableCoupons, setAvailableCoupons] = useState<
+    Array<{
+      code: string;
+      nameAr: string;
+      descriptionAr?: string;
+      discountType: string;
+      discountValue: number;
+      validUntil?: string;
+    }>
+  >([]);
   const [showOffersDrawer, setShowOffersDrawer] = useState(false);
 
   const defaultCountryCodes = [
-    { code: '+962', country: 'الأردن', flag: '🇯🇴' },
-    { code: '+966', country: 'السعودية', flag: '🇸🇦' },
-    { code: '+971', country: 'الإمارات', flag: '🇦🇪' },
-    { code: '+965', country: 'الكويت', flag: '🇰🇼' },
-    { code: '+973', country: 'البحرين', flag: '🇧🇭' },
-    { code: '+974', country: 'قطر', flag: '🇶🇦' },
-    { code: '+968', country: 'عمان', flag: '🇴🇲' },
-    { code: '+20', country: 'مصر', flag: '🇪🇬' },
-    { code: '+970', country: 'فلسطين', flag: '🇵🇸' },
-    { code: '+961', country: 'لبنان', flag: '🇱🇧' },
-    { code: '+963', country: 'سوريا', flag: '🇸🇾' },
-    { code: '+964', country: 'العراق', flag: '🇮🇶' },
-    { code: '+967', country: 'اليمن', flag: '🇾🇪' },
-    { code: '+249', country: 'السودان', flag: '🇸🇩' },
-    { code: '+212', country: 'المغرب', flag: '🇲🇦' },
-    { code: '+213', country: 'الجزائر', flag: '🇩🇿' },
-    { code: '+216', country: 'تونس', flag: '🇹🇳' },
-    { code: '+218', country: 'ليبيا', flag: '🇱🇾' },
-    { code: '+1', country: 'أمريكا/كندا', flag: '🇺🇸' },
-    { code: '+44', country: 'بريطانيا', flag: '🇬🇧' },
-    { code: '+49', country: 'ألمانيا', flag: '🇩🇪' },
-    { code: '+33', country: 'فرنسا', flag: '🇫🇷' },
-    { code: '+90', country: 'تركيا', flag: '🇹🇷' },
+    { code: "+962", country: "الأردن", flag: "🇯🇴" },
+    { code: "+966", country: "السعودية", flag: "🇸🇦" },
+    { code: "+971", country: "الإمارات", flag: "🇦🇪" },
+    { code: "+965", country: "الكويت", flag: "🇰🇼" },
+    { code: "+973", country: "البحرين", flag: "🇧🇭" },
+    { code: "+974", country: "قطر", flag: "🇶🇦" },
+    { code: "+968", country: "عمان", flag: "🇴🇲" },
+    { code: "+20", country: "مصر", flag: "🇪🇬" },
+    { code: "+970", country: "فلسطين", flag: "🇵🇸" },
+    { code: "+961", country: "لبنان", flag: "🇱🇧" },
+    { code: "+963", country: "سوريا", flag: "🇸🇾" },
+    { code: "+964", country: "العراق", flag: "🇮🇶" },
+    { code: "+967", country: "اليمن", flag: "🇾🇪" },
+    { code: "+249", country: "السودان", flag: "🇸🇩" },
+    { code: "+212", country: "المغرب", flag: "🇲🇦" },
+    { code: "+213", country: "الجزائر", flag: "🇩🇿" },
+    { code: "+216", country: "تونس", flag: "🇹🇳" },
+    { code: "+218", country: "ليبيا", flag: "🇱🇾" },
+    { code: "+1", country: "أمريكا/كندا", flag: "🇺🇸" },
+    { code: "+44", country: "بريطانيا", flag: "🇬🇧" },
+    { code: "+49", country: "ألمانيا", flag: "🇩🇪" },
+    { code: "+33", country: "فرنسا", flag: "🇫🇷" },
+    { code: "+90", country: "تركيا", flag: "🇹🇷" },
   ];
   const countryCodes = regSettings?.countryCodes || defaultCountryCodes;
 
-  const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const isValidPhone = (phone: string) => /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/.test(phone.replace(/\s/g, ''));
-  const sanitizeInput = (input: string) => input.trim().replace(/<[^>]*>/g, '').replace(/[<>\"\'`;]/g, '').substring(0, 500);
+  const isValidEmail = (email: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValidPhone = (phone: string) =>
+    /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,4}[-\s\.]?[0-9]{1,9}$/.test(
+      phone.replace(/\s/g, ""),
+    );
+  const sanitizeInput = (input: string) =>
+    input
+      .trim()
+      .replace(/<[^>]*>/g, "")
+      .replace(/[<>\"\'`;]/g, "")
+      .substring(0, 500);
 
   const validateContactFields = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.name || formData.name.trim().length < 3) {
-      newErrors.name = 'الاسم يجب أن يكون 3 أحرف على الأقل';
+      newErrors.name = "الاسم يجب أن يكون 3 أحرف على الأقل";
     }
     if (!formData.email || !isValidEmail(formData.email)) {
-      newErrors.email = 'الإيميل مش مضبوط';
+      newErrors.email = "البريد الإلكتروني غير صالح";
     }
     if (!formData.phone || !isValidPhone(formData.phone)) {
-      newErrors.phone = 'رقم الموبايل مش مضبوط';
+      newErrors.phone = "رقم الهاتف غير صالح";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -200,17 +255,18 @@ const Register: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY + '_step', String(currentStep));
+      localStorage.setItem(STORAGE_KEY + "_step", String(currentStep));
     } catch {}
   }, [currentStep]);
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
     setPageSEO({
-      title: 'سجل الآن في دورات الإنجليزية | عربي مع إنجليزي',
-      description: 'سجّل الآن في كورسات تعلم اللغة الإنجليزية مع أفضل المدربين العرب',
+      title: "سجل الآن في دورات الإنجليزية | عربي مع إنجليزي",
+      description:
+        "سجّل الآن في كورسات تعلم اللغة الإنجليزية مع أفضل المدربين العرب",
       canonical: `${baseUrl}/register`,
-      keywords: ['تسجيل', 'كورسات إنجليزي', 'تعلم الإنجليزية', 'مدربين عرب'],
+      keywords: ["تسجيل", "كورسات إنجليزي", "تعلم الإنجليزية", "مدربين عرب"],
     });
     return () => cleanupSEO();
   }, []);
@@ -218,65 +274,70 @@ const Register: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [coursesRes, paymentRes, couponRes, availableRes] = await Promise.all([
-          fetch('/api/courses/with-discounts'),
-          fetch('/api/payment-settings'),
-          fetch('/api/coupons/auto-apply'),
-          fetch('/api/coupons/available')
-        ]);
-        
+        const [coursesRes, paymentRes, couponRes, availableRes] =
+          await Promise.all([
+            fetch("/api/courses/with-discounts"),
+            fetch("/api/payment-settings"),
+            fetch("/api/coupons/auto-apply"),
+            fetch("/api/coupons/available"),
+          ]);
+
         if (coursesRes.ok) {
           const data = await coursesRes.json();
           setDbCourses(data.filter((c: CourseFromDB) => c.isActive));
         }
-        
+
         if (paymentRes.ok) {
           const methods = await paymentRes.json();
           const iconMap: Record<string, any> = {
-            'Smartphone': Smartphone,
-            'Wallet': Wallet,
-            'CreditCard': CreditCard,
-            'Building2': Building,
-            'Globe': Globe,
+            Smartphone: Smartphone,
+            Wallet: Wallet,
+            CreditCard: CreditCard,
+            Building2: Building,
+            Globe: Globe,
           };
           const transformedMethods = methods
             .filter((m: any) => m.isActive)
             .map((m: any) => ({
               id: m.methodId,
               label: m.nameAr,
-              desc: m.description || '',
+              desc: m.description || "",
               icon: iconMap[m.icon] || CreditCard,
-              recommended: m.methodId === 'cliq',
-              cliqAlias: m.cliqAlias || '',
-              walletNumber: m.walletNumber || '',
-              accountName: m.accountName || '',
-              accountNumber: m.accountNumber || '',
-              bankName: m.bankName || '',
-              iban: m.iban || '',
-              instructions: m.instructions || '',
-              processingTime: m.processingTime || '',
-              fees: m.fees || '',
+              recommended: m.methodId === "cliq",
+              cliqAlias: m.cliqAlias || "",
+              walletNumber: m.walletNumber || "",
+              accountName: m.accountName || "",
+              accountNumber: m.accountNumber || "",
+              bankName: m.bankName || "",
+              iban: m.iban || "",
+              instructions: m.instructions || "",
+              processingTime: m.processingTime || "",
+              fees: m.fees || "",
             }));
           setPaymentMethods(transformedMethods);
         }
-        
+
         let couponApplied = false;
         const savedCoupon = getSavedCoupon();
         if (savedCoupon) {
-          const validateRes = await fetch(`/api/coupons/validate/${encodeURIComponent(savedCoupon.code)}`);
+          const validateRes = await fetch(
+            `/api/coupons/validate/${encodeURIComponent(savedCoupon.code)}`,
+          );
           const validateData = await validateRes.json();
           if (validateData.valid && validateData.coupon) {
             setAutoCoupon({
               code: validateData.coupon.code,
               discount: validateData.coupon.discountValue,
-              nameAr: validateData.coupon.nameAr || savedCoupon.nameAr || 'خصم خاص'
+              nameAr:
+                validateData.coupon.nameAr || savedCoupon.nameAr || "خصم خاص",
             });
-            setFormData(prev => ({
+            setFormData((prev) => ({
               ...prev,
               couponCode: validateData.coupon.code,
               couponApplied: true,
               couponDiscount: validateData.coupon.discountValue,
-              couponDiscountType: validateData.coupon.discountType || 'percentage'
+              couponDiscountType:
+                validateData.coupon.discountType || "percentage",
             }));
             couponApplied = true;
           } else {
@@ -289,14 +350,15 @@ const Register: React.FC = () => {
             setAutoCoupon({
               code: couponData.coupon.code,
               discount: couponData.coupon.discountValue,
-              nameAr: couponData.coupon.nameAr || 'خصم خاص'
+              nameAr: couponData.coupon.nameAr || "خصم خاص",
             });
-            setFormData(prev => ({
+            setFormData((prev) => ({
               ...prev,
               couponCode: couponData.coupon.code,
               couponApplied: true,
               couponDiscount: couponData.coupon.discountValue,
-              couponDiscountType: couponData.coupon.discountType || 'percentage'
+              couponDiscountType:
+                couponData.coupon.discountType || "percentage",
             }));
           }
         }
@@ -308,7 +370,7 @@ const Register: React.FC = () => {
           }
         }
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       }
     };
     fetchData();
@@ -317,22 +379,28 @@ const Register: React.FC = () => {
   const pendingCourseSlugRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const prefillName = searchParams.get('name');
-    const prefillEmail = searchParams.get('email');
-    const prefillPhone = searchParams.get('phone');
-    const prefillCountryCode = searchParams.get('countryCode');
-    const prefillCourse = searchParams.get('course');
-    const prefillLevel = searchParams.get('level');
-    const prefillDream = searchParams.get('dream');
+    const prefillName = searchParams.get("name");
+    const prefillEmail = searchParams.get("email");
+    const prefillPhone = searchParams.get("phone");
+    const prefillCountryCode = searchParams.get("countryCode");
+    const prefillCourse = searchParams.get("course");
+    const prefillLevel = searchParams.get("level");
+    const prefillDream = searchParams.get("dream");
 
-    const hasAnyPrefill = prefillName || prefillEmail || prefillPhone || prefillCourse || prefillLevel || prefillDream;
+    const hasAnyPrefill =
+      prefillName ||
+      prefillEmail ||
+      prefillPhone ||
+      prefillCourse ||
+      prefillLevel ||
+      prefillDream;
     if (!hasAnyPrefill) return;
 
     if (prefillCourse) {
       pendingCourseSlugRef.current = prefillCourse;
     }
 
-    setFormData(prev => {
+    setFormData((prev) => {
       const updated = { ...prev };
       if (prefillName) updated.name = prefillName;
       if (prefillEmail) updated.email = prefillEmail;
@@ -347,10 +415,14 @@ const Register: React.FC = () => {
       setLeadSaved(true);
     }
 
-    if (!searchParams.get('step')) {
-      const hasContact = (prefillName && prefillName.trim().length >= 3)
-        && prefillEmail && isValidEmail(prefillEmail)
-        && prefillPhone && isValidPhone(prefillPhone);
+    if (!searchParams.get("step")) {
+      const hasContact =
+        prefillName &&
+        prefillName.trim().length >= 3 &&
+        prefillEmail &&
+        isValidEmail(prefillEmail) &&
+        prefillPhone &&
+        isValidPhone(prefillPhone);
       const hasStep2 = prefillLevel && prefillDream;
 
       if (hasContact && hasStep2 && !prefillCourse) {
@@ -363,46 +435,122 @@ const Register: React.FC = () => {
 
   const getTotalSteps = () => {
     if (condensedMode) {
-      return formData.trainerPreference === 'wait' ? 2 : 4;
+      return formData.trainerPreference === "wait" ? 2 : 4;
     }
-    return formData.trainerPreference === 'wait' ? 3 : 5;
+    return formData.trainerPreference === "wait" ? 3 : 5;
   };
   const totalSteps = getTotalSteps();
 
-  const levelIconMap: Record<string, any> = { beginner: Sprout, elementary: BookOpen, intermediate: MessageCircle, advanced: Rocket };
-  const dreamIconMap: Record<string, any> = { career: Briefcase, study_abroad: GraduationCap, personal: Star, travel: Plane };
-  const studyTimeIconMap: Record<string, any> = { morning: Sunrise, afternoon: Sun, evening: Sunset, night: Moon };
+  const levelIconMap: Record<string, any> = {
+    beginner: Sprout,
+    elementary: BookOpen,
+    intermediate: MessageCircle,
+    advanced: Rocket,
+  };
+  const dreamIconMap: Record<string, any> = {
+    career: Briefcase,
+    study_abroad: GraduationCap,
+    personal: Star,
+    travel: Plane,
+  };
+  const studyTimeIconMap: Record<string, any> = {
+    morning: Sunrise,
+    afternoon: Sun,
+    evening: Sunset,
+    night: Moon,
+  };
 
   const defaultLevels = [
-    { id: 'beginner', label: 'مبتدئ', desc: 'لا مشكلة! سنبدأ معك من الصفر', students: '+2,500 طالب' },
-    { id: 'elementary', label: 'أساسي', desc: 'رائع! لديك أساس نبني عليه', students: '+1,800 طالب' },
-    { id: 'intermediate', label: 'متوسط', desc: 'ممتاز! سنطلق إمكانياتك', students: '+1,200 طالب' },
-    { id: 'advanced', label: 'متقدم', desc: 'مذهل! سنصل للاحترافية', students: '+600 طالب' },
+    {
+      id: "beginner",
+      label: "مبتدئ",
+      desc: "لا مشكلة! سنبدأ معك من الصفر",
+      students: "+2,500 طالب",
+    },
+    {
+      id: "elementary",
+      label: "أساسي",
+      desc: "رائع! لديك أساس نبني عليه",
+      students: "+1,800 طالب",
+    },
+    {
+      id: "intermediate",
+      label: "متوسط",
+      desc: "ممتاز! سنطلق إمكانياتك",
+      students: "+1,200 طالب",
+    },
+    {
+      id: "advanced",
+      label: "متقدم",
+      desc: "مذهل! سنصل للاحترافية",
+      students: "+600 طالب",
+    },
   ];
   const defaultDreams = [
-    { id: 'career', label: 'عشان الشغل والترقية', desc: 'راتب أعلى + ترقية', stat: '73% حصلوا على ترقية' },
-    { id: 'study_abroad', label: 'الدراسة بالخارج', desc: 'منح + قبول جامعي', stat: '156 قبول جامعي' },
-    { id: 'personal', label: 'التطوير الشخصي', desc: 'ثقة + مهارات جديدة', stat: '94% راضون تماماً' },
-    { id: 'travel', label: 'السفر والهجرة', desc: 'تأشيرات + فرص عمل', stat: '89 تأشيرة ناجحة' },
+    {
+      id: "career",
+      label: "التطور الوظيفي",
+      desc: "راتب أعلى + ترقية",
+      stat: "73% حصلوا على ترقية",
+    },
+    {
+      id: "study_abroad",
+      label: "الدراسة بالخارج",
+      desc: "منح + قبول جامعي",
+      stat: "156 قبول جامعي",
+    },
+    {
+      id: "personal",
+      label: "التطوير الشخصي",
+      desc: "ثقة + مهارات جديدة",
+      stat: "94% راضون تماماً",
+    },
+    {
+      id: "travel",
+      label: "السفر والهجرة",
+      desc: "تأشيرات + فرص عمل",
+      stat: "89 تأشيرة ناجحة",
+    },
   ];
   const defaultStudyTimes = [
-    { id: 'morning', label: 'صباحاً', timeRange: '8-12', slots: '12 موعد متاح' },
-    { id: 'afternoon', label: 'ظهراً', timeRange: '12-4', slots: '8 مواعيد متاحة' },
-    { id: 'evening', label: 'مساءً', timeRange: '4-8', slots: '5 مواعيد فقط!' },
-    { id: 'night', label: 'ليلاً', timeRange: '8-12', slots: '3 مواعيد فقط!' },
+    {
+      id: "morning",
+      label: "صباحاً",
+      timeRange: "8-12",
+      slots: "12 موعد متاح",
+    },
+    {
+      id: "afternoon",
+      label: "ظهراً",
+      timeRange: "12-4",
+      slots: "8 مواعيد متاحة",
+    },
+    { id: "evening", label: "مساءً", timeRange: "4-8", slots: "5 مواعيد فقط!" },
+    { id: "night", label: "ليلاً", timeRange: "8-12", slots: "3 مواعيد فقط!" },
   ];
 
-  const levels = (regSettings?.levels || defaultLevels).map(l => ({
-    ...l, icon: levelIconMap[l.id] || Sprout, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30'
+  const levels = (regSettings?.levels || defaultLevels).map((l) => ({
+    ...l,
+    icon: levelIconMap[l.id] || Sprout,
+    color: "text-primary-500",
+    bgColor: "bg-primary-100 dark:bg-primary-900/30",
   }));
 
-  const dreams = (regSettings?.dreams || defaultDreams).map(d => ({
-    ...d, icon: dreamIconMap[d.id] || Star, color: 'text-primary-500'
+  const dreams = (regSettings?.dreams || defaultDreams).map((d) => ({
+    ...d,
+    icon: dreamIconMap[d.id] || Star,
+    color: "text-primary-500",
   }));
 
-  const studyTimes = (regSettings?.studyTimes || defaultStudyTimes).map(st => ({
-    ...st, time: st.timeRange, icon: studyTimeIconMap[st.id] || Clock, color: 'text-primary-500', bgColor: 'bg-primary-100 dark:bg-primary-900/30'
-  }));
+  const studyTimes = (regSettings?.studyTimes || defaultStudyTimes).map(
+    (st) => ({
+      ...st,
+      time: st.timeRange,
+      icon: studyTimeIconMap[st.id] || Clock,
+      color: "text-primary-500",
+      bgColor: "bg-primary-100 dark:bg-primary-900/30",
+    }),
+  );
 
   const courseIconMap: Record<string, any> = {
     conversation: MessageCircle,
@@ -413,11 +561,36 @@ const Register: React.FC = () => {
   };
 
   const defaultCourseDetails: Record<string, string[]> = {
-    conversation: ['كسر حاجز الخوف والخجل عند التحدث', 'تمارين تطبيقية ولعب أدوار ونقاشات واقعية', 'تصحيح فوري للأخطاء مع شرح واضح', '3 مستويات تدريجية - كل مستوى 4 أسابيع'],
-    foundation: ['بناء أساس قوي للمبتدئين تماماً', 'تكوين الجمل والنطق الصحيح', 'الاستماع والفهم السريع للمحادثات', 'تدريبات تطبيقية وتمارين تفاعلية'],
-    ielts: ['تدريب على Part 1, Part 2, Part 3', 'محاكاة واقعية للاختبار Mock Interviews', 'تصحيح فوري وتحسين النطق', 'تعلم تعابير وتراكيب متقدمة لرفع العلامة'],
-    kids: ['تطوير لهجة أمريكية بالتقليد', 'زيادة الطلاقة والشجاعة للتحدث', 'تحسين المخزون اللغوي', 'اهتمام شخصي لتطوير اللغة'],
-    embassy: ['التعريف عن النفس والأسئلة الشائعة', 'شرح المستندات باختصار', 'نبرة الصوت ولغة الجسد والثقة', 'إجابات نموذجية مميزة وشخصية'],
+    conversation: [
+      "كسر حاجز الخوف والخجل عند التحدث",
+      "تمارين تطبيقية ولعب أدوار ونقاشات واقعية",
+      "تصحيح فوري للأخطاء مع شرح واضح",
+      "3 مستويات تدريجية - كل مستوى 4 أسابيع",
+    ],
+    foundation: [
+      "بناء أساس قوي للمبتدئين تماماً",
+      "تكوين الجمل والنطق الصحيح",
+      "الاستماع والفهم السريع للمحادثات",
+      "تدريبات تطبيقية وتمارين تفاعلية",
+    ],
+    ielts: [
+      "تدريب على Part 1, Part 2, Part 3",
+      "محاكاة واقعية للاختبار Mock Interviews",
+      "تصحيح فوري وتحسين النطق",
+      "تعلم تعابير وتراكيب متقدمة لرفع العلامة",
+    ],
+    kids: [
+      "تطوير لهجة أمريكية بالتقليد",
+      "زيادة الطلاقة والشجاعة للتحدث",
+      "تحسين المخزون اللغوي",
+      "اهتمام شخصي لتطوير اللغة",
+    ],
+    embassy: [
+      "التعريف عن النفس والأسئلة الشائعة",
+      "شرح المستندات باختصار",
+      "نبرة الصوت ولغة الجسد والثقة",
+      "إجابات نموذجية مميزة وشخصية",
+    ],
   };
 
   const courseTypes = useMemo(() => {
@@ -434,47 +607,134 @@ const Register: React.FC = () => {
         adminPrice: c.adminPrice || null,
         sessions: c.sessionsPerPackage,
         duration: c.sessionDurationMinutes,
-        details: c.tags?.length > 0 ? c.tags : (defaultCourseDetails[c.courseType] || []),
-        allowedPlans: c.allowedPlans || ['individual', 'duo', 'group'],
+        details:
+          c.tags?.length > 0
+            ? c.tags
+            : defaultCourseDetails[c.courseType] || [],
+        allowedPlans: c.allowedPlans || ["individual", "duo", "group"],
         hasDiscount: c.hasDiscount || false,
         showOnWebsite: c.showOnWebsite !== false,
         discountPercent: c.discountPercent || 0,
-        adjustmentType: c.adjustmentType || 'discount',
+        adjustmentType: c.adjustmentType || "discount",
         adjustmentPercent: c.adjustmentPercent || c.discountPercent || 0,
-        discountName: c.discountName || '',
+        discountName: c.discountName || "",
         originalDuoPrice: c.originalDuoPrice || c.duoPrice,
         originalGroupPrice: c.originalGroupPrice || c.groupPrice,
         duoPrice: c.duoPrice,
         groupPrice: c.groupPrice,
-        pricingType: c.pricingType || 'duration-based',
+        pricingType: c.pricingType || "duration-based",
         sessionsPerMonth: c.sessionsPerMonth || null,
-        slug: c.slug || '',
+        slug: c.slug || "",
       }));
     }
     return [
-      { id: 'conversation', courseType: 'conversation', label: 'المحادثة', icon: MessageCircle, popular: true, desc: 'كسر حاجز الخوف والخجل', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.conversation, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 12 },
-      { id: 'foundation', courseType: 'foundation', label: 'التأسيس', icon: BookOpen, popular: false, desc: 'ابدأ من الصفر بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.foundation, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 15 },
-      { id: 'ielts', courseType: 'ielts', label: 'IELTS', icon: Target, popular: false, desc: 'اجتياز قسم المحادثة بثقة', basePrice: 458, sessions: 15, duration: 40, details: defaultCourseDetails.ielts, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 15 },
-      { id: 'kids', courseType: 'kids', label: 'الأطفال', icon: Star, popular: false, desc: 'لهجة أمريكية وطلاقة', basePrice: 380, sessions: 12, duration: 40, details: defaultCourseDetails.kids, allowedPlans: ['individual', 'duo', 'group'], pricingType: 'duration-based', sessionsPerMonth: 12 },
-      { id: 'embassy', courseType: 'embassy', label: 'مقابلة السفارة', icon: Building, popular: false, desc: 'تدريب عملي للمقابلة', basePrice: 56, sessions: 1, duration: 50, details: defaultCourseDetails.embassy, allowedPlans: ['individual'], pricingType: 'one-time', sessionsPerMonth: null },
+      {
+        id: "conversation",
+        courseType: "conversation",
+        label: "المحادثة",
+        icon: MessageCircle,
+        popular: true,
+        desc: "كسر حاجز الخوف والخجل",
+        basePrice: 380,
+        sessions: 12,
+        duration: 40,
+        details: defaultCourseDetails.conversation,
+        allowedPlans: ["individual", "duo", "group"],
+        pricingType: "duration-based",
+        sessionsPerMonth: 12,
+      },
+      {
+        id: "foundation",
+        courseType: "foundation",
+        label: "التأسيس",
+        icon: BookOpen,
+        popular: false,
+        desc: "ابدأ من الصفر بثقة",
+        basePrice: 458,
+        sessions: 15,
+        duration: 40,
+        details: defaultCourseDetails.foundation,
+        allowedPlans: ["individual", "duo", "group"],
+        pricingType: "duration-based",
+        sessionsPerMonth: 15,
+      },
+      {
+        id: "ielts",
+        courseType: "ielts",
+        label: "IELTS",
+        icon: Target,
+        popular: false,
+        desc: "اجتياز قسم المحادثة بثقة",
+        basePrice: 458,
+        sessions: 15,
+        duration: 40,
+        details: defaultCourseDetails.ielts,
+        allowedPlans: ["individual", "duo", "group"],
+        pricingType: "duration-based",
+        sessionsPerMonth: 15,
+      },
+      {
+        id: "kids",
+        courseType: "kids",
+        label: "الأطفال",
+        icon: Star,
+        popular: false,
+        desc: "لهجة أمريكية وطلاقة",
+        basePrice: 380,
+        sessions: 12,
+        duration: 40,
+        details: defaultCourseDetails.kids,
+        allowedPlans: ["individual", "duo", "group"],
+        pricingType: "duration-based",
+        sessionsPerMonth: 12,
+      },
+      {
+        id: "embassy",
+        courseType: "embassy",
+        label: "مقابلة السفارة",
+        icon: Building,
+        popular: false,
+        desc: "تدريب عملي للمقابلة",
+        basePrice: 56,
+        sessions: 1,
+        duration: 50,
+        details: defaultCourseDetails.embassy,
+        allowedPlans: ["individual"],
+        pricingType: "one-time",
+        sessionsPerMonth: null,
+      },
     ];
   }, [dbCourses]);
 
   const prefilledCourse = useMemo(() => {
     if (!condensedMode || courseTypes.length === 0) return null;
-    return courseTypes.find((c: any) => c.courseType === courseSlugParam || c.id === courseSlugParam || c.slug === courseSlugParam || c.id === formData.courseType) || null;
+    return (
+      courseTypes.find(
+        (c: any) =>
+          c.courseType === courseSlugParam ||
+          c.id === courseSlugParam ||
+          c.slug === courseSlugParam ||
+          c.id === formData.courseType,
+      ) || null
+    );
   }, [condensedMode, courseTypes, courseSlugParam, formData.courseType]);
 
   useEffect(() => {
     if (courseTypes.length === 0) return;
     const slug = pendingCourseSlugRef.current || courseSlugParam;
     if (!slug) return;
-    const currentCourseExists = formData.courseType && courseTypes.some((c: any) => c.id === formData.courseType);
+    const currentCourseExists =
+      formData.courseType &&
+      courseTypes.some((c: any) => c.id === formData.courseType);
     if (currentCourseExists && !pendingCourseSlugRef.current) return;
-    const match = courseTypes.find((c: any) => c.courseType === slug || c.id === slug || c.slug === slug);
+    const match = courseTypes.find(
+      (c: any) => c.courseType === slug || c.id === slug || c.slug === slug,
+    );
     if (match) {
       pendingCourseSlugRef.current = null;
-      setFormData(prev => prev.courseType !== match.id ? { ...prev, courseType: match.id } : prev);
+      setFormData((prev) =>
+        prev.courseType !== match.id ? { ...prev, courseType: match.id } : prev,
+      );
     } else if (condensedMode) {
       setCondensedMode(false);
     }
@@ -484,32 +744,56 @@ const Register: React.FC = () => {
     return courseTypes.find((c: any) => c.id === formData.courseType) || null;
   }, [courseTypes, formData.courseType]);
 
-  const isOneTimeCourse = selectedCourseData?.pricingType === 'one-time';
+  const isOneTimeCourse = selectedCourseData?.pricingType === "one-time";
 
   React.useEffect(() => {
-    if (isOneTimeCourse && formData.packageDuration !== '1') {
-      setFormData(prev => ({ ...prev, packageDuration: '1' }));
+    if (isOneTimeCourse && formData.packageDuration !== "1") {
+      setFormData((prev) => ({ ...prev, packageDuration: "1" }));
     }
   }, [isOneTimeCourse, formData.courseType]);
 
   useEffect(() => {
     if (!formData.countryCode || rates.length === 0) return;
-    const detected = detectCurrencyFromDialCode(formData.countryCode, rates.map(r => r.currencyCode));
+    const detected = detectCurrencyFromDialCode(
+      formData.countryCode,
+      rates.map((r) => r.currencyCode),
+    );
     if (detected) setCurrency(detected);
   }, [formData.countryCode, rates]);
 
-  const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
-  const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
+  const [showCourseDetails, setShowCourseDetails] = useState<string | null>(
+    null,
+  );
+  const [autoCoupon, setAutoCoupon] = useState<{
+    code: string;
+    discount: number;
+    nameAr: string;
+  } | null>(null);
 
   const assessmentFeeAmount = regSettings?.assessmentFee ?? 25;
   const assessmentDurationMinutes = regSettings?.assessmentDuration ?? 45;
 
-  const durationLabels: Record<number, string> = { 1: 'شهر', 2: 'شهرين', 3: '3 أشهر', 6: '6 أشهر', 12: 'سنة كاملة' };
-  const durationTags: Record<number, string> = { 1: 'للتجربة', 2: 'الأكثر شيوعاً', 3: 'توفير جيد', 6: 'توفير كبير', 12: 'أفضل قيمة!' };
+  const durationLabels: Record<number, string> = {
+    1: "شهر",
+    2: "شهرين",
+    3: "3 أشهر",
+    6: "6 أشهر",
+    12: "سنة كاملة",
+  };
+  const durationTags: Record<number, string> = {
+    1: "للتجربة",
+    2: "الأكثر شيوعاً",
+    3: "توفير جيد",
+    6: "توفير كبير",
+    12: "أفضل قيمة!",
+  };
 
   const durations = useMemo(() => {
     const discounts = regSettings?.durationDiscounts || [
-      { months: 1, discount: 0 }, { months: 2, discount: 5 }, { months: 3, discount: 10 }, { months: 12, discount: 25 }
+      { months: 1, discount: 0 },
+      { months: 2, discount: 5 },
+      { months: 3, discount: 10 },
+      { months: 12, discount: 25 },
     ];
     return discounts
       .sort((a, b) => a.months - b.months)
@@ -518,54 +802,79 @@ const Register: React.FC = () => {
         label: durationLabels[dd.months] || `${dd.months} أشهر`,
         months: dd.months,
         discount: dd.discount,
-        tag: durationTags[dd.months] || (dd.discount > 0 ? `خصم ${dd.discount}%` : ''),
+        tag:
+          durationTags[dd.months] ||
+          (dd.discount > 0 ? `خصم ${dd.discount}%` : ""),
         hasFire: idx === arr.length - 1 && dd.discount >= 20,
       }));
   }, [regSettings?.durationDiscounts]);
 
   const getOrderPricing = () => {
-    const course = courseTypes.find(c => c.id === formData.courseType);
-    const dur = durations.find(d => d.id === formData.packageDuration);
-    
+    const course = courseTypes.find((c) => c.id === formData.courseType);
+    const dur = durations.find((d) => d.id === formData.packageDuration);
+
     const courseBasePrice = course?.basePrice || 120;
-    const courseOriginalPrice = (course as any)?.originalBasePrice || courseBasePrice;
+    const courseOriginalPrice =
+      (course as any)?.originalBasePrice || courseBasePrice;
     const months = dur?.months || 1;
-    const isIndividual = formData.selectedPlan === 'individual' || formData.selectedPlan === '';
-    const participantCount = isIndividual ? 1 : (1 + formData.friends.length);
-    const friendsDiscountPercent = isIndividual ? 0 : Math.min(formData.friends.length, 5) * 5;
+    const isIndividual =
+      formData.selectedPlan === "individual" || formData.selectedPlan === "";
+    const participantCount = isIndividual ? 1 : 1 + formData.friends.length;
+    const friendsDiscountPercent = isIndividual
+      ? 0
+      : Math.min(formData.friends.length, 5) * 5;
     const durationDiscountPercent = dur?.discount || 0;
-    const couponDiscountValue = formData.couponApplied ? formData.couponDiscount : 0;
-    const couponDiscountType = formData.couponDiscountType || 'percentage';
-    
+    const couponDiscountValue = formData.couponApplied
+      ? formData.couponDiscount
+      : 0;
+    const couponDiscountType = formData.couponDiscountType || "percentage";
+
     const pricePerPersonPerMonth = courseBasePrice;
     const subtotalPerPerson = pricePerPersonPerMonth * months;
     const subtotalAll = subtotalPerPerson * participantCount;
-    
+
     const originalSubtotalAll = courseOriginalPrice * months * participantCount;
     const platformDiscountAmount = originalSubtotalAll - subtotalAll;
-    
-    const friendsDiscountAmount = Math.round(subtotalAll * friendsDiscountPercent / 100);
+
+    const friendsDiscountAmount = Math.round(
+      (subtotalAll * friendsDiscountPercent) / 100,
+    );
     const afterFriendsDiscount = subtotalAll - friendsDiscountAmount;
-    
-    const durationDiscountAmount = Math.round(afterFriendsDiscount * durationDiscountPercent / 100);
+
+    const durationDiscountAmount = Math.round(
+      (afterFriendsDiscount * durationDiscountPercent) / 100,
+    );
     const afterDurationDiscount = afterFriendsDiscount - durationDiscountAmount;
-    
-    const couponDiscountAmount = couponDiscountType === 'fixed'
-      ? Math.min(couponDiscountValue, afterDurationDiscount)
-      : Math.round(afterDurationDiscount * couponDiscountValue / 100);
-    const couponDiscountPercent = couponDiscountType === 'percentage' ? couponDiscountValue : 0;
+
+    const couponDiscountAmount =
+      couponDiscountType === "fixed"
+        ? Math.min(couponDiscountValue, afterDurationDiscount)
+        : Math.round((afterDurationDiscount * couponDiscountValue) / 100);
+    const couponDiscountPercent =
+      couponDiscountType === "percentage" ? couponDiscountValue : 0;
     const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
-    
-    const hasCoursePurchase = formData.trainerPreference === 'now' && formData.courseType;
-    const assessmentFee = formData.wantsAssessment ? (hasCoursePurchase ? 0 : assessmentFeeAmount) : 0;
+
+    const hasCoursePurchase =
+      formData.trainerPreference === "now" && formData.courseType;
+    const assessmentFee = formData.wantsAssessment
+      ? hasCoursePurchase
+        ? 0
+        : assessmentFeeAmount
+      : 0;
     const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
-    
-    const totalSavings = platformDiscountAmount + friendsDiscountAmount + durationDiscountAmount + couponDiscountAmount;
-    
-    const planLabel = isIndividual ? 'فردي' : `مع ${formData.friends.length} ${formData.friends.length === 1 ? 'صديق' : 'أصدقاء'}`;
-    
+
+    const totalSavings =
+      platformDiscountAmount +
+      friendsDiscountAmount +
+      durationDiscountAmount +
+      couponDiscountAmount;
+
+    const planLabel = isIndividual
+      ? "فردي"
+      : `مع ${formData.friends.length} ${formData.friends.length === 1 ? "صديق" : "أصدقاء"}`;
+
     return {
-      courseLabel: course?.label || '',
+      courseLabel: course?.label || "",
       courseBasePrice,
       courseOriginalPrice,
       pricePerPersonPerMonth,
@@ -590,108 +899,130 @@ const Register: React.FC = () => {
       afterCouponDiscount,
       assessmentFee,
       finalTotal,
-      totalSavings
+      totalSavings,
     };
   };
 
   const calculatePrice = () => getOrderPricing().finalTotal;
 
-  const [couponError, setCouponError] = useState('');
+  const [couponError, setCouponError] = useState("");
   const [_couponLoading, setCouponLoading] = useState(false);
-  
+
   const applyCoupon = async () => {
     const code = formData.couponCode.toUpperCase().trim();
     if (!code) return;
-    
+
     setCouponLoading(true);
-    setCouponError('');
-    
+    setCouponError("");
+
     try {
-      const res = await fetch(`/api/coupons/validate/${encodeURIComponent(code)}`);
+      const res = await fetch(
+        `/api/coupons/validate/${encodeURIComponent(code)}`,
+      );
       const data = await res.json();
-      
+
       if (data.valid && data.coupon) {
-        setFormData(prev => ({ 
-          ...prev, 
-          couponApplied: true, 
+        setFormData((prev) => ({
+          ...prev,
+          couponApplied: true,
           couponDiscount: data.coupon.discountValue,
-          couponDiscountType: data.coupon.discountType || 'percentage',
-          couponCode: data.coupon.code
+          couponDiscountType: data.coupon.discountType || "percentage",
+          couponCode: data.coupon.code,
         }));
       } else {
-        setCouponError(data.message || 'كود الخصم مش مضبوط');
+        setCouponError(data.message || "كود الخصم غير صالح");
       }
     } catch (error) {
-      console.error('Error validating coupon:', error);
-      setCouponError('حدث خطأ في التحقق من الكود');
+      console.error("Error validating coupon:", error);
+      setCouponError("حدث خطأ في التحقق من الكود");
     } finally {
       setCouponLoading(false);
     }
   };
 
-  const canProceedStep1 = formData.name && formData.name.trim().length >= 3 && formData.email && isValidEmail(formData.email) && formData.phone && isValidPhone(formData.phone);
-  const canProceedStep2 = (formData.level || formData.wantsAssessment) && formData.dream;
-  const canProceedStep3 = formData.studyTime && formData.courseType && formData.trainerPreference;
-  const canProceedCondensedStep2 = (formData.level || formData.wantsAssessment) && formData.dream && formData.studyTime && formData.trainerPreference && formData.courseType;
+  const canProceedStep1 =
+    formData.name &&
+    formData.name.trim().length >= 3 &&
+    formData.email &&
+    isValidEmail(formData.email) &&
+    formData.phone &&
+    isValidPhone(formData.phone);
+  const canProceedStep2 =
+    (formData.level || formData.wantsAssessment) && formData.dream;
+  const canProceedStep3 =
+    formData.studyTime && formData.courseType && formData.trainerPreference;
+  const canProceedCondensedStep2 =
+    (formData.level || formData.wantsAssessment) &&
+    formData.dream &&
+    formData.studyTime &&
+    formData.trainerPreference &&
+    formData.courseType;
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
 
   const validateStep2 = () => {
     const errs: Record<string, string> = {};
-    if (!formData.level && !formData.wantsAssessment) errs.level = 'اختر مستواك أو حدد حصة تحديد مستوى';
-    if (!formData.dream) errs.dream = 'اختر هدفك من تعلم الإنجليزية';
+    if (!formData.level && !formData.wantsAssessment)
+      errs.level = "اختر مستواك أو حدد حصة تحديد مستوى";
+    if (!formData.dream) errs.dream = "اختر هدفك من تعلم الإنجليزية";
     setStepErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateStep3 = () => {
     const errs: Record<string, string> = {};
-    if (!formData.studyTime) errs.studyTime = 'اختر وقت الدراسة المفضل';
-    if (!formData.courseType) errs.courseType = 'اختر الدورة المناسبة';
-    if (!formData.trainerPreference) errs.trainerPreference = 'اختر طريقة التسجيل';
+    if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
+    if (!formData.courseType) errs.courseType = "اختر الدورة المناسبة";
+    if (!formData.trainerPreference)
+      errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateCondensedStep2 = () => {
     const errs: Record<string, string> = {};
-    if (!formData.level && !formData.wantsAssessment) errs.level = 'اختر مستواك أو حدد حصة تحديد مستوى';
-    if (!formData.dream) errs.dream = 'اختر هدفك من تعلم الإنجليزية';
-    if (!formData.studyTime) errs.studyTime = 'اختر وقت الدراسة المفضل';
-    if (!formData.courseType) errs.courseType = 'اختر الدورة المناسبة';
-    if (!formData.trainerPreference) errs.trainerPreference = 'اختر طريقة التسجيل';
+    if (!formData.level && !formData.wantsAssessment)
+      errs.level = "اختر مستواك أو حدد حصة تحديد مستوى";
+    if (!formData.dream) errs.dream = "اختر هدفك من تعلم الإنجليزية";
+    if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
+    if (!formData.courseType) errs.courseType = "اختر الدورة المناسبة";
+    if (!formData.trainerPreference)
+      errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateFriends = () => {
-    if (formData.selectedPlan !== 'friends') return true;
+    if (formData.selectedPlan !== "friends") return true;
     const errs: Record<string, string> = {};
     formData.friends.forEach((f, i) => {
-      if (!f.name || f.name.trim().length < 2) errs[`friend_name_${i}`] = 'اكتب اسم صاحبك';
-      if (!f.phone || !isValidPhone(f.phone)) errs[`friend_phone_${i}`] = 'رقم موبايل صاحبك مش مضبوط';
+      if (!f.name || f.name.trim().length < 2)
+        errs[`friend_name_${i}`] = "اسم الصديق مطلوب";
+      if (!f.phone || !isValidPhone(f.phone))
+        errs[`friend_phone_${i}`] = "رقم هاتف صالح مطلوب";
     });
-    if (formData.friends.length === 0) errs.friends = 'أضف صديق واحد على الأقل';
+    if (formData.friends.length === 0) errs.friends = "أضف صديق واحد على الأقل";
     setStepErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateField = (field: string, value: string) => {
-    let error = '';
+    let error = "";
     switch (field) {
-      case 'name':
-        if (!value || value.trim().length === 0) error = 'اكتب اسمك';
-        else if (value.trim().length < 3) error = 'الاسم يجب أن يكون 3 أحرف على الأقل';
+      case "name":
+        if (!value || value.trim().length === 0) error = "الاسم مطلوب";
+        else if (value.trim().length < 3)
+          error = "الاسم يجب أن يكون 3 أحرف على الأقل";
         break;
-      case 'email':
-        if (!value || value.trim().length === 0) error = 'اكتب الإيميل';
-        else if (!isValidEmail(value)) error = 'الإيميل مش مضبوط';
+      case "email":
+        if (!value || value.trim().length === 0) error = "البريد الإلكتروني مطلوب";
+        else if (!isValidEmail(value)) error = "البريد الإلكتروني غير صالح";
         break;
-      case 'phone':
-        if (!value || value.trim().length === 0) error = 'اكتب رقم الموبايل';
-        else if (!isValidPhone(value)) error = 'رقم الموبايل مش مضبوط';
+      case "phone":
+        if (!value || value.trim().length === 0) error = "رقم الهاتف مطلوب";
+        else if (!isValidPhone(value)) error = "رقم الهاتف غير صالح";
         break;
     }
-    setErrors(prev => {
+    setErrors((prev) => {
       if (error) return { ...prev, [field]: error };
       const next = { ...prev };
       delete next[field];
@@ -702,29 +1033,30 @@ const Register: React.FC = () => {
   const saveLeadQuietly = async () => {
     if (leadSaved) return;
     try {
-      const response = await fetch('/api/registrations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: sanitizeInput(formData.name),
           email: formData.email.toLowerCase().trim(),
-          phone: `${formData.countryCode}${formData.phone.replace(/[^\d]/g, '')}`.trim(),
-          registrationPath: 'wait',
+          phone:
+            `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
+          registrationPath: "wait",
           level: null,
           courseType: null,
           studyTimes: [],
           goals: null,
-          packageType: 'individual',
+          packageType: "individual",
           durationMonths: 1,
           friends: [],
-          paymentMethod: 'cliq',
+          paymentMethod: "cliq",
           basePrice: 0,
           durationDiscount: 0,
           couponDiscount: 0,
           finalPrice: 0,
           couponCode: null,
           wantsAssessment: false,
-          utmSource: getUtmSource() || 'register-page',
+          utmSource: getUtmSource() || "register-page",
         }),
       });
       if (response.ok) {
@@ -737,9 +1069,9 @@ const Register: React.FC = () => {
     setStepErrors({});
     if (currentStep === 1) {
       if (!canProceedStep1) {
-        validateField('name', formData.name);
-        validateField('email', formData.email);
-        validateField('phone', formData.phone);
+        validateField("name", formData.name);
+        validateField("email", formData.email);
+        validateField("phone", formData.phone);
         return;
       }
       saveLeadQuietly();
@@ -751,7 +1083,7 @@ const Register: React.FC = () => {
 
     if (!condensedMode && currentStep === 3) {
       if (!validateStep3()) return;
-      if (formData.trainerPreference === 'wait') {
+      if (formData.trainerPreference === "wait") {
         handleWaitSubmit();
         return;
       }
@@ -759,16 +1091,19 @@ const Register: React.FC = () => {
 
     if (condensedMode && currentStep === 2) {
       if (!validateCondensedStep2()) return;
-      if (formData.trainerPreference === 'wait') {
+      if (formData.trainerPreference === "wait") {
         handleWaitSubmit();
         return;
       }
     }
 
-    if ((!condensedMode && currentStep === 4) || (condensedMode && currentStep === 3)) {
+    if (
+      (!condensedMode && currentStep === 4) ||
+      (condensedMode && currentStep === 3)
+    ) {
       if (!validateFriends()) return;
     }
-    
+
     if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
   };
 
@@ -779,22 +1114,23 @@ const Register: React.FC = () => {
 
   const handleWaitSubmit = async () => {
     if (!validateContactFields()) return;
-    
+
     setIsLoading(true);
     try {
       const registrationData = {
         fullName: sanitizeInput(formData.name),
         email: formData.email.toLowerCase().trim(),
-        phone: `${formData.countryCode}${formData.phone.replace(/[^\d]/g, '')}`.trim(),
-        registrationPath: 'wait',
+        phone:
+          `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
+        registrationPath: "wait",
         level: formData.level || null,
         courseType: formData.courseType || null,
         studyTimes: formData.studyTime ? [formData.studyTime] : [],
         goals: formData.dream || null,
-        packageType: 'individual',
+        packageType: "individual",
         durationMonths: 1,
         friends: [],
-        paymentMethod: 'cliq',
+        paymentMethod: "cliq",
         basePrice: 0,
         durationDiscount: 0,
         couponDiscount: 0,
@@ -803,26 +1139,29 @@ const Register: React.FC = () => {
         wantsAssessment: formData.wantsAssessment,
       };
 
-      const response = await fetch('/api/registrations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...registrationData, utmSource: getUtmSource() }),
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...registrationData,
+          utmSource: getUtmSource(),
+        }),
       });
 
-      if (!response.ok) throw new Error('فشل في إرسال التسجيل');
+      if (!response.ok) throw new Error("فشل في إرسال التسجيل");
 
       try {
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(STORAGE_KEY + '_step');
+        localStorage.removeItem(STORAGE_KEY + "_step");
       } catch {}
-      setSubmittedPath('wait');
+      setSubmittedPath("wait");
       setIsSubmitted(true);
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error("Registration error:", error);
       showToast({
-        type: 'error',
-        title: 'خطأ في التسجيل',
-        message: 'حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.'
+        type: "error",
+        title: "خطأ في التسجيل",
+        message: "حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.",
       });
     } finally {
       setIsLoading(false);
@@ -832,20 +1171,21 @@ const Register: React.FC = () => {
   const handleFullSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateContactFields()) return;
-    
+
     setIsLoading(true);
     try {
       const pricing = getOrderPricing();
       const registrationData = {
         fullName: sanitizeInput(formData.name),
         email: formData.email.toLowerCase().trim(),
-        phone: `${formData.countryCode}${formData.phone.replace(/[^\d]/g, '')}`.trim(),
-        registrationPath: 'now',
+        phone:
+          `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
+        registrationPath: "now",
         level: formData.level,
         courseType: formData.courseType,
         studyTimes: formData.studyTime ? [formData.studyTime] : [],
         goals: formData.dream,
-        packageType: formData.selectedPlan || 'individual',
+        packageType: formData.selectedPlan || "individual",
         durationMonths: parseInt(formData.packageDuration) || 1,
         friends: formData.friends,
         paymentMethod: formData.paymentMethod,
@@ -857,47 +1197,50 @@ const Register: React.FC = () => {
         wantsAssessment: formData.wantsAssessment,
       };
 
-      const response = await fetch('/api/registrations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...registrationData, utmSource: getUtmSource() }),
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...registrationData,
+          utmSource: getUtmSource(),
+        }),
       });
 
-      if (!response.ok) throw new Error('فشل في إرسال التسجيل');
+      if (!response.ok) throw new Error("فشل في إرسال التسجيل");
 
       const registration = await response.json();
 
       if (formData.paymentMethod) {
         const paymentProviders: Record<string, string> = {
-          cliq: 'manual',
-          wallet: 'orange_money',
-          card: 'stripe',
-          bank: 'manual',
+          cliq: "manual",
+          wallet: "orange_money",
+          card: "stripe",
+          bank: "manual",
         };
 
         const paymentData = {
           registrationId: registration.id,
           amount: pricing.finalTotal,
           paymentMethod: formData.paymentMethod,
-          paymentProvider: paymentProviders[formData.paymentMethod] || 'manual',
-          status: 'pending',
+          paymentProvider: paymentProviders[formData.paymentMethod] || "manual",
+          status: "pending",
           description: `دفعة تسجيل - ${formData.courseType}`,
         };
 
-        const paymentRes = await fetch('/api/payments', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const paymentRes = await fetch("/api/payments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(paymentData),
         });
 
         if (paymentRes.ok && formData.receiptImage) {
           const paymentResult = await paymentRes.json();
           const uploadData = new FormData();
-          uploadData.append('file', formData.receiptImage);
-          uploadData.append('paymentId', paymentResult.id);
-          
-          await fetch('/api/upload/payment-proof', {
-            method: 'POST',
+          uploadData.append("file", formData.receiptImage);
+          uploadData.append("paymentId", paymentResult.id);
+
+          await fetch("/api/upload/payment-proof", {
+            method: "POST",
             body: uploadData,
           });
         }
@@ -905,16 +1248,16 @@ const Register: React.FC = () => {
 
       try {
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(STORAGE_KEY + '_step');
+        localStorage.removeItem(STORAGE_KEY + "_step");
       } catch {}
-      setSubmittedPath('now');
+      setSubmittedPath("now");
       setIsSubmitted(true);
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error("Registration error:", error);
       showToast({
-        type: 'error',
-        title: 'خطأ في التسجيل',
-        message: 'حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.'
+        type: "error",
+        title: "خطأ في التسجيل",
+        message: "حدث خطأ أثناء التسجيل. يرجى المحاولة مرة أخرى.",
       });
     } finally {
       setIsLoading(false);
@@ -926,11 +1269,15 @@ const Register: React.FC = () => {
     if (!file) return;
     const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
-      showToast({ type: 'error', title: 'حجم الملف كبير جداً', message: 'الحد الأقصى 5 ميجابايت' });
+      showToast({
+        type: "error",
+        title: "حجم الملف كبير جداً",
+        message: "الحد الأقصى 5 ميجابايت",
+      });
       return;
     }
-    setFormData(prev => ({ ...prev, receiptImage: file }));
-    if (file.type.startsWith('image/')) {
+    setFormData((prev) => ({ ...prev, receiptImage: file }));
+    if (file.type.startsWith("image/")) {
       const reader = new FileReader();
       reader.onload = (ev) => setReceiptPreview(ev.target?.result as string);
       reader.readAsDataURL(file);
@@ -940,74 +1287,133 @@ const Register: React.FC = () => {
   };
 
   const removeReceipt = () => {
-    setFormData(prev => ({ ...prev, receiptImage: null }));
+    setFormData((prev) => ({ ...prev, receiptImage: null }));
     setReceiptPreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const copyToClipboard = (text: string, field: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2000);
-    }).catch(() => {});
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopiedField(field);
+        setTimeout(() => setCopiedField(null), 2000);
+      })
+      .catch(() => {});
   };
 
-  const selectedMethodData = paymentMethods.find(m => m.id === formData.paymentMethod);
-  const isManualPayment = ['cliq', 'wallet'].includes(formData.paymentMethod);
-  const isBankTransfer = formData.paymentMethod === 'bank';
+  const selectedMethodData = paymentMethods.find(
+    (m) => m.id === formData.paymentMethod,
+  );
+  const isManualPayment = ["cliq", "wallet"].includes(formData.paymentMethod);
+  const isBankTransfer = formData.paymentMethod === "bank";
 
-  const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد التسجيل في دورة الإنجليزية 🎓')}`;
-  const whatsappBankUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد معلومات الحساب البنكي للتحويل 🏦')}`;
+  const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("مرحباً، أريد التسجيل في دورة الإنجليزية 🎓")}`;
+  const whatsappBankUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("مرحباً، أريد معلومات الحساب البنكي للتحويل 🏦")}`;
 
-  const normalStepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
+  const normalStepTitles: Record<
+    number,
+    { title: React.ReactNode; subtitle: string }
+  > = {
     1: {
-      title: <span className="flex items-center justify-center gap-2"><Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في 30 ثانية</span>,
-      subtitle: 'تسجيل مجاني — بدون بطاقة ائتمان'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في
+          30 ثانية
+        </span>
+      ),
+      subtitle: "تسجيل مجاني — بدون بطاقة ائتمان",
     },
     2: {
-      title: <span className="flex items-center justify-center gap-2"><Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> رحلتك تبدأ هنا!</span>,
-      subtitle: 'دقيقة واحدة فقط لنفهم احتياجاتك'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> رحلتك
+          تبدأ هنا!
+        </span>
+      ),
+      subtitle: "دقيقة واحدة فقط لنفهم احتياجاتك",
     },
     3: {
-      title: <span className="flex items-center justify-center gap-2"><Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> نحجز لك أفضل وقت</span>,
-      subtitle: 'المواعيد تنفد بسرعة!'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> نحجز لك
+          أفضل وقت
+        </span>
+      ),
+      subtitle: "المواعيد تنفد بسرعة!",
     },
     4: {
-      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> حابب تدرس لحالك ولا مع أصحابك؟</span>,
-      subtitle: 'كل صديق = خصم إضافي!'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل
+          التعلم؟
+        </span>
+      ),
+      subtitle: "كل صديق = خصم إضافي!",
     },
     5: {
-      title: <span className="flex items-center justify-center gap-2"><Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة للانطلاق!</span>,
-      subtitle: 'دفع آمن 100% + ضمان استرداد'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة
+          للانطلاق!
+        </span>
+      ),
+      subtitle: "دفع آمن 100% + ضمان استرداد",
     },
   };
 
-  const condensedStepTitles: Record<number, { title: React.ReactNode; subtitle: string }> = {
+  const condensedStepTitles: Record<
+    number,
+    { title: React.ReactNode; subtitle: string }
+  > = {
     1: {
-      title: <span className="flex items-center justify-center gap-2"><Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في 30 ثانية</span>,
-      subtitle: 'تسجيل مجاني — بدون بطاقة ائتمان'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> سجّل في
+          30 ثانية
+        </span>
+      ),
+      subtitle: "تسجيل مجاني — بدون بطاقة ائتمان",
     },
     2: {
-      title: <span className="flex items-center justify-center gap-2"><Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> خصّص رحلتك</span>,
-      subtitle: 'حدد مستواك ووقتك المفضل — وننطلق!'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Target className="w-5 h-5 sm:w-6 sm:h-6 text-accent-500" /> خصّص
+          رحلتك
+        </span>
+      ),
+      subtitle: "حدد مستواك ووقتك المفضل — وننطلق!",
     },
     3: {
-      title: <span className="flex items-center justify-center gap-2"><Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> حابب تدرس لحالك ولا مع أصحابك؟</span>,
-      subtitle: 'كل صديق = خصم إضافي!'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> كيف تفضل
+          التعلم؟
+        </span>
+      ),
+      subtitle: "كل صديق = خصم إضافي!",
     },
     4: {
-      title: <span className="flex items-center justify-center gap-2"><Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة للانطلاق!</span>,
-      subtitle: 'دفع آمن 100% + ضمان استرداد'
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة
+          للانطلاق!
+        </span>
+      ),
+      subtitle: "دفع آمن 100% + ضمان استرداد",
     },
   };
 
   const stepTitles = condensedMode ? condensedStepTitles : normalStepTitles;
 
-  const slideVariants = useMemo(() => ({
-    enter: { x: 50, opacity: 0 },
-    center: { x: 0, opacity: 1 },
-    exit: { x: -50, opacity: 0 }
-  }), []);
+  const slideVariants = useMemo(
+    () => ({
+      enter: { x: 50, opacity: 0 },
+      center: { x: 0, opacity: 1 },
+      exit: { x: -50, opacity: 0 },
+    }),
+    [],
+  );
 
   if (isSubmitted) {
     return (
@@ -1018,7 +1424,11 @@ const Register: React.FC = () => {
       >
         <PublicNavbar pageContext="register" />
         <div className="max-w-2xl mx-auto pt-16 sm:pt-24" dir="rtl">
-          <div className="sketch-card p-4 sm:p-6 md:p-8 text-center mb-4 sm:mb-6" role="status" aria-live="polite">
+          <div
+            className="sketch-card p-4 sm:p-6 md:p-8 text-center mb-4 sm:mb-6"
+            role="status"
+            aria-live="polite"
+          >
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -1029,92 +1439,177 @@ const Register: React.FC = () => {
               <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-success-600" />
             </motion.div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-sketch-ink mb-2 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
-              <span>أهلاً وسهلاً فيك!</span>
-              <PartyPopper className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500" aria-hidden="true" />
+              <span>تم التسجيل بنجاح!</span>
+              <PartyPopper
+                className="w-5 h-5 sm:w-7 sm:h-7 text-gold-500"
+                aria-hidden="true"
+              />
             </h1>
-            <p className="text-sm sm:text-base text-sketch-pencil">شكراً {formData.name}! {submittedPath === 'wait' ? 'رح نتواصل معك قريب.' : 'تسجيلك تأكد!'}</p>
+            <p className="text-sm sm:text-base text-sketch-pencil">
+              شكراً لك {formData.name}!{" "}
+              {submittedPath === "wait"
+                ? "سنتواصل معك قريباً."
+                : "تم تأكيد تسجيلك!"}
+            </p>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 overflow-hidden" role="region" aria-label="معلوماتك">
+          <div
+            className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 overflow-hidden"
+            role="region"
+            aria-label="معلوماتك"
+          >
             <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
-              <User className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" aria-hidden="true" />
+              <User
+                className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0"
+                aria-hidden="true"
+              />
               معلوماتك
             </h2>
             <dl className="space-y-2 sm:space-y-3">
               <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
-                <dt className="text-sketch-pencil text-sm flex-shrink-0">الاسم:</dt>
-                <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">{formData.name}</dd>
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                  الاسم:
+                </dt>
+                <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">
+                  {formData.name}
+                </dd>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
-                <dt className="text-sketch-pencil text-sm flex-shrink-0">البريد الإلكتروني:</dt>
-                <dd className="font-bold text-sketch-ink text-xs sm:text-sm min-w-0 break-all sm:truncate" dir="ltr">{formData.email}</dd>
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                  البريد الإلكتروني:
+                </dt>
+                <dd
+                  className="font-bold text-sketch-ink text-xs sm:text-sm min-w-0 break-all sm:truncate"
+                  dir="ltr"
+                >
+                  {formData.email}
+                </dd>
               </div>
               <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
-                <dt className="text-sketch-pencil text-sm flex-shrink-0">رقم الهاتف:</dt>
-                <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate" dir="ltr">{formData.countryCode} {formData.phone}</dd>
+                <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                  رقم الهاتف:
+                </dt>
+                <dd
+                  className="font-bold text-sketch-ink text-sm min-w-0 truncate"
+                  dir="ltr"
+                >
+                  {formData.countryCode} {formData.phone}
+                </dd>
               </div>
               {formData.courseType && (
                 <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
-                  <dt className="text-sketch-pencil text-sm flex-shrink-0">الدورة:</dt>
-                  <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">{courseTypes.find(c => c.id === formData.courseType)?.label}</dd>
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                    الدورة:
+                  </dt>
+                  <dd className="font-bold text-sketch-ink text-sm min-w-0 truncate">
+                    {
+                      courseTypes.find((c) => c.id === formData.courseType)
+                        ?.label
+                    }
+                  </dd>
                 </div>
               )}
               {formData.wantsAssessment && (
                 <div className="flex justify-between items-center gap-2 py-2 border-b border-dashed border-sketch-pencil/30 min-w-0">
-                  <dt className="text-sketch-pencil text-sm flex-shrink-0">تحديد المستوى:</dt>
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                    تحديد المستوى:
+                  </dt>
                   <dd className="font-bold text-success-600 text-sm">
-                    {formData.trainerPreference === 'now' && formData.courseType ? 'مجانية مع الدورة' : formatPrice(assessmentFeeAmount)}
+                    {formData.trainerPreference === "now" && formData.courseType
+                      ? "مجانية مع الدورة"
+                      : formatPrice(assessmentFeeAmount)}
                   </dd>
                 </div>
               )}
-              {submittedPath === 'now' && (
+              {submittedPath === "now" && (
                 <div className="flex justify-between items-center gap-2 py-2 min-w-0">
-                  <dt className="text-sketch-pencil text-sm flex-shrink-0">المبلغ:</dt>
-                  <dd className="font-bold text-success-600 text-lg">{formatPrice(calculatePrice())}</dd>
+                  <dt className="text-sketch-pencil text-sm flex-shrink-0">
+                    المبلغ:
+                  </dt>
+                  <dd className="font-bold text-success-600 text-lg">
+                    {formatPrice(calculatePrice())}
+                  </dd>
                 </div>
               )}
             </dl>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50" role="region" aria-label="ماذا يحدث بعد ذلك">
+          <div
+            className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-gradient-to-br from-primary-50 to-secondary-50"
+            role="region"
+            aria-label="ماذا يحدث بعد ذلك"
+          >
             <h2 className="font-bold text-base sm:text-lg text-sketch-ink mb-3 sm:mb-4 flex items-center gap-2">
-              <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0" aria-hidden="true" />
-              شو رح يصير بعدين؟
+              <Clock
+                className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500 flex-shrink-0"
+                aria-hidden="true"
+              />
+              ماذا يحدث بعد ذلك؟
             </h2>
             <div className="space-y-2.5 sm:space-y-3">
               {(() => {
                 const waitSteps = [
-                  'رح نرن عليك أو نراسلك واتساب خلال 24 ساعة',
-                  'رح نساعدك تختار الدورة المناسبة لمستواك',
-                  ...(formData.wantsAssessment ? [`رح نرتب لك حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`] : []),
-                  'وبتبدأ رحلتك مع أفضل المدربين'
+                  "سنتواصل معك عبر الهاتف أو واتساب خلال 24 ساعة",
+                  "سنساعدك في اختيار الدورة المناسبة لمستواك وأهدافك",
+                  ...(formData.wantsAssessment
+                    ? [
+                        `سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`,
+                      ]
+                    : []),
+                  "ستبدأ رحلتك التعليمية مع أفضل المدربين",
                 ];
                 const nowSteps = [
-                  'رح نعيّن لك مدرب متخصص خلال 24 ساعة',
-                  ...(formData.wantsAssessment ? [`رح نرتب لك حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) — فيها تحديد مستوى + خطة دراسة + تقرير`] : []),
-                  'رح توصلك رسالة واتساب بموعد أول جلسة',
-                  'رح نرسل لك مواد تحضيرية تبدأ فيها'
+                  "سيتم تعيين مدرب متخصص لك خلال 24 ساعة",
+                  ...(formData.wantsAssessment
+                    ? [
+                        `سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل`,
+                      ]
+                    : []),
+                  "ستتلقى رسالة بموعد أول جلسة عبر واتساب",
+                  "ستحصل على مواد تحضيرية لبداية قوية",
                 ];
-                const steps = submittedPath === 'wait' ? waitSteps : nowSteps;
-                const color = submittedPath === 'wait' ? 'bg-primary-500' : 'bg-success-500';
+                const steps = submittedPath === "wait" ? waitSteps : nowSteps;
+                const color =
+                  submittedPath === "wait"
+                    ? "bg-primary-500"
+                    : "bg-success-500";
                 return steps.map((step, i) => (
                   <div key={i} className="flex items-start gap-2 sm:gap-3">
-                    <div className={`w-5 h-5 sm:w-6 sm:h-6 ${color} text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0 mt-0.5`}>
+                    <div
+                      className={`w-5 h-5 sm:w-6 sm:h-6 ${color} text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0 mt-0.5`}
+                    >
                       {i + 1}
                     </div>
-                    <span className="text-sm sm:text-base text-sketch-ink leading-relaxed">{step}</span>
+                    <span className="text-sm sm:text-base text-sketch-ink leading-relaxed">
+                      {step}
+                    </span>
                   </div>
                 ));
               })()}
             </div>
           </div>
 
-          <div className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-success-50 border-success-300" role="region" aria-label="تواصل معنا">
+          <div
+            className="sketch-card p-4 sm:p-6 mb-4 sm:mb-6 bg-success-50 border-success-300"
+            role="region"
+            aria-label="تواصل معنا"
+          >
             <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success-600 flex-shrink-0" aria-hidden="true" />
-              <h3 className="font-bold text-sm sm:text-base text-success-700">{submittedPath === 'wait' ? 'تريد البدء فوراً؟' : 'تحتاج مساعدة؟'}</h3>
+              <MessageCircle
+                className="w-5 h-5 sm:w-6 sm:h-6 text-success-600 flex-shrink-0"
+                aria-hidden="true"
+              />
+              <h3 className="font-bold text-sm sm:text-base text-success-700">
+                {submittedPath === "wait"
+                  ? "تريد البدء فوراً؟"
+                  : "تحتاج مساعدة؟"}
+              </h3>
             </div>
-            <p className="text-xs sm:text-sm text-success-600 mb-3">{submittedPath === 'wait' ? 'تواصل معنا مباشرة عبر واتساب للبدء الفوري' : 'تواصل معنا عبر واتساب لأي استفسار'}</p>
+            <p className="text-xs sm:text-sm text-success-600 mb-3">
+              {submittedPath === "wait"
+                ? "تواصل معنا مباشرة عبر واتساب للبدء الفوري"
+                : "تواصل معنا عبر واتساب لأي استفسار"}
+            </p>
             <a
               href={whatsappRegisterUrl}
               target="_blank"
@@ -1128,11 +1623,17 @@ const Register: React.FC = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            <Link to="/" className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base">
+            <Link
+              to="/"
+              className="flex-1 sketch-button-primary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base"
+            >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               العودة للرئيسية
             </Link>
-            <Link to="/contact" className="flex-1 sketch-button-secondary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base">
+            <Link
+              to="/contact"
+              className="flex-1 sketch-button-secondary py-3 text-center flex items-center justify-center gap-2 text-sm sm:text-base"
+            >
               <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
               تواصل معنا
             </Link>
@@ -1143,1455 +1644,2460 @@ const Register: React.FC = () => {
   }
 
   return (
-    <div className={theme === 'dark' ? 'dark' : ''}>
-    <div className="min-h-screen doodle-bg relative" dir="rtl">
-      <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="sketch-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.3"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#sketch-dots)"/>
-      </svg>
-
-      <PublicNavbar pageContext="register" />
-
-      <main id="main-content" role="main" aria-label="نموذج التسجيل" className="relative z-10 container mx-auto px-3 sm:px-4 pt-16 sm:pt-24 min-h-screen flex flex-col touch-manipulation">
-        <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
-          <div className="w-full max-w-2xl">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="sketch-card p-4 sm:p-6 md:p-8"
+    <div className={theme === "dark" ? "dark" : ""}>
+      <div className="min-h-screen doodle-bg relative" dir="rtl">
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none opacity-30"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="sketch-dots"
+              x="0"
+              y="0"
+              width="20"
+              height="20"
+              patternUnits="userSpaceOnUse"
             >
-              <div className="text-center mb-4 sm:mb-6">
-                <motion.h2 
-                  key={currentStep}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
-                >
-                  {stepTitles[currentStep]?.title}
-                </motion.h2>
-                <p className="text-sketch-pencil text-xs sm:text-sm">
-                  {stepTitles[currentStep]?.subtitle}
-                </p>
-              </div>
+              <circle cx="2" cy="2" r="1" fill="#3498db" opacity="0.3" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#sketch-dots)" />
+        </svg>
 
-              <nav aria-label="خطوات التسجيل" className="flex items-center justify-center gap-1 mb-4">
-                <ol className="flex items-center justify-center gap-1 list-none p-0 m-0">
-                {Array.from({ length: totalSteps }).map((_, i) => {
-                  const step = i + 1;
-                  return (
-                    <li key={step} className="flex items-center gap-1">
-                      <div
-                        aria-label={`الخطوة ${step} من ${totalSteps}${step < currentStep ? ' - مكتملة' : step === currentStep ? ' - الخطوة الحالية' : ''}`}
-                        aria-current={step === currentStep ? 'step' : undefined}
-                        className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
-                        step < currentStep ? 'bg-success-500 text-white' : step === currentStep ? 'bg-primary-500 text-white shadow-lg scale-110' : 'bg-gray-200 text-gray-500'
-                      }`}>
-                        {step < currentStep ? <Check className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" /> : step}
-                      </div>
-                      {step < totalSteps && (
-                        <div className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? 'bg-success-400' : 'bg-gray-200'}`} aria-hidden="true" />
-                      )}
-                    </li>
-                  );
-                })}
-                </ol>
-              </nav>
+        <PublicNavbar pageContext="register" />
 
-              {condensedMode && prefilledCourse && (() => {
-                const CourseIcon = prefilledCourse.icon;
-                return (
-                <div className="mb-5 flex items-center justify-between gap-3 p-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <CourseIcon className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-primary-600 dark:text-primary-400 font-medium">تسجّل في</p>
-                      <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">{prefilledCourse.label}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCondensedMode(false);
-                      setFormData(prev => ({ ...prev, courseType: '' }));
-                      setCurrentStep(3);
-                    }}
-                    className="text-xs text-primary-500 hover:text-primary-700 font-medium flex-shrink-0 hover:underline"
+        <main
+          id="main-content"
+          role="main"
+          aria-label="نموذج التسجيل"
+          className="relative z-10 container mx-auto px-3 sm:px-4 pt-16 sm:pt-24 min-h-screen flex flex-col touch-manipulation"
+        >
+          <div className="flex-1 flex items-start sm:items-center justify-center py-2 sm:py-4">
+            <div className="w-full max-w-2xl">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="sketch-card p-4 sm:p-6 md:p-8"
+              >
+                <div className="text-center mb-4 sm:mb-6">
+                  <motion.h2
+                    key={currentStep}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="font-cairo text-xl sm:text-2xl lg:text-3xl font-bold text-sketch-ink mb-1 sm:mb-2"
                   >
-                    تغيير
-                  </button>
+                    {stepTitles[currentStep]?.title}
+                  </motion.h2>
+                  <p className="text-sketch-pencil text-xs sm:text-sm">
+                    {stepTitles[currentStep]?.subtitle}
+                  </p>
                 </div>
-                );
-              })()}
 
-              <AnimatePresence mode="wait">
-                {currentStep === 1 && (
-                  <motion.div key="step1" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-4">
-                    <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
-                      <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-                      <span>تسجيل مجاني — رح نتواصل معك خلال 24 ساعة</span>
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-name" className="block text-sm font-bold text-sketch-ink mb-1.5">الاسم الكامل</label>
-                      <div className="relative">
-                        <input
-                          id="reg-name"
-                          type="text"
-                          value={formData.name}
-                          onChange={(e) => { setFormData(prev => ({ ...prev, name: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.name; return next; }); }}
-                          onBlur={() => validateField('name', formData.name)}
-                          className={`sketch-input w-full !pr-10 ${errors.name ? 'border-accent-500' : ''}`}
-                          placeholder="اكتب اسمك الكامل"
-                          aria-invalid={!!errors.name}
-                          aria-describedby={errors.name ? 'reg-name-error' : undefined}
-                          autoComplete="name"
-                        />
-                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
-                      </div>
-                      {errors.name && <p id="reg-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.name}</p>}
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-phone" className="block text-sm font-bold text-sketch-ink mb-1.5">رقم الهاتف / واتساب</label>
-                      <div className="flex gap-2" dir="ltr">
-                        <select
-                          value={formData.countryCode}
-                          onChange={(e) => setFormData(prev => ({ ...prev, countryCode: e.target.value }))}
-                          className="sketch-input w-24 sm:w-28 text-xs sm:text-sm py-2"
-                          aria-label="رمز الدولة"
-                        >
-                          {countryCodes.map(cc => (
-                            <option key={cc.code} value={cc.code}>{cc.flag} {cc.code}</option>
-                          ))}
-                        </select>
-                        <div className="relative flex-1">
-                          <input
-                            id="reg-phone"
-                            type="tel"
-                            value={formData.phone}
-                            onChange={(e) => { setFormData(prev => ({ ...prev, phone: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.phone; return next; }); }}
-                            onBlur={() => validateField('phone', formData.phone)}
-                            className={`sketch-input w-full !pl-10 ${errors.phone ? 'border-accent-500' : ''}`}
-                            placeholder="7X XXX XXXX"
-                            aria-invalid={!!errors.phone}
-                            aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
-                            autoComplete="tel"
-                          />
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
-                        </div>
-                      </div>
-                      {errors.phone && <p id="reg-phone-error" role="alert" className="text-xs text-red-500 mt-1">{errors.phone}</p>}
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-email" className="block text-sm font-bold text-sketch-ink mb-1.5">البريد الإلكتروني</label>
-                      <div className="relative">
-                        <input
-                          id="reg-email"
-                          type="email"
-                          value={formData.email}
-                          onChange={(e) => { setFormData(prev => ({ ...prev, email: e.target.value })); setErrors(prev => { const next = { ...prev }; delete next.email; return next; }); }}
-                          onBlur={() => validateField('email', formData.email)}
-                          className={`sketch-input w-full !pr-10 ${errors.email ? 'border-accent-500' : ''}`}
-                          placeholder="example@email.com"
-                          dir="ltr"
-                          aria-invalid={!!errors.email}
-                          aria-describedby={errors.email ? 'reg-email-error' : undefined}
-                          autoComplete="email"
-                        />
-                        <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
-                      </div>
-                      {errors.email && <p id="reg-email-error" role="alert" className="text-xs text-red-500 mt-1">{errors.email}</p>}
-                    </div>
-
-                    <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
-                      <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>انضم لأكثر من 2,500 طالب</span>
-                    </div>
-
-                    <motion.button
-                      whileHover={canProceedStep1 ? { y: -2 } : {}}
-                      whileTap={canProceedStep1 ? { y: 1 } : {}}
-                      type="button"
-                      onClick={nextStep}
-                      className={`w-full sketch-button py-3.5 text-base font-bold ${!canProceedStep1 ? 'opacity-60' : ''}`}
-                    >
-                      <span className="flex items-center justify-center gap-2">
-                        التالي
-                        <ChevronLeft className="w-5 h-5" />
-                      </span>
-                    </motion.button>
-
-                    <div className="relative flex items-center justify-center py-2">
-                      <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-dashed border-gray-300"></div>
-                      </div>
-                      <span className="relative bg-white dark:bg-dark-800 px-3 text-xs text-sketch-pencil">أو</span>
-                    </div>
-
-                    <a
-                      href={whatsappRegisterUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="سجّل عبر واتساب - يفتح في نافذة جديدة"
-                      className="w-full flex items-center justify-center gap-2 py-3 sketch-border-sm border-success-400 bg-success-50 hover:bg-success-100 text-success-700 font-bold text-sm transition-colors"
-                    >
-                      <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                      سجّل عبر واتساب
-                    </a>
-                  </motion.div>
-                )}
-
-                {currentStep === 2 && !condensedMode && (
-                  <motion.div key="step2" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {levels.map((level) => (
-                          <button
-                            key={level.id}
-                            type="button"
-                            onClick={() => {
-                              setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
-                              setShowUnsureOptions(false);
-                              setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
-                            }}
-                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
+                <nav
+                  aria-label="خطوات التسجيل"
+                  className="flex items-center justify-center gap-1 mb-4"
+                >
+                  <ol className="flex items-center justify-center gap-1 list-none p-0 m-0">
+                    {Array.from({ length: totalSteps }).map((_, i) => {
+                      const step = i + 1;
+                      return (
+                        <li key={step} className="flex items-center gap-1">
+                          <div
+                            aria-label={`الخطوة ${step} من ${totalSteps}${step < currentStep ? " - مكتملة" : step === currentStep ? " - الخطوة الحالية" : ""}`}
+                            aria-current={
+                              step === currentStep ? "step" : undefined
+                            }
+                            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
+                              step < currentStep
+                                ? "bg-success-500 text-white"
+                                : step === currentStep
+                                  ? "bg-primary-500 text-white shadow-lg scale-110"
+                                  : "bg-gray-200 text-gray-500"
+                            }`}
                           >
-                            <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
-                              <level.icon className={`w-4 h-4 ${level.color}`} />
-                            </div>
-                            <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
-                            <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
-                            {formData.level === level.id && !formData.wantsAssessment && (
-                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
-                                <CheckCircle className="w-4 h-4 text-primary-500" />
-                              </motion.div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (formData.wantsAssessment) {
-                            return;
-                          }
-                          setShowUnsureOptions(prev => !prev);
-                        }}
-                        className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
-                          showUnsureOptions || formData.wantsAssessment
-                            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300'
-                            : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
-                        }`}
-                      >
-                        <HelpCircle className="w-4 h-4" />
-                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش عارف شو مستواك؟'}
-                      </button>
-
-                      <AnimatePresence>
-                        {(showUnsureOptions || formData.wantsAssessment) && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' }));
-                                  setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
-                                }}
-                                className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
-                              >
-                                <div className="flex items-start gap-2.5 sm:gap-3">
-                                  <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">{formatPrice(assessmentFeeAmount)}</span>
-                                      <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
-                                    </div>
-                                    <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
-                                      <Clock className="w-3 h-3 flex-shrink-0" />
-                                      <span>{assessmentDurationMinutes} دقيقة مع مدرب متخصص</span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
-                                  {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
-                                    <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
-                                      <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
-                                      <span>{f}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                                {formData.wantsAssessment && (
-                                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
-                                    <CheckCircle className="w-5 h-5 text-primary-500" />
-                                  </motion.div>
-                                )}
-                              </button>
-
-                              <Link
-                                to="/discover"
-                                target="_blank"
-                                className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors"
-                              >
-                                <div className="flex items-start gap-3">
-                                  <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <Compass className="w-5 h-5 text-gold-600" />
-                                  </div>
-                                  <div className="flex-1">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اعرف مستواك</h4>
-                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
-                                      اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
-                                  يفتح في صفحة جديدة
-                                  <ArrowLeft className="w-3 h-3" />
-                                </div>
-                              </Link>
-                            </div>
-
-                            {formData.wantsAssessment && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -5 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
-                              >
-                                <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى ({assessmentDurationMinutes} دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
-                              </motion.div>
-                            )}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-
-                    {stepErrors.level && (
-                      <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.level}</p>
-                    )}
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {dreams.map((dream) => (
-                          <button
-                            key={dream.id}
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id })); setStepErrors(prev => { const next = { ...prev }; delete next.dream; return next; }); }}
-                            className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
-                          >
-                            <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
-                              <dream.icon className="w-5 h-5" />
-                            </div>
-                            <div className="text-right flex-1">
-                              <span className="font-bold text-sketch-ink text-xs block">{dream.label}</span>
-                              <span className="text-[10px] text-sketch-pencil">{dream.desc}</span>
-                            </div>
-                            {formData.dream === dream.id && (
-                              <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                      {stepErrors.dream && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.dream}</p>
-                      )}
-                    </div>
-
-                    <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
-                        <ChevronRight className="w-4 h-4" />
-                        السابق
-                      </button>
-                      <motion.button
-                        whileHover={canProceedStep2 ? { y: -2 } : {}}
-                        type="button"
-                        onClick={nextStep}
-                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!canProceedStep2 ? 'opacity-60' : ''}`}
-                      >
-                        <span className="flex items-center justify-center gap-2">
-                          التالي
-                          <ChevronLeft className="w-5 h-5" />
-                        </span>
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {currentStep === 2 && condensedMode && (
-                  <motion.div key="step2-condensed" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">ما هو مستواك الحالي؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {levels.map((level) => (
-                          <button
-                            key={level.id}
-                            type="button"
-                            onClick={() => {
-                              setFormData(prev => ({ ...prev, level: prev.level === level.id ? '' : level.id, wantsAssessment: false }));
-                              setShowUnsureOptions(false);
-                              setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; });
-                            }}
-                            className={`option-sketch text-center p-2.5 ${formData.level === level.id ? 'selected' : ''} ${formData.wantsAssessment ? 'opacity-50' : ''}`}
-                          >
-                            <div className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}>
-                              <level.icon className={`w-4 h-4 ${level.color}`} />
-                            </div>
-                            <h4 className="font-bold text-sketch-ink text-xs">{level.label}</h4>
-                            <p className="text-[9px] text-primary-500 font-medium mt-0.5">{level.students}</p>
-                            {formData.level === level.id && !formData.wantsAssessment && (
-                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-1 left-1">
-                                <CheckCircle className="w-4 h-4 text-primary-500" />
-                              </motion.div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (formData.wantsAssessment) return;
-                          setShowUnsureOptions(prev => !prev);
-                        }}
-                        className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
-                          showUnsureOptions || formData.wantsAssessment
-                            ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300'
-                            : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
-                        }`}
-                      >
-                        <HelpCircle className="w-4 h-4" />
-                        {formData.wantsAssessment ? 'تم اختيار حصة تحديد مستوى مع مدرب' : 'مش عارف شو مستواك؟'}
-                      </button>
-
-                      <AnimatePresence>
-                        {(showUnsureOptions || formData.wantsAssessment) && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
-                              <button
-                                type="button"
-                                onClick={() => { setFormData(prev => ({ ...prev, wantsAssessment: !prev.wantsAssessment, level: '' })); setStepErrors(prev => { const next = { ...prev }; delete next.level; return next; }); }}
-                                className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? 'selected' : ''}`}
-                              >
-                                <div className="flex items-start gap-2.5 sm:gap-3">
-                                  <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">حصة تحديد مستوى مع مدرب</h4>
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">{formatPrice(assessmentFeeAmount)}</span>
-                                      <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">مجانية مع أي دورة</span>
-                                    </div>
-                                    <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
-                                      <Clock className="w-3 h-3 flex-shrink-0" />
-                                      <span>{assessmentDurationMinutes} دقيقة مع مدرب متخصص</span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
-                                  {['تحديد مستواك بدقة', 'خطة دراسة مخصصة', 'تقرير مفصل'].map((f, i) => (
-                                    <div key={i} className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
-                                      <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
-                                      <span>{f}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                                {formData.wantsAssessment && (
-                                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
-                                    <CheckCircle className="w-5 h-5 text-primary-500" />
-                                  </motion.div>
-                                )}
-                              </button>
-                              <Link to="/discover" target="_blank" className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors">
-                                <div className="flex items-start gap-3">
-                                  <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                    <Compass className="w-5 h-5 text-gold-600" />
-                                  </div>
-                                  <div className="flex-1">
-                                    <h4 className="font-bold text-sketch-ink dark:text-white text-sm">اعرف مستواك</h4>
-                                    <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
-                                      اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك — ارجع واختر بعدها
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
-                                  يفتح في صفحة جديدة
-                                  <ArrowLeft className="w-3 h-3" />
-                                </div>
-                              </Link>
-                            </div>
-                            {formData.wantsAssessment && (
-                              <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed">
-                                <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
-                                سيتم ترتيب حصة تحديد مستوى ({assessmentDurationMinutes} دقيقة) خلال 24 ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير مفصل
-                              </motion.div>
-                            )}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-
-                    {stepErrors.level && (
-                      <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.level}</p>
-                    )}
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">ما هو حلمك من تعلم الإنجليزية؟</span>
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {dreams.map((dream) => (
-                          <button
-                            key={dream.id}
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, dream: prev.dream === dream.id ? '' : dream.id })); setStepErrors(prev => { const next = { ...prev }; delete next.dream; return next; }); }}
-                            className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? 'selected' : ''}`}
-                          >
-                            <div className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}>
-                              <dream.icon className="w-5 h-5" />
-                            </div>
-                            <div className="text-right flex-1">
-                              <span className="font-bold text-sketch-ink text-xs block">{dream.label}</span>
-                              <span className="text-[10px] text-sketch-pencil">{dream.desc}</span>
-                            </div>
-                            {formData.dream === dream.id && (
-                              <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                      {stepErrors.dream && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.dream}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">متى تفضل الدراسة؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {studyTimes.map((time) => (
-                          <button
-                            key={time.id}
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id })); setStepErrors(prev => { const next = { ...prev }; delete next.studyTime; return next; }); }}
-                            className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
-                          >
-                            <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
-                            <p className="font-bold text-xs text-sketch-ink">{time.label}</p>
-                            <p className="text-[10px] text-sketch-pencil">{time.time}</p>
-                            <p className="text-[9px] text-success-600 font-medium mt-0.5">{time.slots}</p>
-                          </button>
-                        ))}
-                      </div>
-                      {stepErrors.studyTime && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.studyTime}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">كيف تفضل التسجيل؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
-                        >
-                          <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
-                          <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
-                          <span className="text-xs text-sketch-pencil mt-1 block">اختر الباقة وادفع فوراً</span>
-                          {formData.trainerPreference === 'now' && (
-                            <span className="text-[10px] text-success-600 font-medium mt-1 block">ابدأ خلال 24 ساعة!</span>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
-                        >
-                          <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
-                          <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
-                          <span className="text-xs text-sketch-pencil mt-1 block">سنتصل بك خلال 24 ساعة</span>
-                          {formData.trainerPreference === 'wait' && (
-                            <span className="text-[10px] text-primary-600 font-medium mt-1 block">بدون التزام مالي</span>
-                          )}
-                        </button>
-                      </div>
-                      {stepErrors.trainerPreference && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.trainerPreference}</p>
-                      )}
-                    </div>
-
-                    <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
-                        <ChevronRight className="w-4 h-4" />
-                        السابق
-                      </button>
-                      <motion.button
-                        whileHover={canProceedCondensedStep2 ? { y: -2 } : {}}
-                        type="button"
-                        onClick={nextStep}
-                        disabled={isLoading}
-                        className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedCondensedStep2 ? 'opacity-60' : ''}`}
-                      >
-                        {isLoading ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-                        ) : (
-                          <span className="flex items-center justify-center gap-2">
-                            {formData.trainerPreference === 'wait' ? 'سجّل — رح نتواصل معك' : 'التالي'}
-                            {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
-                          </span>
-                        )}
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {currentStep === 3 && !condensedMode && (
-                  <motion.div key="step3" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">متى تفضل الدراسة؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {studyTimes.map((time) => (
-                          <button
-                            key={time.id}
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, studyTime: prev.studyTime === time.id ? '' : time.id })); setStepErrors(prev => { const next = { ...prev }; delete next.studyTime; return next; }); }}
-                            className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? 'selected' : ''}`}
-                          >
-                            <time.icon className={`w-5 h-5 mx-auto mb-1 ${time.color}`} />
-                            <p className="font-bold text-xs text-sketch-ink">{time.label}</p>
-                            <p className="text-[10px] text-sketch-pencil">{time.time}</p>
-                            <p className="text-[9px] text-success-600 font-medium mt-0.5">{time.slots}</p>
-                          </button>
-                        ))}
-                      </div>
-                      {stepErrors.studyTime && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.studyTime}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">اختر الدورة المناسبة</span>
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-                        {courseTypes.map((course) => (
-                          <button
-                            key={course.id}
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, courseType: course.id })); setStepErrors(prev => { const next = { ...prev }; delete next.courseType; return next; }); }}
-                            className={`option-sketch flex flex-col items-center text-center p-3 ${formData.courseType === course.id ? 'selected' : ''}`}
-                          >
-                            {course.popular && (
-                              <span className="absolute top-2 right-2 z-10 sketch-badge text-[10px]">الأكثر طلباً</span>
-                            )}
-                            <div className="w-10 h-10 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2">
-                              <course.icon className="w-5 h-5 text-white" />
-                            </div>
-                            <span className="font-bold text-sm text-sketch-ink">{course.label}</span>
-                            <span className="text-xs text-sketch-pencil mt-0.5">{course.desc}</span>
-                            <div className="mt-1 flex items-baseline justify-center gap-1">
-                              <span className="text-sm font-bold text-primary-600">{formatPrice(course.basePrice)}</span>
-                              {(course as any).pricingType !== 'one-time' && (
-                                <span className="text-[10px] text-sketch-pencil">/شهرياً</span>
-                              )}
-                              {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
-                                <span className="text-xs text-gray-400 line-through">{formatPrice((course as any).originalBasePrice)}</span>
-                              )}
-                            </div>
-                            {formData.courseType === course.id && (
-                              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 left-2">
-                                <CheckCircle className="w-5 h-5 text-primary-500" />
-                              </motion.div>
-                            )}
-                            <span
-                              role="button"
-                              tabIndex={0}
-                              onClick={(e) => { e.stopPropagation(); setShowCourseDetails(course.id); }}
-                              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); setShowCourseDetails(course.id); } }}
-                              className="mt-1 text-[10px] text-primary-500 hover:underline flex items-center gap-1 cursor-pointer"
-                            >
-                              <HelpCircle className="w-3 h-3" /> تفاصيل
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                      {stepErrors.courseType && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.courseType}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-2">
-                        <span className="sketch-highlight">كيف تفضل التسجيل؟</span>
-                      </label>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'now' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'now' ? 'selected border-success-400' : ''}`}
-                        >
-                          <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
-                          <span className="font-bold text-sketch-ink block text-sm">أريد البدء الآن</span>
-                          <span className="text-xs text-sketch-pencil mt-1 block">اختر الباقة وادفع فوراً</span>
-                          {formData.trainerPreference === 'now' && (
-                            <span className="text-[10px] text-success-600 font-medium mt-1 block">ابدأ خلال 24 ساعة!</span>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setFormData(prev => ({ ...prev, trainerPreference: 'wait' })); setStepErrors(prev => { const next = { ...prev }; delete next.trainerPreference; return next; }); }}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === 'wait' ? 'selected border-primary-400' : ''}`}
-                        >
-                          <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
-                          <span className="font-bold text-sketch-ink block text-sm">تواصلوا معي</span>
-                          <span className="text-xs text-sketch-pencil mt-1 block">سنتصل بك خلال 24 ساعة</span>
-                          {formData.trainerPreference === 'wait' && (
-                            <span className="text-[10px] text-primary-600 font-medium mt-1 block">بدون التزام مالي</span>
-                          )}
-                        </button>
-                      </div>
-                      {stepErrors.trainerPreference && (
-                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.trainerPreference}</p>
-                      )}
-                    </div>
-
-                    <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
-                        <ChevronRight className="w-4 h-4" />
-                        السابق
-                      </button>
-                      <motion.button
-                        whileHover={canProceedStep3 ? { y: -2 } : {}}
-                        type="button"
-                        onClick={nextStep}
-                        disabled={isLoading}
-                        className={`flex-1 sketch-button ${formData.trainerPreference === 'wait' ? 'sketch-button-success' : ''} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedStep3 ? 'opacity-60' : ''}`}
-                      >
-                        {isLoading ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-                        ) : (
-                          <span className="flex items-center justify-center gap-2">
-                            {formData.trainerPreference === 'wait' ? 'سجّل — رح نتواصل معك' : 'التالي'}
-                            {formData.trainerPreference === 'wait' ? <Sparkles className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
-                          </span>
-                        )}
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {((currentStep === 4 && !condensedMode) || (currentStep === 3 && condensedMode)) && (
-                  <motion.div key="step4" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }} className="space-y-5">
-                    {!isOneTimeCourse && (
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-3">اختر المدة</label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {durations.map((dur) => {
-                          const spm = selectedCourseData?.sessionsPerMonth || selectedCourseData?.sessions || 12;
-                          const totalSessions = spm * dur.months;
-                          return (
-                          <button
-                            key={dur.id}
-                            type="button"
-                            onClick={() => setFormData(prev => ({ ...prev, packageDuration: dur.id }))}
-                            className={`option-sketch text-center p-3 ${formData.packageDuration === dur.id ? 'selected' : ''}`}
-                          >
-                            <span className="font-bold text-sketch-ink block">{dur.label}</span>
-                            <span className="text-[11px] text-primary-600 dark:text-primary-400 font-medium block">{totalSessions} جلسة</span>
-                            <span className="text-xs text-sketch-pencil">{dur.tag}</span>
-                            {dur.discount > 0 && (
-                              <span className="text-xs text-success-600 font-medium block mt-1">خصم {dur.discount}%</span>
-                            )}
-                          </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    )}
-
-                    <div>
-                      <label className="block text-sm font-bold text-sketch-ink mb-3">نوع التعلم</label>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'individual', friends: [] }))}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === 'individual' || !formData.selectedPlan ? 'selected' : ''}`}
-                        >
-                          <User className="w-6 h-6 mx-auto mb-2 text-primary-500" />
-                          <span className="font-bold text-sketch-ink block">فردي</span>
-                          <span className="text-xs text-sketch-pencil">اهتمام شخصي كامل</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setFormData(prev => ({ ...prev, selectedPlan: 'friends' }))}
-                          className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === 'friends' ? 'selected' : ''}`}
-                        >
-                          <Users className="w-6 h-6 mx-auto mb-2 text-gold-500" />
-                          <span className="font-bold text-sketch-ink block">مع أصدقاء</span>
-                          <span className="text-xs text-sketch-pencil">خصم 5% لكل صديق</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {formData.selectedPlan === 'friends' && (
-                      <div className="space-y-3">
-                        <label className="block text-sm font-bold text-sketch-ink">أضف أصدقاءك</label>
-                        {stepErrors.friends && (
-                          <p className="text-xs text-red-500 flex items-center gap-1"><X className="w-3 h-3" />{stepErrors.friends}</p>
-                        )}
-                        {formData.friends.map((friend, idx) => (
-                          <div key={idx} className="sketch-border-sm p-3 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-sketch-pencil" id={`friend-label-${idx}`}>صديق {idx + 1}</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const newFriends = formData.friends.filter((_, i) => i !== idx);
-                                  setFormData(prev => ({ ...prev, friends: newFriends }));
-                                  setStepErrors(prev => { const next = { ...prev }; delete next[`friend_name_${idx}`]; delete next[`friend_phone_${idx}`]; return next; });
-                                }}
-                                className="p-1.5 text-accent-500 hover:bg-accent-50 rounded"
-                                aria-label={`حذف صديق ${idx + 1}`}
-                              >
-                                <Trash2 className="w-4 h-4" aria-hidden="true" />
-                              </button>
-                            </div>
-                            <div className="flex flex-col sm:flex-row gap-2">
-                              <div className="flex-1">
-                                <input
-                                  type="text"
-                                  value={friend.name}
-                                  onChange={(e) => {
-                                    const newFriends = [...formData.friends];
-                                    newFriends[idx].name = e.target.value;
-                                    setFormData(prev => ({ ...prev, friends: newFriends }));
-                                    setStepErrors(prev => { const next = { ...prev }; delete next[`friend_name_${idx}`]; return next; });
-                                  }}
-                                  className={`sketch-input w-full text-sm ${stepErrors[`friend_name_${idx}`] ? 'border-accent-500' : ''}`}
-                                  placeholder="اسم الصديق"
-                                  aria-label={`اسم صديق ${idx + 1}`}
-                                  aria-invalid={!!stepErrors[`friend_name_${idx}`]}
-                                />
-                                {stepErrors[`friend_name_${idx}`] && (
-                                  <p role="alert" className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_name_${idx}`]}</p>
-                                )}
-                              </div>
-                              <div className="sm:w-40">
-                                <input
-                                  type="tel"
-                                  value={friend.phone}
-                                  onChange={(e) => {
-                                    const newFriends = [...formData.friends];
-                                    newFriends[idx].phone = e.target.value;
-                                    setFormData(prev => ({ ...prev, friends: newFriends }));
-                                    setStepErrors(prev => { const next = { ...prev }; delete next[`friend_phone_${idx}`]; return next; });
-                                  }}
-                                  className={`sketch-input w-full text-sm ${stepErrors[`friend_phone_${idx}`] ? 'border-accent-500' : ''}`}
-                                  placeholder="رقم الهاتف"
-                                  dir="ltr"
-                                  aria-label={`رقم هاتف صديق ${idx + 1}`}
-                                  aria-invalid={!!stepErrors[`friend_phone_${idx}`]}
-                                />
-                                {stepErrors[`friend_phone_${idx}`] && (
-                                  <p role="alert" className="text-[10px] text-red-500 mt-0.5">{stepErrors[`friend_phone_${idx}`]}</p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                        {formData.friends.length < 5 && (
-                          <button
-                            type="button"
-                            onClick={() => { setFormData(prev => ({ ...prev, friends: [...prev.friends, { name: '', phone: '' }] })); setStepErrors(prev => { const next = { ...prev }; delete next.friends; return next; }); }}
-                            className="sketch-button-secondary py-2 px-4 text-sm flex items-center gap-2"
-                          >
-                            <Plus className="w-4 h-4" />
-                            أضف صديق
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {formData.courseType && (isOneTimeCourse || formData.packageDuration) && (
-                      <div className="sketch-frame bg-primary-50 border-primary-200 p-4">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sketch-pencil text-sm">{isOneTimeCourse ? 'السعر' : 'المبلغ المبدئي'}</span>
-                          <div>
-                            <span className="text-2xl font-bold text-primary-600">{formatPrice(calculatePrice())}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex gap-3 pt-2">
-                      <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm">
-                        <ChevronRight className="w-4 h-4" />
-                        السابق
-                      </button>
-                      <motion.button
-                        whileHover={{ y: -2 }}
-                        type="button"
-                        onClick={nextStep}
-                        disabled={!isOneTimeCourse && !formData.packageDuration}
-                        className={`flex-1 sketch-button py-3.5 text-base font-bold ${!isOneTimeCourse && !formData.packageDuration ? 'opacity-60' : ''}`}
-                      >
-                        <span className="flex items-center justify-center gap-2">
-                          التالي
-                          <ChevronLeft className="w-5 h-5" />
-                        </span>
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {((currentStep === 5 && !condensedMode) || (currentStep === 4 && condensedMode)) && (
-                  <motion.div key="step5" variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
-                    <form onSubmit={handleFullSubmit} className="space-y-5">
-                      {formData.couponApplied ? (
-                        <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
-                          <div className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-success-500" />
-                            <span className="font-bold text-success-700 text-sm">
-                              {formData.couponCode} — خصم {formData.couponDiscountType === 'fixed' ? `$${formData.couponDiscount}` : `${formData.couponDiscount}%`}
-                            </span>
-                          </div>
-                          <button type="button" onClick={() => { removeSavedCoupon(); setAutoCoupon(null); setFormData(prev => ({ ...prev, couponCode: '', couponApplied: false, couponDiscount: 0, couponDiscountType: 'percentage' })); }} className="text-accent-500 p-1">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
-                            <div className="flex gap-2">
-                              <input
-                                type="text"
-                                value={formData.couponCode}
-                                onChange={(e) => { setFormData(prev => ({ ...prev, couponCode: e.target.value })); setCouponError(''); }}
-                                placeholder="كود الخصم"
-                                className="flex-1 sketch-input text-sm"
-                                dir="ltr"
+                            {step < currentStep ? (
+                              <Check
+                                className="w-3 h-3 sm:w-4 sm:h-4"
+                                aria-hidden="true"
                               />
-                              <button type="button" onClick={applyCoupon} disabled={!formData.couponCode} className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50">
-                                تطبيق
-                              </button>
-                            </div>
-                            {couponError && (
-                              <p className="text-xs text-accent-600 mt-1.5">{couponError}</p>
+                            ) : (
+                              step
                             )}
                           </div>
-
-                          {availableCoupons.length > 0 && (
-                            <div>
-                              <button
-                                type="button"
-                                onClick={() => setShowOffersDrawer(!showOffersDrawer)}
-                                className="w-full flex items-center justify-between px-3 py-2.5 sketch-border-sm bg-gradient-to-l from-gold-50 to-primary-50 border-gold-300 hover:from-gold-100 hover:to-primary-100 transition-colors"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <Sparkles className="w-4 h-4 text-gold-500" />
-                                  <span className="text-sm font-bold text-sketch-ink">العروض المتاحة</span>
-                                  <span className="bg-gold-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{availableCoupons.length}</span>
-                                </div>
-                                <ChevronLeft className={`w-4 h-4 text-sketch-pencil transition-transform ${showOffersDrawer ? 'rotate-90' : '-rotate-90'}`} />
-                              </button>
-
-                              <AnimatePresence>
-                                {showOffersDrawer && (
-                                  <motion.div
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: 'auto', opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    transition={{ duration: 0.2 }}
-                                    className="overflow-hidden"
-                                  >
-                                    <div className="pt-2 space-y-2">
-                                      {availableCoupons.filter(c => c.code !== formData.couponCode).map((offer) => (
-                                        <motion.button
-                                          key={offer.code}
-                                          type="button"
-                                          whileHover={{ scale: 1.01 }}
-                                          whileTap={{ scale: 0.98 }}
-                                          onClick={async () => {
-                                            try {
-                                              const res = await fetch(`/api/coupons/validate/${encodeURIComponent(offer.code)}`);
-                                              const data = await res.json();
-                                              if (data.valid && data.coupon) {
-                                                setFormData(prev => ({
-                                                  ...prev,
-                                                  couponCode: data.coupon.code,
-                                                  couponApplied: true,
-                                                  couponDiscount: data.coupon.discountValue,
-                                                  couponDiscountType: data.coupon.discountType || 'percentage',
-                                                }));
-                                                setShowOffersDrawer(false);
-                                                setCouponError('');
-                                              } else {
-                                                setCouponError(data.message || 'هذا العرض لم يعد متاحاً');
-                                                setAvailableCoupons(prev => prev.filter(c => c.code !== offer.code));
-                                              }
-                                            } catch {
-                                              setCouponError('حدث خطأ، حاول مرة أخرى');
-                                            }
-                                          }}
-                                          className="w-full flex items-center gap-3 p-3 sketch-border-sm bg-white hover:bg-gold-50 transition-colors text-right"
-                                        >
-                                          <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-lg flex items-center justify-center shadow-sm">
-                                            <span className="text-white font-black text-sm">
-                                              {offer.discountType === 'percentage' ? `${offer.discountValue}%` : `$${offer.discountValue}`}
-                                            </span>
-                                          </div>
-                                          <div className="flex-1 min-w-0">
-                                            <div className="font-bold text-sm text-sketch-ink truncate">{offer.nameAr || offer.code}</div>
-                                            {offer.descriptionAr && (
-                                              <div className="text-xs text-sketch-pencil truncate">{offer.descriptionAr}</div>
-                                            )}
-                                            <div className="flex items-center gap-2 mt-0.5">
-                                              <span className="text-[10px] font-mono text-primary-500 bg-primary-50 px-1.5 py-0.5 rounded">{offer.code}</span>
-                                              {offer.validUntil && (
-                                                <span className="text-[10px] text-sketch-pencil">
-                                                  حتى {new Date(offer.validUntil).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' })}
-                                                </span>
-                                              )}
-                                            </div>
-                                          </div>
-                                          <div className="flex-shrink-0 text-xs font-bold text-primary-500">
-                                            تطبيق
-                                          </div>
-                                        </motion.button>
-                                      ))}
-                                    </div>
-                                  </motion.div>
-                                )}
-                              </AnimatePresence>
-                            </div>
+                          {step < totalSteps && (
+                            <div
+                              className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? "bg-success-400" : "bg-gray-200"}`}
+                              aria-hidden="true"
+                            />
                           )}
-                        </div>
-                      )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </nav>
 
-                      {formData.wantsAssessment && (
-                        <div className="flex items-center justify-between py-2.5 px-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
-                          <div className="flex items-center gap-2">
-                            <GraduationCap className="w-4 h-4 text-primary-500" />
-                            <span className="text-sm text-sketch-ink dark:text-white font-medium">حصة تحديد المستوى</span>
-                            <span className="text-[10px] text-sketch-pencil">({assessmentDurationMinutes} دقيقة)</span>
+                {condensedMode &&
+                  prefilledCourse &&
+                  (() => {
+                    const CourseIcon = prefilledCourse.icon;
+                    return (
+                      <div className="mb-5 flex items-center justify-between gap-3 p-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <CourseIcon className="w-5 h-5 text-white" />
                           </div>
-                          {formData.trainerPreference === 'now' && formData.courseType ? (
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-xs text-sketch-pencil line-through">{formatPrice(assessmentFeeAmount)}</span>
-                              <span className="text-sm font-bold text-success-600">مجانية ✓</span>
-                            </div>
-                          ) : (
-                            <span className="text-sm font-bold text-primary-600">{formatPrice(assessmentFeeAmount)}</span>
-                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs text-primary-600 dark:text-primary-400 font-medium">
+                              تسجّل في
+                            </p>
+                            <p className="font-bold text-sm text-sketch-ink dark:text-white truncate">
+                              {prefilledCourse.label}
+                            </p>
+                          </div>
                         </div>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCondensedMode(false);
+                            setFormData((prev) => ({
+                              ...prev,
+                              courseType: "",
+                            }));
+                            setCurrentStep(3);
+                          }}
+                          className="text-xs text-primary-500 hover:text-primary-700 font-medium flex-shrink-0 hover:underline"
+                        >
+                          تغيير
+                        </button>
+                      </div>
+                    );
+                  })()}
 
-                      <div className="sketch-frame bg-primary-500 text-white p-4 sm:p-5 border-sketch-ink">
-                        {(() => {
-                          const p = getOrderPricing();
-                          const hasAnySavings = p.totalSavings > 0;
-                          const originalTotal = p.originalSubtotalAll + p.assessmentFee;
-                          return (
-                            <>
-                              <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-white/70">{p.courseLabel} × {p.months} {p.months === 1 ? 'شهر' : p.months === 2 ? 'شهرين' : 'أشهر'}{p.participantCount > 1 ? ` × ${p.participantCount} أشخاص` : ''}</span>
-                                  <span className="text-white/90 font-medium">{formatPrice(p.originalSubtotalAll)}</span>
-                                </div>
-                                {p.platformDiscountAmount > 0 && (
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">خصم المنصة</span>
-                                    <span className="text-yellow-200/90">-{formatPrice(p.platformDiscountAmount)}</span>
-                                  </div>
-                                )}
-                                {p.friendsDiscountAmount > 0 && (
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">خصم الأصحاب ({p.friendsDiscountPercent}%)</span>
-                                    <span className="text-yellow-200/90">-{formatPrice(p.friendsDiscountAmount)}</span>
-                                  </div>
-                                )}
-                                {p.durationDiscountAmount > 0 && (
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">خصم المدة ({p.durationDiscountPercent}%)</span>
-                                    <span className="text-yellow-200/90">-{formatPrice(p.durationDiscountAmount)}</span>
-                                  </div>
-                                )}
-                                {p.couponDiscountAmount > 0 && (
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-yellow-200/80">كوبون {formData.couponCode} ({p.couponDiscountType === 'fixed' ? formatPrice(p.couponDiscountValue) : `${p.couponDiscountValue}%`})</span>
-                                    <span className="text-yellow-200/90">-{formatPrice(p.couponDiscountAmount)}</span>
-                                  </div>
-                                )}
-                                {p.assessmentFee > 0 && (
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-white/70">حصة تحديد المستوى</span>
-                                    <span className="text-white/90">+{formatPrice(p.assessmentFee)}</span>
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="text-white/80">المبلغ الإجمالي</span>
-                                <div className="flex items-center gap-2">
-                                  {hasAnySavings && originalTotal > p.finalTotal && (
-                                    <span className="text-white/50 line-through text-lg">{formatPrice(originalTotal)}</span>
-                                  )}
-                                  <div>
-                                    <span className="text-3xl font-bold">{formatPrice(p.finalTotal)}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              {hasAnySavings && (
-                                <div className="mt-2 pt-2 border-t border-white/20 flex items-center justify-between">
-                                  <span className="text-white/70 text-xs">وفّرت</span>
-                                  <span className="text-sm font-bold text-yellow-300">{formatPrice(p.totalSavings)}</span>
-                                </div>
-                              )}
-                            </>
-                          );
-                        })()}
+                <AnimatePresence mode="wait">
+                  {currentStep === 1 && (
+                    <motion.div
+                      key="step1"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                      className="space-y-4"
+                    >
+                      <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
+                        <ShieldCheck className="w-5 h-5 flex-shrink-0" />
+                        <span>تسجيل مجاني — سنتواصل معك خلال 24 ساعة</span>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-bold text-sketch-ink mb-3">طريقة الدفع</label>
-                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                          {paymentMethods.map((method) => (
+                        <label
+                          htmlFor="reg-name"
+                          className="block text-sm font-bold text-sketch-ink mb-1.5"
+                        >
+                          الاسم الكامل
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="reg-name"
+                            type="text"
+                            value={formData.name}
+                            onChange={(e) => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                name: e.target.value,
+                              }));
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.name;
+                                return next;
+                              });
+                            }}
+                            onBlur={() => validateField("name", formData.name)}
+                            className={`sketch-input w-full !pr-10 ${errors.name ? "border-accent-500" : ""}`}
+                            placeholder="أدخل اسمك الكامل"
+                            aria-invalid={!!errors.name}
+                            aria-describedby={
+                              errors.name ? "reg-name-error" : undefined
+                            }
+                            autoComplete="name"
+                          />
+                          <User
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        {errors.name && (
+                          <p
+                            id="reg-name-error"
+                            role="alert"
+                            className="text-xs text-red-500 mt-1"
+                          >
+                            {errors.name}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="reg-phone"
+                          className="block text-sm font-bold text-sketch-ink mb-1.5"
+                        >
+                          رقم الهاتف / واتساب
+                        </label>
+                        <div className="flex gap-2" dir="ltr">
+                          <select
+                            value={formData.countryCode}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                countryCode: e.target.value,
+                              }))
+                            }
+                            className="sketch-input w-24 sm:w-28 text-xs sm:text-sm py-2"
+                            aria-label="رمز الدولة"
+                          >
+                            {countryCodes.map((cc) => (
+                              <option key={cc.code} value={cc.code}>
+                                {cc.flag} {cc.code}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="relative flex-1">
+                            <input
+                              id="reg-phone"
+                              type="tel"
+                              value={formData.phone}
+                              onChange={(e) => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  phone: e.target.value,
+                                }));
+                                setErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.phone;
+                                  return next;
+                                });
+                              }}
+                              onBlur={() =>
+                                validateField("phone", formData.phone)
+                              }
+                              className={`sketch-input w-full !pl-10 ${errors.phone ? "border-accent-500" : ""}`}
+                              placeholder="7X XXX XXXX"
+                              aria-invalid={!!errors.phone}
+                              aria-describedby={
+                                errors.phone ? "reg-phone-error" : undefined
+                              }
+                              autoComplete="tel"
+                            />
+                            <Phone
+                              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                              aria-hidden="true"
+                            />
+                          </div>
+                        </div>
+                        {errors.phone && (
+                          <p
+                            id="reg-phone-error"
+                            role="alert"
+                            className="text-xs text-red-500 mt-1"
+                          >
+                            {errors.phone}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="reg-email"
+                          className="block text-sm font-bold text-sketch-ink mb-1.5"
+                        >
+                          البريد الإلكتروني
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="reg-email"
+                            type="email"
+                            value={formData.email}
+                            onChange={(e) => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                email: e.target.value,
+                              }));
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.email;
+                                return next;
+                              });
+                            }}
+                            onBlur={() =>
+                              validateField("email", formData.email)
+                            }
+                            className={`sketch-input w-full !pr-10 ${errors.email ? "border-accent-500" : ""}`}
+                            placeholder="example@email.com"
+                            dir="ltr"
+                            aria-invalid={!!errors.email}
+                            aria-describedby={
+                              errors.email ? "reg-email-error" : undefined
+                            }
+                            autoComplete="email"
+                          />
+                          <Mail
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        {errors.email && (
+                          <p
+                            id="reg-email-error"
+                            role="alert"
+                            className="text-xs text-red-500 mt-1"
+                          >
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>انضم لأكثر من 2,500 طالب</span>
+                      </div>
+
+                      <motion.button
+                        whileHover={canProceedStep1 ? { y: -2 } : {}}
+                        whileTap={canProceedStep1 ? { y: 1 } : {}}
+                        type="button"
+                        onClick={nextStep}
+                        className={`w-full sketch-button py-3.5 text-base font-bold ${!canProceedStep1 ? "opacity-60" : ""}`}
+                      >
+                        <span className="flex items-center justify-center gap-2">
+                          التالي
+                          <ChevronLeft className="w-5 h-5" />
+                        </span>
+                      </motion.button>
+
+                      <div className="relative flex items-center justify-center py-2">
+                        <div className="absolute inset-0 flex items-center">
+                          <div className="w-full border-t border-dashed border-gray-300"></div>
+                        </div>
+                        <span className="relative bg-white dark:bg-dark-800 px-3 text-xs text-sketch-pencil">
+                          أو
+                        </span>
+                      </div>
+
+                      <a
+                        href={whatsappRegisterUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="سجّل عبر واتساب - يفتح في نافذة جديدة"
+                        className="w-full flex items-center justify-center gap-2 py-3 sketch-border-sm border-success-400 bg-success-50 hover:bg-success-100 text-success-700 font-bold text-sm transition-colors"
+                      >
+                        <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                        سجّل عبر واتساب
+                      </a>
+                    </motion.div>
+                  )}
+
+                  {currentStep === 2 && !condensedMode && (
+                    <motion.div
+                      key="step2"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
+                    >
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            ما هو مستواك الحالي؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {levels.map((level) => (
                             <button
-                              key={method.id}
+                              key={level.id}
                               type="button"
                               onClick={() => {
-                                setFormData(prev => ({ ...prev, paymentMethod: method.id, receiptImage: null }));
-                                setReceiptPreview(null);
-                                if (fileInputRef.current) fileInputRef.current.value = '';
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  level:
+                                    prev.level === level.id ? "" : level.id,
+                                  wantsAssessment: false,
+                                }));
+                                setShowUnsureOptions(false);
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.level;
+                                  return next;
+                                });
                               }}
-                              className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? 'selected' : ''} ${method.recommended ? 'border-success-400 bg-success-50' : ''}`}
+                              className={`option-sketch text-center p-2.5 ${formData.level === level.id ? "selected" : ""} ${formData.wantsAssessment ? "opacity-50" : ""}`}
                             >
-                              {method.recommended && (
-                                <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">الأفضل ✓</span>
-                              )}
-                              <method.icon className={`w-5 h-5 flex-shrink-0 ${method.recommended ? 'text-success-600' : 'text-primary-600'}`} />
-                              <div className="text-right">
-                                <p className="font-bold text-sm text-sketch-ink">{method.label}</p>
+                              <div
+                                className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}
+                              >
+                                <level.icon
+                                  className={`w-4 h-4 ${level.color}`}
+                                />
                               </div>
+                              <h4 className="font-bold text-sketch-ink text-xs">
+                                {level.label}
+                              </h4>
+                              <p className="text-[9px] text-primary-500 font-medium mt-0.5">
+                                {level.students}
+                              </p>
+                              {formData.level === level.id &&
+                                !formData.wantsAssessment && (
+                                  <motion.div
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    className="absolute top-1 left-1"
+                                  >
+                                    <CheckCircle className="w-4 h-4 text-primary-500" />
+                                  </motion.div>
+                                )}
                             </button>
                           ))}
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (formData.wantsAssessment) {
+                              return;
+                            }
+                            setShowUnsureOptions((prev) => !prev);
+                          }}
+                          className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
+                            showUnsureOptions || formData.wantsAssessment
+                              ? "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300"
+                              : "bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600"
+                          }`}
+                        >
+                          <HelpCircle className="w-4 h-4" />
+                          {formData.wantsAssessment
+                            ? "تم اختيار حصة تحديد مستوى مع مدرب"
+                            : "غير متأكد من مستواك؟"}
+                        </button>
+
+                        <AnimatePresence>
+                          {(showUnsureOptions || formData.wantsAssessment) && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      wantsAssessment: !prev.wantsAssessment,
+                                      level: "",
+                                    }));
+                                    setStepErrors((prev) => {
+                                      const next = { ...prev };
+                                      delete next.level;
+                                      return next;
+                                    });
+                                  }}
+                                  className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? "selected" : ""}`}
+                                >
+                                  <div className="flex items-start gap-2.5 sm:gap-3">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-bold text-sketch-ink dark:text-white text-sm">
+                                        حصة تحديد مستوى مع مدرب
+                                      </h4>
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">
+                                          {formatPrice(assessmentFeeAmount)}
+                                        </span>
+                                        <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">
+                                          مجانية مع أي دورة
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                        <Clock className="w-3 h-3 flex-shrink-0" />
+                                        <span>
+                                          {assessmentDurationMinutes} دقيقة مع
+                                          مدرب متخصص
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
+                                    {[
+                                      "تحديد مستواك بدقة",
+                                      "خطة دراسة مخصصة",
+                                      "تقرير مفصل",
+                                    ].map((f, i) => (
+                                      <div
+                                        key={i}
+                                        className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400"
+                                      >
+                                        <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
+                                        <span>{f}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {formData.wantsAssessment && (
+                                    <motion.div
+                                      initial={{ scale: 0 }}
+                                      animate={{ scale: 1 }}
+                                      className="absolute top-2 left-2"
+                                    >
+                                      <CheckCircle className="w-5 h-5 text-primary-500" />
+                                    </motion.div>
+                                  )}
+                                </button>
+
+                                <Link
+                                  to="/discover"
+                                  target="_blank"
+                                  className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors"
+                                >
+                                  <div className="flex items-start gap-3">
+                                    <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                      <Compass className="w-5 h-5 text-gold-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                      <h4 className="font-bold text-sketch-ink dark:text-white text-sm">
+                                        اعرف مستواك
+                                      </h4>
+                                      <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                        اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك
+                                        — ارجع واختر بعدها
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
+                                    يفتح في صفحة جديدة
+                                    <ArrowLeft className="w-3 h-3" />
+                                  </div>
+                                </Link>
+                              </div>
+
+                              {formData.wantsAssessment && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -5 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
+                                >
+                                  <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
+                                  سيتم ترتيب حصة تحديد مستوى (
+                                  {assessmentDurationMinutes} دقيقة) خلال 24
+                                  ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير
+                                  مفصل
+                                </motion.div>
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
 
-                      <AnimatePresence mode="wait">
-                        {selectedMethodData && isManualPayment && (
-                          <motion.div
-                            key={`details-${formData.paymentMethod}`}
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-3 sm:p-4 space-y-3 sm:space-y-4">
-                              <div className="flex items-center gap-2 mb-1">
-                                <selectedMethodData.icon className="w-5 h-5 text-primary-600" />
-                                <h4 className="font-bold text-sm text-sketch-ink dark:text-white">معلومات {selectedMethodData.label}</h4>
-                              </div>
+                      {stepErrors.level && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                          <X className="w-3 h-3" />
+                          {stepErrors.level}
+                        </p>
+                      )}
 
-                              {formData.paymentMethod === 'cliq' && selectedMethodData.cliqAlias && (
-                                <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
-                                  <div>
-                                    <p className="text-[10px] text-sketch-pencil mb-0.5">الاسم المستعار (Alias)</p>
-                                    <p className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider" dir="ltr">{selectedMethodData.cliqAlias}</p>
-                                  </div>
-                                  <button type="button" onClick={() => copyToClipboard(selectedMethodData.cliqAlias, 'cliq')} className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors" aria-label="نسخ الاسم المستعار" title="نسخ">
-                                    {copiedField === 'cliq' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4 text-primary-500" />}
-                                  </button>
-                                </div>
-                              )}
-
-                              {formData.paymentMethod === 'wallet' && selectedMethodData.walletNumber && (
-                                <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
-                                  <div>
-                                    <p className="text-[10px] text-sketch-pencil mb-0.5">رقم المحفظة</p>
-                                    <p className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider" dir="ltr">{selectedMethodData.walletNumber}</p>
-                                  </div>
-                                  <button type="button" onClick={() => copyToClipboard(selectedMethodData.walletNumber, 'wallet')} className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors" aria-label="نسخ رقم المحفظة" title="نسخ">
-                                    {copiedField === 'wallet' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4 text-primary-500" />}
-                                  </button>
-                                </div>
-                              )}
-
-                              {selectedMethodData.accountName && (
-                                <div className="text-xs text-sketch-pencil">
-                                  <span className="font-medium">اسم الحساب:</span> {selectedMethodData.accountName}
-                                </div>
-                              )}
-
-                              {selectedMethodData.instructions && (
-                                <p className="text-xs text-sketch-pencil leading-relaxed">{selectedMethodData.instructions}</p>
-                              )}
-
-                              {selectedMethodData.processingTime && (
-                                <div className="flex items-center gap-1.5 text-[10px] text-sketch-pencil">
-                                  <Clock className="w-3 h-3 flex-shrink-0" />
-                                  <span>وقت المعالجة: {selectedMethodData.processingTime}</span>
-                                </div>
-                              )}
-
-                              <div>
-                                <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">
-                                  <Upload className="w-4 h-4 inline-block ml-1.5" />
-                                  ارفق صورة الإيصال
-                                </label>
-                                <input
-                                  ref={fileInputRef}
-                                  type="file"
-                                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                                  onChange={handleReceiptSelect}
-                                  className="hidden"
-                                />
-
-                                {formData.receiptImage ? (
-                                  <div className="sketch-border-sm bg-white dark:bg-dark-700 p-3">
-                                    <div className="flex items-center gap-3">
-                                      {receiptPreview ? (
-                                        <img src={receiptPreview} alt="معاينة الإيصال" className="w-16 h-16 object-cover sketch-border-sm flex-shrink-0" />
-                                      ) : (
-                                        <div className="w-16 h-16 bg-primary-50 sketch-border-sm flex items-center justify-center flex-shrink-0">
-                                          <FileText className="w-6 h-6 text-primary-500" />
-                                        </div>
-                                      )}
-                                      <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-sketch-ink dark:text-white truncate">{formData.receiptImage.name}</p>
-                                        <p className="text-[10px] text-sketch-pencil">{(formData.receiptImage.size / 1024).toFixed(0)} KB</p>
-                                      </div>
-                                      <button type="button" onClick={removeReceipt} className="p-1.5 text-accent-500 hover:bg-accent-50 rounded flex-shrink-0" aria-label="حذف الإيصال" title="حذف">
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="w-full border-2 border-dashed border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white/50 dark:bg-dark-700/50 p-4 sm:p-5 text-center transition-colors group cursor-pointer sketch-border-sm"
-                                  >
-                                    <div className="flex flex-col items-center gap-2">
-                                      <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                                        <Image className="w-5 h-5 text-primary-500" />
-                                      </div>
-                                      <p className="text-sm font-medium text-sketch-ink dark:text-white">اضغط لرفع صورة الإيصال</p>
-                                      <p className="text-[10px] text-sketch-pencil">JPG, PNG أو PDF — حد أقصى 5 ميجابايت</p>
-                                    </div>
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-
-                        {selectedMethodData && isBankTransfer && (
-                          <motion.div
-                            key="details-bank"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-4 sm:p-5 text-center space-y-3">
-                              <div className="w-12 h-12 mx-auto bg-primary-100 dark:bg-primary-900/30 sketch-border-sm rounded-full flex items-center justify-center">
-                                <Building className="w-6 h-6 text-primary-600" />
-                              </div>
-                              <h4 className="font-bold text-sm text-sketch-ink dark:text-white">تواصل معنا لنزوّدك بمعلومات الحساب البنكي</h4>
-                              <p className="text-xs text-sketch-pencil leading-relaxed">سنرسل لك تفاصيل الحساب البنكي عبر واتساب لإتمام التحويل</p>
-                              <a
-                                href={whatsappBankUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="تواصل عبر واتساب للحصول على معلومات الحساب البنكي - يفتح في نافذة جديدة"
-                                className="inline-flex items-center gap-2 bg-success-500 text-white px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            ما هو حلمك من تعلم الإنجليزية؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {dreams.map((dream) => (
+                            <button
+                              key={dream.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  dream:
+                                    prev.dream === dream.id ? "" : dream.id,
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.dream;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? "selected" : ""}`}
+                            >
+                              <div
+                                className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}
                               >
-                                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                                تواصل عبر واتساب
-                              </a>
-                              {selectedMethodData.processingTime && (
-                                <p className="text-[10px] text-sketch-pencil flex items-center justify-center gap-1">
-                                  <Clock className="w-3 h-3" />
-                                  وقت المعالجة: {selectedMethodData.processingTime}
-                                </p>
+                                <dream.icon className="w-5 h-5" />
+                              </div>
+                              <div className="text-right flex-1">
+                                <span className="font-bold text-sketch-ink text-xs block">
+                                  {dream.label}
+                                </span>
+                                <span className="text-[10px] text-sketch-pencil">
+                                  {dream.desc}
+                                </span>
+                              </div>
+                              {formData.dream === dream.id && (
+                                <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
                               )}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      <div className="relative overflow-hidden sketch-border-sm border-success-200 dark:border-success-800 bg-gradient-to-br from-success-50 via-emerald-50/50 to-teal-50/30 dark:from-success-900/20 dark:via-emerald-900/10 dark:to-teal-900/5 p-4">
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-success-400 via-emerald-400 to-teal-400"></div>
-                        <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-success-400 to-emerald-500 flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <ShieldCheck className="w-5 h-5 text-white" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="text-sm font-bold text-success-700 dark:text-success-400 mb-1">ضمان استرجاع الأموال خلال 7 أيام</h4>
-                            <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
-                              جودة التعلّم أولاً — إذا لم تناسبك التجربة، استرجع أموالك بالكامل خلال 7 أيام. بدون أسئلة، بدون تعقيد.
-                            </p>
-                            <p className="text-[10px] text-sketch-pencil/70 dark:text-gray-500 mt-1.5">
-                              * يسري الضمان في حال عدم إكمال أكثر من 3 جلسات مباشرة من الدورة.
-                            </p>
-                          </div>
+                            </button>
+                          ))}
                         </div>
+                        {stepErrors.dream && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.dream}
+                          </p>
+                        )}
                       </div>
 
-                      <label className="flex items-start gap-3 cursor-pointer p-3 sketch-card hover:shadow-sketch-lg transition-all">
-                        <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-5 h-5 mt-0.5" />
-                        <span className="text-sm text-sketch-ink">
-                          أوافق على <Link to="/terms" className="text-primary-500 underline font-bold">الشروط</Link> و<Link to="/privacy" className="text-primary-500 underline font-bold">سياسة الخصوصية</Link>
-                        </span>
-                      </label>
-
-                      <div className="flex gap-2 sm:gap-3">
-                        <button type="button" onClick={prevStep} className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 sm:gap-2 text-sm">
-                          <ChevronRight className="w-4 h-4" /> السابق
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={prevStep}
+                          className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                          السابق
                         </button>
                         <motion.button
-                          whileHover={formData.paymentMethod && acceptTerms ? { y: -2 } : {}}
-                          type="submit"
-                          disabled={!formData.paymentMethod || !acceptTerms || isLoading}
-                          className="flex-1 sketch-button-success py-3.5 font-bold disabled:opacity-50"
+                          whileHover={canProceedStep2 ? { y: -2 } : {}}
+                          type="button"
+                          onClick={nextStep}
+                          className={`flex-1 sketch-button py-3.5 text-base font-bold ${!canProceedStep2 ? "opacity-60" : ""}`}
                         >
-                          {isLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" /> : (
+                          <span className="flex items-center justify-center gap-2">
+                            التالي
+                            <ChevronLeft className="w-5 h-5" />
+                          </span>
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {currentStep === 2 && condensedMode && (
+                    <motion.div
+                      key="step2-condensed"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
+                    >
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            ما هو مستواك الحالي؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {levels.map((level) => (
+                            <button
+                              key={level.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  level:
+                                    prev.level === level.id ? "" : level.id,
+                                  wantsAssessment: false,
+                                }));
+                                setShowUnsureOptions(false);
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.level;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch text-center p-2.5 ${formData.level === level.id ? "selected" : ""} ${formData.wantsAssessment ? "opacity-50" : ""}`}
+                            >
+                              <div
+                                className={`w-8 h-8 mx-auto mb-1 ${level.bgColor} sketch-border-sm flex items-center justify-center`}
+                              >
+                                <level.icon
+                                  className={`w-4 h-4 ${level.color}`}
+                                />
+                              </div>
+                              <h4 className="font-bold text-sketch-ink text-xs">
+                                {level.label}
+                              </h4>
+                              <p className="text-[9px] text-primary-500 font-medium mt-0.5">
+                                {level.students}
+                              </p>
+                              {formData.level === level.id &&
+                                !formData.wantsAssessment && (
+                                  <motion.div
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    className="absolute top-1 left-1"
+                                  >
+                                    <CheckCircle className="w-4 h-4 text-primary-500" />
+                                  </motion.div>
+                                )}
+                            </button>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (formData.wantsAssessment) return;
+                            setShowUnsureOptions((prev) => !prev);
+                          }}
+                          className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all sketch-border-sm ${
+                            showUnsureOptions || formData.wantsAssessment
+                              ? "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-primary-300"
+                              : "bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600"
+                          }`}
+                        >
+                          <HelpCircle className="w-4 h-4" />
+                          {formData.wantsAssessment
+                            ? "تم اختيار حصة تحديد مستوى مع مدرب"
+                            : "غير متأكد من مستواك؟"}
+                        </button>
+
+                        <AnimatePresence>
+                          {(showUnsureOptions || formData.wantsAssessment) && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      wantsAssessment: !prev.wantsAssessment,
+                                      level: "",
+                                    }));
+                                    setStepErrors((prev) => {
+                                      const next = { ...prev };
+                                      delete next.level;
+                                      return next;
+                                    });
+                                  }}
+                                  className={`option-sketch p-3 sm:p-4 text-right ${formData.wantsAssessment ? "selected" : ""}`}
+                                >
+                                  <div className="flex items-start gap-2.5 sm:gap-3">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary-100 dark:bg-primary-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-bold text-sketch-ink dark:text-white text-sm">
+                                        حصة تحديد مستوى مع مدرب
+                                      </h4>
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-[11px] font-bold text-primary-600 dark:text-primary-400">
+                                          {formatPrice(assessmentFeeAmount)}
+                                        </span>
+                                        <span className="text-[10px] text-success-600 dark:text-success-400 font-medium">
+                                          مجانية مع أي دورة
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1 mt-1.5 text-[10px] text-sketch-pencil dark:text-gray-400">
+                                        <Clock className="w-3 h-3 flex-shrink-0" />
+                                        <span>
+                                          {assessmentDurationMinutes} دقيقة مع
+                                          مدرب متخصص
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="mt-2.5 pr-8 sm:pr-[52px] space-y-1">
+                                    {[
+                                      "تحديد مستواك بدقة",
+                                      "خطة دراسة مخصصة",
+                                      "تقرير مفصل",
+                                    ].map((f, i) => (
+                                      <div
+                                        key={i}
+                                        className="flex items-center gap-1.5 text-[10px] text-sketch-pencil dark:text-gray-400"
+                                      >
+                                        <Check className="w-3 h-3 text-primary-500 flex-shrink-0" />
+                                        <span>{f}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {formData.wantsAssessment && (
+                                    <motion.div
+                                      initial={{ scale: 0 }}
+                                      animate={{ scale: 1 }}
+                                      className="absolute top-2 left-2"
+                                    >
+                                      <CheckCircle className="w-5 h-5 text-primary-500" />
+                                    </motion.div>
+                                  )}
+                                </button>
+                                <Link
+                                  to="/discover"
+                                  target="_blank"
+                                  className="option-sketch p-3 sm:p-4 text-right block hover:border-primary-300 transition-colors"
+                                >
+                                  <div className="flex items-start gap-3">
+                                    <div className="w-10 h-10 bg-gold-100 dark:bg-gold-900/30 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                      <Compass className="w-5 h-5 text-gold-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                      <h4 className="font-bold text-sketch-ink dark:text-white text-sm">
+                                        اعرف مستواك
+                                      </h4>
+                                      <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 leading-relaxed">
+                                        اختبار تفاعلي يقيس 4 مهارات ويحدد مستواك
+                                        — ارجع واختر بعدها
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="mt-2 text-[10px] text-primary-500 font-medium flex items-center gap-1 justify-end">
+                                    يفتح في صفحة جديدة
+                                    <ArrowLeft className="w-3 h-3" />
+                                  </div>
+                                </Link>
+                              </div>
+                              {formData.wantsAssessment && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -5 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  className="mt-3 p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 text-success-700 dark:text-success-400 text-xs leading-relaxed"
+                                >
+                                  <CheckCircle className="w-4 h-4 inline-block ml-1.5" />
+                                  سيتم ترتيب حصة تحديد مستوى (
+                                  {assessmentDurationMinutes} دقيقة) خلال 24
+                                  ساعة — تشمل تحديد مستوى + خطة دراسة + تقرير
+                                  مفصل
+                                </motion.div>
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      {stepErrors.level && (
+                        <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                          <X className="w-3 h-3" />
+                          {stepErrors.level}
+                        </p>
+                      )}
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            ما هو حلمك من تعلم الإنجليزية؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {dreams.map((dream) => (
+                            <button
+                              key={dream.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  dream:
+                                    prev.dream === dream.id ? "" : dream.id,
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.dream;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch flex items-center gap-3 p-3 ${formData.dream === dream.id ? "selected" : ""}`}
+                            >
+                              <div
+                                className={`w-9 h-9 bg-white sketch-border-sm flex items-center justify-center flex-shrink-0 ${dream.color}`}
+                              >
+                                <dream.icon className="w-5 h-5" />
+                              </div>
+                              <div className="text-right flex-1">
+                                <span className="font-bold text-sketch-ink text-xs block">
+                                  {dream.label}
+                                </span>
+                                <span className="text-[10px] text-sketch-pencil">
+                                  {dream.desc}
+                                </span>
+                              </div>
+                              {formData.dream === dream.id && (
+                                <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                        {stepErrors.dream && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.dream}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            متى تفضل الدراسة؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {studyTimes.map((time) => (
+                            <button
+                              key={time.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  studyTime:
+                                    prev.studyTime === time.id ? "" : time.id,
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.studyTime;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? "selected" : ""}`}
+                            >
+                              <time.icon
+                                className={`w-5 h-5 mx-auto mb-1 ${time.color}`}
+                              />
+                              <p className="font-bold text-xs text-sketch-ink">
+                                {time.label}
+                              </p>
+                              <p className="text-[10px] text-sketch-pencil">
+                                {time.time}
+                              </p>
+                              <p className="text-[9px] text-success-600 font-medium mt-0.5">
+                                {time.slots}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                        {stepErrors.studyTime && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.studyTime}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            كيف تفضل التسجيل؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                trainerPreference: "now",
+                              }));
+                              setStepErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.trainerPreference;
+                                return next;
+                              });
+                            }}
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === "now" ? "selected border-success-400" : ""}`}
+                          >
+                            <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
+                            <span className="font-bold text-sketch-ink block text-sm">
+                              أريد البدء الآن
+                            </span>
+                            <span className="text-xs text-sketch-pencil mt-1 block">
+                              اختر الباقة وادفع فوراً
+                            </span>
+                            {formData.trainerPreference === "now" && (
+                              <span className="text-[10px] text-success-600 font-medium mt-1 block">
+                                ابدأ خلال 24 ساعة!
+                              </span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                trainerPreference: "wait",
+                              }));
+                              setStepErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.trainerPreference;
+                                return next;
+                              });
+                            }}
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === "wait" ? "selected border-primary-400" : ""}`}
+                          >
+                            <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                            <span className="font-bold text-sketch-ink block text-sm">
+                              تواصلوا معي
+                            </span>
+                            <span className="text-xs text-sketch-pencil mt-1 block">
+                              سنتصل بك خلال 24 ساعة
+                            </span>
+                            {formData.trainerPreference === "wait" && (
+                              <span className="text-[10px] text-primary-600 font-medium mt-1 block">
+                                بدون التزام مالي
+                              </span>
+                            )}
+                          </button>
+                        </div>
+                        {stepErrors.trainerPreference && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.trainerPreference}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={prevStep}
+                          className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                          السابق
+                        </button>
+                        <motion.button
+                          whileHover={canProceedCondensedStep2 ? { y: -2 } : {}}
+                          type="button"
+                          onClick={nextStep}
+                          disabled={isLoading}
+                          className={`flex-1 sketch-button ${formData.trainerPreference === "wait" ? "sketch-button-success" : ""} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedCondensedStep2 ? "opacity-60" : ""}`}
+                        >
+                          {isLoading ? (
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                          ) : (
                             <span className="flex items-center justify-center gap-2">
-                              {isBankTransfer ? 'تأكيد التسجيل' : isManualPayment ? 'تأكيد وإرسال الإيصال' : 'تأكيد والدفع'}
-                              <Lock className="w-4 h-4" />
+                              {formData.trainerPreference === "wait"
+                                ? "سجّل — سنتواصل معك"
+                                : "التالي"}
+                              {formData.trainerPreference === "wait" ? (
+                                <Sparkles className="w-5 h-5" />
+                              ) : (
+                                <ChevronLeft className="w-5 h-5" />
+                              )}
                             </span>
                           )}
                         </motion.button>
                       </div>
-                    </form>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+                    </motion.div>
+                  )}
 
-            <AnimatePresence>
-              {showCourseDetails && (() => {
-                const course = courseTypes.find(c => c.id === showCourseDetails);
-                if (!course) return null;
-                return (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-                    onClick={() => setShowCourseDetails(null)}
-                  >
+                  {currentStep === 3 && !condensedMode && (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                      role="dialog"
-                      aria-modal="true"
-                      className="bg-white dark:bg-gray-800 sketch-card p-6 shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
-                      onClick={(e) => e.stopPropagation()}
+                      key="step3"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
                     >
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
-                            <course.icon className="w-6 h-6 text-white" />
-                          </div>
-                          <div>
-                            <h3 className="font-bold text-lg text-sketch-ink dark:text-white">{course.label}</h3>
-                            <p className="text-sm text-sketch-pencil">{course.desc}</p>
-                          </div>
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            متى تفضل الدراسة؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {studyTimes.map((time) => (
+                            <button
+                              key={time.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  studyTime:
+                                    prev.studyTime === time.id ? "" : time.id,
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.studyTime;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch text-center p-3 ${formData.studyTime === time.id ? "selected" : ""}`}
+                            >
+                              <time.icon
+                                className={`w-5 h-5 mx-auto mb-1 ${time.color}`}
+                              />
+                              <p className="font-bold text-xs text-sketch-ink">
+                                {time.label}
+                              </p>
+                              <p className="text-[10px] text-sketch-pencil">
+                                {time.time}
+                              </p>
+                              <p className="text-[9px] text-success-600 font-medium mt-0.5">
+                                {time.slots}
+                              </p>
+                            </button>
+                          ))}
                         </div>
-                        <button type="button" onClick={() => setShowCourseDetails(null)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
-                          <X className="w-4 h-4 text-gray-500" />
-                        </button>
+                        {stepErrors.studyTime && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.studyTime}
+                          </p>
+                        )}
                       </div>
-                      <div className="flex items-center gap-4 mb-4 p-3 bg-primary-50 sketch-border-sm border-primary-200 rounded-xl">
-                        <div className="text-center flex-1">
-                          <div className="text-xl font-bold text-primary-600">{course.sessions}</div>
-                          <div className="text-xs text-sketch-pencil">جلسة</div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            اختر الدورة المناسبة
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
+                          {courseTypes.map((course) => (
+                            <button
+                              key={course.id}
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  courseType: course.id,
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.courseType;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch flex flex-col items-center text-center p-3 ${formData.courseType === course.id ? "selected" : ""}`}
+                            >
+                              {course.popular && (
+                                <span className="absolute top-2 right-2 z-10 sketch-badge text-[10px]">
+                                  الأكثر طلباً
+                                </span>
+                              )}
+                              <div className="w-10 h-10 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2">
+                                <course.icon className="w-5 h-5 text-white" />
+                              </div>
+                              <span className="font-bold text-sm text-sketch-ink">
+                                {course.label}
+                              </span>
+                              <span className="text-xs text-sketch-pencil mt-0.5">
+                                {course.desc}
+                              </span>
+                              <div className="mt-1 flex items-baseline justify-center gap-1">
+                                <span className="text-sm font-bold text-primary-600">
+                                  {formatPrice(course.basePrice)}
+                                </span>
+                                {(course as any).pricingType !== "one-time" && (
+                                  <span className="text-[10px] text-sketch-pencil">
+                                    /شهرياً
+                                  </span>
+                                )}
+                                {(course as any).originalBasePrice &&
+                                  (course as any).originalBasePrice >
+                                    course.basePrice && (
+                                    <span className="text-xs text-gray-400 line-through">
+                                      {formatPrice(
+                                        (course as any).originalBasePrice,
+                                      )}
+                                    </span>
+                                  )}
+                              </div>
+                              {formData.courseType === course.id && (
+                                <motion.div
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  className="absolute top-2 left-2"
+                                >
+                                  <CheckCircle className="w-5 h-5 text-primary-500" />
+                                </motion.div>
+                              )}
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowCourseDetails(course.id);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                    setShowCourseDetails(course.id);
+                                  }
+                                }}
+                                className="mt-1 text-[10px] text-primary-500 hover:underline flex items-center gap-1 cursor-pointer"
+                              >
+                                <HelpCircle className="w-3 h-3" /> تفاصيل
+                              </span>
+                            </button>
+                          ))}
                         </div>
-                        <div className="w-px h-8 bg-primary-200"></div>
-                        <div className="text-center flex-1">
-                          <div className="text-xl font-bold text-primary-600">{course.duration}</div>
-                          <div className="text-xs text-sketch-pencil">دقيقة</div>
+                        {stepErrors.courseType && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.courseType}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-2">
+                          <span className="sketch-highlight">
+                            كيف تفضل التسجيل؟
+                          </span>
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                trainerPreference: "now",
+                              }));
+                              setStepErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.trainerPreference;
+                                return next;
+                              });
+                            }}
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === "now" ? "selected border-success-400" : ""}`}
+                          >
+                            <Rocket className="w-6 h-6 mx-auto mb-2 text-success-500" />
+                            <span className="font-bold text-sketch-ink block text-sm">
+                              أريد البدء الآن
+                            </span>
+                            <span className="text-xs text-sketch-pencil mt-1 block">
+                              اختر الباقة وادفع فوراً
+                            </span>
+                            {formData.trainerPreference === "now" && (
+                              <span className="text-[10px] text-success-600 font-medium mt-1 block">
+                                ابدأ خلال 24 ساعة!
+                              </span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                trainerPreference: "wait",
+                              }));
+                              setStepErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.trainerPreference;
+                                return next;
+                              });
+                            }}
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.trainerPreference === "wait" ? "selected border-primary-400" : ""}`}
+                          >
+                            <Phone className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                            <span className="font-bold text-sketch-ink block text-sm">
+                              تواصلوا معي
+                            </span>
+                            <span className="text-xs text-sketch-pencil mt-1 block">
+                              سنتصل بك خلال 24 ساعة
+                            </span>
+                            {formData.trainerPreference === "wait" && (
+                              <span className="text-[10px] text-primary-600 font-medium mt-1 block">
+                                بدون التزام مالي
+                              </span>
+                            )}
+                          </button>
                         </div>
-                        <div className="w-px h-8 bg-primary-200"></div>
-                        <div className="text-center flex-1">
-                          <div className="flex items-baseline justify-center gap-1">
-                            <span className="text-xl font-bold text-primary-600">{formatPrice(course.basePrice)}</span>
-                            {(course as any).originalBasePrice && (course as any).originalBasePrice > course.basePrice && (
-                              <span className="text-xs text-gray-400 line-through">{formatPrice((course as any).originalBasePrice)}</span>
+                        {stepErrors.trainerPreference && (
+                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                            <X className="w-3 h-3" />
+                            {stepErrors.trainerPreference}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={prevStep}
+                          className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                          السابق
+                        </button>
+                        <motion.button
+                          whileHover={canProceedStep3 ? { y: -2 } : {}}
+                          type="button"
+                          onClick={nextStep}
+                          disabled={isLoading}
+                          className={`flex-1 sketch-button ${formData.trainerPreference === "wait" ? "sketch-button-success" : ""} py-3.5 text-base font-bold disabled:opacity-50 ${!canProceedStep3 ? "opacity-60" : ""}`}
+                        >
+                          {isLoading ? (
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                          ) : (
+                            <span className="flex items-center justify-center gap-2">
+                              {formData.trainerPreference === "wait"
+                                ? "سجّل — سنتواصل معك"
+                                : "التالي"}
+                              {formData.trainerPreference === "wait" ? (
+                                <Sparkles className="w-5 h-5" />
+                              ) : (
+                                <ChevronLeft className="w-5 h-5" />
+                              )}
+                            </span>
+                          )}
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {((currentStep === 4 && !condensedMode) ||
+                    (currentStep === 3 && condensedMode)) && (
+                    <motion.div
+                      key="step4"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
+                    >
+                      {!isOneTimeCourse && (
+                        <div>
+                          <label className="block text-sm font-bold text-sketch-ink mb-3">
+                            اختر المدة
+                          </label>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {durations.map((dur) => {
+                              const spm =
+                                selectedCourseData?.sessionsPerMonth ||
+                                selectedCourseData?.sessions ||
+                                12;
+                              const totalSessions = spm * dur.months;
+                              return (
+                                <button
+                                  key={dur.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      packageDuration: dur.id,
+                                    }))
+                                  }
+                                  className={`option-sketch text-center p-3 ${formData.packageDuration === dur.id ? "selected" : ""}`}
+                                >
+                                  <span className="font-bold text-sketch-ink block">
+                                    {dur.label}
+                                  </span>
+                                  <span className="text-[11px] text-primary-600 dark:text-primary-400 font-medium block">
+                                    {totalSessions} جلسة
+                                  </span>
+                                  <span className="text-xs text-sketch-pencil">
+                                    {dur.tag}
+                                  </span>
+                                  {dur.discount > 0 && (
+                                    <span className="text-xs text-success-600 font-medium block mt-1">
+                                      خصم {dur.discount}%
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-sm font-bold text-sketch-ink mb-3">
+                          نوع التعلم
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                selectedPlan: "individual",
+                                friends: [],
+                              }))
+                            }
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === "individual" || !formData.selectedPlan ? "selected" : ""}`}
+                          >
+                            <User className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                            <span className="font-bold text-sketch-ink block">
+                              فردي
+                            </span>
+                            <span className="text-xs text-sketch-pencil">
+                              اهتمام شخصي كامل
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                selectedPlan: "friends",
+                              }))
+                            }
+                            className={`option-sketch p-3 sm:p-4 text-center ${formData.selectedPlan === "friends" ? "selected" : ""}`}
+                          >
+                            <Users className="w-6 h-6 mx-auto mb-2 text-gold-500" />
+                            <span className="font-bold text-sketch-ink block">
+                              مع أصدقاء
+                            </span>
+                            <span className="text-xs text-sketch-pencil">
+                              خصم 5% لكل صديق
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {formData.selectedPlan === "friends" && (
+                        <div className="space-y-3">
+                          <label className="block text-sm font-bold text-sketch-ink">
+                            أضف أصدقاءك
+                          </label>
+                          {stepErrors.friends && (
+                            <p className="text-xs text-red-500 flex items-center gap-1">
+                              <X className="w-3 h-3" />
+                              {stepErrors.friends}
+                            </p>
+                          )}
+                          {formData.friends.map((friend, idx) => (
+                            <div
+                              key={idx}
+                              className="sketch-border-sm p-3 space-y-2"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span
+                                  className="text-xs font-bold text-sketch-pencil"
+                                  id={`friend-label-${idx}`}
+                                >
+                                  صديق {idx + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const newFriends = formData.friends.filter(
+                                      (_, i) => i !== idx,
+                                    );
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      friends: newFriends,
+                                    }));
+                                    setStepErrors((prev) => {
+                                      const next = { ...prev };
+                                      delete next[`friend_name_${idx}`];
+                                      delete next[`friend_phone_${idx}`];
+                                      return next;
+                                    });
+                                  }}
+                                  className="p-1.5 text-accent-500 hover:bg-accent-50 rounded"
+                                  aria-label={`حذف صديق ${idx + 1}`}
+                                >
+                                  <Trash2
+                                    className="w-4 h-4"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              </div>
+                              <div className="flex flex-col sm:flex-row gap-2">
+                                <div className="flex-1">
+                                  <input
+                                    type="text"
+                                    value={friend.name}
+                                    onChange={(e) => {
+                                      const newFriends = [...formData.friends];
+                                      newFriends[idx].name = e.target.value;
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        friends: newFriends,
+                                      }));
+                                      setStepErrors((prev) => {
+                                        const next = { ...prev };
+                                        delete next[`friend_name_${idx}`];
+                                        return next;
+                                      });
+                                    }}
+                                    className={`sketch-input w-full text-sm ${stepErrors[`friend_name_${idx}`] ? "border-accent-500" : ""}`}
+                                    placeholder="اسم الصديق"
+                                    aria-label={`اسم صديق ${idx + 1}`}
+                                    aria-invalid={
+                                      !!stepErrors[`friend_name_${idx}`]
+                                    }
+                                  />
+                                  {stepErrors[`friend_name_${idx}`] && (
+                                    <p
+                                      role="alert"
+                                      className="text-[10px] text-red-500 mt-0.5"
+                                    >
+                                      {stepErrors[`friend_name_${idx}`]}
+                                    </p>
+                                  )}
+                                </div>
+                                <div className="sm:w-40">
+                                  <input
+                                    type="tel"
+                                    value={friend.phone}
+                                    onChange={(e) => {
+                                      const newFriends = [...formData.friends];
+                                      newFriends[idx].phone = e.target.value;
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        friends: newFriends,
+                                      }));
+                                      setStepErrors((prev) => {
+                                        const next = { ...prev };
+                                        delete next[`friend_phone_${idx}`];
+                                        return next;
+                                      });
+                                    }}
+                                    className={`sketch-input w-full text-sm ${stepErrors[`friend_phone_${idx}`] ? "border-accent-500" : ""}`}
+                                    placeholder="رقم الهاتف"
+                                    dir="ltr"
+                                    aria-label={`رقم هاتف صديق ${idx + 1}`}
+                                    aria-invalid={
+                                      !!stepErrors[`friend_phone_${idx}`]
+                                    }
+                                  />
+                                  {stepErrors[`friend_phone_${idx}`] && (
+                                    <p
+                                      role="alert"
+                                      className="text-[10px] text-red-500 mt-0.5"
+                                    >
+                                      {stepErrors[`friend_phone_${idx}`]}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                          {formData.friends.length < 5 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  friends: [
+                                    ...prev.friends,
+                                    { name: "", phone: "" },
+                                  ],
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.friends;
+                                  return next;
+                                });
+                              }}
+                              className="sketch-button-secondary py-2 px-4 text-sm flex items-center gap-2"
+                            >
+                              <Plus className="w-4 h-4" />
+                              أضف صديق
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {formData.courseType &&
+                        (isOneTimeCourse || formData.packageDuration) && (
+                          <div className="sketch-frame bg-primary-50 border-primary-200 p-4">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sketch-pencil text-sm">
+                                {isOneTimeCourse ? "السعر" : "المبلغ المبدئي"}
+                              </span>
+                              <div>
+                                <span className="text-2xl font-bold text-primary-600">
+                                  {formatPrice(calculatePrice())}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={prevStep}
+                          className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 text-sm"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                          السابق
+                        </button>
+                        <motion.button
+                          whileHover={{ y: -2 }}
+                          type="button"
+                          onClick={nextStep}
+                          disabled={
+                            !isOneTimeCourse && !formData.packageDuration
+                          }
+                          className={`flex-1 sketch-button py-3.5 text-base font-bold ${!isOneTimeCourse && !formData.packageDuration ? "opacity-60" : ""}`}
+                        >
+                          <span className="flex items-center justify-center gap-2">
+                            التالي
+                            <ChevronLeft className="w-5 h-5" />
+                          </span>
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {((currentStep === 5 && !condensedMode) ||
+                    (currentStep === 4 && condensedMode)) && (
+                    <motion.div
+                      key="step5"
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.25 }}
+                    >
+                      <form onSubmit={handleFullSubmit} className="space-y-5">
+                        {formData.couponApplied ? (
+                          <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
+                            <div className="flex items-center gap-2">
+                              <CheckCircle className="w-5 h-5 text-success-500" />
+                              <span className="font-bold text-success-700 text-sm">
+                                {formData.couponCode} — خصم{" "}
+                                {formData.couponDiscountType === "fixed"
+                                  ? `$${formData.couponDiscount}`
+                                  : `${formData.couponDiscount}%`}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                removeSavedCoupon();
+                                setAutoCoupon(null);
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  couponCode: "",
+                                  couponApplied: false,
+                                  couponDiscount: 0,
+                                  couponDiscountType: "percentage",
+                                }));
+                              }}
+                              className="text-accent-500 p-1"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            <div className="sketch-border-sm p-3 bg-gold-50 border-gold-300">
+                              <div className="flex gap-2">
+                                <input
+                                  type="text"
+                                  value={formData.couponCode}
+                                  onChange={(e) => {
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      couponCode: e.target.value,
+                                    }));
+                                    setCouponError("");
+                                  }}
+                                  placeholder="كود الخصم"
+                                  className="flex-1 sketch-input text-sm"
+                                  dir="ltr"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={applyCoupon}
+                                  disabled={!formData.couponCode}
+                                  className="px-4 py-2 sketch-button bg-gold-500 border-gold-700 text-sm disabled:opacity-50"
+                                >
+                                  تطبيق
+                                </button>
+                              </div>
+                              {couponError && (
+                                <p className="text-xs text-accent-600 mt-1.5">
+                                  {couponError}
+                                </p>
+                              )}
+                            </div>
+
+                            {availableCoupons.length > 0 && (
+                              <div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShowOffersDrawer(!showOffersDrawer)
+                                  }
+                                  className="w-full flex items-center justify-between px-3 py-2.5 sketch-border-sm bg-gradient-to-l from-gold-50 to-primary-50 border-gold-300 hover:from-gold-100 hover:to-primary-100 transition-colors"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <Sparkles className="w-4 h-4 text-gold-500" />
+                                    <span className="text-sm font-bold text-sketch-ink">
+                                      العروض المتاحة
+                                    </span>
+                                    <span className="bg-gold-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                                      {availableCoupons.length}
+                                    </span>
+                                  </div>
+                                  <ChevronLeft
+                                    className={`w-4 h-4 text-sketch-pencil transition-transform ${showOffersDrawer ? "rotate-90" : "-rotate-90"}`}
+                                  />
+                                </button>
+
+                                <AnimatePresence>
+                                  {showOffersDrawer && (
+                                    <motion.div
+                                      initial={{ height: 0, opacity: 0 }}
+                                      animate={{ height: "auto", opacity: 1 }}
+                                      exit={{ height: 0, opacity: 0 }}
+                                      transition={{ duration: 0.2 }}
+                                      className="overflow-hidden"
+                                    >
+                                      <div className="pt-2 space-y-2">
+                                        {availableCoupons
+                                          .filter(
+                                            (c) =>
+                                              c.code !== formData.couponCode,
+                                          )
+                                          .map((offer) => (
+                                            <motion.button
+                                              key={offer.code}
+                                              type="button"
+                                              whileHover={{ scale: 1.01 }}
+                                              whileTap={{ scale: 0.98 }}
+                                              onClick={async () => {
+                                                try {
+                                                  const res = await fetch(
+                                                    `/api/coupons/validate/${encodeURIComponent(offer.code)}`,
+                                                  );
+                                                  const data = await res.json();
+                                                  if (
+                                                    data.valid &&
+                                                    data.coupon
+                                                  ) {
+                                                    setFormData((prev) => ({
+                                                      ...prev,
+                                                      couponCode:
+                                                        data.coupon.code,
+                                                      couponApplied: true,
+                                                      couponDiscount:
+                                                        data.coupon
+                                                          .discountValue,
+                                                      couponDiscountType:
+                                                        data.coupon
+                                                          .discountType ||
+                                                        "percentage",
+                                                    }));
+                                                    setShowOffersDrawer(false);
+                                                    setCouponError("");
+                                                  } else {
+                                                    setCouponError(
+                                                      data.message ||
+                                                        "هذا العرض لم يعد متاحاً",
+                                                    );
+                                                    setAvailableCoupons(
+                                                      (prev) =>
+                                                        prev.filter(
+                                                          (c) =>
+                                                            c.code !==
+                                                            offer.code,
+                                                        ),
+                                                    );
+                                                  }
+                                                } catch {
+                                                  setCouponError(
+                                                    "حدث خطأ، حاول مرة أخرى",
+                                                  );
+                                                }
+                                              }}
+                                              className="w-full flex items-center gap-3 p-3 sketch-border-sm bg-white hover:bg-gold-50 transition-colors text-right"
+                                            >
+                                              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-lg flex items-center justify-center shadow-sm">
+                                                <span className="text-white font-black text-sm">
+                                                  {offer.discountType ===
+                                                  "percentage"
+                                                    ? `${offer.discountValue}%`
+                                                    : `$${offer.discountValue}`}
+                                                </span>
+                                              </div>
+                                              <div className="flex-1 min-w-0">
+                                                <div className="font-bold text-sm text-sketch-ink truncate">
+                                                  {offer.nameAr || offer.code}
+                                                </div>
+                                                {offer.descriptionAr && (
+                                                  <div className="text-xs text-sketch-pencil truncate">
+                                                    {offer.descriptionAr}
+                                                  </div>
+                                                )}
+                                                <div className="flex items-center gap-2 mt-0.5">
+                                                  <span className="text-[10px] font-mono text-primary-500 bg-primary-50 px-1.5 py-0.5 rounded">
+                                                    {offer.code}
+                                                  </span>
+                                                  {offer.validUntil && (
+                                                    <span className="text-[10px] text-sketch-pencil">
+                                                      حتى{" "}
+                                                      {new Date(
+                                                        offer.validUntil,
+                                                      ).toLocaleDateString(
+                                                        "ar-EG",
+                                                        {
+                                                          month: "short",
+                                                          day: "numeric",
+                                                        },
+                                                      )}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                              </div>
+                                              <div className="flex-shrink-0 text-xs font-bold text-primary-500">
+                                                تطبيق
+                                              </div>
+                                            </motion.button>
+                                          ))}
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
                             )}
                           </div>
-                          <div className="text-xs text-sketch-pencil">{(course as any).pricingType === 'one-time' ? 'السعر' : 'شهرياً'}</div>
+                        )}
+
+                        {formData.wantsAssessment && (
+                          <div className="flex items-center justify-between py-2.5 px-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20">
+                            <div className="flex items-center gap-2">
+                              <GraduationCap className="w-4 h-4 text-primary-500" />
+                              <span className="text-sm text-sketch-ink dark:text-white font-medium">
+                                حصة تحديد المستوى
+                              </span>
+                              <span className="text-[10px] text-sketch-pencil">
+                                ({assessmentDurationMinutes} دقيقة)
+                              </span>
+                            </div>
+                            {formData.trainerPreference === "now" &&
+                            formData.courseType ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs text-sketch-pencil line-through">
+                                  {formatPrice(assessmentFeeAmount)}
+                                </span>
+                                <span className="text-sm font-bold text-success-600">
+                                  مجانية ✓
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-sm font-bold text-primary-600">
+                                {formatPrice(assessmentFeeAmount)}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="sketch-frame bg-primary-500 text-white p-4 sm:p-5 border-sketch-ink">
+                          {(() => {
+                            const p = getOrderPricing();
+                            const hasAnySavings = p.totalSavings > 0;
+                            const originalTotal =
+                              p.originalSubtotalAll + p.assessmentFee;
+                            return (
+                              <>
+                                <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-white/70">
+                                      {p.courseLabel} × {p.months}{" "}
+                                      {p.months === 1
+                                        ? "شهر"
+                                        : p.months === 2
+                                          ? "شهرين"
+                                          : "أشهر"}
+                                      {p.participantCount > 1
+                                        ? ` × ${p.participantCount} أشخاص`
+                                        : ""}
+                                    </span>
+                                    <span className="text-white/90 font-medium">
+                                      {formatPrice(p.originalSubtotalAll)}
+                                    </span>
+                                  </div>
+                                  {p.platformDiscountAmount > 0 && (
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-yellow-200/80">
+                                        خصم المنصة
+                                      </span>
+                                      <span className="text-yellow-200/90">
+                                        -{formatPrice(p.platformDiscountAmount)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {p.friendsDiscountAmount > 0 && (
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-yellow-200/80">
+                                        خصم الأصحاب ({p.friendsDiscountPercent}
+                                        %)
+                                      </span>
+                                      <span className="text-yellow-200/90">
+                                        -{formatPrice(p.friendsDiscountAmount)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {p.durationDiscountAmount > 0 && (
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-yellow-200/80">
+                                        خصم المدة ({p.durationDiscountPercent}%)
+                                      </span>
+                                      <span className="text-yellow-200/90">
+                                        -{formatPrice(p.durationDiscountAmount)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {p.couponDiscountAmount > 0 && (
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-yellow-200/80">
+                                        كوبون {formData.couponCode} (
+                                        {p.couponDiscountType === "fixed"
+                                          ? formatPrice(p.couponDiscountValue)
+                                          : `${p.couponDiscountValue}%`}
+                                        )
+                                      </span>
+                                      <span className="text-yellow-200/90">
+                                        -{formatPrice(p.couponDiscountAmount)}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {p.assessmentFee > 0 && (
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-white/70">
+                                        حصة تحديد المستوى
+                                      </span>
+                                      <span className="text-white/90">
+                                        +{formatPrice(p.assessmentFee)}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-white/80">
+                                    المبلغ الإجمالي
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    {hasAnySavings &&
+                                      originalTotal > p.finalTotal && (
+                                        <span className="text-white/50 line-through text-lg">
+                                          {formatPrice(originalTotal)}
+                                        </span>
+                                      )}
+                                    <div>
+                                      <span className="text-3xl font-bold">
+                                        {formatPrice(p.finalTotal)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                {hasAnySavings && (
+                                  <div className="mt-2 pt-2 border-t border-white/20 flex items-center justify-between">
+                                    <span className="text-white/70 text-xs">
+                                      وفّرت
+                                    </span>
+                                    <span className="text-sm font-bold text-yellow-300">
+                                      {formatPrice(p.totalSavings)}
+                                    </span>
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
-                      </div>
-                      <ul className="space-y-2 mb-4">
-                        {course.details.map((detail: string, idx: number) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" />
-                            <span className="text-sm text-sketch-ink">{detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormData(prev => ({ ...prev, courseType: course.id }));
-                          setShowCourseDetails(null);
-                        }}
-                        className="sketch-button w-full justify-center py-2.5"
-                      >
-                        <Check className="w-4 h-4" />
-                        اختيار هذه الدورة
-                      </button>
+
+                        <div>
+                          <label className="block text-sm font-bold text-sketch-ink mb-3">
+                            طريقة الدفع
+                          </label>
+                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            {paymentMethods.map((method) => (
+                              <button
+                                key={method.id}
+                                type="button"
+                                onClick={() => {
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    paymentMethod: method.id,
+                                    receiptImage: null,
+                                  }));
+                                  setReceiptPreview(null);
+                                  if (fileInputRef.current)
+                                    fileInputRef.current.value = "";
+                                }}
+                                className={`relative option-sketch flex items-center gap-3 p-3 ${formData.paymentMethod === method.id ? "selected" : ""} ${method.recommended ? "border-success-400 bg-success-50" : ""}`}
+                              >
+                                {method.recommended && (
+                                  <span className="absolute -top-2 right-2 bg-success-500 text-white text-[9px] px-2 py-0.5 sketch-border-sm border-success-600">
+                                    الأفضل ✓
+                                  </span>
+                                )}
+                                <method.icon
+                                  className={`w-5 h-5 flex-shrink-0 ${method.recommended ? "text-success-600" : "text-primary-600"}`}
+                                />
+                                <div className="text-right">
+                                  <p className="font-bold text-sm text-sketch-ink">
+                                    {method.label}
+                                  </p>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <AnimatePresence mode="wait">
+                          {selectedMethodData && isManualPayment && (
+                            <motion.div
+                              key={`details-${formData.paymentMethod}`}
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-3 sm:p-4 space-y-3 sm:space-y-4">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <selectedMethodData.icon className="w-5 h-5 text-primary-600" />
+                                  <h4 className="font-bold text-sm text-sketch-ink dark:text-white">
+                                    معلومات {selectedMethodData.label}
+                                  </h4>
+                                </div>
+
+                                {formData.paymentMethod === "cliq" &&
+                                  selectedMethodData.cliqAlias && (
+                                    <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
+                                      <div>
+                                        <p className="text-[10px] text-sketch-pencil mb-0.5">
+                                          الاسم المستعار (Alias)
+                                        </p>
+                                        <p
+                                          className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider"
+                                          dir="ltr"
+                                        >
+                                          {selectedMethodData.cliqAlias}
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          copyToClipboard(
+                                            selectedMethodData.cliqAlias,
+                                            "cliq",
+                                          )
+                                        }
+                                        className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors"
+                                        aria-label="نسخ الاسم المستعار"
+                                        title="نسخ"
+                                      >
+                                        {copiedField === "cliq" ? (
+                                          <Check className="w-4 h-4 text-success-500" />
+                                        ) : (
+                                          <Copy className="w-4 h-4 text-primary-500" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  )}
+
+                                {formData.paymentMethod === "wallet" &&
+                                  selectedMethodData.walletNumber && (
+                                    <div className="flex items-center justify-between bg-white dark:bg-dark-700 sketch-border-sm p-3">
+                                      <div>
+                                        <p className="text-[10px] text-sketch-pencil mb-0.5">
+                                          رقم المحفظة
+                                        </p>
+                                        <p
+                                          className="font-bold text-lg text-primary-600 dark:text-primary-400 tracking-wider"
+                                          dir="ltr"
+                                        >
+                                          {selectedMethodData.walletNumber}
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          copyToClipboard(
+                                            selectedMethodData.walletNumber,
+                                            "wallet",
+                                          )
+                                        }
+                                        className="p-2 sketch-border-sm hover:bg-primary-50 transition-colors"
+                                        aria-label="نسخ رقم المحفظة"
+                                        title="نسخ"
+                                      >
+                                        {copiedField === "wallet" ? (
+                                          <Check className="w-4 h-4 text-success-500" />
+                                        ) : (
+                                          <Copy className="w-4 h-4 text-primary-500" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  )}
+
+                                {selectedMethodData.accountName && (
+                                  <div className="text-xs text-sketch-pencil">
+                                    <span className="font-medium">
+                                      اسم الحساب:
+                                    </span>{" "}
+                                    {selectedMethodData.accountName}
+                                  </div>
+                                )}
+
+                                {selectedMethodData.instructions && (
+                                  <p className="text-xs text-sketch-pencil leading-relaxed">
+                                    {selectedMethodData.instructions}
+                                  </p>
+                                )}
+
+                                {selectedMethodData.processingTime && (
+                                  <div className="flex items-center gap-1.5 text-[10px] text-sketch-pencil">
+                                    <Clock className="w-3 h-3 flex-shrink-0" />
+                                    <span>
+                                      وقت المعالجة:{" "}
+                                      {selectedMethodData.processingTime}
+                                    </span>
+                                  </div>
+                                )}
+
+                                <div>
+                                  <label className="block text-sm font-bold text-sketch-ink dark:text-white mb-2">
+                                    <Upload className="w-4 h-4 inline-block ml-1.5" />
+                                    ارفق صورة الإيصال
+                                  </label>
+                                  <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                                    onChange={handleReceiptSelect}
+                                    className="hidden"
+                                  />
+
+                                  {formData.receiptImage ? (
+                                    <div className="sketch-border-sm bg-white dark:bg-dark-700 p-3">
+                                      <div className="flex items-center gap-3">
+                                        {receiptPreview ? (
+                                          <img
+                                            src={receiptPreview}
+                                            alt="معاينة الإيصال"
+                                            className="w-16 h-16 object-cover sketch-border-sm flex-shrink-0"
+                                          />
+                                        ) : (
+                                          <div className="w-16 h-16 bg-primary-50 sketch-border-sm flex items-center justify-center flex-shrink-0">
+                                            <FileText className="w-6 h-6 text-primary-500" />
+                                          </div>
+                                        )}
+                                        <div className="flex-1 min-w-0">
+                                          <p className="text-sm font-medium text-sketch-ink dark:text-white truncate">
+                                            {formData.receiptImage.name}
+                                          </p>
+                                          <p className="text-[10px] text-sketch-pencil">
+                                            {(
+                                              formData.receiptImage.size / 1024
+                                            ).toFixed(0)}{" "}
+                                            KB
+                                          </p>
+                                        </div>
+                                        <button
+                                          type="button"
+                                          onClick={removeReceipt}
+                                          className="p-1.5 text-accent-500 hover:bg-accent-50 rounded flex-shrink-0"
+                                          aria-label="حذف الإيصال"
+                                          title="حذف"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        fileInputRef.current?.click()
+                                      }
+                                      className="w-full border-2 border-dashed border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-600 bg-white/50 dark:bg-dark-700/50 p-4 sm:p-5 text-center transition-colors group cursor-pointer sketch-border-sm"
+                                    >
+                                      <div className="flex flex-col items-center gap-2">
+                                        <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                          <Image className="w-5 h-5 text-primary-500" />
+                                        </div>
+                                        <p className="text-sm font-medium text-sketch-ink dark:text-white">
+                                          اضغط لرفع صورة الإيصال
+                                        </p>
+                                        <p className="text-[10px] text-sketch-pencil">
+                                          JPG, PNG أو PDF — حد أقصى 5 ميجابايت
+                                        </p>
+                                      </div>
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+
+                          {selectedMethodData && isBankTransfer && (
+                            <motion.div
+                              key="details-bank"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="sketch-border-sm border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 p-4 sm:p-5 text-center space-y-3">
+                                <div className="w-12 h-12 mx-auto bg-primary-100 dark:bg-primary-900/30 sketch-border-sm rounded-full flex items-center justify-center">
+                                  <Building className="w-6 h-6 text-primary-600" />
+                                </div>
+                                <h4 className="font-bold text-sm text-sketch-ink dark:text-white">
+                                  تواصل معنا لنزوّدك بمعلومات الحساب البنكي
+                                </h4>
+                                <p className="text-xs text-sketch-pencil leading-relaxed">
+                                  سنرسل لك تفاصيل الحساب البنكي عبر واتساب
+                                  لإتمام التحويل
+                                </p>
+                                <a
+                                  href={whatsappBankUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label="تواصل عبر واتساب للحصول على معلومات الحساب البنكي - يفتح في نافذة جديدة"
+                                  className="inline-flex items-center gap-2 bg-success-500 text-white px-5 py-2.5 sketch-border-sm border-success-600 hover:bg-success-600 transition-colors font-bold text-sm"
+                                >
+                                  <MessageCircle
+                                    className="w-4 h-4"
+                                    aria-hidden="true"
+                                  />
+                                  تواصل عبر واتساب
+                                </a>
+                                {selectedMethodData.processingTime && (
+                                  <p className="text-[10px] text-sketch-pencil flex items-center justify-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    وقت المعالجة:{" "}
+                                    {selectedMethodData.processingTime}
+                                  </p>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+
+                        <div className="relative overflow-hidden sketch-border-sm border-success-200 dark:border-success-800 bg-gradient-to-br from-success-50 via-emerald-50/50 to-teal-50/30 dark:from-success-900/20 dark:via-emerald-900/10 dark:to-teal-900/5 p-4">
+                          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-success-400 via-emerald-400 to-teal-400"></div>
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-success-400 to-emerald-500 flex items-center justify-center flex-shrink-0 shadow-sm">
+                              <ShieldCheck className="w-5 h-5 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-bold text-success-700 dark:text-success-400 mb-1">
+                                ضمان استرجاع الأموال خلال 7 أيام
+                              </h4>
+                              <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed">
+                                جودة التعلّم أولاً — إذا لم تناسبك التجربة،
+                                استرجع أموالك بالكامل خلال 7 أيام. بدون أسئلة،
+                                بدون تعقيد.
+                              </p>
+                              <p className="text-[10px] text-sketch-pencil/70 dark:text-gray-500 mt-1.5">
+                                * يسري الضمان في حال عدم إكمال أكثر من 3 جلسات
+                                مباشرة من الدورة.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <label className="flex items-start gap-3 cursor-pointer p-3 sketch-card hover:shadow-sketch-lg transition-all">
+                          <input
+                            type="checkbox"
+                            checked={acceptTerms}
+                            onChange={(e) => setAcceptTerms(e.target.checked)}
+                            className="w-5 h-5 mt-0.5"
+                          />
+                          <span className="text-sm text-sketch-ink">
+                            أوافق على{" "}
+                            <Link
+                              to="/terms"
+                              className="text-primary-500 underline font-bold"
+                            >
+                              الشروط
+                            </Link>{" "}
+                            و
+                            <Link
+                              to="/privacy"
+                              className="text-primary-500 underline font-bold"
+                            >
+                              سياسة الخصوصية
+                            </Link>
+                          </span>
+                        </label>
+
+                        <div className="flex gap-2 sm:gap-3">
+                          <button
+                            type="button"
+                            onClick={prevStep}
+                            className="sketch-button-secondary py-3 px-3 sm:px-5 flex items-center justify-center gap-1.5 sm:gap-2 text-sm"
+                          >
+                            <ChevronRight className="w-4 h-4" /> السابق
+                          </button>
+                          <motion.button
+                            whileHover={
+                              formData.paymentMethod && acceptTerms
+                                ? { y: -2 }
+                                : {}
+                            }
+                            type="submit"
+                            disabled={
+                              !formData.paymentMethod ||
+                              !acceptTerms ||
+                              isLoading
+                            }
+                            className="flex-1 sketch-button-success py-3.5 font-bold disabled:opacity-50"
+                          >
+                            {isLoading ? (
+                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                            ) : (
+                              <span className="flex items-center justify-center gap-2">
+                                {isBankTransfer
+                                  ? "تأكيد التسجيل"
+                                  : isManualPayment
+                                    ? "تأكيد وإرسال الإيصال"
+                                    : "تأكيد والدفع"}
+                                <Lock className="w-4 h-4" />
+                              </span>
+                            )}
+                          </motion.button>
+                        </div>
+                      </form>
                     </motion.div>
-                  </motion.div>
-                );
-              })()}
-            </AnimatePresence>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
+              <AnimatePresence>
+                {showCourseDetails &&
+                  (() => {
+                    const course = courseTypes.find(
+                      (c) => c.id === showCourseDetails,
+                    );
+                    if (!course) return null;
+                    return (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+                        onClick={() => setShowCourseDetails(null)}
+                      >
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                          role="dialog"
+                          aria-modal="true"
+                          className="bg-white dark:bg-gray-800 sketch-card p-6 shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
+                                <course.icon className="w-6 h-6 text-white" />
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-lg text-sketch-ink dark:text-white">
+                                  {course.label}
+                                </h3>
+                                <p className="text-sm text-sketch-pencil">
+                                  {course.desc}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setShowCourseDetails(null)}
+                              className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100"
+                            >
+                              <X className="w-4 h-4 text-gray-500" />
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-4 mb-4 p-3 bg-primary-50 sketch-border-sm border-primary-200 rounded-xl">
+                            <div className="text-center flex-1">
+                              <div className="text-xl font-bold text-primary-600">
+                                {course.sessions}
+                              </div>
+                              <div className="text-xs text-sketch-pencil">
+                                جلسة
+                              </div>
+                            </div>
+                            <div className="w-px h-8 bg-primary-200"></div>
+                            <div className="text-center flex-1">
+                              <div className="text-xl font-bold text-primary-600">
+                                {course.duration}
+                              </div>
+                              <div className="text-xs text-sketch-pencil">
+                                دقيقة
+                              </div>
+                            </div>
+                            <div className="w-px h-8 bg-primary-200"></div>
+                            <div className="text-center flex-1">
+                              <div className="flex items-baseline justify-center gap-1">
+                                <span className="text-xl font-bold text-primary-600">
+                                  {formatPrice(course.basePrice)}
+                                </span>
+                                {(course as any).originalBasePrice &&
+                                  (course as any).originalBasePrice >
+                                    course.basePrice && (
+                                    <span className="text-xs text-gray-400 line-through">
+                                      {formatPrice(
+                                        (course as any).originalBasePrice,
+                                      )}
+                                    </span>
+                                  )}
+                              </div>
+                              <div className="text-xs text-sketch-pencil">
+                                {(course as any).pricingType === "one-time"
+                                  ? "السعر"
+                                  : "شهرياً"}
+                              </div>
+                            </div>
+                          </div>
+                          <ul className="space-y-2 mb-4">
+                            {course.details.map(
+                              (detail: string, idx: number) => (
+                                <li
+                                  key={idx}
+                                  className="flex items-start gap-2"
+                                >
+                                  <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" />
+                                  <span className="text-sm text-sketch-ink">
+                                    {detail}
+                                  </span>
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({
+                                ...prev,
+                                courseType: course.id,
+                              }));
+                              setShowCourseDetails(null);
+                            }}
+                            className="sketch-button w-full justify-center py-2.5"
+                          >
+                            <Check className="w-4 h-4" />
+                            اختيار هذه الدورة
+                          </button>
+                        </motion.div>
+                      </motion.div>
+                    );
+                  })()}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
-      </main>
-      <PublicFooter />
-    </div>
+        </main>
+        <PublicFooter />
+      </div>
     </div>
   );
 };
