@@ -99,18 +99,30 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const stored = localStorage.getItem(CURRENCY_STORAGE_KEY);
+
     fetch('/api/exchange-rates')
       .then(res => res.json())
-      .then((data: ExchangeRate[]) => {
+      .then(async (data: ExchangeRate[]) => {
         setRates(data);
-        const stored = localStorage.getItem(CURRENCY_STORAGE_KEY);
-        if (!stored) {
-          const availableCodes = data.map(r => r.currencyCode);
-          const detected = detectCurrencyFromLocale(availableCodes);
-          if (detected) {
-            setCurrencyState(detected);
-            localStorage.setItem(CURRENCY_STORAGE_KEY, detected);
+        if (stored) return;
+
+        const availableCodes = data.map(r => r.currencyCode);
+
+        try {
+          const geoRes = await fetch('/api/geo-currency');
+          const geo = await geoRes.json();
+          if (geo.currency && availableCodes.includes(geo.currency)) {
+            setCurrencyState(geo.currency);
+            localStorage.setItem(CURRENCY_STORAGE_KEY, geo.currency);
+            return;
           }
+        } catch {}
+
+        const localeDetected = detectCurrencyFromLocale(availableCodes);
+        if (localeDetected) {
+          setCurrencyState(localeDetected);
+          localStorage.setItem(CURRENCY_STORAGE_KEY, localeDetected);
         }
       })
       .catch(() => {})

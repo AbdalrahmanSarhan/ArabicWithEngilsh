@@ -17,7 +17,57 @@ interface ExchangeRateUpdate {
   updatedAt?: Date;
 }
 
+const countryToCurrency: Record<string, string> = {
+  JO: 'JOD', SA: 'SAR', AE: 'AED', KW: 'KWD', BH: 'BHD', QA: 'QAR', OM: 'OMR',
+  EG: 'EGP', IQ: 'IQD', LB: 'LBP', SY: 'SYP', YE: 'YER', MA: 'MAD', DZ: 'DZD',
+  TN: 'TND', SD: 'SDG', LY: 'LYD', GB: 'GBP', FR: 'EUR', DE: 'EUR', IT: 'EUR',
+  ES: 'EUR', NL: 'EUR', BE: 'EUR', AT: 'EUR', PT: 'EUR', IE: 'EUR', FI: 'EUR',
+  GR: 'EUR', TR: 'TRY', US: 'USD', CA: 'USD', PS: 'ILS', IL: 'ILS',
+  MR: 'MAD', SO: 'USD', DJ: 'USD', KM: 'EUR',
+};
+
+let geoCache: Record<string, { country: string; currency: string; timestamp: number }> = {};
+const GEO_CACHE_TTL = 24 * 60 * 60 * 1000;
+
+function cleanGeoCache() {
+  const now = Date.now();
+  const entries = Object.entries(geoCache);
+  if (entries.length > 5000) {
+    geoCache = Object.fromEntries(
+      entries.filter(([, v]) => now - v.timestamp < GEO_CACHE_TTL).slice(-2000)
+    );
+  }
+}
+
 export function registerExchangeRateRoutes(app: Express): void {
+  app.get("/api/geo-currency", async (req: Request, res: Response) => {
+    try {
+      const forwarded = req.headers['x-forwarded-for'];
+      const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || '';
+
+      if (ip && geoCache[ip] && Date.now() - geoCache[ip].timestamp < GEO_CACHE_TTL) {
+        return res.json(geoCache[ip]);
+      }
+
+      const geoRes = await fetch(`http://ip-api.com/json/${ip}?fields=status,countryCode`);
+      const geoData = await geoRes.json();
+
+      if (geoData.status === 'success' && geoData.countryCode) {
+        const countryCode = geoData.countryCode.toUpperCase();
+        const currency = countryToCurrency[countryCode] || 'USD';
+        const result = { country: countryCode, currency, timestamp: Date.now() };
+        geoCache[ip] = result;
+        cleanGeoCache();
+        res.json({ country: countryCode, currency });
+      } else {
+        res.json({ country: null, currency: null });
+      }
+    } catch (error) {
+      console.error("Geo-currency detection error:", error);
+      res.json({ country: null, currency: null });
+    }
+  });
+
   app.get("/api/exchange-rates", async (_req: Request, res: Response) => {
     try {
       const rates = await db
