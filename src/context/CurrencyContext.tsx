@@ -134,13 +134,15 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const formatPrice = useCallback((usdAmount: number, options?: { showOriginal?: boolean }): string => {
     if (!currentRate || currency === 'USD') {
-      return `$${usdAmount}`;
+      const formatted = Number.isInteger(usdAmount) ? usdAmount.toLocaleString('en-US') : usdAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `$${formatted}`;
     }
     const converted = usdAmount * currentRate.rateToUsd;
     const formatted = roundPrice(converted, currency);
-    const result = `${formatted} ${currentRate.symbol}`;
+    const result = `${formatted.toLocaleString('en-US')} ${currentRate.symbol}`;
     if (options?.showOriginal) {
-      return `${result} ($${usdAmount})`;
+      const origFormatted = Number.isInteger(usdAmount) ? usdAmount.toLocaleString('en-US') : usdAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${result} ($${origFormatted})`;
     }
     return result;
   }, [currentRate, currency]);
