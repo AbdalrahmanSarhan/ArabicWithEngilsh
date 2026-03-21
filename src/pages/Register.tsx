@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import { useCurrency } from '../context/CurrencyContext';
+import { useCurrency, detectCurrencyFromDialCode } from '../context/CurrencyContext';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { useToast } from '../components/ui/ToastContainer';
@@ -74,7 +74,7 @@ const Register: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { theme } = useTheme();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, setCurrency, rates } = useCurrency();
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
   const regSettings = settings?.registrationSettings;
@@ -491,6 +491,12 @@ const Register: React.FC = () => {
       setFormData(prev => ({ ...prev, packageDuration: '1' }));
     }
   }, [isOneTimeCourse, formData.courseType]);
+
+  useEffect(() => {
+    if (!formData.countryCode || rates.length === 0) return;
+    const detected = detectCurrencyFromDialCode(formData.countryCode, rates.map(r => r.currencyCode));
+    if (detected) setCurrency(detected);
+  }, [formData.countryCode, rates]);
 
   const [showCourseDetails, setShowCourseDetails] = useState<string | null>(null);
   const [autoCoupon, setAutoCoupon] = useState<{code: string; discount: number; nameAr: string} | null>(null);
