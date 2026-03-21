@@ -14,6 +14,8 @@ interface ExchangeRate {
   dialCode: string | null;
   isActive: boolean;
   sortOrder: number;
+  updatedAt: string | null;
+  createdAt: string | null;
 }
 
 const emptyRate: Omit<ExchangeRate, 'id'> = {
@@ -215,6 +217,7 @@ const ExchangeRates: React.FC = () => {
                   <th className="text-right px-3 py-2.5 text-xs font-bold text-sketch-pencil">سعر الصرف</th>
                   <th className="text-right px-3 py-2.5 text-xs font-bold text-sketch-pencil">مثال ($100)</th>
                   <th className="text-right px-3 py-2.5 text-xs font-bold text-sketch-pencil">مفتاح الاتصال</th>
+                  <th className="text-right px-3 py-2.5 text-xs font-bold text-sketch-pencil">آخر تحديث</th>
                   <th className="text-center px-3 py-2.5 text-xs font-bold text-sketch-pencil">الحالة</th>
                   <th className="text-center px-3 py-2.5 text-xs font-bold text-sketch-pencil">إجراءات</th>
                 </tr>
@@ -255,6 +258,9 @@ const ExchangeRates: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-sketch-pencil" dir="ltr">{rate.dialCode || '-'}</td>
+                    <td className="px-3 py-2.5 text-xs text-sketch-pencil">
+                      {rate.updatedAt ? new Date(rate.updatedAt).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '-'}
+                    </td>
                     <td className="px-3 py-2.5 text-center">
                       <button onClick={() => handleToggle(rate.id, rate.isActive)} className="inline-flex">
                         {rate.isActive ? (
