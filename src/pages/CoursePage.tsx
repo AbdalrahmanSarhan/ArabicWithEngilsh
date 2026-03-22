@@ -6,7 +6,7 @@ import {
   Sparkles, BookOpen, Star, Clock, Users, Tag,
   MessageCircle, Target, Building, Briefcase,
   Compass, Baby, GraduationCap, Zap, Gift,
-  DollarSign, Rocket, Crown,
+  DollarSign, Rocket, Crown, Calendar,
   Award, TrendingUp,
   Shield, Headphones, Video
 } from 'lucide-react';
@@ -285,7 +285,9 @@ const CoursePage: React.FC = () => {
   const packages = course.pricingPackages || [];
   const planTypes = [...new Set(packages.map(p => p.planType))];
 
+  const sessionsCount = course.sessionsPerMonth || course.sessionsPerPackage || 0;
   const stats = [
+    ...(sessionsCount > 0 ? [{ icon: Calendar, label: `${sessionsCount} جلسة`, sub: course.pricingType === 'one-time' ? 'إجمالي الجلسات' : 'شهرياً' }] : []),
     { icon: Clock, label: `${course.sessionDurationMinutes} دقيقة`, sub: 'مدة الجلسة' },
     { icon: Video, label: 'Zoom', sub: 'أونلاين مباشر' },
     { icon: Headphones, label: 'تسجيل', sub: 'إعادة المشاهدة' },
@@ -394,7 +396,7 @@ const CoursePage: React.FC = () => {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 }}
-                  className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7"
+                  className={`grid gap-3 mt-7 ${stats.length > 4 ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}
                 >
                   {stats.map((stat, i) => (
                     <div key={i} className="bg-white/[0.12] backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/[0.08] text-center">
@@ -647,16 +649,22 @@ const CoursePage: React.FC = () => {
                                       return (
                                         <div className="flex items-center justify-between">
                                           <div>
-                                            <div className="text-xs text-sketch-pencil dark:text-gray-400 mb-1">
-                                              {pkg.sessions} جلسة × {pkg.duration} دقيقة
+                                            <div className="flex items-center gap-2 mb-1.5">
+                                              <span className="inline-flex items-center gap-1 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 text-xs font-bold px-2 py-0.5 rounded-lg">
+                                                <Calendar className="w-3 h-3" />
+                                                {pkg.sessions} جلسة
+                                              </span>
+                                              <span className="text-xs text-sketch-pencil dark:text-gray-400">
+                                                × {pkg.duration} دقيقة
+                                              </span>
                                             </div>
-                                            <div className="flex items-baseline gap-1">
+                                            <div className="flex items-baseline gap-1.5">
+                                              {strikethroughPrice > 0 && (
+                                                <span className="text-xs text-gray-400 line-through font-cairo">{formatPrice(strikethroughPrice)}</span>
+                                              )}
                                               <span className="text-2xl font-black text-sketch-ink dark:text-white font-cairo">
                                                 {formatPrice(pkgDisplayPrice)}
                                               </span>
-                                              {strikethroughPrice > 0 && (
-                                                <span className="text-xs text-gray-400 line-through font-cairo mr-1">{formatPrice(strikethroughPrice)}</span>
-                                              )}
                                             </div>
                                             {totalSavings > 0 && (
                                               <div className="text-[10px] font-bold text-success-600 dark:text-success-400 mt-1">
