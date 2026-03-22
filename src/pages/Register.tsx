@@ -2039,11 +2039,6 @@ const Register: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-center gap-2 text-xs text-sketch-pencil pt-1">
-                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>انضم لأكثر من 2,500 طالب</span>
-                      </div>
-
                       <motion.button
                         whileHover={canProceedStep1 ? { y: -2 } : {}}
                         whileTap={canProceedStep1 ? { y: 1 } : {}}
