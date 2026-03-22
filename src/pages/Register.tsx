@@ -131,6 +131,7 @@ const Register: React.FC = () => {
     courseType: "",
     trainerPreference: "",
     wantsAssessment: false,
+    assessmentChoice: "" as "" | "assessment_only" | "with_course",
     selectedPlan: "",
     packageDuration: "",
     friends: [] as Friend[],
@@ -815,7 +816,7 @@ const Register: React.FC = () => {
     const course = courseTypes.find((c) => c.id === formData.courseType);
     const dur = durations.find((d) => d.id === formData.packageDuration);
 
-    const assessOnlyMode = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    const assessOnlyMode = formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
     const courseBasePrice = assessOnlyMode ? 0 : (course?.basePrice || 120);
     const courseOriginalPrice =
       (course as any)?.originalBasePrice || courseBasePrice;
@@ -954,7 +955,7 @@ const Register: React.FC = () => {
   const canProceedStep2 =
     (formData.level || formData.wantsAssessment) && formData.dream;
   const isAssessmentOnly =
-    formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
   const canProceedStep3 =
     formData.studyTime && (formData.courseType || isAssessmentOnly) && formData.trainerPreference;
   const canProceedCondensedStep2 =
@@ -977,8 +978,10 @@ const Register: React.FC = () => {
   const validateStep3 = () => {
     const errs: Record<string, string> = {};
     if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
-    const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    const assessOnly = formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
     if (!formData.courseType && !assessOnly) errs.courseType = "اختر الدورة المناسبة";
+    if (formData.wantsAssessment && formData.trainerPreference === "now" && !formData.assessmentChoice)
+      errs.assessmentChoice = "اختر حصة تحديد مستوى فقط أو إضافة دورة";
     if (!formData.trainerPreference)
       errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
@@ -991,8 +994,10 @@ const Register: React.FC = () => {
       errs.level = "اختر مستواك أو حدد حصة تحديد مستوى";
     if (!formData.dream) errs.dream = "اختر هدفك من تعلم الإنجليزية";
     if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
-    const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    const assessOnly = formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
     if (!formData.courseType && !assessOnly) errs.courseType = "اختر الدورة المناسبة";
+    if (formData.wantsAssessment && formData.trainerPreference === "now" && !formData.assessmentChoice)
+      errs.assessmentChoice = "اختر حصة تحديد مستوى فقط أو إضافة دورة";
     if (!formData.trainerPreference)
       errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
@@ -1095,8 +1100,7 @@ const Register: React.FC = () => {
         handleWaitSubmit();
         return;
       }
-      const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
-      if (assessOnly) {
+      if (isAssessmentOnly) {
         setCurrentStep(5);
         return;
       }
@@ -1108,9 +1112,8 @@ const Register: React.FC = () => {
         handleWaitSubmit();
         return;
       }
-      const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
-      if (assessOnly) {
-        setCurrentStep(condensedMode ? 4 : 5);
+      if (isAssessmentOnly) {
+        setCurrentStep(4);
         return;
       }
     }
@@ -1200,7 +1203,7 @@ const Register: React.FC = () => {
     setIsLoading(true);
     try {
       const pricing = getOrderPricing();
-      const assessOnlyMode = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+      const assessOnlyMode = formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
       const registrationData = {
         fullName: sanitizeInput(formData.name),
         email: formData.email.toLowerCase().trim(),
@@ -2063,11 +2066,13 @@ const Register: React.FC = () => {
                                   level:
                                     prev.level === level.id ? "" : level.id,
                                   wantsAssessment: false,
+                                  assessmentChoice: "",
                                 }));
                                 setShowUnsureOptions(false);
                                 setStepErrors((prev) => {
                                   const next = { ...prev };
                                   delete next.level;
+                                  delete next.assessmentChoice;
                                   return next;
                                 });
                               }}
@@ -2136,11 +2141,13 @@ const Register: React.FC = () => {
                                     setFormData((prev) => ({
                                       ...prev,
                                       wantsAssessment: !prev.wantsAssessment,
+                                      assessmentChoice: "",
                                       level: "",
                                     }));
                                     setStepErrors((prev) => {
                                       const next = { ...prev };
                                       delete next.level;
+                                      delete next.assessmentChoice;
                                       return next;
                                     });
                                   }}
@@ -2351,11 +2358,13 @@ const Register: React.FC = () => {
                                   level:
                                     prev.level === level.id ? "" : level.id,
                                   wantsAssessment: false,
+                                  assessmentChoice: "",
                                 }));
                                 setShowUnsureOptions(false);
                                 setStepErrors((prev) => {
                                   const next = { ...prev };
                                   delete next.level;
+                                  delete next.assessmentChoice;
                                   return next;
                                 });
                               }}
@@ -2422,11 +2431,13 @@ const Register: React.FC = () => {
                                     setFormData((prev) => ({
                                       ...prev,
                                       wantsAssessment: !prev.wantsAssessment,
+                                      assessmentChoice: "",
                                       level: "",
                                     }));
                                     setStepErrors((prev) => {
                                       const next = { ...prev };
                                       delete next.level;
+                                      delete next.assessmentChoice;
                                       return next;
                                     });
                                   }}
@@ -2797,18 +2808,99 @@ const Register: React.FC = () => {
                         )}
                       </div>
 
-                      <div>
+                      {formData.wantsAssessment && formData.trainerPreference === "now" && (
+                        <div>
+                          <label className="block text-sm font-bold text-sketch-ink mb-2">
+                            <span className="sketch-highlight">
+                              ماذا تريد؟
+                            </span>
+                          </label>
+                          <div className="grid grid-cols-2 gap-3 mb-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  assessmentChoice: "assessment_only",
+                                  courseType: "",
+                                  selectedPlan: "",
+                                  packageDuration: "",
+                                  friends: [],
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.assessmentChoice;
+                                  delete next.courseType;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch p-3 sm:p-4 text-center ${formData.assessmentChoice === "assessment_only" ? "selected border-primary-400" : ""}`}
+                            >
+                              <GraduationCap className="w-6 h-6 mx-auto mb-2 text-primary-500" />
+                              <span className="font-bold text-sketch-ink block text-sm">
+                                حصة تحديد مستوى فقط
+                              </span>
+                              <span className="text-xs text-sketch-pencil mt-1 block">
+                                {formatPrice(assessmentFeeAmount)} — تقييم شامل مع تقرير مفصل
+                              </span>
+                              {formData.assessmentChoice === "assessment_only" && (
+                                <motion.div
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  className="mt-1"
+                                >
+                                  <CheckCircle className="w-4 h-4 text-primary-500 mx-auto" />
+                                </motion.div>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  assessmentChoice: "with_course",
+                                }));
+                                setStepErrors((prev) => {
+                                  const next = { ...prev };
+                                  delete next.assessmentChoice;
+                                  return next;
+                                });
+                              }}
+                              className={`option-sketch p-3 sm:p-4 text-center ${formData.assessmentChoice === "with_course" ? "selected border-success-400" : ""}`}
+                            >
+                              <BookOpen className="w-6 h-6 mx-auto mb-2 text-success-500" />
+                              <span className="font-bold text-sketch-ink block text-sm">
+                                أريد إضافة دورة أيضاً
+                              </span>
+                              <span className="text-xs text-sketch-pencil mt-1 block">
+                                حصة التحديد مجانية مع الدورة
+                              </span>
+                              {formData.assessmentChoice === "with_course" && (
+                                <motion.div
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  className="mt-1"
+                                >
+                                  <CheckCircle className="w-4 h-4 text-success-500 mx-auto" />
+                                </motion.div>
+                              )}
+                            </button>
+                          </div>
+                          {stepErrors.assessmentChoice && (
+                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                              <X className="w-3 h-3" />
+                              {stepErrors.assessmentChoice}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <div style={{ display: isAssessmentOnly ? "none" : "block" }}>
                         <label className="block text-sm font-bold text-sketch-ink mb-2">
                           <span className="sketch-highlight">
                             اختر الدورة المناسبة
                           </span>
                         </label>
-                        {formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now" && (
-                          <div className="mb-3 flex items-center gap-2 py-2 px-3 sketch-border-sm bg-primary-50 border-primary-300 text-sm text-primary-700">
-                            <GraduationCap className="w-4 h-4 flex-shrink-0" />
-                            <span>يمكنك المتابعة بدون اختيار دورة — ستدفع فقط رسوم جلسة تحديد المستوى ({formatPrice(assessmentFeeAmount)})</span>
-                          </div>
-                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                           {courseTypes.map((course) => (
                             <button
