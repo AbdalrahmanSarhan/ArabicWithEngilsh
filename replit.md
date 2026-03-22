@@ -44,6 +44,9 @@ Admins can set a platform display price (`adminPrice`) for any course, which ove
 ### Assessment-Only Registration Path
 Students who want an assessment session without committing to a full course can register via the "assessment only" path. When `wantsAssessment=true` and `trainerPreference='now'` without selecting a courseType, the flow skips the plan/friends step (Step 4) and goes directly to payment (Step 5) with only the assessment fee. The pricing summary shows a dedicated "جلسة تقييم المستوى" line item. Registration is saved with `registrationPath: "assessment_only"` and `durationMonths: 0`. The success page displays assessment-specific next steps. A blue info banner on the course selection step informs students they can proceed without choosing a course. Key file: `src/pages/Register.tsx`.
 
+### Assessment Direct Link (Shareable Shortcut)
+A shareable URL `/register?path=assessment` provides a condensed 2-step registration flow for assessment-only sessions: (1) contact info, (2) payment. The `assessmentDirectMode` flag auto-sets `wantsAssessment=true`, `assessmentChoice="assessment_only"`, `trainerPreference="now"` and bypasses all intermediate steps (level, dream, course, plan). Custom step titles show "احجز جلسة تحديد مستوى" instead of the normal registration header. The prefill useEffect is guarded to prevent step-advancement conflicts. Works with smart currency system and coupon system.
+
 ### Dynamic Content & Settings
 A dynamic service page system enables SEO-friendly content. Database-driven site settings control CTAs, social media links, contact info, and registration parameters.
 

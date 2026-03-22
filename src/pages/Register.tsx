@@ -148,8 +148,10 @@ const Register: React.FC = () => {
   };
 
   const courseSlugParam = searchParams.get("course");
+  const assessmentDirectMode = searchParams.get("path") === "assessment";
 
   const initialStep = () => {
+    if (assessmentDirectMode) return 1;
     const paramStep = searchParams.get("step");
     if (paramStep) {
       const s = parseInt(paramStep, 10);
@@ -162,6 +164,12 @@ const Register: React.FC = () => {
 
   const [currentStep, setCurrentStep] = useState(initialStep);
   const [formData, setFormData] = useState(() => {
+    if (assessmentDirectMode) return {
+      ...defaultFormData,
+      wantsAssessment: true,
+      assessmentChoice: "assessment_only" as "" | "assessment_only" | "with_course",
+      trainerPreference: "now",
+    };
     if (courseSlugParam) return defaultFormData;
     return loadSavedFormData() || defaultFormData;
   });
@@ -176,7 +184,7 @@ const Register: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
   const [leadSaved, setLeadSaved] = useState(false);
-  const [condensedMode, setCondensedMode] = useState(!!courseSlugParam);
+  const [condensedMode, setCondensedMode] = useState(!!courseSlugParam && !assessmentDirectMode);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -418,7 +426,7 @@ const Register: React.FC = () => {
       setLeadSaved(true);
     }
 
-    if (!searchParams.get("step")) {
+    if (!searchParams.get("step") && !assessmentDirectMode) {
       const hasContact =
         prefillName &&
         prefillName.trim().length >= 3 &&
@@ -437,6 +445,7 @@ const Register: React.FC = () => {
   }, [searchParams]);
 
   const getTotalSteps = () => {
+    if (assessmentDirectMode) return 2;
     if (condensedMode) {
       return formData.trainerPreference === "wait" ? 2 : 4;
     }
@@ -1088,6 +1097,10 @@ const Register: React.FC = () => {
         return;
       }
       saveLeadQuietly();
+      if (assessmentDirectMode) {
+        setCurrentStep(2);
+        return;
+      }
     }
 
     if (!condensedMode && currentStep === 2) {
@@ -1433,7 +1446,30 @@ const Register: React.FC = () => {
     },
   };
 
-  const stepTitles = condensedMode ? condensedStepTitles : normalStepTitles;
+  const directAssessmentStepTitles: Record<
+    number,
+    { title: React.ReactNode; subtitle: string }
+  > = {
+    1: {
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Rocket className="w-5 h-5 sm:w-6 sm:h-6 text-primary-500" /> احجز جلسة تحديد مستوى
+        </span>
+      ),
+      subtitle: "مع مدرب متخصص — سجّل بياناتك وانطلق",
+    },
+    2: {
+      title: (
+        <span className="flex items-center justify-center gap-2">
+          <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-success-500" /> خطوة واحدة
+          للانطلاق!
+        </span>
+      ),
+      subtitle: "دفع آمن 100% + ضمان استرداد",
+    },
+  };
+
+  const stepTitles = assessmentDirectMode ? directAssessmentStepTitles : condensedMode ? condensedStepTitles : normalStepTitles;
 
   const slideVariants = useMemo(
     () => ({
@@ -2039,7 +2075,7 @@ const Register: React.FC = () => {
                     </motion.div>
                   )}
 
-                  {currentStep === 2 && !condensedMode && (
+                  {currentStep === 2 && !condensedMode && !assessmentDirectMode && (
                     <motion.div
                       key="step2"
                       variants={slideVariants}
@@ -3387,8 +3423,9 @@ const Register: React.FC = () => {
                     </motion.div>
                   )}
 
-                  {((currentStep === 5 && !condensedMode) ||
-                    (currentStep === 4 && condensedMode)) && (
+                  {((currentStep === 5 && !condensedMode && !assessmentDirectMode) ||
+                    (currentStep === 4 && condensedMode) ||
+                    (currentStep === 2 && assessmentDirectMode)) && (
                     <motion.div
                       key="step5"
                       variants={slideVariants}
