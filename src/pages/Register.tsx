@@ -407,7 +407,7 @@ const Register: React.FC = () => {
       prefillDream;
     if (!hasAnyPrefill) return;
 
-    if (prefillCourse) {
+    if (prefillCourse && !assessmentDirectMode) {
       pendingCourseSlugRef.current = prefillCourse;
     }
 
@@ -1864,7 +1864,7 @@ const Register: React.FC = () => {
                     >
                       <div className="bg-success-50 sketch-border-sm border-success-300 p-3 flex items-center gap-2 text-success-700 text-sm mb-2">
                         <ShieldCheck className="w-5 h-5 flex-shrink-0" />
-                        <span>تسجيل مجاني — سنتواصل معك خلال 24 ساعة</span>
+                        <span>{assessmentDirectMode ? "احجز جلستك الآن — سنتواصل معك لتحديد الموعد" : "تسجيل مجاني — سنتواصل معك خلال 24 ساعة"}</span>
                       </div>
 
                       <div>
