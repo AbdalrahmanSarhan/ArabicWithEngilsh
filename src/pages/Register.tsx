@@ -2936,8 +2936,14 @@ const Register: React.FC = () => {
                             اختر الدورة المناسبة
                           </span>
                         </label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
-                          {courseTypes.map((course) => (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                          {courseTypes.map((course) => {
+                            const hasDiscountBadge = (course as any).originalBasePrice &&
+                              (course as any).originalBasePrice > course.basePrice;
+                            const discountPct = hasDiscountBadge
+                              ? Math.round((((course as any).originalBasePrice - course.basePrice) / (course as any).originalBasePrice) * 100)
+                              : 0;
+                            return (
                             <button
                               key={course.id}
                               type="button"
@@ -2952,48 +2958,51 @@ const Register: React.FC = () => {
                                   return next;
                                 });
                               }}
-                              className={`option-sketch flex flex-col items-center text-center p-3 ${formData.courseType === course.id ? "selected" : ""}`}
+                              className={`option-sketch flex flex-col items-center text-center p-2.5 sm:p-3 ${formData.courseType === course.id ? "selected" : ""}`}
                             >
                               {course.popular && (
-                                <span className="absolute top-2 right-2 z-10 sketch-badge text-[10px]">
+                                <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 sketch-badge text-[9px] sm:text-[10px]">
                                   الأكثر طلباً
                                 </span>
                               )}
-                              <div className="w-10 h-10 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-2">
-                                <course.icon className="w-5 h-5 text-white" />
+                              {hasDiscountBadge && discountPct > 0 && (
+                                <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 bg-accent-500 text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                                  خصم {discountPct}%
+                                </span>
+                              )}
+                              <div className="w-9 h-9 sm:w-10 sm:h-10 mx-auto bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center mb-1.5 sm:mb-2">
+                                <course.icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                               </div>
-                              <span className="font-bold text-sm text-sketch-ink">
+                              <span className="font-bold text-xs sm:text-sm text-sketch-ink leading-tight">
                                 {course.label}
                               </span>
-                              <span className="text-xs text-sketch-pencil mt-0.5">
+                              <span className="text-[10px] sm:text-xs text-sketch-pencil mt-0.5 line-clamp-2 leading-tight">
                                 {course.desc}
                               </span>
-                              <div className="mt-1 flex items-baseline justify-center gap-1">
-                                <span className="text-sm font-bold text-primary-600">
-                                  {formatPrice(course.basePrice)}
-                                </span>
-                                {(course as any).pricingType !== "one-time" && (
-                                  <span className="text-[10px] text-sketch-pencil">
-                                    /شهرياً
+                              <div className="mt-1.5 flex flex-col items-center gap-0.5">
+                                {hasDiscountBadge && (
+                                  <span className="text-[10px] sm:text-xs text-gray-400 line-through leading-none">
+                                    {formatPrice((course as any).originalBasePrice)}
                                   </span>
                                 )}
-                                {(course as any).originalBasePrice &&
-                                  (course as any).originalBasePrice >
-                                    course.basePrice && (
-                                    <span className="text-xs text-gray-400 line-through">
-                                      {formatPrice(
-                                        (course as any).originalBasePrice,
-                                      )}
+                                <div className="flex items-baseline gap-1">
+                                  <span className="text-sm font-bold text-primary-600">
+                                    {formatPrice(course.basePrice)}
+                                  </span>
+                                  {(course as any).pricingType !== "one-time" && (
+                                    <span className="text-[9px] sm:text-[10px] text-sketch-pencil">
+                                      /شهرياً
                                     </span>
                                   )}
+                                </div>
                               </div>
                               {formData.courseType === course.id && (
                                 <motion.div
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
-                                  className="absolute top-2 left-2"
+                                  className={`absolute ${hasDiscountBadge && discountPct > 0 ? "bottom-1.5 left-1.5 sm:bottom-2 sm:left-2" : "top-1.5 left-1.5 sm:top-2 sm:left-2"}`}
                                 >
-                                  <CheckCircle className="w-5 h-5 text-primary-500" />
+                                  <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />
                                 </motion.div>
                               )}
                               <span
@@ -3015,7 +3024,8 @@ const Register: React.FC = () => {
                                 <HelpCircle className="w-3 h-3" /> تفاصيل
                               </span>
                             </button>
-                          ))}
+                            );
+                          })}
                         </div>
                         {stepErrors.courseType && (
                           <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
@@ -4239,19 +4249,19 @@ const Register: React.FC = () => {
                             </div>
                             <div className="w-px h-8 bg-primary-200"></div>
                             <div className="text-center flex-1">
-                              <div className="flex items-baseline justify-center gap-1">
-                                <span className="text-xl font-bold text-primary-600">
-                                  {formatPrice(course.basePrice)}
-                                </span>
+                              <div className="flex flex-col items-center gap-0.5">
                                 {(course as any).originalBasePrice &&
                                   (course as any).originalBasePrice >
                                     course.basePrice && (
-                                    <span className="text-xs text-gray-400 line-through">
+                                    <span className="text-xs text-gray-400 line-through leading-none">
                                       {formatPrice(
                                         (course as any).originalBasePrice,
                                       )}
                                     </span>
                                   )}
+                                <span className="text-xl font-bold text-primary-600">
+                                  {formatPrice(course.basePrice)}
+                                </span>
                               </div>
                               <div className="text-xs text-sketch-pencil">
                                 {(course as any).pricingType === "one-time"
