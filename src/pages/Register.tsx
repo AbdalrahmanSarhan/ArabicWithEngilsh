@@ -170,7 +170,7 @@ const Register: React.FC = () => {
   const [showUnsureOptions, setShowUnsureOptions] = useState(
     () => formData?.wantsAssessment || false,
   );
-  const [submittedPath, setSubmittedPath] = useState<"wait" | "now">("wait");
+  const [submittedPath, setSubmittedPath] = useState<"wait" | "now" | "assessment_only">("wait");
   const [dbCourses, setDbCourses] = useState<CourseFromDB[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
@@ -815,7 +815,8 @@ const Register: React.FC = () => {
     const course = courseTypes.find((c) => c.id === formData.courseType);
     const dur = durations.find((d) => d.id === formData.packageDuration);
 
-    const courseBasePrice = course?.basePrice || 120;
+    const assessOnlyMode = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    const courseBasePrice = assessOnlyMode ? 0 : (course?.basePrice || 120);
     const courseOriginalPrice =
       (course as any)?.originalBasePrice || courseBasePrice;
     const months = dur?.months || 1;
@@ -952,14 +953,16 @@ const Register: React.FC = () => {
     isValidPhone(formData.phone);
   const canProceedStep2 =
     (formData.level || formData.wantsAssessment) && formData.dream;
+  const isAssessmentOnly =
+    formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
   const canProceedStep3 =
-    formData.studyTime && formData.courseType && formData.trainerPreference;
+    formData.studyTime && (formData.courseType || isAssessmentOnly) && formData.trainerPreference;
   const canProceedCondensedStep2 =
     (formData.level || formData.wantsAssessment) &&
     formData.dream &&
     formData.studyTime &&
     formData.trainerPreference &&
-    formData.courseType;
+    (formData.courseType || isAssessmentOnly);
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
 
   const validateStep2 = () => {
@@ -974,7 +977,8 @@ const Register: React.FC = () => {
   const validateStep3 = () => {
     const errs: Record<string, string> = {};
     if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
-    if (!formData.courseType) errs.courseType = "اختر الدورة المناسبة";
+    const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    if (!formData.courseType && !assessOnly) errs.courseType = "اختر الدورة المناسبة";
     if (!formData.trainerPreference)
       errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
@@ -987,7 +991,8 @@ const Register: React.FC = () => {
       errs.level = "اختر مستواك أو حدد حصة تحديد مستوى";
     if (!formData.dream) errs.dream = "اختر هدفك من تعلم الإنجليزية";
     if (!formData.studyTime) errs.studyTime = "اختر وقت الدراسة المفضل";
-    if (!formData.courseType) errs.courseType = "اختر الدورة المناسبة";
+    const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+    if (!formData.courseType && !assessOnly) errs.courseType = "اختر الدورة المناسبة";
     if (!formData.trainerPreference)
       errs.trainerPreference = "اختر طريقة التسجيل";
     setStepErrors(errs);
@@ -1090,12 +1095,22 @@ const Register: React.FC = () => {
         handleWaitSubmit();
         return;
       }
+      const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+      if (assessOnly) {
+        setCurrentStep(5);
+        return;
+      }
     }
 
     if (condensedMode && currentStep === 2) {
       if (!validateCondensedStep2()) return;
       if (formData.trainerPreference === "wait") {
         handleWaitSubmit();
+        return;
+      }
+      const assessOnly = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
+      if (assessOnly) {
+        setCurrentStep(condensedMode ? 4 : 5);
         return;
       }
     }
@@ -1112,7 +1127,14 @@ const Register: React.FC = () => {
 
   const prevStep = () => {
     setStepErrors({});
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
+    if (currentStep > 1) {
+      const paymentStep = condensedMode ? 4 : 5;
+      if (currentStep === paymentStep && isAssessmentOnly) {
+        setCurrentStep(condensedMode ? 2 : 3);
+        return;
+      }
+      setCurrentStep(currentStep - 1);
+    }
   };
 
   const handleWaitSubmit = async () => {
@@ -1178,19 +1200,20 @@ const Register: React.FC = () => {
     setIsLoading(true);
     try {
       const pricing = getOrderPricing();
+      const assessOnlyMode = formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now";
       const registrationData = {
         fullName: sanitizeInput(formData.name),
         email: formData.email.toLowerCase().trim(),
         phone:
           `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
-        registrationPath: "now",
-        level: formData.level,
-        courseType: formData.courseType,
+        registrationPath: assessOnlyMode ? "assessment_only" : "now",
+        level: formData.level || null,
+        courseType: formData.courseType || null,
         studyTimes: formData.studyTime ? [formData.studyTime] : [],
         goals: formData.dream,
-        packageType: formData.selectedPlan || "individual",
-        durationMonths: parseInt(formData.packageDuration) || 1,
-        friends: formData.friends,
+        packageType: assessOnlyMode ? "individual" : (formData.selectedPlan || "individual"),
+        durationMonths: assessOnlyMode ? 0 : (parseInt(formData.packageDuration) || 1),
+        friends: assessOnlyMode ? [] : formData.friends,
         paymentMethod: formData.paymentMethod,
         basePrice: pricing.courseBasePrice,
         durationDiscount: pricing.durationDiscountAmount,
@@ -1227,7 +1250,7 @@ const Register: React.FC = () => {
           paymentMethod: formData.paymentMethod,
           paymentProvider: paymentProviders[formData.paymentMethod] || "manual",
           status: "pending",
-          description: `دفعة تسجيل - ${formData.courseType}`,
+          description: assessOnlyMode ? `جلسة تقييم مستوى` : `دفعة تسجيل - ${formData.courseType}`,
         };
 
         const paymentRes = await fetch("/api/payments", {
@@ -1253,7 +1276,7 @@ const Register: React.FC = () => {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(STORAGE_KEY + "_step");
       } catch {}
-      setSubmittedPath("now");
+      setSubmittedPath(assessOnlyMode ? "assessment_only" : "now");
       setIsSubmitted(true);
     } catch (error) {
       console.error("Registration error:", error);
@@ -1452,6 +1475,8 @@ const Register: React.FC = () => {
               شكراً لك {formData.name}!{" "}
               {submittedPath === "wait"
                 ? "سنتواصل معك قريباً."
+                : submittedPath === "assessment_only"
+                ? "تم حجز جلسة التقييم بنجاح!"
                 : "تم تأكيد تسجيلك!"}
             </p>
           </div>
@@ -1561,6 +1586,12 @@ const Register: React.FC = () => {
                     : []),
                   "ستبدأ رحلتك التعليمية مع أفضل المدربين",
                 ];
+                const assessOnlySteps = [
+                  `سيتم ترتيب حصة تحديد مستوى (${assessmentDurationMinutes} دقيقة) مع مدرب متخصص`,
+                  "ستتلقى تقريراً مفصلاً عن مستواك الحالي مع خطة دراسة مقترحة",
+                  "سنتواصل معك لتحديد الموعد المناسب خلال 24 ساعة",
+                  "يمكنك بعدها اختيار الدورة المناسبة بناءً على نتيجة التقييم",
+                ];
                 const nowSteps = [
                   "سيتم تعيين مدرب متخصص لك خلال 24 ساعة",
                   ...(formData.wantsAssessment
@@ -1571,7 +1602,7 @@ const Register: React.FC = () => {
                   "ستتلقى رسالة بموعد أول جلسة عبر واتساب",
                   "ستحصل على مواد تحضيرية لبداية قوية",
                 ];
-                const steps = submittedPath === "wait" ? waitSteps : nowSteps;
+                const steps = submittedPath === "wait" ? waitSteps : submittedPath === "assessment_only" ? assessOnlySteps : nowSteps;
                 const color =
                   submittedPath === "wait"
                     ? "bg-primary-500"
@@ -1605,12 +1636,16 @@ const Register: React.FC = () => {
               <h3 className="font-bold text-sm sm:text-base text-success-700">
                 {submittedPath === "wait"
                   ? "تريد البدء فوراً؟"
+                  : submittedPath === "assessment_only"
+                  ? "تريد التسجيل في دورة أيضاً؟"
                   : "تحتاج مساعدة؟"}
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-success-600 mb-3">
               {submittedPath === "wait"
                 ? "تواصل معنا مباشرة عبر واتساب للبدء الفوري"
+                : submittedPath === "assessment_only"
+                ? "بعد جلسة التقييم يمكنك التسجيل في الدورة المناسبة لمستواك"
                 : "تواصل معنا عبر واتساب لأي استفسار"}
             </p>
             <a
@@ -2768,6 +2803,12 @@ const Register: React.FC = () => {
                             اختر الدورة المناسبة
                           </span>
                         </label>
+                        {formData.wantsAssessment && !formData.courseType && formData.trainerPreference === "now" && (
+                          <div className="mb-3 flex items-center gap-2 py-2 px-3 sketch-border-sm bg-primary-50 border-primary-300 text-sm text-primary-700">
+                            <GraduationCap className="w-4 h-4 flex-shrink-0" />
+                            <span>يمكنك المتابعة بدون اختيار دورة — ستدفع فقط رسوم جلسة تحديد المستوى ({formatPrice(assessmentFeeAmount)})</span>
+                          </div>
+                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                           {courseTypes.map((course) => (
                             <button
@@ -3509,76 +3550,92 @@ const Register: React.FC = () => {
                             return (
                               <>
                                 <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-white/70">
-                                      {p.courseLabel} × {p.months}{" "}
-                                      {p.months === 1
-                                        ? "شهر"
-                                        : p.months === 2
-                                          ? "شهرين"
-                                          : "أشهر"}
-                                      {p.participantCount > 1
-                                        ? ` × ${p.participantCount} أشخاص`
-                                        : ""}
-                                    </span>
-                                    <span className="text-white/90 font-medium">
-                                      {formatPrice(p.originalSubtotalAll)}
-                                    </span>
-                                  </div>
-                                  {p.platformDiscountAmount > 0 && (
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-yellow-200/80">
-                                        خصم المنصة
-                                      </span>
-                                      <span className="text-yellow-200/90">
-                                        -{formatPrice(p.platformDiscountAmount)}
+                                  {isAssessmentOnly ? (
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center gap-2">
+                                        <GraduationCap className="w-4 h-4 text-yellow-200" />
+                                        <span className="text-white/90">
+                                          جلسة تقييم المستوى ({assessmentDurationMinutes} دقيقة)
+                                        </span>
+                                      </div>
+                                      <span className="text-white/90 font-medium">
+                                        {formatPrice(assessmentFeeAmount)}
                                       </span>
                                     </div>
-                                  )}
-                                  {p.friendsDiscountAmount > 0 && (
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-yellow-200/80">
-                                        خصم الأصحاب ({p.friendsDiscountPercent}
-                                        %)
-                                      </span>
-                                      <span className="text-yellow-200/90">
-                                        -{formatPrice(p.friendsDiscountAmount)}
-                                      </span>
-                                    </div>
-                                  )}
-                                  {p.durationDiscountAmount > 0 && (
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-yellow-200/80">
-                                        خصم المدة ({p.durationDiscountPercent}%)
-                                      </span>
-                                      <span className="text-yellow-200/90">
-                                        -{formatPrice(p.durationDiscountAmount)}
-                                      </span>
-                                    </div>
-                                  )}
-                                  {p.couponDiscountAmount > 0 && (
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-yellow-200/80">
-                                        كوبون {formData.couponCode} (
-                                        {p.couponDiscountType === "fixed"
-                                          ? formatPrice(p.couponDiscountValue)
-                                          : `${p.couponDiscountValue}%`}
-                                        )
-                                      </span>
-                                      <span className="text-yellow-200/90">
-                                        -{formatPrice(p.couponDiscountAmount)}
-                                      </span>
-                                    </div>
-                                  )}
-                                  {p.assessmentFee > 0 && (
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-white/70">
-                                        حصة تحديد المستوى
-                                      </span>
-                                      <span className="text-white/90">
-                                        +{formatPrice(p.assessmentFee)}
-                                      </span>
-                                    </div>
+                                  ) : (
+                                    <>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-white/70">
+                                          {p.courseLabel} × {p.months}{" "}
+                                          {p.months === 1
+                                            ? "شهر"
+                                            : p.months === 2
+                                              ? "شهرين"
+                                              : "أشهر"}
+                                          {p.participantCount > 1
+                                            ? ` × ${p.participantCount} أشخاص`
+                                            : ""}
+                                        </span>
+                                        <span className="text-white/90 font-medium">
+                                          {formatPrice(p.originalSubtotalAll)}
+                                        </span>
+                                      </div>
+                                      {p.platformDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-yellow-200/80">
+                                            خصم المنصة
+                                          </span>
+                                          <span className="text-yellow-200/90">
+                                            -{formatPrice(p.platformDiscountAmount)}
+                                          </span>
+                                        </div>
+                                      )}
+                                      {p.friendsDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-yellow-200/80">
+                                            خصم الأصحاب ({p.friendsDiscountPercent}
+                                            %)
+                                          </span>
+                                          <span className="text-yellow-200/90">
+                                            -{formatPrice(p.friendsDiscountAmount)}
+                                          </span>
+                                        </div>
+                                      )}
+                                      {p.durationDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-yellow-200/80">
+                                            خصم المدة ({p.durationDiscountPercent}%)
+                                          </span>
+                                          <span className="text-yellow-200/90">
+                                            -{formatPrice(p.durationDiscountAmount)}
+                                          </span>
+                                        </div>
+                                      )}
+                                      {p.couponDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-yellow-200/80">
+                                            كوبون {formData.couponCode} (
+                                            {p.couponDiscountType === "fixed"
+                                              ? formatPrice(p.couponDiscountValue)
+                                              : `${p.couponDiscountValue}%`}
+                                            )
+                                          </span>
+                                          <span className="text-yellow-200/90">
+                                            -{formatPrice(p.couponDiscountAmount)}
+                                          </span>
+                                        </div>
+                                      )}
+                                      {p.assessmentFee > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-white/70">
+                                            حصة تحديد المستوى
+                                          </span>
+                                          <span className="text-white/90">
+                                            +{formatPrice(p.assessmentFee)}
+                                          </span>
+                                        </div>
+                                      )}
+                                    </>
                                   )}
                                 </div>
                                 <div className="flex items-center justify-between">

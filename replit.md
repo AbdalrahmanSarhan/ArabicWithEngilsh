@@ -41,6 +41,9 @@ A centralized notification system supports Telegram, WhatsApp, and email channel
 ### Pricing System
 Admins can set a platform display price (`adminPrice`) for any course, which overrides the instructor's price and is used for all calculations, discounts, and displays. A `pricing_type` field (`duration-based` or `one-time`) determines course payment structure, affecting display logic and registration flow.
 
+### Assessment-Only Registration Path
+Students who want an assessment session without committing to a full course can register via the "assessment only" path. When `wantsAssessment=true` and `trainerPreference='now'` without selecting a courseType, the flow skips the plan/friends step (Step 4) and goes directly to payment (Step 5) with only the assessment fee. The pricing summary shows a dedicated "جلسة تقييم المستوى" line item. Registration is saved with `registrationPath: "assessment_only"` and `durationMonths: 0`. The success page displays assessment-specific next steps. A blue info banner on the course selection step informs students they can proceed without choosing a course. Key file: `src/pages/Register.tsx`.
+
 ### Dynamic Content & Settings
 A dynamic service page system enables SEO-friendly content. Database-driven site settings control CTAs, social media links, contact info, and registration parameters.
 
