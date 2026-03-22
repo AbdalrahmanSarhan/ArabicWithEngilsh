@@ -859,14 +859,6 @@ const Register: React.FC = () => {
     );
     const afterDurationDiscount = afterFriendsDiscount - durationDiscountAmount;
 
-    const couponDiscountAmount =
-      couponDiscountType === "fixed"
-        ? Math.min(couponDiscountValue, afterDurationDiscount)
-        : Math.round((afterDurationDiscount * couponDiscountValue) / 100);
-    const couponDiscountPercent =
-      couponDiscountType === "percentage" ? couponDiscountValue : 0;
-    const afterCouponDiscount = afterDurationDiscount - couponDiscountAmount;
-
     const hasCoursePurchase =
       formData.trainerPreference === "now" && formData.courseType;
     const assessmentFee = formData.wantsAssessment
@@ -874,7 +866,18 @@ const Register: React.FC = () => {
         ? 0
         : assessmentFeeAmount
       : 0;
-    const finalTotal = Math.round(afterCouponDiscount + assessmentFee);
+
+    const couponAppliedBase = assessOnlyMode ? assessmentFee : afterDurationDiscount;
+    const couponDiscountAmount =
+      couponDiscountType === "fixed"
+        ? Math.min(couponDiscountValue, couponAppliedBase)
+        : Math.round((couponAppliedBase * couponDiscountValue) / 100);
+    const couponDiscountPercent =
+      couponDiscountType === "percentage" ? couponDiscountValue : 0;
+    const afterCouponDiscount = afterDurationDiscount - (assessOnlyMode ? 0 : couponDiscountAmount);
+
+    const finalAssessmentFee = assessOnlyMode ? Math.max(0, assessmentFee - couponDiscountAmount) : assessmentFee;
+    const finalTotal = Math.round(afterCouponDiscount + finalAssessmentFee);
 
     const totalSavings =
       platformDiscountAmount +
@@ -910,7 +913,8 @@ const Register: React.FC = () => {
       afterFriendsDiscount,
       afterDurationDiscount,
       afterCouponDiscount,
-      assessmentFee,
+      assessmentFee: finalAssessmentFee,
+      originalAssessmentFee: assessmentFee,
       finalTotal,
       totalSavings,
     };
@@ -3675,22 +3679,34 @@ const Register: React.FC = () => {
                             const p = getOrderPricing();
                             const hasAnySavings = p.totalSavings > 0;
                             const originalTotal =
-                              p.originalSubtotalAll + p.assessmentFee;
+                              p.originalSubtotalAll + p.originalAssessmentFee;
                             return (
                               <>
                                 <div className="space-y-1.5 text-sm mb-3 pb-3 border-b border-white/15">
                                   {isAssessmentOnly ? (
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex items-center gap-2">
-                                        <GraduationCap className="w-4 h-4 text-yellow-200" />
-                                        <span className="text-white/90">
-                                          جلسة تقييم المستوى ({assessmentDurationMinutes} دقيقة)
+                                    <>
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                          <GraduationCap className="w-4 h-4 text-yellow-200" />
+                                          <span className="text-white/90">
+                                            جلسة تقييم المستوى ({assessmentDurationMinutes} دقيقة)
+                                          </span>
+                                        </div>
+                                        <span className="text-white/90 font-medium">
+                                          {formatPrice(p.originalAssessmentFee)}
                                         </span>
                                       </div>
-                                      <span className="text-white/90 font-medium">
-                                        {formatPrice(assessmentFeeAmount)}
-                                      </span>
-                                    </div>
+                                      {p.couponDiscountAmount > 0 && (
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-yellow-200/80">
+                                            كوبون {formData.couponCode} ({p.couponDiscountType === "fixed" ? formatPrice(p.couponDiscountValue) : `${p.couponDiscountValue}%`})
+                                          </span>
+                                          <span className="text-yellow-200/90">
+                                            -{formatPrice(p.couponDiscountAmount)}
+                                          </span>
+                                        </div>
+                                      )}
+                                    </>
                                   ) : (
                                     <>
                                       <div className="flex items-center justify-between">
