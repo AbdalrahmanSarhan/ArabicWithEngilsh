@@ -63,9 +63,10 @@ export function registerPaymentSettingsRoutes(app: Express): void {
   // Update payment setting
   app.put("/api/admin/payment-settings/:id", requireAdminAuth, async (req, res) => {
     try {
+      const { id, createdAt, updatedAt, ...updateData } = req.body;
       const [updated] = await db
         .update(paymentSettings)
-        .set({ ...req.body, updatedAt: new Date() })
+        .set({ ...updateData, updatedAt: new Date() })
         .where(eq(paymentSettings.id, req.params.id))
         .returning();
       if (!updated) {
