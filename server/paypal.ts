@@ -15,16 +15,16 @@ if (!PAYPAL_CLIENT_ID) {
 if (!PAYPAL_CLIENT_SECRET) {
   throw new Error("Missing PAYPAL_CLIENT_SECRET");
 }
+
+const isPayPalLive = process.env.PAYPAL_MODE === "live";
+
 const client = new Client({
   clientCredentialsAuthCredentials: {
     oAuthClientId: PAYPAL_CLIENT_ID,
     oAuthClientSecret: PAYPAL_CLIENT_SECRET,
   },
   timeout: 0,
-  environment:
-                process.env.NODE_ENV === "production"
-                  ? Environment.Production
-                  : Environment.Sandbox,
+  environment: isPayPalLive ? Environment.Production : Environment.Sandbox,
   logging: process.env.NODE_ENV === "production"
     ? { logLevel: LogLevel.Error, logRequest: { logBody: false }, logResponse: { logHeaders: false } }
     : { logLevel: LogLevel.Info, logRequest: { logBody: true }, logResponse: { logHeaders: false } },
@@ -125,9 +125,15 @@ export async function capturePaypalOrder(req: Request, res: Response) {
 }
 
 export async function loadPaypalDefault(req: Request, res: Response) {
-  const clientToken = await getClientToken();
-  res.json({
-    clientToken,
-  });
+  try {
+    const clientToken = await getClientToken();
+    res.json({
+      clientToken,
+      mode: isPayPalLive ? "live" : "sandbox",
+    });
+  } catch (error) {
+    console.error("PayPal setup error:", error);
+    res.status(500).json({ error: "Failed to initialize PayPal" });
+  }
 }
 // <END_EXACT_CODE>

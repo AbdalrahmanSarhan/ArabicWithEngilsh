@@ -1361,9 +1361,18 @@ const Register: React.FC = () => {
 
     const loadPayPalSDK = async () => {
       try {
+        const setupRes = await fetch("/api/paypal/setup");
+        const setupData = await setupRes.json();
+        if (setupData.error) {
+          console.error("PayPal setup failed:", setupData.error);
+          return;
+        }
+        (window as any).__paypalClientToken = setupData.clientToken;
+        const paypalMode = setupData.mode || "sandbox";
+
         if (!(window as any).paypal) {
           const script = document.createElement("script");
-          script.src = import.meta.env.PROD
+          script.src = paypalMode === "live"
             ? "https://www.paypal.com/web-sdk/v6/core"
             : "https://www.sandbox.paypal.com/web-sdk/v6/core";
           script.async = true;
@@ -1391,9 +1400,11 @@ const Register: React.FC = () => {
 
     const initPayPal = async () => {
       try {
-        const clientToken: string = await fetch("/api/paypal/setup")
-          .then((res) => res.json())
-          .then((data) => data.clientToken);
+        const clientToken: string = (window as any).__paypalClientToken;
+        if (!clientToken) {
+          console.error("PayPal client token not available");
+          return;
+        }
 
         if (cancelled) return;
 
