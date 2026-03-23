@@ -1417,16 +1417,22 @@ const Register: React.FC = () => {
 
         const paypalCheckout = sdkInstance.createPayPalOneTimePaymentSession({
           onApprove: async (data: any) => {
-            setPaypalProcessing(true);
             try {
-              const captureRes = await fetch(`/api/paypal/order/${data.orderId}/capture`, {
+              setPaypalProcessing(true);
+              const orderId = data?.orderId || data?.orderID;
+              if (!orderId) {
+                showToast({ type: "error", title: "خطأ في الدفع", message: "لم يتم استلام معرّف الطلب من باي بال." });
+                setPaypalProcessing(false);
+                return;
+              }
+              const captureRes = await fetch(`/api/paypal/order/${orderId}/capture`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
               });
               const captureData = await captureRes.json();
 
               if (captureData.status === "COMPLETED") {
-                await handlePaypalSuccess(captureData.id || data.orderId);
+                await handlePaypalSuccess(captureData.id || orderId);
               } else {
                 showToast({
                   type: "error",
@@ -1446,19 +1452,27 @@ const Register: React.FC = () => {
             }
           },
           onCancel: () => {
-            showToast({
-              type: "info",
-              title: "تم إلغاء الدفع",
-              message: "تم إلغاء عملية الدفع عبر باي بال.",
-            });
+            try {
+              showToast({
+                type: "info",
+                title: "تم إلغاء الدفع",
+                message: "تم إلغاء عملية الدفع عبر باي بال.",
+              });
+            } catch (err) {
+              console.error("PayPal cancel handler error:", err);
+            }
           },
           onError: (err: any) => {
-            console.error("PayPal error:", err);
-            showToast({
-              type: "error",
-              title: "خطأ في باي بال",
-              message: "حدث خطأ في باي بال. يرجى المحاولة مرة أخرى.",
-            });
+            try {
+              console.error("PayPal error:", err);
+              showToast({
+                type: "error",
+                title: "خطأ في باي بال",
+                message: "حدث خطأ في باي بال. يرجى المحاولة مرة أخرى.",
+              });
+            } catch (innerErr) {
+              console.error("PayPal error handler error:", innerErr);
+            }
           },
         });
 
@@ -1490,7 +1504,7 @@ const Register: React.FC = () => {
             })();
 
             await paypalCheckout.start(
-              { paymentFlow: "auto" },
+              { paymentFlow: "popup" },
               checkoutOptionsPromise,
             );
           } catch (e) {
