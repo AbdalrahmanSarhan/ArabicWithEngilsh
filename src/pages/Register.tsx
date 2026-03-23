@@ -1353,6 +1353,8 @@ const Register: React.FC = () => {
   const [paypalProcessing, setPaypalProcessing] = useState(false);
   const paypalButtonRef = useRef<HTMLDivElement>(null);
   const paypalInitializedRef = useRef(false);
+  const acceptTermsRef = useRef(acceptTerms);
+  acceptTermsRef.current = acceptTerms;
 
   useEffect(() => {
     if (!isPaypal || paypalInitializedRef.current) return;
@@ -1444,7 +1446,7 @@ const Register: React.FC = () => {
         });
 
         const onClick = async () => {
-          if (!acceptTerms) {
+          if (!acceptTermsRef.current) {
             showToast({
               type: "warning",
               title: "يجب الموافقة على الشروط",
