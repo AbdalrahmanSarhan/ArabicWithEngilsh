@@ -645,81 +645,89 @@ export async function seedAllData() {
     }
 
     const existingPaymentSettings = await db.select().from(paymentSettings);
+    const allDefaultMethods = [
+      {
+        methodId: "cliq",
+        nameAr: "كليك CliQ",
+        nameEn: "CliQ",
+        description: "التحويل عبر كليك - الأسرع والأسهل",
+        icon: "Smartphone",
+        isActive: true,
+        sortOrder: 1,
+        cliqAlias: "ARABIENGLISH",
+        instructions: "قم بالتحويل إلى الاسم المستعار كليك ثم ارفع صورة الإيصال",
+        processingTime: "1-24 ساعة",
+        fees: "مجاني",
+      },
+      {
+        methodId: "wallet",
+        nameAr: "المحفظة الإلكترونية",
+        nameEn: "E-Wallet",
+        description: "Orange Money, Zain Cash, أمنية باي",
+        icon: "Wallet",
+        isActive: true,
+        sortOrder: 2,
+        walletNumber: "0776812429",
+        instructions: "قم بالتحويل إلى رقم المحفظة ثم ارفع صورة الإيصال",
+        processingTime: "1-24 ساعة",
+        fees: "مجاني",
+      },
+      {
+        methodId: "card",
+        nameAr: "بطاقة ائتمان",
+        nameEn: "Credit Card",
+        description: "Visa, Mastercard - دفع آمن عبر Stripe",
+        icon: "CreditCard",
+        isActive: false,
+        sortOrder: 3,
+        apiMode: "sandbox",
+        instructions: "ستتم معالجة الدفع بشكل آمن عبر Stripe",
+        processingTime: "فوري",
+        fees: "2.9% + $0.30",
+      },
+      {
+        methodId: "paypal",
+        nameAr: "باي بال",
+        nameEn: "PayPal",
+        description: "الدفع عبر حساب PayPal",
+        icon: "Globe",
+        isActive: true,
+        sortOrder: 4,
+        apiMode: "sandbox",
+        instructions: "سيتم توجيهك إلى PayPal لإتمام الدفع",
+        processingTime: "فوري",
+        fees: "3.49% + رسوم ثابتة",
+      },
+      {
+        methodId: "bank",
+        nameAr: "تحويل بنكي",
+        nameEn: "Bank Transfer",
+        description: "تحويل مباشر للحساب البنكي",
+        icon: "Building2",
+        isActive: true,
+        sortOrder: 5,
+        accountName: "عربي مع إنجليزي للتدريب",
+        accountNumber: "0012345678901234",
+        bankName: "البنك العربي",
+        iban: "JO94ARAB0000000012345678901234",
+        instructions: "قم بالتحويل للحساب البنكي ثم ارفع صورة الإيصال",
+        processingTime: "1-3 أيام عمل",
+        fees: "حسب البنك",
+      },
+    ];
+
     if (existingPaymentSettings.length === 0) {
       console.log("Seeding payment settings...");
-      await db.insert(paymentSettings).values([
-        {
-          methodId: "cliq",
-          nameAr: "كليك CliQ",
-          nameEn: "CliQ",
-          description: "التحويل عبر كليك - الأسرع والأسهل",
-          icon: "Smartphone",
-          isActive: true,
-          sortOrder: 1,
-          cliqAlias: "ARABIENGLISH",
-          instructions: "قم بالتحويل إلى الاسم المستعار كليك ثم ارفع صورة الإيصال",
-          processingTime: "1-24 ساعة",
-          fees: "مجاني",
-        },
-        {
-          methodId: "wallet",
-          nameAr: "المحفظة الإلكترونية",
-          nameEn: "E-Wallet",
-          description: "Orange Money, Zain Cash, أمنية باي",
-          icon: "Wallet",
-          isActive: true,
-          sortOrder: 2,
-          walletNumber: "0776812429",
-          instructions: "قم بالتحويل إلى رقم المحفظة ثم ارفع صورة الإيصال",
-          processingTime: "1-24 ساعة",
-          fees: "مجاني",
-        },
-        {
-          methodId: "card",
-          nameAr: "بطاقة ائتمان",
-          nameEn: "Credit Card",
-          description: "Visa, Mastercard - دفع آمن عبر Stripe",
-          icon: "CreditCard",
-          isActive: false,
-          sortOrder: 3,
-          apiMode: "sandbox",
-          instructions: "ستتم معالجة الدفع بشكل آمن عبر Stripe",
-          processingTime: "فوري",
-          fees: "2.9% + $0.30",
-        },
-        {
-          methodId: "paypal",
-          nameAr: "باي بال",
-          nameEn: "PayPal",
-          description: "الدفع عبر حساب PayPal",
-          icon: "Globe",
-          isActive: false,
-          sortOrder: 4,
-          apiMode: "sandbox",
-          instructions: "سيتم توجيهك إلى PayPal لإتمام الدفع",
-          processingTime: "فوري",
-          fees: "3.49% + رسوم ثابتة",
-        },
-        {
-          methodId: "bank",
-          nameAr: "تحويل بنكي",
-          nameEn: "Bank Transfer",
-          description: "تحويل مباشر للحساب البنكي",
-          icon: "Building2",
-          isActive: true,
-          sortOrder: 5,
-          accountName: "عربي مع إنجليزي للتدريب",
-          accountNumber: "0012345678901234",
-          bankName: "البنك العربي",
-          iban: "JO94ARAB0000000012345678901234",
-          instructions: "قم بالتحويل للحساب البنكي ثم ارفع صورة الإيصال",
-          processingTime: "1-3 أيام عمل",
-          fees: "حسب البنك",
-        },
-      ]);
+      await db.insert(paymentSettings).values(allDefaultMethods);
       console.log("Payment settings seeded successfully");
     } else {
-      console.log("Found " + existingPaymentSettings.length + " payment setting(s)");
+      const existingMethodIds = existingPaymentSettings.map(p => p.methodId);
+      const missingMethods = allDefaultMethods.filter(m => !existingMethodIds.includes(m.methodId));
+      if (missingMethods.length > 0) {
+        await db.insert(paymentSettings).values(missingMethods);
+        console.log(`Added ${missingMethods.length} missing payment method(s): ${missingMethods.map(m => m.methodId).join(', ')}`);
+      }
+      console.log("Found " + (existingPaymentSettings.length + missingMethods.length) + " payment setting(s)");
     }
 
     const existingEmailTemplates = await db.select().from(emailTemplates);
