@@ -1382,8 +1382,12 @@ const Register: React.FC = () => {
     loadPayPalSDK();
   }, [isPaypal]);
 
+  const paypalCleanupRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     if (!isPaypal || !paypalReady || paypalInitializedRef.current) return;
+
+    let cancelled = false;
 
     const initPayPal = async () => {
       try {
@@ -1391,12 +1395,14 @@ const Register: React.FC = () => {
           .then((res) => res.json())
           .then((data) => data.clientToken);
 
+        if (cancelled) return;
+
         const sdkInstance = await (window as any).paypal.createInstance({
           clientToken,
           components: ["paypal-payments"],
         });
 
-        const pricing = getOrderPricing();
+        if (cancelled) return;
 
         const paypalCheckout = sdkInstance.createPayPalOneTimePaymentSession({
           onApprove: async (data: any) => {
@@ -1481,17 +1487,17 @@ const Register: React.FC = () => {
           }
         };
 
+        if (cancelled) return;
+
         const paypalButton = document.getElementById("paypal-checkout-btn");
         if (paypalButton) {
           paypalButton.addEventListener("click", onClick);
           paypalInitializedRef.current = true;
-        }
 
-        return () => {
-          if (paypalButton) {
+          paypalCleanupRef.current = () => {
             paypalButton.removeEventListener("click", onClick);
-          }
-        };
+          };
+        }
       } catch (e) {
         console.error("PayPal init error:", e);
         showToast({
@@ -1503,6 +1509,14 @@ const Register: React.FC = () => {
     };
 
     initPayPal();
+
+    return () => {
+      cancelled = true;
+      if (paypalCleanupRef.current) {
+        paypalCleanupRef.current();
+        paypalCleanupRef.current = null;
+      }
+    };
   }, [isPaypal, paypalReady]);
 
   useEffect(() => {

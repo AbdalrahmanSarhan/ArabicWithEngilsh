@@ -25,15 +25,9 @@ const client = new Client({
                 process.env.NODE_ENV === "production"
                   ? Environment.Production
                   : Environment.Sandbox,
-  logging: {
-    logLevel: LogLevel.Info,
-    logRequest: {
-      logBody: true,
-    },
-    logResponse: {
-      logHeaders: true,
-    },
-  },
+  logging: process.env.NODE_ENV === "production"
+    ? { logLevel: LogLevel.Error, logRequest: { logBody: false }, logResponse: { logHeaders: false } }
+    : { logLevel: LogLevel.Info, logRequest: { logBody: true }, logResponse: { logHeaders: false } },
 });
 const ordersController = new OrdersController(client);
 const oAuthAuthorizationController = new OAuthAuthorizationController(client);
