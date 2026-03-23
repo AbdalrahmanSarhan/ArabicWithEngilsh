@@ -203,12 +203,12 @@ export function validatePayment(data: any): ValidationResult {
     errors.push('المبلغ يجب أن يكون رقماً موجباً');
   }
 
-  const validMethods = ['cliq', 'wallet', 'card', 'bank'];
+  const validMethods = ['cliq', 'wallet', 'card', 'bank', 'paypal'];
   if (!validMethods.includes(data.paymentMethod)) {
     errors.push('طريقة الدفع غير صالحة');
   }
 
-  const sanitizedData = {
+  const sanitizedData: Record<string, any> = {
     registrationId: data.registrationId,
     amount: Math.abs(Number(data.amount)) || 0,
     paymentMethod: data.paymentMethod,
@@ -216,6 +216,10 @@ export function validatePayment(data: any): ValidationResult {
     status: data.status || 'pending',
     description: sanitizeString(data.description) || null,
   };
+
+  if (data.transactionId) {
+    sanitizedData.transactionId = sanitizeString(data.transactionId);
+  }
 
   return { isValid: errors.length === 0, errors, sanitizedData };
 }

@@ -147,7 +147,7 @@ export function registerPaymentSettingsRoutes(app: Express): void {
           nameEn: 'PayPal',
           description: 'الدفع عبر حساب PayPal',
           icon: 'Globe',
-          isActive: false,
+          isActive: true,
           sortOrder: 4,
           apiMode: 'sandbox',
           instructions: 'سيتم توجيهك إلى PayPal لإتمام الدفع',

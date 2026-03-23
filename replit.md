@@ -38,6 +38,9 @@ File uploads use Replit's persistent Object Storage. The email system allows cus
 ### Admin Notifications
 A centralized notification system supports Telegram, WhatsApp, and email channels, configurable via admin settings for various event types.
 
+### Payment System
+Supports multiple payment methods: CliQ (manual with receipt upload), E-Wallet (manual), Bank Transfer (WhatsApp-based), and **PayPal (direct online payment)**. PayPal integration uses `@paypal/paypal-server-sdk` with the PayPal Web SDK v6. Flow: user selects PayPal → SDK loads → creates order via `/api/paypal/order` → redirects to PayPal → captures via `/api/paypal/order/:orderID/capture` → auto-creates registration + payment record with `status: "completed"`. Server-side code in `server/paypal.ts`; routes registered in `server/index.ts`. Requires `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` env vars. Sandbox mode in dev, production in prod. Payment validation in `server/utils/validation.ts` accepts `paypal` as a valid method and includes `transactionId` field.
+
 ### Pricing System
 Admins can set a platform display price (`adminPrice`) for any course, which overrides the instructor's price and is used for all calculations, discounts, and displays. A `pricing_type` field (`duration-based` or `one-time`) determines course payment structure, affecting display logic and registration flow. Course cards in registration Step 3 display discount badges ("خصم X%"), strikethrough original prices above discounted prices, and use `line-clamp-2` for descriptions. Grid layout is 2 columns on mobile, 3 on desktop. For assessment-only mode, coupons apply to the assessment fee (not courseBasePrice which is 0).
 

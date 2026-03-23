@@ -36,6 +36,7 @@ import { registerMessagingRoutes } from "./routes/messaging";
 import { registerLandingPageRoutes } from "./routes/landingPages";
 import { registerExchangeRateRoutes } from "./routes/exchangeRates";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
 import path from "path";
 import { fileURLToPath } from "url";
 import { seedDefaultAdmin } from "./utils/seedAdmin";
@@ -187,6 +188,16 @@ async function setupRoutes() {
   registerLandingPageRoutes(app);
   registerExchangeRateRoutes(app);
   registerObjectStorageRoutes(app);
+
+  app.get("/api/paypal/setup", async (req, res) => {
+    await loadPaypalDefault(req, res);
+  });
+  app.post("/api/paypal/order", async (req, res) => {
+    await createPaypalOrder(req, res);
+  });
+  app.post("/api/paypal/order/:orderID/capture", async (req, res) => {
+    await capturePaypalOrder(req, res);
+  });
 
   // Serve static files in production
   if (isProduction) {

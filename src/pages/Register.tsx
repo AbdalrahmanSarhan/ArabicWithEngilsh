@@ -1257,18 +1257,12 @@ const Register: React.FC = () => {
       const registration = await response.json();
 
       if (formData.paymentMethod) {
-        const paymentProviders: Record<string, string> = {
-          cliq: "manual",
-          wallet: "orange_money",
-          card: "stripe",
-          bank: "manual",
-        };
 
         const paymentData = {
           registrationId: registration.id,
           amount: pricing.finalTotal,
           paymentMethod: formData.paymentMethod,
-          paymentProvider: paymentProviders[formData.paymentMethod] || "manual",
+          paymentProvider: ({ cliq: "manual", wallet: "orange_money", card: "stripe", bank: "manual", paypal: "paypal" } as Record<string, string>)[formData.paymentMethod] || "manual",
           status: "pending",
           description: assessOnlyMode ? `جلسة تقييم مستوى` : `دفعة تسجيل - ${formData.courseType}`,
         };
@@ -1353,6 +1347,239 @@ const Register: React.FC = () => {
   );
   const isManualPayment = ["cliq", "wallet"].includes(formData.paymentMethod);
   const isBankTransfer = formData.paymentMethod === "bank";
+  const isPaypal = formData.paymentMethod === "paypal";
+
+  const [paypalReady, setPaypalReady] = useState(false);
+  const [paypalProcessing, setPaypalProcessing] = useState(false);
+  const paypalButtonRef = useRef<HTMLDivElement>(null);
+  const paypalInitializedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isPaypal || paypalInitializedRef.current) return;
+
+    const loadPayPalSDK = async () => {
+      try {
+        if (!(window as any).paypal) {
+          const script = document.createElement("script");
+          script.src = import.meta.env.PROD
+            ? "https://www.paypal.com/web-sdk/v6/core"
+            : "https://www.sandbox.paypal.com/web-sdk/v6/core";
+          script.async = true;
+          script.onload = () => {
+            setPaypalReady(true);
+          };
+          document.body.appendChild(script);
+        } else {
+          setPaypalReady(true);
+        }
+      } catch (e) {
+        console.error("Failed to load PayPal SDK", e);
+      }
+    };
+
+    loadPayPalSDK();
+  }, [isPaypal]);
+
+  useEffect(() => {
+    if (!isPaypal || !paypalReady || paypalInitializedRef.current) return;
+
+    const initPayPal = async () => {
+      try {
+        const clientToken: string = await fetch("/api/paypal/setup")
+          .then((res) => res.json())
+          .then((data) => data.clientToken);
+
+        const sdkInstance = await (window as any).paypal.createInstance({
+          clientToken,
+          components: ["paypal-payments"],
+        });
+
+        const pricing = getOrderPricing();
+
+        const paypalCheckout = sdkInstance.createPayPalOneTimePaymentSession({
+          onApprove: async (data: any) => {
+            setPaypalProcessing(true);
+            try {
+              const captureRes = await fetch(`/api/paypal/order/${data.orderId}/capture`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+              });
+              const captureData = await captureRes.json();
+
+              if (captureData.status === "COMPLETED") {
+                await handlePaypalSuccess(captureData.id || data.orderId);
+              } else {
+                showToast({
+                  type: "error",
+                  title: "فشل في الدفع",
+                  message: "لم يتم إتمام الدفع عبر باي بال. يرجى المحاولة مرة أخرى.",
+                });
+              }
+            } catch (err) {
+              console.error("PayPal capture error:", err);
+              showToast({
+                type: "error",
+                title: "خطأ في الدفع",
+                message: "حدث خطأ أثناء معالجة الدفع. يرجى المحاولة مرة أخرى.",
+              });
+            } finally {
+              setPaypalProcessing(false);
+            }
+          },
+          onCancel: () => {
+            showToast({
+              type: "info",
+              title: "تم إلغاء الدفع",
+              message: "تم إلغاء عملية الدفع عبر باي بال.",
+            });
+          },
+          onError: (err: any) => {
+            console.error("PayPal error:", err);
+            showToast({
+              type: "error",
+              title: "خطأ في باي بال",
+              message: "حدث خطأ في باي بال. يرجى المحاولة مرة أخرى.",
+            });
+          },
+        });
+
+        const onClick = async () => {
+          if (!acceptTerms) {
+            showToast({
+              type: "warning",
+              title: "يجب الموافقة على الشروط",
+              message: "يرجى الموافقة على الشروط وسياسة الخصوصية أولاً.",
+            });
+            return;
+          }
+          if (!validateContactFields()) return;
+
+          try {
+            const currentPricing = getOrderPricing();
+            const checkoutOptionsPromise = (async () => {
+              const response = await fetch("/api/paypal/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  amount: currentPricing.finalTotal.toFixed(2),
+                  currency: "USD",
+                  intent: "CAPTURE",
+                }),
+              });
+              const output = await response.json();
+              return { orderId: output.id };
+            })();
+
+            await paypalCheckout.start(
+              { paymentFlow: "auto" },
+              checkoutOptionsPromise,
+            );
+          } catch (e) {
+            console.error("PayPal checkout error:", e);
+          }
+        };
+
+        const paypalButton = document.getElementById("paypal-checkout-btn");
+        if (paypalButton) {
+          paypalButton.addEventListener("click", onClick);
+          paypalInitializedRef.current = true;
+        }
+
+        return () => {
+          if (paypalButton) {
+            paypalButton.removeEventListener("click", onClick);
+          }
+        };
+      } catch (e) {
+        console.error("PayPal init error:", e);
+        showToast({
+          type: "error",
+          title: "خطأ في تهيئة باي بال",
+          message: "فشل في تحميل باي بال. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
+        });
+      }
+    };
+
+    initPayPal();
+  }, [isPaypal, paypalReady]);
+
+  useEffect(() => {
+    if (!isPaypal) {
+      paypalInitializedRef.current = false;
+    }
+  }, [isPaypal]);
+
+  const handlePaypalSuccess = async (transactionId: string) => {
+    setIsLoading(true);
+    try {
+      const pricing = getOrderPricing();
+      const assessOnlyMode = formData.wantsAssessment && formData.assessmentChoice === "assessment_only" && formData.trainerPreference === "now";
+      const registrationData = {
+        fullName: sanitizeInput(formData.name),
+        email: formData.email.toLowerCase().trim(),
+        phone: `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
+        registrationPath: assessOnlyMode ? "assessment_only" : "now",
+        level: formData.level || null,
+        courseType: formData.courseType || null,
+        studyTimes: formData.studyTime ? [formData.studyTime] : [],
+        goals: formData.dream,
+        packageType: assessOnlyMode ? "individual" : (formData.selectedPlan || "individual"),
+        durationMonths: assessOnlyMode ? 0 : (parseInt(formData.packageDuration) || 1),
+        friends: assessOnlyMode ? [] : formData.friends,
+        paymentMethod: "paypal",
+        basePrice: pricing.courseBasePrice,
+        durationDiscount: pricing.durationDiscountAmount,
+        couponDiscount: pricing.couponDiscountAmount,
+        finalPrice: pricing.finalTotal,
+        couponCode: formData.couponApplied ? formData.couponCode : null,
+        wantsAssessment: formData.wantsAssessment,
+      };
+
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...registrationData,
+          utmSource: getUtmSource(),
+        }),
+      });
+
+      if (!response.ok) throw new Error("فشل في إرسال التسجيل");
+      const registration = await response.json();
+
+      const paymentData = {
+        registrationId: registration.id,
+        amount: pricing.finalTotal,
+        paymentMethod: "paypal",
+        paymentProvider: "paypal",
+        status: "completed",
+        transactionId: transactionId,
+        description: assessOnlyMode ? `جلسة تقييم مستوى` : `دفعة تسجيل - ${formData.courseType}`,
+      };
+
+      await fetch("/api/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(paymentData),
+      });
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY + "_step");
+      } catch {}
+      setSubmittedPath(assessOnlyMode ? "assessment_only" : "now");
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Registration after PayPal error:", error);
+      showToast({
+        type: "error",
+        title: "خطأ في التسجيل",
+        message: "تم الدفع بنجاح ولكن حدث خطأ في حفظ التسجيل. يرجى التواصل معنا.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const whatsappRegisterUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("مرحباً، أريد التسجيل في دورة الإنجليزية 🎓")}`;
   const whatsappBankUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("مرحباً، أريد معلومات الحساب البنكي للتحويل 🏦")}`;
@@ -4091,6 +4318,62 @@ const Register: React.FC = () => {
                               </div>
                             </motion.div>
                           )}
+
+                          {isPaypal && (
+                            <motion.div
+                              key="details-paypal"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="sketch-border-sm border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/10 p-4 sm:p-5 text-center space-y-4">
+                                <div className="w-14 h-14 mx-auto bg-[#003087] rounded-2xl flex items-center justify-center shadow-md">
+                                  <span className="text-white font-black text-lg tracking-tight">PP</span>
+                                </div>
+                                <div>
+                                  <h4 className="font-bold text-sm text-sketch-ink dark:text-white mb-1">
+                                    الدفع عبر باي بال
+                                  </h4>
+                                  <p className="text-xs text-sketch-pencil leading-relaxed">
+                                    ستتم إعادة توجيهك إلى باي بال لإتمام الدفع بأمان
+                                  </p>
+                                </div>
+
+                                {paypalProcessing ? (
+                                  <div className="flex flex-col items-center gap-3 py-4">
+                                    <div className="w-8 h-8 border-3 border-[#003087] border-t-transparent rounded-full animate-spin" />
+                                    <p className="text-sm font-bold text-[#003087]">جارٍ معالجة الدفع...</p>
+                                  </div>
+                                ) : !paypalReady ? (
+                                  <div className="flex flex-col items-center gap-3 py-4">
+                                    <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                                    <p className="text-xs text-sketch-pencil">جارٍ تحميل باي بال...</p>
+                                  </div>
+                                ) : (
+                                  <div ref={paypalButtonRef}>
+                                    <button
+                                      type="button"
+                                      id="paypal-checkout-btn"
+                                      className="w-full bg-[#0070ba] hover:bg-[#003087] text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                                      disabled={!acceptTerms}
+                                    >
+                                      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
+                                        <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/>
+                                      </svg>
+                                      {!acceptTerms ? "وافق على الشروط أولاً" : "ادفع عبر PayPal"}
+                                    </button>
+                                  </div>
+                                )}
+
+                                <div className="flex items-center justify-center gap-2 text-[10px] text-sketch-pencil">
+                                  <ShieldCheck className="w-3 h-3 text-success-500" />
+                                  <span>دفع آمن ومحمي عبر باي بال</span>
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
                         </AnimatePresence>
 
                         <div className="relative overflow-hidden sketch-border-sm border-success-200 dark:border-success-800 bg-gradient-to-br from-success-50 via-emerald-50/50 to-teal-50/30 dark:from-success-900/20 dark:via-emerald-900/10 dark:to-teal-900/5 p-4">
@@ -4149,33 +4432,35 @@ const Register: React.FC = () => {
                           >
                             <ChevronRight className="w-4 h-4" /> السابق
                           </button>
-                          <motion.button
-                            whileHover={
-                              formData.paymentMethod && acceptTerms
-                                ? { y: -2 }
-                                : {}
-                            }
-                            type="submit"
-                            disabled={
-                              !formData.paymentMethod ||
-                              !acceptTerms ||
-                              isLoading
-                            }
-                            className="flex-1 sketch-button-success py-3.5 font-bold disabled:opacity-50"
-                          >
-                            {isLoading ? (
-                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
-                            ) : (
-                              <span className="flex items-center justify-center gap-2">
-                                {isBankTransfer
-                                  ? "تأكيد التسجيل"
-                                  : isManualPayment
-                                    ? "تأكيد وإرسال الإيصال"
-                                    : "تأكيد والدفع"}
-                                <Lock className="w-4 h-4" />
-                              </span>
-                            )}
-                          </motion.button>
+                          {!isPaypal && (
+                            <motion.button
+                              whileHover={
+                                formData.paymentMethod && acceptTerms
+                                  ? { y: -2 }
+                                  : {}
+                              }
+                              type="submit"
+                              disabled={
+                                !formData.paymentMethod ||
+                                !acceptTerms ||
+                                isLoading
+                              }
+                              className="flex-1 sketch-button-success py-3.5 font-bold disabled:opacity-50"
+                            >
+                              {isLoading ? (
+                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                              ) : (
+                                <span className="flex items-center justify-center gap-2">
+                                  {isBankTransfer
+                                    ? "تأكيد التسجيل"
+                                    : isManualPayment
+                                      ? "تأكيد وإرسال الإيصال"
+                                      : "تأكيد والدفع"}
+                                  <Lock className="w-4 h-4" />
+                                </span>
+                              )}
+                            </motion.button>
+                          )}
                         </div>
                       </form>
                     </motion.div>
