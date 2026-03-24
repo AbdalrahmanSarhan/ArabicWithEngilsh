@@ -4,7 +4,7 @@ import {
   BarChart3, Eye, Users, Clock, TrendingDown, Activity,
   Monitor, Smartphone, Tablet, Globe, RefreshCw, Loader2,
   ArrowUp, ArrowDown, Filter, ArrowRight, LogIn, LogOut,
-  GitBranch, UserPlus, UserCheck, CreditCard
+  GitBranch, UserPlus, UserCheck, CreditCard, Info
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -453,9 +453,15 @@ function FunnelTab({ data }: { data: any }) {
                   <div className="flex items-center gap-3 sm:mr-28 pr-3 py-1">
                     <div className="flex items-center gap-1 text-[10px]">
                       <ArrowDown className="w-3 h-3 text-gray-400" />
-                      <span className={`font-bold ${stage.conversionFromPrev !== undefined ? (funnel[i + 1].conversionFromPrev >= 50 ? 'text-green-600' : funnel[i + 1].conversionFromPrev >= 20 ? 'text-amber-600' : 'text-red-600') : 'text-gray-500'}`}>
+                      <span className={`font-bold ${funnel[i + 1].conversionFromPrev >= 50 ? 'text-green-600' : funnel[i + 1].conversionFromPrev >= 20 ? 'text-amber-600' : 'text-red-600'}`}>
                         {funnel[i + 1].conversionFromPrev}% تحويل
                       </span>
+                      {funnel[i + 1].hasDirectTraffic && (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] text-blue-500 bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded-full" title={`النسبة الفعلية ${funnel[i + 1].rawConversionFromPrev}% — يشمل زيارات مباشرة`}>
+                          <Info className="w-2.5 h-2.5" />
+                          زيارات مباشرة
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -466,30 +472,23 @@ function FunnelTab({ data }: { data: any }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {funnel.length >= 2 && (
-          <div className="sketch-card p-3 text-center">
-            <div className="text-lg font-bold text-blue-600 dark:text-blue-400">{funnel[1].conversionFromPrev}%</div>
-            <div className="text-[10px] text-gray-500 font-bold">زيارة → تصفح كورس</div>
+        {[
+          { idx: 1, colorClass: 'text-blue-600 dark:text-blue-400', label: 'زيارة → تصفح كورس' },
+          { idx: 2, colorClass: 'text-amber-600 dark:text-amber-400', label: 'تصفح → صفحة تسجيل' },
+          { idx: 3, colorClass: 'text-orange-600 dark:text-orange-400', label: 'صفحة تسجيل → تسجيل فعلي' },
+          { idx: 4, colorClass: 'text-red-600 dark:text-red-400', label: 'تسجيل → دفع' },
+        ].map(({ idx, colorClass, label }) => funnel.length > idx && (
+          <div key={idx} className="sketch-card p-3 text-center">
+            <div className={`text-lg font-bold ${colorClass}`}>{funnel[idx].conversionFromPrev}%</div>
+            <div className="text-[10px] text-gray-500 font-bold">{label}</div>
+            {funnel[idx].hasDirectTraffic && (
+              <div className="flex items-center justify-center gap-1 mt-1 text-[9px] text-blue-500">
+                <Info className="w-2.5 h-2.5" />
+                <span>يشمل زيارات مباشرة ({funnel[idx].rawConversionFromPrev}%)</span>
+              </div>
+            )}
           </div>
-        )}
-        {funnel.length >= 3 && (
-          <div className="sketch-card p-3 text-center">
-            <div className="text-lg font-bold text-amber-600 dark:text-amber-400">{funnel[2].conversionFromPrev}%</div>
-            <div className="text-[10px] text-gray-500 font-bold">تصفح → صفحة تسجيل</div>
-          </div>
-        )}
-        {funnel.length >= 4 && (
-          <div className="sketch-card p-3 text-center">
-            <div className="text-lg font-bold text-orange-600 dark:text-orange-400">{funnel[3].conversionFromPrev}%</div>
-            <div className="text-[10px] text-gray-500 font-bold">صفحة تسجيل → تسجيل فعلي</div>
-          </div>
-        )}
-        {funnel.length >= 5 && (
-          <div className="sketch-card p-3 text-center">
-            <div className="text-lg font-bold text-red-600 dark:text-red-400">{funnel[4].conversionFromPrev}%</div>
-            <div className="text-[10px] text-gray-500 font-bold">تسجيل → دفع</div>
-          </div>
-        )}
+        ))}
       </div>
 
       {funnel.length >= 2 && (

@@ -370,11 +370,17 @@ export function registerAnalyticsRoutes(app: Express): void {
         { name: "دفع مكتمل", nameEn: "Payments", count: uniquePayers },
       ];
 
-      const funnel = stages.map((stage, i) => ({
-        ...stage,
-        percentage: totalVisitors > 0 ? Math.round((stage.count / totalVisitors) * 100) : 0,
-        conversionFromPrev: i === 0 ? 100 : (stages[i - 1].count > 0 ? Math.round((stage.count / stages[i - 1].count) * 100) : 0),
-      }));
+      const funnel = stages.map((stage, i) => {
+        const rawConversion = i === 0 ? 100 : (stages[i - 1].count > 0 ? Math.round((stage.count / stages[i - 1].count) * 100) : 0);
+        const hasDirectTraffic = i > 0 && stage.count > stages[i - 1].count;
+        return {
+          ...stage,
+          percentage: totalVisitors > 0 ? Math.round((stage.count / totalVisitors) * 100) : 0,
+          conversionFromPrev: Math.min(rawConversion, 100),
+          rawConversionFromPrev: rawConversion,
+          hasDirectTraffic,
+        };
+      });
 
       res.json({ funnel });
     } catch (error) {
