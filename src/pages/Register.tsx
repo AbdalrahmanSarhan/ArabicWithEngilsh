@@ -2043,48 +2043,6 @@ const Register: React.FC = () => {
                   </p>
                 </div>
 
-                <nav
-                  aria-label="خطوات التسجيل"
-                  className="flex items-center justify-center gap-1 mb-4"
-                >
-                  <ol className="flex items-center justify-center gap-1 list-none p-0 m-0">
-                    {Array.from({ length: totalSteps }).map((_, i) => {
-                      const step = i + 1;
-                      return (
-                        <li key={step} className="flex items-center gap-1">
-                          <div
-                            aria-label={`الخطوة ${step} من ${totalSteps}${step < currentStep ? " - مكتملة" : step === currentStep ? " - الخطوة الحالية" : ""}`}
-                            aria-current={
-                              step === currentStep ? "step" : undefined
-                            }
-                            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all ${
-                              step < currentStep
-                                ? "bg-success-500 text-white"
-                                : step === currentStep
-                                  ? "bg-primary-500 text-white shadow-lg scale-110"
-                                  : "bg-gray-200 text-gray-500"
-                            }`}
-                          >
-                            {step < currentStep ? (
-                              <Check
-                                className="w-3 h-3 sm:w-4 sm:h-4"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              step
-                            )}
-                          </div>
-                          {step < totalSteps && (
-                            <div
-                              className={`w-6 sm:w-10 h-1 rounded ${step < currentStep ? "bg-success-400" : "bg-gray-200"}`}
-                              aria-hidden="true"
-                            />
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </nav>
 
                 {condensedMode &&
                   prefilledCourse &&
