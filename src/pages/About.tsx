@@ -32,70 +32,79 @@ const About: React.FC = () => {
     const baseUrl = getBaseUrl();
     const aboutJsonLd: Record<string, any>[] = [
       {
-        '@context': 'https://schema.org',
-        '@type': 'AboutPage',
-        name: 'من نحن | عربي مع إنجليزي',
-        description: 'تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: "من نحن | عربي مع إنجليزي",
+        description:
+          "تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية",
         url: `${baseUrl}/about`,
         mainEntity: {
-          '@type': 'EducationalOrganization',
-          name: 'عربي مع إنجليزي',
+          "@type": "EducationalOrganization",
+          name: "عربي مع إنجليزي",
           url: baseUrl,
-          description: 'منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
-          foundingDate: '2024',
+          description:
+            "منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية",
+          foundingDate: "2024",
           address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'عمان',
-            addressCountry: 'JO',
+            "@type": "PostalAddress",
+            addressLocality: "عمان",
+            addressCountry: "JO",
           },
           numberOfEmployees: {
-            '@type': 'QuantitativeValue',
+            "@type": "QuantitativeValue",
             value: 50,
           },
           aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: '4.9',
-            reviewCount: '6100',
-            bestRating: '5',
+            "@type": "AggregateRating",
+            ratingValue: "4.9",
+            reviewCount: "6100",
+            bestRating: "5",
           },
         },
       },
       {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
         mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
+          "@type": "Question",
           name: faq.q,
           acceptedAnswer: {
-            '@type': 'Answer',
+            "@type": "Answer",
             text: faq.a,
           },
         })),
       },
       {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
         itemListElement: [
           {
-            '@type': 'ListItem',
+            "@type": "ListItem",
             position: 1,
-            name: 'الرئيسية',
+            name: "الرئيسية",
             item: baseUrl,
           },
           {
-            '@type': 'ListItem',
+            "@type": "ListItem",
             position: 2,
-            name: 'من نحن',
+            name: "من نحن",
             item: `${baseUrl}/about`,
           },
         ],
       },
     ];
     setPageSEO({
-      title: 'من نحن - تعرف على منصة عربي مع إنجليزي التعليمية | عربي مع إنجليزي',
-      description: 'تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية',
+      title:
+        "من نحن - تعرف على منصة عربي مع إنجليزي التعليمية | عربي مع إنجليزي",
+      description:
+        "تعرف على منصة عربي مع إنجليزي - منصة تعليمية متخصصة في تعليم اللغة الإنجليزية للناطقين بالعربية",
       canonical: `${baseUrl}/about`,
-      keywords: ['من نحن', 'عربي مع إنجليزي', 'تعليم الإنجليزية', 'منصة تعليمية'],
+      keywords: [
+        "من نحن",
+        "عربي مع إنجليزي",
+        "تعليم الإنجليزية",
+        "منصة تعليمية",
+      ],
       jsonLd: aboutJsonLd,
     });
     return () => cleanupSEO();
@@ -217,11 +226,13 @@ const About: React.FC = () => {
 
         <PublicNavbar pageContext="about" />
 
-        <main id="main-content" className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8">
-          <Breadcrumbs items={[
-            { label: 'الرئيسية', href: '/' },
-            { label: 'من نحن' },
-          ]} />
+        <main
+          id="main-content"
+          className="relative z-10 container-responsive pt-24 sm:pt-32 pb-8"
+        >
+          <Breadcrumbs
+            items={[{ label: "الرئيسية", href: "/" }, { label: "من نحن" }]}
+          />
           {/* Hero Section - Creative Design */}
           <motion.section
             initial={{ opacity: 0 }}
@@ -286,7 +297,9 @@ const About: React.FC = () => {
                     transition={{ delay: 0.5 + i * 0.1, type: "spring" }}
                     className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 flex items-center justify-center bg-white dark:bg-gray-800 sketch-border-sm"
                   >
-                    <item.icon className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 ${item.color}`} />
+                    <item.icon
+                      className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 ${item.color}`}
+                    />
                   </motion.span>
                 ))}
               </motion.div>
@@ -342,9 +355,27 @@ const About: React.FC = () => {
                 className="grid grid-cols-3 gap-2 sm:gap-4 max-w-2xl mx-auto"
               >
                 {[
-                  { num: "+6,100", label: "طالب ناجح", icon: GraduationCap, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-                  { num: "+50", label: "مدرب محترف", icon: Users, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
-                  { num: "98%", label: "رضا الطلاب", icon: Star, color: "text-primary-500", bgColor: "bg-primary-100 dark:bg-primary-900/30" },
+                  {
+                    num: "+2,500",
+                    label: "طالب حققوا نجاحا مع مدربين",
+                    icon: GraduationCap,
+                    color: "text-primary-500",
+                    bgColor: "bg-primary-100 dark:bg-primary-900/30",
+                  },
+                  {
+                    num: "+50",
+                    label: "مدرب محترف",
+                    icon: Users,
+                    color: "text-primary-500",
+                    bgColor: "bg-primary-100 dark:bg-primary-900/30",
+                  },
+                  {
+                    num: "98%",
+                    label: "رضا الطلاب",
+                    icon: Star,
+                    color: "text-primary-500",
+                    bgColor: "bg-primary-100 dark:bg-primary-900/30",
+                  },
                 ].map((stat, i) => (
                   <motion.div
                     key={i}
@@ -353,8 +384,12 @@ const About: React.FC = () => {
                     transition={{ delay: 0.9 + i * 0.1, type: "spring" }}
                     className="sketch-card-responsive p-2 sm:p-4 text-center"
                   >
-                    <div className={`w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-1 ${stat.bgColor} sketch-border-sm flex items-center justify-center`}>
-                      <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${stat.color}`} />
+                    <div
+                      className={`w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-1 ${stat.bgColor} sketch-border-sm flex items-center justify-center`}
+                    >
+                      <stat.icon
+                        className={`w-5 h-5 sm:w-6 sm:h-6 ${stat.color}`}
+                      />
                     </div>
                     <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-primary-600 block">
                       {stat.num}
@@ -509,8 +544,12 @@ const About: React.FC = () => {
                   transition={{ delay: 0.35 + i * 0.1 }}
                   className="card-clipped p-responsive text-center"
                 >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-3 sm:mb-4 ${leader.bgColor} sketch-border-sm border-primary-400 flex items-center justify-center`}>
-                    <leader.icon className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 ${leader.color}`} />
+                  <div
+                    className={`w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mx-auto mb-3 sm:mb-4 ${leader.bgColor} sketch-border-sm border-primary-400 flex items-center justify-center`}
+                  >
+                    <leader.icon
+                      className={`w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 ${leader.color}`}
+                    />
                   </div>
                   <p className="text-responsive-sm text-sketch-ink dark:text-gray-200 mb-4 sm:mb-5 leading-relaxed italic">
                     "{leader.text}"
@@ -640,7 +679,7 @@ const About: React.FC = () => {
               جاهز لبدء الخطوة الأولى؟
             </h3>
             <p className="text-primary-100 mb-4 sm:mb-6 text-responsive-sm">
-             انضم لأكثر من 2,500 طالب حققوا أهدافهم مع مدربينا
+              انضم لأكثر من 2,500 طالب حققوا أهدافهم مع مدربينا
             </p>
             <Link
               to="/register"
@@ -650,7 +689,6 @@ const About: React.FC = () => {
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </Link>
           </motion.section>
-
         </main>
         <PublicFooter />
       </div>
