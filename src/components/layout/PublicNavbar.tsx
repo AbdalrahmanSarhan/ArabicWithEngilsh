@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight, Clock } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight, Clock, Plane } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import Logo from '../ui/Logo';
@@ -367,6 +367,18 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             </Link>
           )}
           
+          {(ctx === 'home' || ctx === 'default') && (
+            <Link 
+              to="/adventure" 
+              aria-label="مغامرة 72 ساعة في لندن"
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`hidden sm:flex sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} text-primary-600 dark:text-primary-400 hover:border-primary-300 font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder}`}
+            >
+              <Plane style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
+              <span className="whitespace-nowrap">مغامرة لندن</span>
+            </Link>
+          )}
+
           {shouldShowAbout && !isAboutPage && (
             <Link 
               to="/about" 

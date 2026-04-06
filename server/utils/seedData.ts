@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates, adventureScenarios } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql, eq } from "drizzle-orm";
 import { seedArticlesData } from "./seedArticles";
@@ -1184,6 +1184,163 @@ export async function seedAllData() {
         console.log(`Added ${missing.length} new exchange rate(s)`);
       }
       console.log(`Found ${existingRates.length} exchange rate(s)`);
+    }
+
+    const existingAdventure = await db.select().from(adventureScenarios);
+    if (existingAdventure.length === 0) {
+      console.log("Seeding adventure scenarios...");
+      await db.insert(adventureScenarios).values([
+        {
+          titleAr: "الجوازات في المطار",
+          titleEn: "Passport Control at the Airport",
+          descriptionAr: "وصلت إلى مطار هيثرو وأنت تقف أمام موظف الجوازات. قلبك يخفق وهو يسألك...",
+          descriptionEn: "You've just landed at Heathrow Airport. The immigration officer looks at you and asks: \"What is the purpose of your visit?\"",
+          icon: "Plane",
+          skillCategories: ["grammar", "vocabulary"],
+          sortOrder: 1,
+          options: [
+            { textEn: "I come to London for tourism. I stay two weeks.", textAr: "أتيت إلى لندن للسياحة. سأبقى أسبوعين.", isCorrect: false, feedbackEn: "Grammatically incorrect. You should say 'I'm here for tourism' or 'I've come to London for tourism.'", feedbackAr: "توجد أخطاء قواعدية — الصحيح: I've come to London for tourism. I'll be staying for two weeks." },
+            { textEn: "I'm here for tourism. I'll be staying for three days.", textAr: "أنا هنا للسياحة. سأمكث ثلاثة أيام.", isCorrect: true, feedbackEn: "Perfect! Clear, polite, and grammatically correct.", feedbackAr: "ممتاز! إجابة واضحة ومهذبة وصحيحة قواعدياً." },
+            { textEn: "Tourism. Three days.", textAr: "سياحة. ثلاثة أيام.", isCorrect: false, feedbackEn: "Too brief and may seem rude. Immigration officers expect complete sentences.", feedbackAr: "قصيرة جداً وقد تبدو غير مهذبة. موظفو الجوازات يتوقعون جملاً كاملة." },
+            { textEn: "I don't understand. Can you speak Arabic?", textAr: "لم أفهم. هل تتحدث العربية؟", isCorrect: false, feedbackEn: "This won't help at a UK airport. You need basic English for immigration.", feedbackAr: "هذا لن يساعدك في مطار بريطاني. يجب أن تعرف إنجليزي أساسي عند الجوازات." }
+          ],
+          learnedPhrases: [
+            { phraseEn: "I'm here for tourism", meaningAr: "أنا هنا للسياحة", example: "I'm here for tourism and sightseeing." },
+            { phraseEn: "I'll be staying for...", meaningAr: "سأمكث لمدة...", example: "I'll be staying for three days." },
+            { phraseEn: "Purpose of visit", meaningAr: "الغرض من الزيارة", example: "What is the purpose of your visit?" },
+            { phraseEn: "Return ticket", meaningAr: "تذكرة العودة", example: "I have a return ticket for Monday." }
+          ],
+        },
+        {
+          titleAr: "استقلال سيارة أجرة",
+          titleEn: "Getting a Taxi",
+          descriptionAr: "خرجت من المطار وتحتاج إلى سيارة أجرة لتوصلك إلى الفندق. السائق يسألك: Where to, mate?",
+          descriptionEn: "You exit the airport and approach a black cab. The driver asks: \"Where to, mate?\"",
+          icon: "Car",
+          skillCategories: ["conversation", "politeness"],
+          sortOrder: 2,
+          options: [
+            { textEn: "Take me to hotel. I don't know address.", textAr: "خذني إلى الفندق. لا أعرف العنوان.", isCorrect: false, feedbackEn: "You should always have your hotel address ready. Say 'Could you take me to...' with the address.", feedbackAr: "يجب أن يكون عنوان الفندق جاهزاً لديك. قل: Could you take me to... مع العنوان." },
+            { textEn: "Could you take me to the Premier Inn on Baker Street, please?", textAr: "هل يمكنك إيصالي إلى فندق بريمير إن في شارع بيكر، من فضلك؟", isCorrect: true, feedbackEn: "Great! Polite, clear, and you gave the exact address.", feedbackAr: "ممتاز! مهذب وواضح وذكرت العنوان بالضبط." },
+            { textEn: "Hotel. Go. Fast please.", textAr: "فندق. انطلق. بسرعة من فضلك.", isCorrect: false, feedbackEn: "Too abrupt and unclear. The driver needs a specific destination.", feedbackAr: "قصير جداً وغير واضح. السائق يحتاج إلى وجهة محددة." },
+            { textEn: "I want go hotel but how much money?", textAr: "أريد الذهاب إلى الفندق لكن كم التكلفة؟", isCorrect: false, feedbackEn: "Grammatically incorrect. Say: 'How much would it cost to go to [hotel name]?'", feedbackAr: "توجد أخطاء. الصحيح: How much would it cost to go to [اسم الفندق]?" }
+          ],
+          learnedPhrases: [
+            { phraseEn: "Could you take me to...?", meaningAr: "هل يمكنك إيصالي إلى...؟", example: "Could you take me to the train station?" },
+            { phraseEn: "How much would it cost?", meaningAr: "كم ستكلف الرحلة؟", example: "How much would it cost to go to central London?" },
+            { phraseEn: "Keep the change", meaningAr: "احتفظ بالباقي", example: "Here you go. Keep the change." },
+            { phraseEn: "Where to?", meaningAr: "إلى أين؟ (تعبير بريطاني عامي)", example: "The driver asked: Where to, mate?" }
+          ],
+        },
+        {
+          titleAr: "تسجيل الدخول في الفندق",
+          titleEn: "Hotel Check-in",
+          descriptionAr: "وصلت إلى الفندق والموظف يبتسم ويقول: Good evening! Do you have a reservation?",
+          descriptionEn: "You arrive at the hotel. The receptionist smiles and says: \"Good evening! Do you have a reservation?\"",
+          icon: "Hotel",
+          skillCategories: ["grammar", "conversation"],
+          sortOrder: 3,
+          options: [
+            { textEn: "Yes, I have a reservation under the name Ahmad. I booked online.", textAr: "نعم، لديّ حجز باسم أحمد. حجزت عبر الإنترنت.", isCorrect: true, feedbackEn: "Perfect! You confirmed your reservation and gave your name clearly.", feedbackAr: "ممتاز! أكدت الحجز وذكرت اسمك بوضوح." },
+            { textEn: "I book room in internet. My name Ahmad.", textAr: "أنا حجزت غرفة في الإنترنت. اسمي أحمد.", isCorrect: false, feedbackEn: "Understandable but has grammar errors. 'I booked' not 'I book', and 'online' not 'in internet'.", feedbackAr: "مفهوم لكن فيه أخطاء. الصحيح: I booked وليس I book، و online وليس in internet." },
+            { textEn: "Room. Ahmad. Booking.", textAr: "غرفة. أحمد. حجز.", isCorrect: false, feedbackEn: "Too brief. Use complete sentences when speaking to hotel staff.", feedbackAr: "قصير جداً. استخدم جملاً كاملة عند التحدث مع موظفي الفندق." },
+            { textEn: "I want room now. How much for one night?", textAr: "أريد غرفة الآن. كم تكلفة الليلة؟", isCorrect: false, feedbackEn: "This implies you don't have a reservation. If you do, mention it.", feedbackAr: "هذا يوحي بأنك لا تملك حجزاً. إذا كان لديك حجز، يجب أن تذكره." }
+          ],
+          learnedPhrases: [
+            { phraseEn: "I have a reservation under...", meaningAr: "لديّ حجز باسم...", example: "I have a reservation under the name Smith." },
+            { phraseEn: "Check-in / Check-out", meaningAr: "تسجيل الدخول / تسجيل المغادرة", example: "What time is check-out?" },
+            { phraseEn: "Could I get a wake-up call?", meaningAr: "هل يمكنكم إيقاظي بمكالمة؟", example: "Could I get a wake-up call at 7 AM?" },
+            { phraseEn: "Is breakfast included?", meaningAr: "هل الفطور مشمول في السعر؟", example: "Is breakfast included in the room rate?" }
+          ],
+        },
+        {
+          titleAr: "الطلب في المطعم",
+          titleEn: "Ordering at a Restaurant",
+          descriptionAr: "أنت جالس في مطعم بريطاني والنادل يسألك: Are you ready to order?",
+          descriptionEn: "You're seated at a British restaurant. The waiter approaches and asks: \"Are you ready to order?\"",
+          icon: "UtensilsCrossed",
+          skillCategories: ["politeness", "vocabulary"],
+          sortOrder: 4,
+          options: [
+            { textEn: "I want chicken and rice. And water.", textAr: "أريد دجاجاً وأرزاً. وماءً.", isCorrect: false, feedbackEn: "Understandable but not polite. Use 'I'd like' or 'Could I have' instead of 'I want'.", feedbackAr: "مفهوم لكنه غير مهذب. استخدم I'd like أو Could I have بدلاً من I want." },
+            { textEn: "Yes, I'd like the grilled chicken, please. And could I have still water?", textAr: "نعم، أرغب بالدجاج المشوي من فضلك. وهل يمكنني الحصول على ماء عادي؟", isCorrect: true, feedbackEn: "Excellent! Polite, specific, and natural English.", feedbackAr: "ممتاز! مهذب ومحدد وإنجليزي طبيعي." },
+            { textEn: "Give me food. Anything.", textAr: "أعطني طعاماً. أي شيء.", isCorrect: false, feedbackEn: "Very rude and vague. Always specify what you want politely.", feedbackAr: "غير مهذب وغير واضح. دائماً حدد طلبك بأدب." },
+            { textEn: "What you recommend? I no eat pork.", textAr: "بماذا تنصح؟ أنا لا آكل لحم الخنزير.", isCorrect: false, feedbackEn: "Good intention but grammar issues. Say: 'What would you recommend? I don't eat pork.'", feedbackAr: "فكرة جيدة لكن توجد أخطاء. الصحيح: What would you recommend? I don't eat pork." }
+          ],
+          learnedPhrases: [
+            { phraseEn: "I'd like...", meaningAr: "أرغب بـ...", example: "I'd like the fish and chips, please." },
+            { phraseEn: "Could I have...?", meaningAr: "هل يمكنني الحصول على...؟", example: "Could I have the bill, please?" },
+            { phraseEn: "Still or sparkling water?", meaningAr: "ماء عادي أم فوّار؟", example: "Still water, please." },
+            { phraseEn: "I don't eat...", meaningAr: "أنا لا آكل...", example: "I don't eat pork or shellfish." },
+            { phraseEn: "What would you recommend?", meaningAr: "بماذا تنصح؟", example: "What would you recommend for a first-time visitor?" }
+          ],
+        },
+        {
+          titleAr: "فقدان جواز السفر — حالة طوارئ!",
+          titleEn: "Lost Passport — Emergency!",
+          descriptionAr: "يا إلهي! فقدت جواز سفرك! عليك التوجه إلى أقرب مركز شرطة والإبلاغ. الشرطي يسألك: How can I help you?",
+          descriptionEn: "Oh no! You've lost your passport! You rush to the nearest police station. The officer asks: \"How can I help you?\"",
+          icon: "AlertTriangle",
+          skillCategories: ["emergency", "grammar"],
+          sortOrder: 5,
+          options: [
+            { textEn: "Passport gone! Help! I am lost my passport!", textAr: "الجواز ضاع! ساعدوني! أنا فقدت جوازي!", isCorrect: false, feedbackEn: "Understandable in an emergency but grammatically incorrect. Say: 'I've lost my passport.'", feedbackAr: "مفهوم في حالة الطوارئ لكن توجد أخطاء. الصحيح: I've lost my passport." },
+            { textEn: "I've lost my passport. I'm a tourist from Jordan. I need to report it, please.", textAr: "فقدت جواز سفري. أنا سائح من الأردن. أحتاج إلى الإبلاغ عنه، من فضلك.", isCorrect: true, feedbackEn: "Perfect! Calm, clear, and provides essential information.", feedbackAr: "ممتاز! هادئ وواضح ويقدّم المعلومات الأساسية." },
+            { textEn: "My passport! Someone steal it! Call embassy!", textAr: "جوازي! أحدهم سرقه! اتصلوا بالسفارة!", isCorrect: false, feedbackEn: "Too panicky and has errors. Say 'Someone stole it' or 'I think it was stolen'. Stay calm.", feedbackAr: "مرتبك جداً وتوجد أخطاء. قل: Someone stole it أو I think it was stolen. ابقَ هادئاً." },
+            { textEn: "I no have passport. What I do?", textAr: "ليس لديّ جواز سفر. ماذا أفعل؟", isCorrect: false, feedbackEn: "Grammar issues. Say: 'I don't have my passport. What should I do?'", feedbackAr: "أخطاء قواعدية. الصحيح: I don't have my passport. What should I do?" }
+          ],
+          learnedPhrases: [
+            { phraseEn: "I've lost my...", meaningAr: "فقدت...", example: "I've lost my wallet somewhere." },
+            { phraseEn: "I need to report...", meaningAr: "أحتاج إلى الإبلاغ عن...", example: "I need to report a theft." },
+            { phraseEn: "Could you help me contact my embassy?", meaningAr: "هل يمكنك مساعدتي في التواصل مع سفارتي؟", example: "Could you help me contact the Jordanian embassy?" },
+            { phraseEn: "I'd like to file a report", meaningAr: "أرغب في تقديم بلاغ", example: "I'd like to file a police report for my lost passport." }
+          ],
+        },
+        {
+          titleAr: "التسوّق والتفاوض",
+          titleEn: "Shopping at Camden Market",
+          descriptionAr: "أنت في سوق كامدن الشهير وأعجبك جاكيت جلدي. البائع يقول: That one's £80, mate. Genuine leather!",
+          descriptionEn: "You're at Camden Market and you like a leather jacket. The vendor says: \"That one's £80, mate. Genuine leather!\"",
+          icon: "ShoppingBag",
+          skillCategories: ["negotiation", "conversation"],
+          sortOrder: 6,
+          options: [
+            { textEn: "Too expensive! I give you 20 pounds!", textAr: "غالٍ جداً! سأعطيك 20 جنيهاً!", isCorrect: false, feedbackEn: "Too aggressive and unrealistic. Offering 25% of the price is insulting.", feedbackAr: "أسلوب عدائي وغير واقعي. تقديم ربع السعر يُعدّ مهيناً للبائع." },
+            { textEn: "It's nice, but that's a bit over my budget. Would you consider £55?", textAr: "جميل، لكنه يتجاوز ميزانيتي قليلاً. هل تقبل بـ55 جنيهاً؟", isCorrect: true, feedbackEn: "Well done! Polite negotiation with a reasonable counter-offer.", feedbackAr: "أحسنت! تفاوض مهذب مع عرض مقابل معقول." },
+            { textEn: "No. Very expensive. Goodbye.", textAr: "لا. غالٍ جداً. مع السلامة.", isCorrect: false, feedbackEn: "Too blunt. You could try negotiating first before walking away.", feedbackAr: "حادّ جداً. يمكنك محاولة التفاوض قبل المغادرة." },
+            { textEn: "OK I buy it. Here money.", textAr: "حسناً سأشتريه. تفضّل المال.", isCorrect: false, feedbackEn: "You accepted without negotiating. In markets, bargaining is expected!", feedbackAr: "قبلت بدون تفاوض. في الأسواق الشعبية، المفاوضة أمر متوقع!" }
+          ],
+          learnedPhrases: [
+            { phraseEn: "That's a bit over my budget", meaningAr: "هذا يتجاوز ميزانيتي قليلاً", example: "I love it, but that's a bit over my budget." },
+            { phraseEn: "Would you consider...?", meaningAr: "هل تقبل بـ...؟", example: "Would you consider giving me a discount?" },
+            { phraseEn: "Is there any discount?", meaningAr: "هل يوجد خصم؟", example: "Is there any discount if I buy two?" },
+            { phraseEn: "Can I try it on?", meaningAr: "هل يمكنني تجربته؟", example: "Can I try it on before I decide?" }
+          ],
+        },
+        {
+          titleAr: "محادثة ودية في مقهى",
+          titleEn: "Making Friends at a Café",
+          descriptionAr: "أنت جالس في مقهى وشخص بريطاني ودود يسألك: Are you from around here? Haven't seen you before!",
+          descriptionEn: "You're sitting at a cozy café when a friendly local asks: \"Are you from around here? Haven't seen you before!\"",
+          icon: "Coffee",
+          skillCategories: ["conversation", "vocabulary"],
+          sortOrder: 7,
+          options: [
+            { textEn: "No. I am tourist. From Arab country.", textAr: "لا. أنا سائح. من بلد عربي.", isCorrect: false, feedbackEn: "Too vague and grammatically simple. Engage more in conversation!", feedbackAr: "غامض جداً وبسيط قواعدياً. حاول التفاعل أكثر في المحادثة!" },
+            { textEn: "No, I'm actually visiting from Jordan! It's my first time in London. I'm really enjoying it so far. Any recommendations?", textAr: "لا، أنا في الحقيقة زائر من الأردن! هذه أول زيارة لي إلى لندن. أستمتع كثيراً حتى الآن. هل لديك توصيات؟", isCorrect: true, feedbackEn: "Brilliant! Friendly, engaging, and keeps the conversation going.", feedbackAr: "رائع! ودود ومتفاعل ويحافظ على استمرارية المحادثة." },
+            { textEn: "Sorry, I don't speak English very well.", textAr: "عذراً، لا أتحدث الإنجليزية جيداً.", isCorrect: false, feedbackEn: "Don't give up! This is your chance to practice. Try engaging even with simple sentences.", feedbackAr: "لا تستسلم! هذه فرصتك للتدرّب. حاول التفاعل حتى بجمل بسيطة." },
+            { textEn: "I from Jordan. London beautiful.", textAr: "أنا من الأردن. لندن جميلة.", isCorrect: false, feedbackEn: "Missing verbs. Say: 'I'm from Jordan. London is beautiful.'", feedbackAr: "ينقصها أفعال. الصحيح: I'm from Jordan. London is beautiful." }
+          ],
+          learnedPhrases: [
+            { phraseEn: "I'm visiting from...", meaningAr: "أنا زائر من...", example: "I'm visiting from Saudi Arabia." },
+            { phraseEn: "It's my first time in...", meaningAr: "هذه أول مرة لي في...", example: "It's my first time in the UK." },
+            { phraseEn: "Any recommendations?", meaningAr: "هل لديك توصيات؟", example: "Any recommendations for places to visit?" },
+            { phraseEn: "I'm really enjoying it so far", meaningAr: "أستمتع كثيراً حتى الآن", example: "London is amazing. I'm really enjoying it so far." },
+            { phraseEn: "Nice to meet you!", meaningAr: "سعيد بمعرفتك!", example: "Nice to meet you! I'm Ahmad." }
+          ],
+        },
+      ]);
+      console.log("Adventure scenarios seeded successfully");
     }
 
     console.log("Data seeding complete!");

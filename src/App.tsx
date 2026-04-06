@@ -36,6 +36,8 @@ const MarketingPlan = React.lazy(() => import('./pages/MarketingPlan'));
 const Feedback = React.lazy(() => import('./pages/Feedback'));
 const Discovery = React.lazy(() => import('./pages/Discovery'));
 const DiscoveryResults = React.lazy(() => import('./pages/DiscoveryResults'));
+const AdventurePage = React.lazy(() => import('./pages/Adventure'));
+const AdventureResultsPage = React.lazy(() => import('./pages/AdventureResults'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -64,6 +66,7 @@ const AdminAnalytics = React.lazy(() => import('./pages/admin/pages/Analytics'))
 const AdminAIAssistant = React.lazy(() => import('./pages/admin/pages/AIAssistant'));
 const AdminFeedback = React.lazy(() => import('./pages/admin/pages/FeedbackSurveys'));
 const AdminDiscovery = React.lazy(() => import('./pages/admin/pages/DiscoverySubmissions'));
+const AdminAdventure = React.lazy(() => import('./pages/admin/pages/Adventure'));
 const AdminUsers = React.lazy(() => import('./pages/admin/pages/AdminUsers'));
 const AdminEmails = React.lazy(() => import('./pages/admin/pages/Emails'));
 const AdminMessaging = React.lazy(() => import('./pages/admin/pages/Messaging'));
@@ -140,6 +143,7 @@ const AppContent: React.FC = () => {
                 <Route path="ai-assistant" element={<Suspense fallback={<PageLoader />}><AdminAIAssistant /></Suspense>} />
                 <Route path="feedback" element={<Suspense fallback={<PageLoader />}><AdminFeedback /></Suspense>} />
                 <Route path="discovery" element={<Suspense fallback={<PageLoader />}><AdminDiscovery /></Suspense>} />
+                <Route path="adventure" element={<Suspense fallback={<PageLoader />}><AdminAdventure /></Suspense>} />
                 <Route path="messaging" element={<Suspense fallback={<PageLoader />}><AdminMessaging /></Suspense>} />
                 <Route path="landing-pages" element={<Suspense fallback={<PageLoader />}><AdminLandingPages /></Suspense>} />
                 <Route path="exchange-rates" element={<Suspense fallback={<PageLoader />}><AdminExchangeRates /></Suspense>} />
@@ -174,6 +178,8 @@ const AppContent: React.FC = () => {
             <Route path="/feedback" element={<Feedback />} />
             <Route path="/discover" element={<Discovery />} />
             <Route path="/discover/results/:id" element={<DiscoveryResults />} />
+            <Route path="/adventure" element={<AdventurePage />} />
+            <Route path="/adventure/results/:id" element={<AdventureResultsPage />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />

@@ -35,6 +35,7 @@ import { registerSitemapRoutes } from "./routes/sitemap";
 import { registerMessagingRoutes } from "./routes/messaging";
 import { registerLandingPageRoutes } from "./routes/landingPages";
 import { registerExchangeRateRoutes } from "./routes/exchangeRates";
+import { registerAdventureRoutes } from "./routes/adventure";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
 import path from "path";
@@ -187,6 +188,7 @@ async function setupRoutes() {
   registerMessagingRoutes(app);
   registerLandingPageRoutes(app);
   registerExchangeRateRoutes(app);
+  registerAdventureRoutes(app);
   registerObjectStorageRoutes(app);
 
   app.get("/api/paypal/setup", async (req, res) => {
@@ -330,6 +332,48 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_coupon_events_code ON coupon_events(coupon_code);
       CREATE INDEX IF NOT EXISTS idx_coupon_events_created_at ON coupon_events(created_at);
       CREATE INDEX IF NOT EXISTS idx_coupon_events_type ON coupon_events(event_type);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS adventure_scenarios (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        title_ar VARCHAR(255) NOT NULL,
+        title_en VARCHAR(255) NOT NULL,
+        description_ar TEXT NOT NULL,
+        description_en TEXT NOT NULL,
+        icon VARCHAR(50) NOT NULL DEFAULT 'MapPin',
+        options JSONB NOT NULL,
+        learned_phrases JSONB NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+    await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS skill_categories JSONB DEFAULT '["grammar"]';
+    `).catch(() => {});
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS adventure_starts (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        session_id VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS adventure_results (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        phone VARCHAR(50),
+        answers JSONB NOT NULL,
+        score INTEGER NOT NULL,
+        total_questions INTEGER NOT NULL,
+        strengths JSONB DEFAULT '[]',
+        weaknesses JSONB DEFAULT '[]',
+        recommended_course VARCHAR(255),
+        completed_at TIMESTAMP DEFAULT NOW(),
+        created_at TIMESTAMP DEFAULT NOW()
+      );
     `);
     console.log("Database migrations validated successfully");
   } catch (error) {

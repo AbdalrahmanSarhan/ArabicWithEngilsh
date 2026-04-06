@@ -1115,6 +1115,43 @@ const Welcome: React.FC = () => {
           </div>
         </section>
 
+        <section data-section="adventure-banner" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+          <div className="max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <Link to="/adventure" className="block">
+                <div className="sketch-card p-6 sm:p-8 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800 hover:shadow-lg transition-shadow cursor-pointer group">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                      <Plane className="w-8 h-8 sm:w-10 sm:h-10 text-primary-600 dark:text-primary-400" />
+                    </div>
+                    <div className="text-center sm:text-right flex-1">
+                      <div className="inline-flex items-center gap-1.5 sketch-badge text-[10px] px-3 py-1 mb-2">
+                        <Sparkles className="w-3 h-3" />
+                        <span>تجربة تفاعلية مجانية</span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold font-cairo text-sketch-ink dark:text-white mb-1">
+                        <span className="sketch-highlight">72 ساعة</span> في لندن
+                      </h3>
+                      <p className="text-sm text-sketch-pencil dark:text-gray-400">
+                        7 مواقف واقعية تختبر لغتك الإنجليزية — من المطار إلى المقهى. هل يمكنك النجاة؟
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      <span className="sketch-button text-sm py-2.5 px-5">
+                        ابدأ المغامرة
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          </div>
+        </section>
+
         <section data-section="start-journey" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-5xl mx-auto">
             <motion.div

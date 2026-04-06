@@ -80,3 +80,6 @@ export * from "./models/exchangeRate";
 
 // Coupon Event tracking models
 export * from "./models/couponEvent";
+
+// Adventure models
+export * from "./models/adventure";
