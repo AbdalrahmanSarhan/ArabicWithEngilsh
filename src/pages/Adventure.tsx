@@ -5,7 +5,8 @@ import {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
   MapPin, ChevronLeft, ChevronRight, CheckCircle, XCircle, ArrowLeft,
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
-  Globe, Check, X, Clock, Heart, Zap, Navigation, Volume2, VolumeX, Stamp
+  Globe, Check, X, Clock, Heart, Zap, Navigation, Volume2, VolumeX, Stamp,
+  GraduationCap, Target, Award, MessageCircle, ArrowRight, Shield
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -55,14 +56,24 @@ const iconMap: Record<string, React.ElementType> = {
   MapPin, Globe, BookOpen, Star,
 };
 
+const scenarioIcons: Record<number, React.ElementType> = {
+  0: Plane,
+  1: Hotel,
+  2: Coffee,
+  3: ShoppingBag,
+  4: UtensilsCrossed,
+  5: Car,
+  6: AlertTriangle,
+};
+
 const scenarioThemes = [
-  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png', stampColor: 'from-sky-500 to-blue-500' },
-  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png', stampColor: 'from-amber-500 to-orange-500' },
-  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png', stampColor: 'from-orange-500 to-red-500' },
-  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png', stampColor: 'from-pink-500 to-rose-500' },
-  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png', stampColor: 'from-emerald-500 to-teal-500' },
-  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png', stampColor: 'from-yellow-500 to-amber-500' },
-  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png', stampColor: 'from-red-500 to-rose-500' },
+  { icon: Plane, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png', stampColor: 'from-primary-500 to-primary-700' },
+  { icon: Hotel, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png', stampColor: 'from-primary-400 to-primary-600' },
+  { icon: Coffee, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png', stampColor: 'from-primary-500 to-primary-700' },
+  { icon: ShoppingBag, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png', stampColor: 'from-primary-400 to-primary-600' },
+  { icon: UtensilsCrossed, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png', stampColor: 'from-primary-500 to-primary-700' },
+  { icon: Car, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png', stampColor: 'from-primary-400 to-primary-600' },
+  { icon: AlertTriangle, gradient: 'from-primary-500 to-primary-800', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png', stampColor: 'from-primary-500 to-primary-800' },
 ];
 
 const guideDialogues = {
@@ -165,31 +176,35 @@ const GuideMessage: React.FC<{ message: string; delay?: number }> = ({ message, 
   );
 };
 
-const PassportStamp: React.FC<{ theme: typeof scenarioThemes[0]; label: string; index: number; isCorrect: boolean }> = ({ theme, label, index, isCorrect }) => (
-  <motion.div
-    initial={{ scale: 3, rotate: -25, opacity: 0 }}
-    animate={{ scale: 1, rotate: Math.random() * 16 - 8, opacity: 1 }}
-    transition={{ type: 'spring', stiffness: 300, damping: 15, delay: index * 0.15 }}
-    className="relative"
-  >
-    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${theme.stampColor} p-0.5 shadow-lg`}>
-      <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center">
-        <span className="text-xl md:text-2xl">{theme.emoji}</span>
-        <span className="text-[7px] md:text-[8px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 leading-none">{label}</span>
-      </div>
-    </div>
+const PassportStamp: React.FC<{ theme: typeof scenarioThemes[0]; label: string; index: number; isCorrect: boolean }> = ({ theme, label, index, isCorrect }) => {
+  const IconComp = theme.icon;
+  return (
     <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ delay: index * 0.15 + 0.3 }}
-      className={`absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${isCorrect ? 'bg-green-500' : 'bg-red-400'}`}
+      initial={{ scale: 3, rotate: -25, opacity: 0 }}
+      animate={{ scale: 1, rotate: Math.random() * 16 - 8, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 15, delay: index * 0.15 }}
+      className="relative"
     >
-      {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${theme.stampColor} p-0.5 shadow-lg`}>
+        <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center">
+          <IconComp className="w-5 h-5 md:w-6 md:h-6 text-primary-500" />
+          <span className="text-[7px] md:text-[8px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 leading-none">{label}</span>
+        </div>
+      </div>
+      <motion.div
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: index * 0.15 + 0.3 }}
+        className={`absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${isCorrect ? 'bg-green-500' : 'bg-red-400'}`}
+      >
+        {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+      </motion.div>
     </motion.div>
-  </motion.div>
-);
+  );
+};
 
-const TravelTransition: React.FC<{ from: string; to: string; toEmoji: string; toImage: string; onComplete: () => void }> = ({ from, to, toEmoji, toImage, onComplete }) => {
+const TravelTransition: React.FC<{ from: string; to: string; toIconIdx: number; toImage: string; onComplete: () => void }> = ({ from, to, toIconIdx, toImage, onComplete }) => {
+  const DestIcon = scenarioIcons[toIconIdx] || MapPin;
   useEffect(() => {
     playTransitionSound();
     const t = setTimeout(onComplete, 2500);
@@ -219,9 +234,8 @@ const TravelTransition: React.FC<{ from: string; to: string; toEmoji: string; to
             <motion.div
               animate={{ x: [0, 200], opacity: [1, 1, 0] }}
               transition={{ duration: 1.5, delay: 0.5 }}
-              className="text-4xl"
             >
-              🚶
+              <ArrowRight className="w-8 h-8 text-white/60" />
             </motion.div>
           </motion.div>
 
@@ -231,7 +245,7 @@ const TravelTransition: React.FC<{ from: string; to: string; toEmoji: string; to
             transition={{ delay: 0.8, type: 'spring', stiffness: 150 }}
             className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-4 border border-white/20"
           >
-            <span className="text-5xl">{toEmoji}</span>
+            <DestIcon className="w-12 h-12 text-white" />
           </motion.div>
 
           <motion.p
@@ -255,7 +269,7 @@ const TravelTransition: React.FC<{ from: string; to: string; toEmoji: string; to
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ delay: 0.3, duration: 2.2 }}
-            className="h-1 bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-500 rounded-full mt-6 origin-right"
+            className="h-1 bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300 rounded-full mt-6 origin-right"
           />
         </div>
       </div>
@@ -285,7 +299,7 @@ const Adventure: React.FC = () => {
   const [muted, setMutedState] = useState(false);
   const [showPassport, setShowPassport] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
-  const [travelingTo, setTravelingTo] = useState<{ from: string; to: string; toEmoji: string; toImage: string; nextIdx: number } | null>(null);
+  const [travelingTo, setTravelingTo] = useState<{ from: string; to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
   const [guideReaction, setGuideReaction] = useState<string | null>(null);
 
   useEffect(() => {
@@ -392,7 +406,7 @@ const Adventure: React.FC = () => {
         setTravelingTo({
           from: currentScenario.titleAr,
           to: scenarios[nextIdx].titleAr,
-          toEmoji: nextTheme.emoji,
+          toIconIdx: nextIdx % scenarioThemes.length,
           toImage: nextTheme.image,
           nextIdx
         });
@@ -511,7 +525,7 @@ const Adventure: React.FC = () => {
             <TravelTransition
               from={travelingTo.from}
               to={travelingTo.to}
-              toEmoji={travelingTo.toEmoji}
+              toIconIdx={travelingTo.toIconIdx}
               toImage={travelingTo.toImage}
               onComplete={handleTravelComplete}
             />
@@ -535,7 +549,7 @@ const Adventure: React.FC = () => {
               >
                 <div className={`w-32 h-32 rounded-full bg-gradient-to-br ${currentTheme.stampColor} p-1 shadow-2xl mx-auto`}>
                   <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center border-4 border-dashed border-gray-200 dark:border-slate-600">
-                    <span className="text-4xl mb-1">{currentTheme.emoji}</span>
+                    {React.createElement(currentTheme.icon, { className: 'w-10 h-10 text-primary-500 mb-1' })}
                     <span className="text-[10px] font-black text-gray-600 dark:text-gray-300">{currentScenario?.titleAr}</span>
                     <span className="text-[8px] text-gray-400 mt-0.5">LONDON 2024</span>
                   </div>
@@ -544,9 +558,11 @@ const Adventure: React.FC = () => {
                   initial={{ y: 10, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="text-white font-bold text-sm mt-4 drop-shadow-lg"
+                  className="text-white font-bold text-sm mt-4 drop-shadow-lg flex items-center justify-center gap-2"
                 >
-                  {answers[answers.length - 1]?.isCorrect ? '✅ اجتزت الموقف بنجاح!' : '📝 تعلمت شيئاً جديداً!'}
+                  {answers[answers.length - 1]?.isCorrect
+                    ? <><CheckCircle className="w-4 h-4 text-green-400" /> اجتزت الموقف بنجاح!</>
+                    : <><BookOpen className="w-4 h-4 text-blue-400" /> تعلّمت شيئاً جديداً!</>}
                 </motion.p>
               </motion.div>
             </motion.div>
@@ -575,8 +591,8 @@ const Adventure: React.FC = () => {
             className="fixed bottom-6 left-20 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform"
             title="جواز السفر"
           >
-            <span className="text-lg">🛂</span>
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center">
+            <Stamp className="w-5 h-5 text-primary-500" />
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary-500 text-white text-[9px] font-bold flex items-center justify-center">
               {answers.length}
             </span>
           </motion.button>
@@ -599,7 +615,7 @@ const Adventure: React.FC = () => {
                 className="bg-gradient-to-b from-blue-900 to-blue-950 rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-blue-800"
               >
                 <div className="text-center mb-5">
-                  <span className="text-3xl">🛂</span>
+                  <Stamp className="w-8 h-8 text-blue-300" />
                   <h3 className="text-white font-bold text-lg mt-2">جواز سفر المغامرة</h3>
                   <p className="text-blue-300 text-xs">أختام رحلتك في لندن</p>
                 </div>
@@ -618,7 +634,7 @@ const Adventure: React.FC = () => {
                           />
                         ) : (
                           <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed border-blue-700/50 flex items-center justify-center">
-                            <span className="text-blue-700/30 text-xl">{theme.emoji}</span>
+                            {React.createElement(theme.icon, { className: 'w-5 h-5 text-blue-700/30' })}
                           </div>
                         )}
                       </div>
@@ -807,7 +823,7 @@ const Adventure: React.FC = () => {
                         transition={{ delay: 1.8 }}
                         className="flex items-center justify-center gap-4 mt-4 text-[10px] text-gray-400"
                       >
-                        <span className="flex items-center gap-1"><Volume2 className="w-3 h-3" /> أصوات محيطية حقيقية</span>
+                        <span className="flex items-center gap-1"><Volume2 className="w-3 h-3" /> مرشدة صوتية ذكية</span>
                         <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> مجاني تماماً</span>
                       </motion.div>
                     </div>
@@ -826,7 +842,7 @@ const Adventure: React.FC = () => {
                   <div className="mb-5">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">{currentTheme.emoji}</span>
+                        {React.createElement(currentTheme.icon, { className: 'w-5 h-5 text-primary-500' })}
                         <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
                           الموقف {currentIdx + 1} من {totalScenarios}
                         </span>
@@ -888,7 +904,7 @@ const Adventure: React.FC = () => {
                             transition={{ type: 'spring', stiffness: 200 }}
                             className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl"
                           >
-                            <span className="text-3xl drop-shadow-lg">{currentTheme.emoji}</span>
+                            {React.createElement(currentTheme.icon, { className: 'w-7 h-7 text-white drop-shadow-lg' })}
                           </motion.div>
                           <div>
                             <h2 className="text-xl font-bold font-cairo text-white drop-shadow-lg">{currentScenario.titleAr}</h2>
@@ -967,7 +983,7 @@ const Adventure: React.FC = () => {
                                       className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600"
                                     >
                                       <p className={`text-xs leading-relaxed font-medium ${isCorrectOpt ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                                        {isCorrectOpt ? '✅ ' : '❌ '}
+                                        {isCorrectOpt ? '' : ''}
                                         {feedback.feedbackAr}
                                       </p>
                                     </motion.div>
@@ -994,7 +1010,7 @@ const Adventure: React.FC = () => {
                             className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="text-lg">📖</span>
+                              <BookOpen className="w-5 h-5 text-indigo-500" />
                               <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
                                 العبارات المستفادة ({currentScenario.learnedPhrases.length})
                               </span>
@@ -1018,7 +1034,7 @@ const Adventure: React.FC = () => {
                                     transition={{ delay: i * 0.05 }}
                                     className="p-3 rounded-xl bg-white dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 shadow-sm"
                                   >
-                                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400" dir="ltr">💬 {phrase.phraseEn}</p>
+                                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5" dir="ltr"><MessageCircle className="w-3.5 h-3.5 shrink-0" />{phrase.phraseEn}</p>
                                     <p className="text-xs text-gray-700 dark:text-gray-200 mt-1">{phrase.meaningAr}</p>
                                     {phrase.example && (
                                       <p className="text-[10px] text-gray-400 mt-1 italic" dir="ltr">"{phrase.example}"</p>
@@ -1038,7 +1054,7 @@ const Adventure: React.FC = () => {
                             {currentIdx < totalScenarios - 1 ? (
                               <>
                                 <span>الموقف التالي</span>
-                                <span className="text-lg">{scenarioThemes[(currentIdx + 1) % scenarioThemes.length].emoji}</span>
+                                {React.createElement(scenarioThemes[(currentIdx + 1) % scenarioThemes.length].icon, { className: 'w-5 h-5' })}
                                 <ChevronLeft className="w-4 h-4" />
                               </>
                             ) : (
@@ -1064,11 +1080,11 @@ const Adventure: React.FC = () => {
                   exit={{ opacity: 0, y: -20 }}
                 >
                   <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
-                    <div className="relative bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 px-6 py-8 md:py-10 text-center overflow-hidden">
-                      <div className="absolute inset-0 opacity-15">
-                        <div className="absolute top-3 right-10 text-4xl">🎉</div>
-                        <div className="absolute bottom-3 left-8 text-3xl">🏆</div>
-                        <div className="absolute top-5 left-1/4 text-2xl">⭐</div>
+                    <div className="relative bg-gradient-to-r from-primary-500 via-primary-400 to-primary-600 px-6 py-8 md:py-10 text-center overflow-hidden">
+                      <div className="absolute inset-0 opacity-10">
+                        <Award className="absolute top-3 right-10 w-10 h-10 text-white" />
+                        <Trophy className="absolute bottom-3 left-8 w-8 h-8 text-white" />
+                        <Star className="absolute top-5 left-1/4 w-6 h-6 text-white" />
                       </div>
                       <motion.div
                         initial={{ scale: 0, rotate: -180 }}
@@ -1076,7 +1092,7 @@ const Adventure: React.FC = () => {
                         transition={{ type: 'spring', stiffness: 150 }}
                         className="relative z-10 w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4 border-2 border-white/40"
                       >
-                        <span className="text-4xl">🏆</span>
+                        <Trophy className="w-10 h-10 text-white" />
                       </motion.div>
                       <h2 className="relative z-10 text-2xl md:text-3xl font-black font-cairo text-white mb-2 drop-shadow-md">
                         أحسنت! أتممت المغامرة
@@ -1084,17 +1100,17 @@ const Adventure: React.FC = () => {
                       <p className="relative z-10 text-white/90 text-sm">
                         أجبت على {score} من {answers.length} بشكل صحيح
                       </p>
-                      <div className="relative z-10 flex items-center justify-center gap-1 mt-3">
+                      <div className="relative z-10 flex items-center justify-center gap-1.5 mt-3">
                         {answers.map((a, i) => (
-                          <motion.span
+                          <motion.div
                             key={i}
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 0.3 + i * 0.05 }}
-                            className="text-lg"
+                            className={`w-7 h-7 rounded-full flex items-center justify-center ${a.isCorrect ? 'bg-white/30' : 'bg-black/20'}`}
                           >
-                            {a.isCorrect ? '✅' : '❌'}
-                          </motion.span>
+                            {a.isCorrect ? <Check className="w-4 h-4 text-white" /> : <X className="w-4 h-4 text-white/60" />}
+                          </motion.div>
                         ))}
                       </div>
                     </div>

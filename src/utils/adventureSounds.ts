@@ -1,5 +1,4 @@
 let isMuted = false;
-let currentAmbient: HTMLAudioElement | null = null;
 let currentVoice: HTMLAudioElement | null = null;
 let audioInitialized = false;
 let voiceAbort: AbortController | null = null;
@@ -10,7 +9,6 @@ export function initAudio() {
 
 export function setMuted(muted: boolean) {
   isMuted = muted;
-  if (currentAmbient) currentAmbient.muted = muted;
   if (currentVoice) currentVoice.muted = muted;
 }
 
@@ -27,56 +25,27 @@ function playSfx(src: string, volume = 0.5) {
   } catch {}
 }
 
-const ambientFiles: Record<number, string> = {
-  0: '/sounds/adventure/airport.wav',
-  1: '/sounds/adventure/hotel.wav',
-  2: '/sounds/adventure/cafe.wav',
-  3: '/sounds/adventure/shopping.wav',
-  4: '/sounds/adventure/restaurant.wav',
-  5: '/sounds/adventure/taxi.wav',
-  6: '/sounds/adventure/emergency.wav',
-};
-
-export function startAmbient(scenarioIndex: number) {
-  stopAmbient();
-  if (!audioInitialized || isMuted) return;
-  const src = ambientFiles[scenarioIndex % 7];
-  if (!src) return;
-  try {
-    const audio = new Audio(src);
-    audio.loop = true;
-    audio.volume = 0.12;
-    audio.muted = isMuted;
-    audio.play().catch(() => {});
-    currentAmbient = audio;
-  } catch {}
-}
-
-export function stopAmbient() {
-  if (currentAmbient) {
-    try { currentAmbient.pause(); currentAmbient.src = ''; } catch {}
-    currentAmbient = null;
-  }
-}
+export function startAmbient(_scenarioIndex: number) {}
+export function stopAmbient() {}
 
 export function playCorrectSound() {
-  playSfx('/sounds/adventure/correct.wav', 0.35);
+  playSfx('/sounds/adventure/correct.wav', 0.3);
 }
 
 export function playWrongSound() {
-  playSfx('/sounds/adventure/wrong.wav', 0.3);
+  playSfx('/sounds/adventure/wrong.wav', 0.25);
 }
 
 export function playStampSound() {
-  playSfx('/sounds/adventure/stamp.wav', 0.4);
+  playSfx('/sounds/adventure/stamp.wav', 0.3);
 }
 
 export function playClickSound() {
-  playSfx('/sounds/adventure/click.wav', 0.25);
+  playSfx('/sounds/adventure/click.wav', 0.2);
 }
 
 export function playTransitionSound() {
-  playSfx('/sounds/adventure/transition.wav', 0.3);
+  playSfx('/sounds/adventure/transition.wav', 0.25);
 }
 
 export async function playGuideVoice(text: string): Promise<void> {
@@ -99,12 +68,11 @@ export async function playGuideVoice(text: string): Promise<void> {
     if (abort.signal.aborted || !data.url) return;
 
     const audio = new Audio(data.url);
-    audio.volume = 0.7;
+    audio.volume = 0.65;
     audio.muted = isMuted;
     currentVoice = audio;
     await audio.play().catch(() => {});
-  } catch {
-  }
+  } catch {}
 }
 
 export function stopGuideVoice() {
