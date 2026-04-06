@@ -49,13 +49,13 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 const scenarioThemes = [
-  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00' },
-  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00' },
-  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00' },
-  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00' },
-  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00' },
-  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00' },
-  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30' },
+  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png' },
+  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png' },
+  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png' },
+  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png' },
+  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png' },
+  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png' },
+  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png' },
 ];
 
 const Adventure: React.FC = () => {
@@ -266,21 +266,21 @@ const Adventure: React.FC = () => {
                   </motion.div>
 
                   <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
-                    <div className="relative bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 px-6 py-10 md:py-14 overflow-hidden">
-                      <div className="absolute inset-0 opacity-10">
-                        <div className="absolute top-4 right-8 text-6xl">🇬🇧</div>
-                        <div className="absolute bottom-2 left-12 text-4xl">🏙️</div>
-                        <div className="absolute top-8 left-1/3 text-3xl">☁️</div>
-                        <div className="absolute bottom-8 right-1/4 text-3xl">🌉</div>
-                      </div>
+                    <div className="relative px-6 py-12 md:py-16 overflow-hidden">
+                      <img
+                        src="/images/adventure/london-hero.png"
+                        alt="London skyline at golden hour"
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
 
                       <motion.div
                         initial={{ scale: 0, rotate: -180 }}
                         animate={{ scale: 1, rotate: 0 }}
                         transition={{ type: 'spring', delay: 0.3, stiffness: 150 }}
-                        className="relative z-10 w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-5 border-2 border-white/40"
+                        className="relative z-10 w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-5 border-2 border-white/40 shadow-2xl"
                       >
-                        <span className="text-4xl md:text-5xl">✈️</span>
+                        <Plane className="w-10 h-10 md:w-12 md:h-12 text-white drop-shadow-lg" />
                       </motion.div>
 
                       <motion.h1
@@ -295,7 +295,7 @@ const Adventure: React.FC = () => {
                         initial={{ y: 15, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.5 }}
-                        className="relative z-10 text-white/90 text-sm md:text-base font-medium"
+                        className="relative z-10 text-white/90 text-sm md:text-base font-medium drop-shadow-md"
                       >
                         هل يمكنك النجاة بلغتك الإنجليزية؟
                       </motion.p>
@@ -349,15 +349,24 @@ const Adventure: React.FC = () => {
                         transition={{ delay: 0.8 }}
                         className="flex items-center justify-center gap-2 flex-wrap mb-8"
                       >
-                        {['✈️ المطار', '🏨 الفندق', '☕ المقهى', '🛍️ التسوق', '🍽️ المطعم', '🚕 التاكسي', '🆘 الطوارئ'].map((item, i) => (
+                        {[
+                          { label: 'المطار', img: '/images/adventure/airport.png' },
+                          { label: 'الفندق', img: '/images/adventure/hotel.png' },
+                          { label: 'المقهى', img: '/images/adventure/cafe.png' },
+                          { label: 'التسوق', img: '/images/adventure/shopping.png' },
+                          { label: 'المطعم', img: '/images/adventure/restaurant.png' },
+                          { label: 'التاكسي', img: '/images/adventure/taxi.png' },
+                          { label: 'الطوارئ', img: '/images/adventure/emergency.png' },
+                        ].map((item, i) => (
                           <motion.span
                             key={i}
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 0.9 + i * 0.06, type: 'spring', stiffness: 200 }}
-                            className="inline-flex items-center px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 shadow-sm border border-gray-100 dark:border-slate-600 text-xs font-bold text-gray-700 dark:text-gray-200"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 shadow-sm border border-gray-100 dark:border-slate-600 text-xs font-bold text-gray-700 dark:text-gray-200"
                           >
-                            {item}
+                            <img src={item.img} alt={item.label} className="w-5 h-5 rounded-full object-cover" loading="lazy" />
+                            {item.label}
                           </motion.span>
                         ))}
                       </motion.div>
@@ -463,24 +472,26 @@ const Adventure: React.FC = () => {
                   </div>
 
                   <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg border border-gray-100 dark:border-slate-700">
-                    <div className={`relative bg-gradient-to-r ${currentTheme.gradient} px-5 py-6 md:px-7 md:py-8`}>
-                      <div className="absolute inset-0 opacity-10">
-                        <div className="absolute top-2 left-6 text-5xl">{currentTheme.emoji}</div>
-                        <div className="absolute bottom-2 right-8 text-3xl">{currentTheme.emoji}</div>
-                      </div>
+                    <div className="relative px-5 py-8 md:px-7 md:py-10 overflow-hidden">
+                      <img
+                        src={currentTheme.image}
+                        alt={currentScenario.titleEn}
+                        className="absolute inset-0 w-full h-full object-cover transition-all duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
                       <div className="relative z-10">
                         <div className="flex items-center gap-3 mb-3">
                           <motion.div
                             initial={{ scale: 0, rotate: -90 }}
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ type: 'spring', stiffness: 200 }}
-                            className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30"
+                            className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl"
                           >
-                            <span className="text-3xl">{currentTheme.emoji}</span>
+                            <span className="text-3xl drop-shadow-lg">{currentTheme.emoji}</span>
                           </motion.div>
                           <div>
-                            <h2 className="text-xl font-bold font-cairo text-white drop-shadow-sm">{currentScenario.titleAr}</h2>
-                            <p className="text-xs text-white/80 font-medium" dir="ltr">{currentScenario.titleEn}</p>
+                            <h2 className="text-xl font-bold font-cairo text-white drop-shadow-lg">{currentScenario.titleAr}</h2>
+                            <p className="text-xs text-white/90 font-medium drop-shadow-md" dir="ltr">{currentScenario.titleEn}</p>
                           </div>
                         </div>
                       </div>

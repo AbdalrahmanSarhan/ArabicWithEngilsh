@@ -1,0 +1,50 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "bevEvOlFOsVL9QAzeot4g"
+uri = "file://public/images/adventure/airport.png"
+type = "image"
+title = "london airport arrivals"
+
+[[generated]]
+id = "rdzC-LVpOv6HLiAqHVs_T"
+uri = "file://public/images/adventure/hotel.png"
+type = "image"
+title = "london hotel room"
+
+[[generated]]
+id = "S2t_dvuH2Te4b3FVBchY4"
+uri = "file://public/images/adventure/cafe.png"
+type = "image"
+title = "london cafe interior"
+
+[[generated]]
+id = "buocOl4KoNym9iG3mwCAf"
+uri = "file://public/images/adventure/shopping.png"
+type = "image"
+title = "london oxford street shopping"
+
+[[generated]]
+id = "l8uUgyozJHCAdLFozmBOo"
+uri = "file://public/images/adventure/restaurant.png"
+type = "image"
+title = "london restaurant dining"
+
+[[generated]]
+id = "yfRJue1Liz5_cNvmUM4y1"
+uri = "file://public/images/adventure/taxi.png"
+type = "image"
+title = "london black cab night"
+
+[[generated]]
+id = "MrYue9Dq63mn1DCHM7uzZ"
+uri = "file://public/images/adventure/emergency.png"
+type = "image"
+title = "london night emergency scene"
+
+[[generated]]
+id = "C1eN2mWGXpAwPvIpTduj0"
+uri = "file://public/images/adventure/london-hero.png"
+type = "image"
+title = "london skyline golden hour"
