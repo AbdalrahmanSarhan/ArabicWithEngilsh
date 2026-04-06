@@ -48,3 +48,9 @@ id = "C1eN2mWGXpAwPvIpTduj0"
 uri = "file://public/images/adventure/london-hero.png"
 type = "image"
 title = "london skyline golden hour"
+
+[[generated]]
+id = "hIhgyqRLHyhKC3Kt561-n"
+uri = "file://public/images/adventure/guide-sarah.png"
+type = "image"
+title = "sarah guide avatar"

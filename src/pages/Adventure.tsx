@@ -1,16 +1,22 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
   MapPin, ChevronLeft, ChevronRight, CheckCircle, XCircle, ArrowLeft,
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
-  Globe, Check, X, Clock, Heart, Zap, Navigation
+  Globe, Check, X, Clock, Heart, Zap, Navigation, Volume2, VolumeX, Stamp
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+import {
+  initAudio, setMuted, getMuted,
+  startAmbient, stopAmbient,
+  playCorrectSound, playWrongSound, playStampSound,
+  playClickSound, playTransitionSound
+} from '../utils/adventureSounds';
 
 interface DisplayOption {
   textEn: string;
@@ -41,7 +47,7 @@ interface Scenario {
   sortOrder: number;
 }
 
-type Phase = 'intro' | 'scenario' | 'lead-capture';
+type Phase = 'intro' | 'traveling' | 'scenario' | 'lead-capture';
 
 const iconMap: Record<string, React.ElementType> = {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
@@ -49,14 +55,203 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 const scenarioThemes = [
-  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png' },
-  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png' },
-  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png' },
-  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png' },
-  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png' },
-  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png' },
-  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png' },
+  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png', stampColor: 'from-sky-500 to-blue-500' },
+  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png', stampColor: 'from-amber-500 to-orange-500' },
+  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png', stampColor: 'from-orange-500 to-red-500' },
+  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png', stampColor: 'from-pink-500 to-rose-500' },
+  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png', stampColor: 'from-emerald-500 to-teal-500' },
+  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png', stampColor: 'from-yellow-500 to-amber-500' },
+  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png', stampColor: 'from-red-500 to-rose-500' },
 ];
+
+const guideDialogues = {
+  intro: 'أهلاً! أنا سارة، مرافقتك في رحلة لندن. سأكون معك في كل موقف وأساعدك بالعبارات الصحيحة. جاهز؟',
+  scenarios: [
+    'وصلنا المطار! هذا أول اختبار لك. تذكّر، الهدوء هو سرّ النجاح في المطارات.',
+    'ها نحن في الفندق. الاستقبال هو أول انطباع... اختر كلماتك بعناية!',
+    'وقت القهوة! المقاهي في لندن لها ثقافة خاصة. دعني أرى كيف ستتصرف.',
+    'حان وقت التسوق! شارع أكسفورد ينتظرك. هل تعرف كيف تسأل عن الأسعار؟',
+    'المطعم الآن! العشاء في لندن تجربة مميزة. أتمنى أن تعرف كيف تطلب طعامك.',
+    'ركبنا التاكسي! السائق البريطاني قد يتكلم بسرعة... استعد.',
+    'هذا الموقف الأخير والأهم! في حالات الطوارئ، الكلمة الصحيحة قد تنقذك.',
+  ],
+  correct: [
+    'ممتاز! هذا بالضبط ما كنت سأقوله.',
+    'أحسنت! أنت تتعامل كمحترف.',
+    'رائع! لغتك الإنجليزية أفضل مما تظن.',
+    'برافو! هذا هو الخيار الأمثل.',
+  ],
+  wrong: [
+    'لا بأس، هذا موقف صعب. الأهم أنك تتعلم الآن.',
+    'لا تقلق، كثيرون يخطئون في هذا. المهم أنك تعرف الصواب الآن.',
+    'حسناً، هذا خطأ شائع. دعنا نتعلم منه ونمضي قدماً.',
+  ],
+  leadCapture: 'أتممت الرحلة بنجاح! أدخل بياناتك لأرسل لك تحليل مستواك الكامل.',
+};
+
+const TypewriterText: React.FC<{ text: string; speed?: number; onDone?: () => void }> = ({ text, speed = 30, onDone }) => {
+  const [displayed, setDisplayed] = useState('');
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    setDisplayed('');
+    setDone(false);
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) {
+        clearInterval(timer);
+        setDone(true);
+        onDone?.();
+      }
+    }, speed);
+    return () => clearInterval(timer);
+  }, [text, speed]);
+
+  return (
+    <span>
+      {displayed}
+      {!done && <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-middle" />}
+    </span>
+  );
+};
+
+const GuideMessage: React.FC<{ message: string; delay?: number }> = ({ message, delay = 0 }) => {
+  const [show, setShow] = useState(delay === 0);
+
+  useEffect(() => {
+    if (delay > 0) {
+      const t = setTimeout(() => setShow(true), delay);
+      return () => clearTimeout(t);
+    }
+  }, [delay]);
+
+  if (!show) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      className="flex items-start gap-3 mb-5"
+    >
+      <div className="relative shrink-0">
+        <img
+          src="/images/adventure/guide-sarah.png"
+          alt="سارة - مرافقتك"
+          className="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-lg"
+        />
+        <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white dark:border-slate-800" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[10px] font-bold text-blue-500 dark:text-blue-400 mb-1">سارة — مرافقتك</p>
+        <div className="relative bg-blue-50 dark:bg-blue-900/30 rounded-2xl rounded-tr-sm px-4 py-3 border border-blue-100 dark:border-blue-800/50">
+          <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
+            <TypewriterText text={message} speed={25} />
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const PassportStamp: React.FC<{ theme: typeof scenarioThemes[0]; label: string; index: number; isCorrect: boolean }> = ({ theme, label, index, isCorrect }) => (
+  <motion.div
+    initial={{ scale: 3, rotate: -25, opacity: 0 }}
+    animate={{ scale: 1, rotate: Math.random() * 16 - 8, opacity: 1 }}
+    transition={{ type: 'spring', stiffness: 300, damping: 15, delay: index * 0.15 }}
+    className="relative"
+  >
+    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${theme.stampColor} p-0.5 shadow-lg`}>
+      <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center">
+        <span className="text-xl md:text-2xl">{theme.emoji}</span>
+        <span className="text-[7px] md:text-[8px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 leading-none">{label}</span>
+      </div>
+    </div>
+    <motion.div
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ delay: index * 0.15 + 0.3 }}
+      className={`absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${isCorrect ? 'bg-green-500' : 'bg-red-400'}`}
+    >
+      {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+    </motion.div>
+  </motion.div>
+);
+
+const TravelTransition: React.FC<{ from: string; to: string; toEmoji: string; toImage: string; onComplete: () => void }> = ({ from, to, toEmoji, toImage, onComplete }) => {
+  useEffect(() => {
+    playTransitionSound();
+    const t = setTimeout(onComplete, 2500);
+    return () => clearTimeout(t);
+  }, [onComplete]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+    >
+      <div className="relative w-full max-w-lg mx-auto px-6 text-center">
+        <img
+          src={toImage}
+          alt={to}
+          className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
+        />
+        <div className="relative z-10">
+          <motion.div
+            initial={{ x: -100, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.2, type: 'spring' }}
+            className="mb-6"
+          >
+            <motion.div
+              animate={{ x: [0, 200], opacity: [1, 1, 0] }}
+              transition={{ duration: 1.5, delay: 0.5 }}
+              className="text-4xl"
+            >
+              🚶
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.8, type: 'spring', stiffness: 150 }}
+            className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-4 border border-white/20"
+          >
+            <span className="text-5xl">{toEmoji}</span>
+          </motion.div>
+
+          <motion.p
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 1.2 }}
+            className="text-white/60 text-xs font-medium mb-2"
+          >
+            الوجهة التالية
+          </motion.p>
+          <motion.h3
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 1.4 }}
+            className="text-2xl font-black font-cairo text-white"
+          >
+            {to}
+          </motion.h3>
+
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 0.3, duration: 2.2 }}
+            className="h-1 bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-500 rounded-full mt-6 origin-right"
+          />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 const Adventure: React.FC = () => {
   const { theme } = useTheme();
@@ -76,6 +271,12 @@ const Adventure: React.FC = () => {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [muted, setMutedState] = useState(false);
+  const [showPassport, setShowPassport] = useState(false);
+  const [showStamp, setShowStamp] = useState(false);
+  const [travelingTo, setTravelingTo] = useState<{ from: string; to: string; toEmoji: string; toImage: string; nextIdx: number } | null>(null);
+  const [guideReaction, setGuideReaction] = useState<string | null>(null);
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
@@ -85,7 +286,7 @@ const Adventure: React.FC = () => {
       canonical: `${baseUrl}/adventure`,
       keywords: ['تعلم إنجليزي', 'مغامرة تعلم', '72 ساعة في لندن', 'مواقف واقعية', 'عبارات سفر'],
     });
-    return () => cleanupSEO();
+    return () => { cleanupSEO(); stopAmbient(); };
   }, []);
 
   useEffect(() => {
@@ -104,15 +305,37 @@ const Adventure: React.FC = () => {
     fetchScenarios();
   }, []);
 
+  useEffect(() => {
+    if (phase === 'scenario' && audioEnabled) {
+      startAmbient(currentIdx);
+    }
+    if (phase === 'lead-capture') {
+      stopAmbient();
+    }
+    return () => {};
+  }, [phase, currentIdx, audioEnabled]);
+
   const currentScenario = scenarios[currentIdx];
   const totalScenarios = scenarios.length;
   const score = answers.filter(a => a.isCorrect).length;
   const currentTheme = scenarioThemes[currentIdx % scenarioThemes.length];
 
+  const enableAudio = () => {
+    initAudio();
+    setAudioEnabled(true);
+  };
+
+  const toggleMute = () => {
+    const newMuted = !muted;
+    setMutedState(newMuted);
+    setMuted(newMuted);
+  };
+
   const handleSelectOption = async (idx: number) => {
     if (revealed || checking) return;
     setSelectedOption(idx);
     setChecking(true);
+    if (audioEnabled) playClickSound();
 
     try {
       const res = await fetch('/api/adventure/check', {
@@ -131,6 +354,14 @@ const Adventure: React.FC = () => {
           isCorrect: data.isCorrect,
           category: currentScenario.titleEn,
         }]);
+
+        if (audioEnabled) {
+          if (data.isCorrect) playCorrectSound();
+          else playWrongSound();
+        }
+
+        const reactions = data.isCorrect ? guideDialogues.correct : guideDialogues.wrong;
+        setGuideReaction(reactions[Math.floor(Math.random() * reactions.length)]);
       }
     } catch {
       setSelectedOption(null);
@@ -141,16 +372,43 @@ const Adventure: React.FC = () => {
 
   const handleNext = () => {
     if (currentIdx < totalScenarios - 1) {
-      setCurrentIdx(prev => prev + 1);
-      setSelectedOption(null);
-      setRevealed(false);
-      setShowPhrases(false);
-      setRevealedFeedbacks(null);
-      setCorrectIndex(null);
+      setShowStamp(true);
+      if (audioEnabled) playStampSound();
+
+      setTimeout(() => {
+        setShowStamp(false);
+        const nextIdx = currentIdx + 1;
+        const nextTheme = scenarioThemes[nextIdx % scenarioThemes.length];
+        setTravelingTo({
+          from: currentScenario.titleAr,
+          to: scenarios[nextIdx].titleAr,
+          toEmoji: nextTheme.emoji,
+          toImage: nextTheme.image,
+          nextIdx
+        });
+      }, 1200);
     } else {
-      setPhase('lead-capture');
+      setShowStamp(true);
+      if (audioEnabled) playStampSound();
+      setTimeout(() => {
+        setShowStamp(false);
+        stopAmbient();
+        setPhase('lead-capture');
+      }, 1200);
     }
   };
+
+  const handleTravelComplete = useCallback(() => {
+    if (!travelingTo) return;
+    setCurrentIdx(travelingTo.nextIdx);
+    setSelectedOption(null);
+    setRevealed(false);
+    setShowPhrases(false);
+    setRevealedFeedbacks(null);
+    setCorrectIndex(null);
+    setGuideReaction(null);
+    setTravelingTo(null);
+  }, [travelingTo]);
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
@@ -205,8 +463,6 @@ const Adventure: React.FC = () => {
     }).catch(() => {});
   }, []);
 
-  const ScenarioIcon = currentScenario ? (iconMap[currentScenario.icon] || MapPin) : MapPin;
-
   if (loading) {
     return (
       <div className={theme === 'dark' ? 'dark' : ''}>
@@ -231,7 +487,7 @@ const Adventure: React.FC = () => {
         {phase === 'intro' && (
           <div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />
         )}
-        {phase === 'scenario' && (
+        {(phase === 'scenario' || phase === 'traveling') && (
           <div className={`fixed inset-0 bg-gradient-to-b ${currentTheme.bg} -z-10 transition-colors duration-700`} />
         )}
         {phase === 'lead-capture' && (
@@ -240,7 +496,133 @@ const Adventure: React.FC = () => {
         {phase !== 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-30" />}
         {phase === 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-20" />}
 
+        <AnimatePresence>
+          {travelingTo && (
+            <TravelTransition
+              from={travelingTo.from}
+              to={travelingTo.to}
+              toEmoji={travelingTo.toEmoji}
+              toImage={travelingTo.toImage}
+              onComplete={handleTravelComplete}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showStamp && answers.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+            >
+              <motion.div
+                initial={{ scale: 4, rotate: -30, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                exit={{ scale: 0.5, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 250, damping: 18 }}
+                className="text-center"
+              >
+                <div className={`w-32 h-32 rounded-full bg-gradient-to-br ${currentTheme.stampColor} p-1 shadow-2xl mx-auto`}>
+                  <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center border-4 border-dashed border-gray-200 dark:border-slate-600">
+                    <span className="text-4xl mb-1">{currentTheme.emoji}</span>
+                    <span className="text-[10px] font-black text-gray-600 dark:text-gray-300">{currentScenario?.titleAr}</span>
+                    <span className="text-[8px] text-gray-400 mt-0.5">LONDON 2024</span>
+                  </div>
+                </div>
+                <motion.p
+                  initial={{ y: 10, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="text-white font-bold text-sm mt-4 drop-shadow-lg"
+                >
+                  {answers[answers.length - 1]?.isCorrect ? '✅ اجتزت الموقف بنجاح!' : '📝 تعلمت شيئاً جديداً!'}
+                </motion.p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <PublicNavbar pageContext="default" />
+
+        {audioEnabled && phase !== 'intro' && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            onClick={toggleMute}
+            className="fixed bottom-6 left-6 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform"
+            title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+          >
+            {muted ? <VolumeX className="w-5 h-5 text-gray-400" /> : <Volume2 className="w-5 h-5 text-blue-500" />}
+          </motion.button>
+        )}
+
+        {phase === 'scenario' && answers.length > 0 && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            onClick={() => setShowPassport(!showPassport)}
+            className="fixed bottom-6 left-20 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform"
+            title="جواز السفر"
+          >
+            <span className="text-lg">🛂</span>
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center">
+              {answers.length}
+            </span>
+          </motion.button>
+        )}
+
+        <AnimatePresence>
+          {showPassport && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+              onClick={() => setShowPassport(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.8, y: 50 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.8, y: 50 }}
+                onClick={e => e.stopPropagation()}
+                className="bg-gradient-to-b from-blue-900 to-blue-950 rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-blue-800"
+              >
+                <div className="text-center mb-5">
+                  <span className="text-3xl">🛂</span>
+                  <h3 className="text-white font-bold text-lg mt-2">جواز سفر المغامرة</h3>
+                  <p className="text-blue-300 text-xs">أختام رحلتك في لندن</p>
+                </div>
+                <div className="grid grid-cols-4 gap-3 mb-4">
+                  {scenarioThemes.map((theme, i) => {
+                    const answer = answers.find((_, ai) => ai === i);
+                    const completed = i < answers.length;
+                    return (
+                      <div key={i} className="flex flex-col items-center">
+                        {completed ? (
+                          <PassportStamp
+                            theme={theme}
+                            label={scenarios[i]?.titleAr || ''}
+                            index={i}
+                            isCorrect={answers[i]?.isCorrect || false}
+                          />
+                        ) : (
+                          <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed border-blue-700/50 flex items-center justify-center">
+                            <span className="text-blue-700/30 text-xl">{theme.emoji}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="text-center">
+                  <p className="text-blue-200 text-xs">{answers.length} من {totalScenarios} أختام</p>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
 
@@ -302,6 +684,8 @@ const Adventure: React.FC = () => {
                     </div>
 
                     <div className="px-6 py-8 md:px-10 md:py-10">
+                      <GuideMessage message={guideDialogues.intro} delay={600} />
+
                       <motion.div
                         initial={{ y: 20, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
@@ -320,7 +704,12 @@ const Adventure: React.FC = () => {
                           <div className="flex-1 flex items-center justify-center px-4">
                             <div className="flex items-center gap-1.5 w-full">
                               <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600" />
-                              <Plane className="w-5 h-5 text-blue-500 -rotate-90" />
+                              <motion.div
+                                animate={{ x: [0, 10, 0] }}
+                                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                              >
+                                <Plane className="w-5 h-5 text-blue-500 -rotate-90" />
+                              </motion.div>
                               <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600 border-dashed" />
                             </div>
                           </div>
@@ -397,7 +786,11 @@ const Adventure: React.FC = () => {
                         transition={{ delay: 1.4 }}
                         whileHover={{ y: -3, scale: 1.02 }}
                         whileTap={{ scale: 0.97 }}
-                        onClick={() => { trackStart(); setPhase('scenario'); }}
+                        onClick={() => {
+                          enableAudio();
+                          trackStart();
+                          setPhase('scenario');
+                        }}
                         className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3"
                       >
                         <Plane className="w-6 h-6" />
@@ -411,8 +804,8 @@ const Adventure: React.FC = () => {
                         transition={{ delay: 1.6 }}
                         className="text-center text-[10px] text-gray-400 mt-3 flex items-center justify-center gap-1"
                       >
-                        <Clock className="w-3 h-3" />
-                        5 دقائق فقط — مجاني تماماً
+                        <Volume2 className="w-3 h-3" />
+                        مع أصوات محيطية — 5 دقائق فقط — مجاني تماماً
                       </motion.p>
                     </div>
                   </div>
@@ -470,6 +863,11 @@ const Adventure: React.FC = () => {
                       ))}
                     </div>
                   </div>
+
+                  <GuideMessage
+                    message={guideDialogues.scenarios[currentIdx % guideDialogues.scenarios.length]}
+                    key={`guide-intro-${currentIdx}`}
+                  />
 
                   <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg border border-gray-100 dark:border-slate-700">
                     <div className="relative px-5 py-8 md:px-7 md:py-10 overflow-hidden">
@@ -584,6 +982,10 @@ const Adventure: React.FC = () => {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.2 }}
                         >
+                          {guideReaction && (
+                            <GuideMessage message={guideReaction} key={`guide-reaction-${currentIdx}-${answers.length}`} />
+                          )}
+
                           <button
                             onClick={() => setShowPhrases(!showPhrases)}
                             className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all"
@@ -694,10 +1096,23 @@ const Adventure: React.FC = () => {
                       </div>
                     </div>
 
+                    <div className="px-6 py-6 md:px-8 border-b border-gray-100 dark:border-slate-700">
+                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 text-center">أختام جواز سفرك</p>
+                      <div className="flex items-center justify-center gap-2 flex-wrap">
+                        {answers.map((a, i) => (
+                          <PassportStamp
+                            key={i}
+                            theme={scenarioThemes[i % scenarioThemes.length]}
+                            label={scenarios[i]?.titleAr || ''}
+                            index={i}
+                            isCorrect={a.isCorrect}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="px-6 py-8 md:px-8">
-                      <p className="text-sm text-gray-600 dark:text-gray-300 text-center mb-6">
-                        أدخل بياناتك لتكتشف <span className="font-bold text-gray-800 dark:text-white">تحليل مستواك</span> والدورة المناسبة لك
-                      </p>
+                      <GuideMessage message={guideDialogues.leadCapture} />
 
                       <div className="space-y-4">
                         <div>
