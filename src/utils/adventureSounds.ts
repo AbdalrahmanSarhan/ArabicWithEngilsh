@@ -2,6 +2,7 @@ let isMuted = false;
 let currentVoice: HTMLAudioElement | null = null;
 let audioInitialized = false;
 let voiceAbort: AbortController | null = null;
+let voiceEndCallback: (() => void) | null = null;
 
 export function initAudio() {
   audioInitialized = true;
@@ -48,12 +49,26 @@ export function playTransitionSound() {
   playSfx('/sounds/adventure/transition.wav', 0.25);
 }
 
-export async function playGuideVoice(text: string): Promise<void> {
+export function isVoicePlaying(): boolean {
+  return currentVoice !== null && !currentVoice.paused && !currentVoice.ended;
+}
+
+export async function playGuideVoice(text: string, onEnd?: () => void): Promise<void> {
   if (isMuted || !audioInitialized) return;
-  stopGuideVoice();
+
+  if (currentVoice && !currentVoice.paused) {
+    currentVoice.pause();
+    currentVoice.src = '';
+    currentVoice = null;
+  }
+  if (voiceAbort) {
+    voiceAbort.abort();
+    voiceAbort = null;
+  }
 
   const abort = new AbortController();
   voiceAbort = abort;
+  voiceEndCallback = onEnd || null;
 
   try {
     const res = await fetch('/api/adventure/tts', {
@@ -68,8 +83,21 @@ export async function playGuideVoice(text: string): Promise<void> {
     if (abort.signal.aborted || !data.url) return;
 
     const audio = new Audio(data.url);
-    audio.volume = 0.65;
+    audio.volume = 0.7;
     audio.muted = isMuted;
+
+    audio.addEventListener('ended', () => {
+      currentVoice = null;
+      if (voiceEndCallback) {
+        voiceEndCallback();
+        voiceEndCallback = null;
+      }
+    });
+
+    audio.addEventListener('error', () => {
+      currentVoice = null;
+    });
+
     currentVoice = audio;
     await audio.play().catch(() => {});
   } catch {}
@@ -80,6 +108,7 @@ export function stopGuideVoice() {
     voiceAbort.abort();
     voiceAbort = null;
   }
+  voiceEndCallback = null;
   if (currentVoice) {
     try { currentVoice.pause(); currentVoice.src = ''; } catch {}
     currentVoice = null;
