@@ -5,7 +5,7 @@ import {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
   MapPin, ChevronLeft, ChevronRight, CheckCircle, XCircle, ArrowLeft,
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
-  Globe, Check, X
+  Globe, Check, X, Clock, Heart, Zap, Navigation
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -47,6 +47,16 @@ const iconMap: Record<string, React.ElementType> = {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
   MapPin, Globe, BookOpen, Star,
 };
+
+const scenarioThemes = [
+  { emoji: '✈️', gradient: 'from-sky-500 to-blue-600', bg: 'bg-sky-50 dark:bg-sky-950/30', accent: 'text-sky-600 dark:text-sky-400', time: 'الساعة 08:00' },
+  { emoji: '🏨', gradient: 'from-amber-500 to-orange-600', bg: 'bg-amber-50 dark:bg-amber-950/30', accent: 'text-amber-600 dark:text-amber-400', time: 'الساعة 11:00' },
+  { emoji: '☕', gradient: 'from-orange-600 to-red-600', bg: 'bg-orange-50 dark:bg-orange-950/30', accent: 'text-orange-600 dark:text-orange-400', time: 'الساعة 13:00' },
+  { emoji: '🛍️', gradient: 'from-pink-500 to-rose-600', bg: 'bg-pink-50 dark:bg-pink-950/30', accent: 'text-pink-600 dark:text-pink-400', time: 'الساعة 16:00' },
+  { emoji: '🍽️', gradient: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50 dark:bg-emerald-950/30', accent: 'text-emerald-600 dark:text-emerald-400', time: 'الساعة 19:00' },
+  { emoji: '🚕', gradient: 'from-yellow-500 to-amber-600', bg: 'bg-yellow-50 dark:bg-yellow-950/30', accent: 'text-yellow-600 dark:text-yellow-400', time: 'الساعة 22:00' },
+  { emoji: '🆘', gradient: 'from-red-500 to-rose-700', bg: 'bg-red-50 dark:bg-red-950/30', accent: 'text-red-600 dark:text-red-400', time: 'الساعة 23:30' },
+];
 
 const Adventure: React.FC = () => {
   const { theme } = useTheme();
@@ -97,6 +107,7 @@ const Adventure: React.FC = () => {
   const currentScenario = scenarios[currentIdx];
   const totalScenarios = scenarios.length;
   const score = answers.filter(a => a.isCorrect).length;
+  const currentTheme = scenarioThemes[currentIdx % scenarioThemes.length];
 
   const handleSelectOption = async (idx: number) => {
     if (revealed || checking) return;
@@ -203,8 +214,10 @@ const Adventure: React.FC = () => {
           <PublicNavbar pageContext="default" />
           <main className="relative z-10 container-responsive pt-24 pb-16 flex items-center justify-center min-h-[60vh]">
             <div className="flex flex-col items-center gap-4">
-              <Loader2 className="w-10 h-10 animate-spin text-primary-500" />
-              <p className="text-sketch-pencil dark:text-gray-400 font-bold">جاري تحميل المغامرة...</p>
+              <div className="relative">
+                <Plane className="w-12 h-12 text-primary-500 animate-bounce" />
+              </div>
+              <p className="text-sketch-pencil dark:text-gray-400 font-bold text-lg">جارٍ تحميل رحلتك إلى لندن...</p>
             </div>
           </main>
         </div>
@@ -214,7 +227,19 @@ const Adventure: React.FC = () => {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className="min-h-screen doodle-bg relative" dir="rtl">
+      <div className="min-h-screen relative" dir="rtl">
+        {phase === 'intro' && (
+          <div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />
+        )}
+        {phase === 'scenario' && (
+          <div className={`fixed inset-0 bg-gradient-to-b ${currentTheme.bg} -z-10 transition-colors duration-700`} />
+        )}
+        {phase === 'lead-capture' && (
+          <div className="fixed inset-0 bg-gradient-to-b from-amber-50 via-yellow-50 to-white dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 -z-10" />
+        )}
+        {phase !== 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-30" />}
+        {phase === 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-20" />}
+
         <PublicNavbar pageContext="default" />
         <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
           <div className="max-w-2xl mx-auto">
@@ -223,65 +248,164 @@ const Adventure: React.FC = () => {
               {phase === 'intro' && (
                 <motion.div
                   key="intro"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
                   className="text-center"
                 >
-                  <div className="sketch-card p-8 md:p-12">
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: 'spring', delay: 0.2 }}
-                      className="w-20 h-20 rounded-2xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-6"
-                    >
-                      <Plane className="w-10 h-10 text-primary-600 dark:text-primary-400" />
-                    </motion.div>
-
-                    <h1 className="text-3xl md:text-4xl font-bold font-cairo text-sketch-ink dark:text-white mb-4">
-                      <span className="sketch-highlight">72 ساعة</span> في لندن
-                    </h1>
-                    <p className="text-lg text-sketch-pencil dark:text-gray-400 mb-3">
+                  <motion.div
+                    initial={{ y: -30, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.1, type: 'spring', stiffness: 100 }}
+                    className="mb-8"
+                  >
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm shadow-sm text-sm font-bold text-sky-600 dark:text-sky-400 mb-6">
+                      <Globe className="w-4 h-4" />
                       مغامرة تعلم تفاعلية
-                    </p>
-                    <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-8 max-w-md mx-auto leading-relaxed">
-                      تخيّل أنك وصلت إلى لندن للتو... ليس معك سوى حقيبتك ولغتك الإنجليزية!
-                      <br />
-                      7 مواقف واقعية ستواجهك — من المطار إلى المقهى.
-                      <br />
-                      هل يمكنك النجاة لمدة 72 ساعة؟
-                    </p>
+                    </div>
+                  </motion.div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-                      {[
-                        { icon: MapPin, label: '7 مواقف' },
-                        { icon: BookOpen, label: '+30 عبارة' },
-                        { icon: Trophy, label: 'درجة النجاة' },
-                        { icon: Star, label: 'دورة مناسبة' },
-                      ].map((item, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.4 + i * 0.1 }}
-                          className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-primary-50/50 dark:bg-primary-900/10"
-                        >
-                          <item.icon className="w-5 h-5 text-primary-500" />
-                          <span className="text-xs font-bold text-sketch-ink dark:text-white">{item.label}</span>
-                        </motion.div>
-                      ))}
+                  <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
+                    <div className="relative bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 px-6 py-10 md:py-14 overflow-hidden">
+                      <div className="absolute inset-0 opacity-10">
+                        <div className="absolute top-4 right-8 text-6xl">🇬🇧</div>
+                        <div className="absolute bottom-2 left-12 text-4xl">🏙️</div>
+                        <div className="absolute top-8 left-1/3 text-3xl">☁️</div>
+                        <div className="absolute bottom-8 right-1/4 text-3xl">🌉</div>
+                      </div>
+
+                      <motion.div
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', delay: 0.3, stiffness: 150 }}
+                        className="relative z-10 w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-5 border-2 border-white/40"
+                      >
+                        <span className="text-4xl md:text-5xl">✈️</span>
+                      </motion.div>
+
+                      <motion.h1
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.4 }}
+                        className="relative z-10 text-3xl md:text-5xl font-black font-cairo text-white mb-3 drop-shadow-lg"
+                      >
+                        72 ساعة في لندن
+                      </motion.h1>
+                      <motion.p
+                        initial={{ y: 15, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.5 }}
+                        className="relative z-10 text-white/90 text-sm md:text-base font-medium"
+                      >
+                        هل يمكنك النجاة بلغتك الإنجليزية؟
+                      </motion.p>
                     </div>
 
-                    <motion.button
-                      whileHover={{ y: -2, scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => { trackStart(); setPhase('scenario'); }}
-                      className="sketch-button text-lg py-4 px-10 mx-auto"
-                    >
-                      <Plane className="w-5 h-5" />
-                      ابدأ المغامرة
-                      <ChevronLeft className="w-5 h-5" />
-                    </motion.button>
+                    <div className="px-6 py-8 md:px-10 md:py-10">
+                      <motion.div
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.6 }}
+                        className="relative p-5 rounded-2xl bg-gradient-to-r from-slate-50 to-gray-50 dark:from-slate-700/50 dark:to-slate-700/30 border border-gray-100 dark:border-slate-600 mb-8"
+                      >
+                        <div className="absolute -top-3 right-4 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-full">
+                          بطاقة الصعود
+                        </div>
+                        <div className="flex items-center justify-between pt-2">
+                          <div className="text-right">
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold mb-0.5">من</p>
+                            <p className="text-lg font-black text-gray-800 dark:text-white">عَمّان</p>
+                            <p className="text-[10px] text-gray-400">AMM</p>
+                          </div>
+                          <div className="flex-1 flex items-center justify-center px-4">
+                            <div className="flex items-center gap-1.5 w-full">
+                              <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600" />
+                              <Plane className="w-5 h-5 text-blue-500 -rotate-90" />
+                              <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600 border-dashed" />
+                            </div>
+                          </div>
+                          <div className="text-left">
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold mb-0.5">إلى</p>
+                            <p className="text-lg font-black text-gray-800 dark:text-white">لندن</p>
+                            <p className="text-[10px] text-gray-400">LHR</p>
+                          </div>
+                        </div>
+                      </motion.div>
+
+                      <motion.p
+                        initial={{ y: 15, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.7 }}
+                        className="text-sm text-gray-600 dark:text-gray-300 mb-8 leading-relaxed max-w-md mx-auto"
+                      >
+                        تخيّل أنك وصلت إلى لندن للتو... ليس معك سوى حقيبتك ولغتك الإنجليزية!
+                        <br />
+                        <span className="font-bold text-gray-800 dark:text-white">7 مواقف واقعية</span> ستواجهك — من المطار إلى المقهى.
+                      </motion.p>
+
+                      <motion.div
+                        initial={{ y: 15, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 0.8 }}
+                        className="flex items-center justify-center gap-2 flex-wrap mb-8"
+                      >
+                        {['✈️ المطار', '🏨 الفندق', '☕ المقهى', '🛍️ التسوق', '🍽️ المطعم', '🚕 التاكسي', '🆘 الطوارئ'].map((item, i) => (
+                          <motion.span
+                            key={i}
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 0.9 + i * 0.06, type: 'spring', stiffness: 200 }}
+                            className="inline-flex items-center px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 shadow-sm border border-gray-100 dark:border-slate-600 text-xs font-bold text-gray-700 dark:text-gray-200"
+                          >
+                            {item}
+                          </motion.span>
+                        ))}
+                      </motion.div>
+
+                      <div className="grid grid-cols-3 gap-3 mb-8">
+                        {[
+                          { icon: '📍', label: '7 مواقف', sub: 'واقعية' },
+                          { icon: '📚', label: '+30 عبارة', sub: 'مفيدة' },
+                          { icon: '🏆', label: 'درجة نجاة', sub: 'شخصية' },
+                        ].map((item, i) => (
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 1.2 + i * 0.1 }}
+                            className="flex flex-col items-center gap-1 p-3 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30"
+                          >
+                            <span className="text-2xl">{item.icon}</span>
+                            <span className="text-xs font-bold text-gray-800 dark:text-white">{item.label}</span>
+                            <span className="text-[10px] text-gray-400">{item.sub}</span>
+                          </motion.div>
+                        ))}
+                      </div>
+
+                      <motion.button
+                        initial={{ y: 15, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ delay: 1.4 }}
+                        whileHover={{ y: -3, scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => { trackStart(); setPhase('scenario'); }}
+                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3"
+                      >
+                        <Plane className="w-6 h-6" />
+                        <span>ابدأ المغامرة</span>
+                        <ChevronLeft className="w-5 h-5" />
+                      </motion.button>
+
+                      <motion.p
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 1.6 }}
+                        className="text-center text-[10px] text-gray-400 mt-3 flex items-center justify-center gap-1"
+                      >
+                        <Clock className="w-3 h-3" />
+                        5 دقائق فقط — مجاني تماماً
+                      </motion.p>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -289,166 +413,229 @@ const Adventure: React.FC = () => {
               {phase === 'scenario' && currentScenario && (
                 <motion.div
                   key={`scenario-${currentIdx}`}
-                  initial={{ opacity: 0, x: 50 }}
+                  initial={{ opacity: 0, x: 60 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, x: -60 }}
+                  transition={{ duration: 0.4, ease: 'easeOut' }}
                 >
-                  <div className="mb-6">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">
-                        الموقف {currentIdx + 1} من {totalScenarios}
-                      </span>
-                      <span className="sketch-badge text-[10px] inline-flex items-center gap-1">
-                        <Trophy className="w-3 h-3" />
-                        النتيجة: {score}/{answers.length}
-                      </span>
+                  <div className="mb-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{currentTheme.emoji}</span>
+                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
+                          الموقف {currentIdx + 1} من {totalScenarios}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {currentTheme.time}
+                        </span>
+                        <div className="flex items-center gap-1 bg-white dark:bg-slate-800 rounded-full px-3 py-1 shadow-sm border border-gray-100 dark:border-slate-700">
+                          <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                          <span className="text-xs font-bold text-gray-700 dark:text-gray-200">
+                            {score}/{answers.length}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="w-full h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full bg-primary-500"
-                        initial={false}
-                        animate={{ width: `${((currentIdx + 1) / totalScenarios) * 100}%` }}
-                        transition={{ duration: 0.3 }}
-                      />
+
+                    <div className="flex items-center gap-1.5">
+                      {Array.from({ length: totalScenarios }).map((_, i) => (
+                        <div key={i} className="flex-1 relative">
+                          <div className={`h-2 rounded-full transition-all duration-500 ${
+                            i < currentIdx ? 'bg-green-400 dark:bg-green-500' :
+                            i === currentIdx ? `bg-gradient-to-r ${currentTheme.gradient}` :
+                            'bg-gray-200 dark:bg-gray-700'
+                          }`} />
+                          {i < currentIdx && (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-green-400 flex items-center justify-center"
+                            >
+                              <Check className="w-2.5 h-2.5 text-white" />
+                            </motion.div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
 
-                  <div className="sketch-card p-6 md:p-8">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
-                        <ScenarioIcon className="w-6 h-6 text-primary-600 dark:text-primary-400" />
+                  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg border border-gray-100 dark:border-slate-700">
+                    <div className={`relative bg-gradient-to-r ${currentTheme.gradient} px-5 py-6 md:px-7 md:py-8`}>
+                      <div className="absolute inset-0 opacity-10">
+                        <div className="absolute top-2 left-6 text-5xl">{currentTheme.emoji}</div>
+                        <div className="absolute bottom-2 right-8 text-3xl">{currentTheme.emoji}</div>
                       </div>
-                      <div>
-                        <h2 className="text-lg font-bold font-cairo text-sketch-ink dark:text-white">{currentScenario.titleAr}</h2>
-                        <p className="text-xs text-primary-500 font-medium" dir="ltr">{currentScenario.titleEn}</p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 sketch-border border-primary-100 dark:border-primary-800 mb-6">
-                      <p className="text-sm text-sketch-ink dark:text-white leading-relaxed mb-2">{currentScenario.descriptionAr}</p>
-                      <p className="text-xs text-primary-600 dark:text-primary-400 leading-relaxed" dir="ltr">{currentScenario.descriptionEn}</p>
-                    </div>
-
-                    <div className="space-y-3 mb-6">
-                      {currentScenario.options.map((opt, i) => {
-                        const isSelected = selectedOption === i;
-                        const feedback = revealedFeedbacks?.[i];
-                        const isCorrectOpt = feedback?.isCorrect === true;
-                        let borderClass = 'sketch-border';
-                        let bgClass = '';
-                        if (revealed && feedback) {
-                          if (isCorrectOpt) {
-                            borderClass = 'border-2 border-green-400 dark:border-green-500';
-                            bgClass = 'bg-green-50 dark:bg-green-900/20';
-                          } else if (isSelected && !isCorrectOpt) {
-                            borderClass = 'border-2 border-red-400 dark:border-red-500';
-                            bgClass = 'bg-red-50 dark:bg-red-900/20';
-                          }
-                        }
-
-                        return (
-                          <motion.button
-                            key={i}
-                            whileHover={!revealed && !checking ? { scale: 1.01 } : {}}
-                            whileTap={!revealed && !checking ? { scale: 0.99 } : {}}
-                            onClick={() => handleSelectOption(i)}
-                            disabled={revealed || checking}
-                            className={`w-full text-right p-4 rounded-xl transition-all ${borderClass} ${bgClass} ${!revealed && !checking ? 'hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer' : ''}`}
+                      <div className="relative z-10">
+                        <div className="flex items-center gap-3 mb-3">
+                          <motion.div
+                            initial={{ scale: 0, rotate: -90 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{ type: 'spring', stiffness: 200 }}
+                            className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30"
                           >
-                            <div className="flex items-start gap-3">
-                              <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold mt-0.5 ${
-                                revealed && isCorrectOpt ? 'bg-green-500 text-white' :
-                                revealed && isSelected && !isCorrectOpt ? 'bg-red-500 text-white' :
-                                isSelected && checking ? 'bg-primary-500 text-white' :
-                                isSelected ? 'bg-primary-500 text-white' :
-                                'bg-gray-100 dark:bg-gray-700 text-sketch-pencil dark:text-gray-400'
-                              }`}>
-                                {revealed && isCorrectOpt ? <Check className="w-4 h-4" /> :
-                                 revealed && isSelected && !isCorrectOpt ? <X className="w-4 h-4" /> :
-                                 checking && isSelected ? <Loader2 className="w-4 h-4 animate-spin" /> :
-                                 String.fromCharCode(65 + i)}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-sketch-ink dark:text-white" dir="ltr">{opt.textEn}</p>
-                                <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">{opt.textAr}</p>
-                                {revealed && feedback && (isSelected || isCorrectOpt) && (
-                                  <motion.div
-                                    initial={{ opacity: 0, height: 0 }}
-                                    animate={{ opacity: 1, height: 'auto' }}
-                                    className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-700"
-                                  >
-                                    <p className={`text-xs leading-relaxed ${isCorrectOpt ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                                      {feedback.feedbackAr}
-                                    </p>
-                                  </motion.div>
-                                )}
-                              </div>
-                            </div>
-                          </motion.button>
-                        );
-                      })}
+                            <span className="text-3xl">{currentTheme.emoji}</span>
+                          </motion.div>
+                          <div>
+                            <h2 className="text-xl font-bold font-cairo text-white drop-shadow-sm">{currentScenario.titleAr}</h2>
+                            <p className="text-xs text-white/80 font-medium" dir="ltr">{currentScenario.titleEn}</p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
-                    {revealed && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                      >
-                        <button
-                          onClick={() => setShowPhrases(!showPhrases)}
-                          className="w-full flex items-center justify-between p-3 rounded-xl bg-primary-50 dark:bg-primary-900/20 sketch-border border-primary-100 dark:border-primary-800 mb-4"
-                        >
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="w-4 h-4 text-primary-500" />
-                            <span className="text-sm font-bold text-primary-600 dark:text-primary-400">
-                              العبارات المستفادة ({currentScenario.learnedPhrases.length})
-                            </span>
-                          </div>
-                          <ChevronLeft className={`w-4 h-4 text-primary-500 transition-transform ${showPhrases ? 'rotate-90' : ''}`} />
-                        </button>
+                    <div className="px-5 py-5 md:px-7 md:py-6">
+                      <div className="relative p-4 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 mb-5">
+                        <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                          <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                            <Navigation className="w-2.5 h-2.5" />
+                            الموقف
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed italic" dir="ltr">{currentScenario.descriptionEn}</p>
+                      </div>
 
-                        <AnimatePresence>
-                          {showPhrases && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="space-y-2 mb-4 overflow-hidden"
+                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
+                        <Zap className="w-3.5 h-3.5" />
+                        اختر إجابتك:
+                      </p>
+
+                      <div className="space-y-2.5 mb-5">
+                        {currentScenario.options.map((opt, i) => {
+                          const isSelected = selectedOption === i;
+                          const feedback = revealedFeedbacks?.[i];
+                          const isCorrectOpt = feedback?.isCorrect === true;
+
+                          let cardStyle = 'bg-white dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-md';
+                          if (revealed && feedback) {
+                            if (isCorrectOpt) {
+                              cardStyle = 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500 shadow-green-100 dark:shadow-none';
+                            } else if (isSelected && !isCorrectOpt) {
+                              cardStyle = 'bg-red-50 dark:bg-red-900/20 border-red-400 dark:border-red-500 shadow-red-100 dark:shadow-none';
+                            } else {
+                              cardStyle = 'bg-gray-50 dark:bg-slate-700/30 border-gray-200 dark:border-slate-600 opacity-60';
+                            }
+                          }
+
+                          return (
+                            <motion.button
+                              key={i}
+                              initial={{ opacity: 0, x: 20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.08 }}
+                              whileHover={!revealed && !checking ? { scale: 1.01, x: -4 } : {}}
+                              whileTap={!revealed && !checking ? { scale: 0.98 } : {}}
+                              onClick={() => handleSelectOption(i)}
+                              disabled={revealed || checking}
+                              className={`w-full text-right p-4 rounded-xl border-2 transition-all duration-200 ${cardStyle} ${!revealed && !checking ? 'cursor-pointer' : ''}`}
                             >
-                              {currentScenario.learnedPhrases.map((phrase, i) => (
-                                <div key={i} className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 sketch-border">
-                                  <p className="text-sm font-bold text-primary-600 dark:text-primary-400" dir="ltr">{phrase.phraseEn}</p>
-                                  <p className="text-xs text-sketch-ink dark:text-white mt-1">{phrase.meaningAr}</p>
-                                  {phrase.example && (
-                                    <p className="text-[10px] text-sketch-pencil dark:text-gray-400 mt-1 font-mono" dir="ltr">"{phrase.example}"</p>
+                              <div className="flex items-start gap-3">
+                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition-all ${
+                                  revealed && isCorrectOpt ? 'bg-green-500 text-white shadow-sm' :
+                                  revealed && isSelected && !isCorrectOpt ? 'bg-red-500 text-white shadow-sm' :
+                                  isSelected && checking ? 'bg-blue-500 text-white' :
+                                  isSelected ? 'bg-blue-500 text-white' :
+                                  'bg-gray-100 dark:bg-slate-600 text-gray-500 dark:text-gray-300'
+                                }`}>
+                                  {revealed && isCorrectOpt ? <Check className="w-4 h-4" /> :
+                                   revealed && isSelected && !isCorrectOpt ? <X className="w-4 h-4" /> :
+                                   checking && isSelected ? <Loader2 className="w-4 h-4 animate-spin" /> :
+                                   String.fromCharCode(65 + i)}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-semibold text-gray-800 dark:text-white" dir="ltr">{opt.textEn}</p>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{opt.textAr}</p>
+                                  {revealed && feedback && (isSelected || isCorrectOpt) && (
+                                    <motion.div
+                                      initial={{ opacity: 0, height: 0 }}
+                                      animate={{ opacity: 1, height: 'auto' }}
+                                      className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600"
+                                    >
+                                      <p className={`text-xs leading-relaxed font-medium ${isCorrectOpt ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                        {isCorrectOpt ? '✅ ' : '❌ '}
+                                        {feedback.feedbackAr}
+                                      </p>
+                                    </motion.div>
                                   )}
                                 </div>
-                              ))}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                              </div>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
 
-                        <motion.button
-                          whileHover={{ y: -1 }}
-                          whileTap={{ y: 1 }}
-                          onClick={handleNext}
-                          className="w-full sketch-button py-3 text-sm justify-center"
+                      {revealed && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 15 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.2 }}
                         >
-                          {currentIdx < totalScenarios - 1 ? (
-                            <>
-                              <span>الموقف التالي</span>
-                              <ChevronLeft className="w-4 h-4" />
-                            </>
-                          ) : (
-                            <>
-                              <Trophy className="w-4 h-4" />
-                              <span>اكتشف نتيجتك</span>
-                            </>
-                          )}
-                        </motion.button>
-                      </motion.div>
-                    )}
+                          <button
+                            onClick={() => setShowPhrases(!showPhrases)}
+                            className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg">📖</span>
+                              <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                                العبارات المستفادة ({currentScenario.learnedPhrases.length})
+                              </span>
+                            </div>
+                            <ChevronLeft className={`w-4 h-4 text-indigo-500 transition-transform duration-200 ${showPhrases ? 'rotate-90' : ''}`} />
+                          </button>
+
+                          <AnimatePresence>
+                            {showPhrases && (
+                              <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="space-y-2 mb-4 overflow-hidden"
+                              >
+                                {currentScenario.learnedPhrases.map((phrase, i) => (
+                                  <motion.div
+                                    key={i}
+                                    initial={{ opacity: 0, x: 10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ delay: i * 0.05 }}
+                                    className="p-3 rounded-xl bg-white dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 shadow-sm"
+                                  >
+                                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400" dir="ltr">💬 {phrase.phraseEn}</p>
+                                    <p className="text-xs text-gray-700 dark:text-gray-200 mt-1">{phrase.meaningAr}</p>
+                                    {phrase.example && (
+                                      <p className="text-[10px] text-gray-400 mt-1 italic" dir="ltr">"{phrase.example}"</p>
+                                    )}
+                                  </motion.div>
+                                ))}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          <motion.button
+                            whileHover={{ y: -2, scale: 1.01 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={handleNext}
+                            className={`w-full bg-gradient-to-r ${currentTheme.gradient} hover:opacity-90 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm`}
+                          >
+                            {currentIdx < totalScenarios - 1 ? (
+                              <>
+                                <span>الموقف التالي</span>
+                                <span className="text-lg">{scenarioThemes[(currentIdx + 1) % scenarioThemes.length].emoji}</span>
+                                <ChevronLeft className="w-4 h-4" />
+                              </>
+                            ) : (
+                              <>
+                                <Trophy className="w-5 h-5" />
+                                <span>اكتشف نتيجتك</span>
+                                <Sparkles className="w-4 h-4" />
+                              </>
+                            )}
+                          </motion.button>
+                        </motion.div>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -456,90 +643,119 @@ const Adventure: React.FC = () => {
               {phase === 'lead-capture' && (
                 <motion.div
                   key="lead-capture"
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                 >
-                  <div className="sketch-card p-6 md:p-8">
-                    <div className="text-center mb-6">
-                      <div className="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-4">
-                        <Trophy className="w-7 h-7 text-primary-600 dark:text-primary-400" />
+                  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
+                    <div className="relative bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 px-6 py-8 md:py-10 text-center overflow-hidden">
+                      <div className="absolute inset-0 opacity-15">
+                        <div className="absolute top-3 right-10 text-4xl">🎉</div>
+                        <div className="absolute bottom-3 left-8 text-3xl">🏆</div>
+                        <div className="absolute top-5 left-1/4 text-2xl">⭐</div>
                       </div>
-                      <h2 className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">
+                      <motion.div
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 150 }}
+                        className="relative z-10 w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4 border-2 border-white/40"
+                      >
+                        <span className="text-4xl">🏆</span>
+                      </motion.div>
+                      <h2 className="relative z-10 text-2xl md:text-3xl font-black font-cairo text-white mb-2 drop-shadow-md">
                         أحسنت! أتممت المغامرة
                       </h2>
-                      <p className="text-sm text-sketch-pencil dark:text-gray-400">
-                        أدخل بياناتك لتكتشف نتيجتك والدورة المناسبة لك
+                      <p className="relative z-10 text-white/90 text-sm">
+                        أجبت على {score} من {answers.length} بشكل صحيح
                       </p>
+                      <div className="relative z-10 flex items-center justify-center gap-1 mt-3">
+                        {answers.map((a, i) => (
+                          <motion.span
+                            key={i}
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 0.3 + i * 0.05 }}
+                            className="text-lg"
+                          >
+                            {a.isCorrect ? '✅' : '❌'}
+                          </motion.span>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="space-y-4">
-                      <div>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={leadForm.name}
-                            onChange={(e) => { setLeadForm(prev => ({ ...prev, name: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.name; return n; }); }}
-                            className={`sketch-input w-full !pr-9 text-sm ${formErrors.name ? 'border-red-500' : ''}`}
-                            placeholder="الاسم"
-                          />
-                          <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                        </div>
-                        {formErrors.name && <p className="text-[11px] text-red-500 mt-0.5">{formErrors.name}</p>}
-                      </div>
+                    <div className="px-6 py-8 md:px-8">
+                      <p className="text-sm text-gray-600 dark:text-gray-300 text-center mb-6">
+                        أدخل بياناتك لتكتشف <span className="font-bold text-gray-800 dark:text-white">تحليل مستواك</span> والدورة المناسبة لك
+                      </p>
 
-                      <div>
-                        <div className="relative">
-                          <input
-                            type="email"
-                            value={leadForm.email}
-                            onChange={(e) => { setLeadForm(prev => ({ ...prev, email: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.email; return n; }); }}
-                            className={`sketch-input w-full !pr-9 text-sm ${formErrors.email ? 'border-red-500' : ''}`}
-                            placeholder="البريد الإلكتروني"
-                            dir="ltr"
-                          />
-                          <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                      <div className="space-y-4">
+                        <div>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={leadForm.name}
+                              onChange={(e) => { setLeadForm(prev => ({ ...prev, name: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.name; return n; }); }}
+                              className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.name ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+                              placeholder="الاسم الكامل"
+                            />
+                            <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          </div>
+                          {formErrors.name && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.name}</p>}
                         </div>
-                        {formErrors.email && <p className="text-[11px] text-red-500 mt-0.5">{formErrors.email}</p>}
-                      </div>
 
-                      <div>
-                        <div className="relative">
-                          <input
-                            type="tel"
-                            value={leadForm.phone}
-                            onChange={(e) => { setLeadForm(prev => ({ ...prev, phone: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.phone; return n; }); }}
-                            className={`sketch-input w-full !pr-9 text-sm ${formErrors.phone ? 'border-red-500' : ''}`}
-                            placeholder="رقم الهاتف"
-                            dir="ltr"
-                          />
-                          <Phone className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        <div>
+                          <div className="relative">
+                            <input
+                              type="email"
+                              value={leadForm.email}
+                              onChange={(e) => { setLeadForm(prev => ({ ...prev, email: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.email; return n; }); }}
+                              className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.email ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+                              placeholder="البريد الإلكتروني"
+                              dir="ltr"
+                            />
+                            <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          </div>
+                          {formErrors.email && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.email}</p>}
                         </div>
-                        {formErrors.phone && <p className="text-[11px] text-red-500 mt-0.5">{formErrors.phone}</p>}
-                      </div>
 
-                      {submitError && (
-                        <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm">
-                          {submitError}
+                        <div>
+                          <div className="relative">
+                            <input
+                              type="tel"
+                              value={leadForm.phone}
+                              onChange={(e) => { setLeadForm(prev => ({ ...prev, phone: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.phone; return n; }); }}
+                              className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.phone ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+                              placeholder="رقم الهاتف / واتساب"
+                              dir="ltr"
+                            />
+                            <Phone className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                          </div>
+                          {formErrors.phone && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.phone}</p>}
                         </div>
-                      )}
 
-                      <motion.button
-                        whileHover={{ y: -1 }}
-                        whileTap={{ y: 1 }}
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                        className="w-full sketch-button py-3 text-sm justify-center disabled:opacity-50"
-                      >
-                        {isSubmitting ? (
-                          <Loader2 className="w-5 h-5 animate-spin mx-auto" />
-                        ) : (
-                          <>
-                            <Sparkles className="w-4 h-4" />
-                            <span>اكشف نتيجتك</span>
-                          </>
+                        {submitError && (
+                          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium">
+                            {submitError}
+                          </div>
                         )}
-                      </motion.button>
+
+                        <motion.button
+                          whileHover={{ y: -2, scale: 1.01 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={handleSubmit}
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+                        >
+                          {isSubmitting ? (
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                          ) : (
+                            <>
+                              <Sparkles className="w-5 h-5" />
+                              <span>اكشف نتيجتك</span>
+                            </>
+                          )}
+                        </motion.button>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
