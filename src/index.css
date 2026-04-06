@@ -1890,3 +1890,8 @@ nav[aria-label] * {
 :root {
   --coupon-banner-h: 0px;
 }
+
+@keyframes slowZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}

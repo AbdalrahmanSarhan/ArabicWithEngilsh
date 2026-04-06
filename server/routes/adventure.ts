@@ -6,6 +6,10 @@ import { desc, eq, asc, sql, count } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { pool } from "../db";
+import { textToSpeech } from "../replit_integrations/audio/client";
+import { createHash } from "crypto";
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from "fs";
+import { join } from "path";
 
 interface SubmittedAnswer {
   scenarioId: string;
@@ -418,6 +422,56 @@ export function registerAdventureRoutes(app: Express): void {
     } catch (error) {
       console.error("Error fetching adventure results:", error);
       res.status(500).json({ message: "Failed to fetch results" });
+    }
+  });
+
+  const voiceCacheDir = join(process.cwd(), "public", "sounds", "adventure", "voice");
+  if (!existsSync(voiceCacheDir)) {
+    mkdirSync(voiceCacheDir, { recursive: true });
+  }
+
+  const ttsRateLimit = new Map<string, number[]>();
+
+  app.post("/api/adventure/tts", async (req, res) => {
+    try {
+      const clientIp = req.ip || req.socket.remoteAddress || "unknown";
+      const now = Date.now();
+      const recent = (ttsRateLimit.get(clientIp) || []).filter(t => now - t < 60000);
+      if (recent.length >= 15) {
+        return res.status(429).json({ message: "Too many requests" });
+      }
+      recent.push(now);
+      ttsRateLimit.set(clientIp, recent);
+
+      const { text } = req.body;
+      if (!text || typeof text !== "string" || text.length > 500) {
+        return res.status(400).json({ message: "Invalid text" });
+      }
+
+      const hash = createHash("md5").update(text).digest("hex");
+      const cachePath = join(voiceCacheDir, `${hash}.mp3`);
+
+      if (existsSync(cachePath)) {
+        return res.json({ url: `/sounds/adventure/voice/${hash}.mp3` });
+      }
+
+      const { readdirSync, statSync, unlinkSync } = await import("fs");
+      const files = readdirSync(voiceCacheDir);
+      if (files.length >= 100) {
+        const sorted = files
+          .map(f => ({ name: f, time: statSync(join(voiceCacheDir, f)).mtimeMs }))
+          .sort((a, b) => a.time - b.time);
+        for (let i = 0; i < sorted.length - 80; i++) {
+          try { unlinkSync(join(voiceCacheDir, sorted[i].name)); } catch {}
+        }
+      }
+
+      const audioBuffer = await textToSpeech(text, "nova", "mp3");
+      writeFileSync(cachePath, audioBuffer);
+      res.json({ url: `/sounds/adventure/voice/${hash}.mp3` });
+    } catch (error) {
+      console.error("TTS error:", error);
+      res.status(500).json({ message: "Failed to generate speech" });
     }
   });
 }

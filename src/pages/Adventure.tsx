@@ -15,7 +15,8 @@ import {
   initAudio, setMuted, getMuted,
   startAmbient, stopAmbient,
   playCorrectSound, playWrongSound, playStampSound,
-  playClickSound, playTransitionSound
+  playClickSound, playTransitionSound,
+  playGuideVoice, stopGuideVoice
 } from '../utils/adventureSounds';
 
 interface DisplayOption {
@@ -119,6 +120,7 @@ const TypewriterText: React.FC<{ text: string; speed?: number; onDone?: () => vo
 
 const GuideMessage: React.FC<{ message: string; delay?: number }> = ({ message, delay = 0 }) => {
   const [show, setShow] = useState(delay === 0);
+  const voicePlayedRef = useRef(false);
 
   useEffect(() => {
     if (delay > 0) {
@@ -126,6 +128,14 @@ const GuideMessage: React.FC<{ message: string; delay?: number }> = ({ message, 
       return () => clearTimeout(t);
     }
   }, [delay]);
+
+  useEffect(() => {
+    if (show && !voicePlayedRef.current) {
+      voicePlayedRef.current = true;
+      playGuideVoice(message);
+    }
+    return () => { stopGuideVoice(); };
+  }, [show, message]);
 
   if (!show) return null;
 
@@ -633,180 +643,173 @@ const Adventure: React.FC = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="text-center"
                 >
-                  <motion.div
-                    initial={{ y: -30, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.1, type: 'spring', stiffness: 100 }}
-                    className="mb-8"
-                  >
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm shadow-sm text-sm font-bold text-sky-600 dark:text-sky-400 mb-6">
-                      <Globe className="w-4 h-4" />
-                      مغامرة تعلم تفاعلية
-                    </div>
-                  </motion.div>
-
-                  <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
-                    <div className="relative px-6 py-12 md:py-16 overflow-hidden">
+                  <div className="relative -mx-4 sm:-mx-6 md:-mx-0 overflow-hidden rounded-none md:rounded-3xl bg-black shadow-2xl">
+                    <div className="relative min-h-[50vh] md:min-h-[55vh] flex items-end overflow-hidden">
                       <img
                         src="/images/adventure/london-hero.png"
-                        alt="London skyline at golden hour"
-                        className="absolute inset-0 w-full h-full object-cover"
+                        alt="London skyline"
+                        className="absolute inset-0 w-full h-full object-cover scale-105"
+                        style={{ animation: 'slowZoom 20s ease-in-out infinite alternate' }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
 
-                      <motion.div
-                        initial={{ scale: 0, rotate: -180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: 'spring', delay: 0.3, stiffness: 150 }}
-                        className="relative z-10 w-20 h-20 md:w-24 md:h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-5 border-2 border-white/40 shadow-2xl"
-                      >
-                        <Plane className="w-10 h-10 md:w-12 md:h-12 text-white drop-shadow-lg" />
-                      </motion.div>
+                      <div className="relative z-10 w-full px-5 pb-8 md:px-10 md:pb-10 text-center">
+                        <motion.div
+                          initial={{ y: 30, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.2 }}
+                          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white/90 mb-4"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          مغامرة تعلم تفاعلية
+                        </motion.div>
 
-                      <motion.h1
-                        initial={{ y: 20, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.4 }}
-                        className="relative z-10 text-3xl md:text-5xl font-black font-cairo text-white mb-3 drop-shadow-lg"
-                      >
-                        72 ساعة في لندن
-                      </motion.h1>
-                      <motion.p
-                        initial={{ y: 15, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.5 }}
-                        className="relative z-10 text-white/90 text-sm md:text-base font-medium drop-shadow-md"
-                      >
-                        هل يمكنك النجاة بلغتك الإنجليزية؟
-                      </motion.p>
+                        <motion.h1
+                          initial={{ y: 30, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.4 }}
+                          className="text-4xl md:text-6xl font-black font-cairo text-white mb-2 drop-shadow-2xl leading-tight"
+                        >
+                          72 ساعة في لندن
+                        </motion.h1>
+                        <motion.p
+                          initial={{ y: 20, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.6 }}
+                          className="text-white/80 text-sm md:text-lg font-medium drop-shadow-lg max-w-md mx-auto"
+                        >
+                          هل يمكنك النجاة بلغتك الإنجليزية؟
+                        </motion.p>
+
+                        <motion.div
+                          initial={{ y: 20, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.8 }}
+                          className="flex items-center justify-center gap-4 mt-5 text-white/60 text-xs"
+                        >
+                          <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> 7 مواقف</span>
+                          <span className="w-1 h-1 rounded-full bg-white/30" />
+                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 5 دقائق</span>
+                          <span className="w-1 h-1 rounded-full bg-white/30" />
+                          <span className="flex items-center gap-1"><Volume2 className="w-3.5 h-3.5" /> أصوات حقيقية</span>
+                        </motion.div>
+                      </div>
                     </div>
 
-                    <div className="px-6 py-8 md:px-10 md:py-10">
-                      <GuideMessage message={guideDialogues.intro} delay={600} />
+                    <div className="bg-white dark:bg-slate-900 px-5 py-6 md:px-8 md:py-8">
+                      <GuideMessage message={guideDialogues.intro} delay={800} />
 
                       <motion.div
                         initial={{ y: 20, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.6 }}
-                        className="relative p-5 rounded-2xl bg-gradient-to-r from-slate-50 to-gray-50 dark:from-slate-700/50 dark:to-slate-700/30 border border-gray-100 dark:border-slate-600 mb-8"
+                        transition={{ delay: 1 }}
+                        className="relative p-4 md:p-5 rounded-2xl bg-gradient-to-l from-blue-50 to-sky-50 dark:from-slate-800 dark:to-slate-800/80 border border-blue-100 dark:border-slate-700 mb-6"
                       >
-                        <div className="absolute -top-3 right-4 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-full">
-                          بطاقة الصعود
+                        <div className="absolute -top-2.5 right-4 bg-blue-600 text-white text-[9px] font-black px-3 py-0.5 rounded-full tracking-wide">
+                          BOARDING PASS
                         </div>
-                        <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center justify-between pt-3">
                           <div className="text-right">
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold mb-0.5">من</p>
-                            <p className="text-lg font-black text-gray-800 dark:text-white">عَمّان</p>
-                            <p className="text-[10px] text-gray-400">AMM</p>
+                            <p className="text-[9px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider mb-1">From</p>
+                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">AMM</p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">عَمّان</p>
                           </div>
-                          <div className="flex-1 flex items-center justify-center px-4">
-                            <div className="flex items-center gap-1.5 w-full">
-                              <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600" />
+                          <div className="flex-1 flex items-center justify-center px-3 md:px-6">
+                            <div className="flex items-center gap-1 w-full">
+                              <div className="h-[2px] flex-1 bg-gradient-to-l from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded" />
                               <motion.div
-                                animate={{ x: [0, 10, 0] }}
-                                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                                animate={{ x: [-8, 8, -8] }}
+                                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                                className="bg-blue-600 rounded-full p-1.5"
                               >
-                                <Plane className="w-5 h-5 text-blue-500 -rotate-90" />
+                                <Plane className="w-4 h-4 text-white -rotate-90" />
                               </motion.div>
-                              <div className="h-px flex-1 bg-gray-300 dark:bg-gray-600 border-dashed" />
+                              <div className="h-[2px] flex-1 bg-gradient-to-r from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded border-dashed" />
                             </div>
                           </div>
                           <div className="text-left">
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold mb-0.5">إلى</p>
-                            <p className="text-lg font-black text-gray-800 dark:text-white">لندن</p>
-                            <p className="text-[10px] text-gray-400">LHR</p>
+                            <p className="text-[9px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider mb-1">To</p>
+                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">LHR</p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">لندن</p>
                           </div>
                         </div>
                       </motion.div>
 
-                      <motion.p
-                        initial={{ y: 15, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.7 }}
-                        className="text-sm text-gray-600 dark:text-gray-300 mb-8 leading-relaxed max-w-md mx-auto"
-                      >
-                        تخيّل أنك وصلت إلى لندن للتو... ليس معك سوى حقيبتك ولغتك الإنجليزية!
-                        <br />
-                        <span className="font-bold text-gray-800 dark:text-white">7 مواقف واقعية</span> ستواجهك — من المطار إلى المقهى.
-                      </motion.p>
-
                       <motion.div
                         initial={{ y: 15, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.8 }}
-                        className="flex items-center justify-center gap-2 flex-wrap mb-8"
+                        transition={{ delay: 1.1 }}
+                        className="mb-6"
                       >
-                        {[
-                          { label: 'المطار', img: '/images/adventure/airport.png' },
-                          { label: 'الفندق', img: '/images/adventure/hotel.png' },
-                          { label: 'المقهى', img: '/images/adventure/cafe.png' },
-                          { label: 'التسوق', img: '/images/adventure/shopping.png' },
-                          { label: 'المطعم', img: '/images/adventure/restaurant.png' },
-                          { label: 'التاكسي', img: '/images/adventure/taxi.png' },
-                          { label: 'الطوارئ', img: '/images/adventure/emergency.png' },
-                        ].map((item, i) => (
-                          <motion.span
-                            key={i}
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ delay: 0.9 + i * 0.06, type: 'spring', stiffness: 200 }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 shadow-sm border border-gray-100 dark:border-slate-600 text-xs font-bold text-gray-700 dark:text-gray-200"
-                          >
-                            <img src={item.img} alt={item.label} className="w-5 h-5 rounded-full object-cover" loading="lazy" />
-                            {item.label}
-                          </motion.span>
-                        ))}
-                      </motion.div>
-
-                      <div className="grid grid-cols-3 gap-3 mb-8">
-                        {[
-                          { icon: '📍', label: '7 مواقف', sub: 'واقعية' },
-                          { icon: '📚', label: '+30 عبارة', sub: 'مفيدة' },
-                          { icon: '🏆', label: 'درجة نجاة', sub: 'شخصية' },
-                        ].map((item, i) => (
+                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-3 text-center uppercase tracking-wider">محطات الرحلة</p>
+                        <div className="grid grid-cols-7 gap-1.5 md:gap-2">
+                          {[
+                            { label: 'المطار', img: '/images/adventure/airport.png', time: '08:00' },
+                            { label: 'الفندق', img: '/images/adventure/hotel.png', time: '11:00' },
+                            { label: 'المقهى', img: '/images/adventure/cafe.png', time: '13:00' },
+                            { label: 'التسوق', img: '/images/adventure/shopping.png', time: '16:00' },
+                            { label: 'المطعم', img: '/images/adventure/restaurant.png', time: '19:00' },
+                            { label: 'التاكسي', img: '/images/adventure/taxi.png', time: '22:00' },
+                            { label: 'الطوارئ', img: '/images/adventure/emergency.png', time: '23:30' },
+                          ].map((item, i) => (
+                            <motion.div
+                              key={i}
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ delay: 1.2 + i * 0.06, type: 'spring', stiffness: 200 }}
+                              className="flex flex-col items-center gap-1"
+                            >
+                              <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-md">
+                                <img src={item.img} alt={item.label} className="w-full h-full object-cover" loading="lazy" />
+                              </div>
+                              <span className="text-[8px] md:text-[9px] font-bold text-gray-600 dark:text-gray-300 leading-none text-center">{item.label}</span>
+                              <span className="text-[7px] text-gray-400 dark:text-gray-500 leading-none hidden md:block">{item.time}</span>
+                            </motion.div>
+                          ))}
+                        </div>
+                        <div className="mt-2 h-1 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <motion.div
-                            key={i}
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 1.2 + i * 0.1 }}
-                            className="flex flex-col items-center gap-1 p-3 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30"
-                          >
-                            <span className="text-2xl">{item.icon}</span>
-                            <span className="text-xs font-bold text-gray-800 dark:text-white">{item.label}</span>
-                            <span className="text-[10px] text-gray-400">{item.sub}</span>
-                          </motion.div>
-                        ))}
-                      </div>
+                            initial={{ width: 0 }}
+                            animate={{ width: '100%' }}
+                            transition={{ delay: 1.5, duration: 1.5, ease: 'easeOut' }}
+                            className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-400 rounded-full"
+                          />
+                        </div>
+                      </motion.div>
 
                       <motion.button
                         initial={{ y: 15, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 1.4 }}
-                        whileHover={{ y: -3, scale: 1.02 }}
+                        transition={{ delay: 1.6 }}
+                        whileHover={{ y: -2, scale: 1.01 }}
                         whileTap={{ scale: 0.97 }}
                         onClick={() => {
                           enableAudio();
                           trackStart();
                           setPhase('scenario');
                         }}
-                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3"
+                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-700 hover:via-blue-600 hover:to-sky-600 text-white font-bold text-base md:text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group"
                       >
-                        <Plane className="w-6 h-6" />
-                        <span>ابدأ المغامرة</span>
-                        <ChevronLeft className="w-5 h-5" />
+                        <motion.span
+                          animate={{ x: [0, -3, 0] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                        >
+                          <Plane className="w-5 h-5 md:w-6 md:h-6 group-hover:scale-110 transition-transform" />
+                        </motion.span>
+                        <span>ابدأ المغامرة الآن</span>
+                        <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                       </motion.button>
 
-                      <motion.p
+                      <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 1.6 }}
-                        className="text-center text-[10px] text-gray-400 mt-3 flex items-center justify-center gap-1"
+                        transition={{ delay: 1.8 }}
+                        className="flex items-center justify-center gap-4 mt-4 text-[10px] text-gray-400"
                       >
-                        <Volume2 className="w-3 h-3" />
-                        مع أصوات محيطية — 5 دقائق فقط — مجاني تماماً
-                      </motion.p>
+                        <span className="flex items-center gap-1"><Volume2 className="w-3 h-3" /> أصوات محيطية حقيقية</span>
+                        <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> مجاني تماماً</span>
+                      </motion.div>
                     </div>
                   </div>
                 </motion.div>
