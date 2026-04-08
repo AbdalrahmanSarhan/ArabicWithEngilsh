@@ -1408,23 +1408,33 @@ const Register: React.FC = () => {
     }
   };
 
+  const isOnPaymentStep = (currentStep === 5 && !condensedMode && !assessmentDirectMode) ||
+    (currentStep === 4 && condensedMode) ||
+    (currentStep === 2 && assessmentDirectMode);
+
   useEffect(() => {
-    if (!isPaypal || paypalInitializedRef.current) return;
+    if (!isPaypal || !isOnPaymentStep || paypalInitializedRef.current) return;
     loadPayPalSDKFn();
-  }, [isPaypal]);
+  }, [isPaypal, isOnPaymentStep]);
 
   const paypalCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!isPaypal || !paypalReady || paypalInitializedRef.current) return;
+    if (!isPaypal || !isOnPaymentStep || !paypalReady || paypalInitializedRef.current) return;
 
     let cancelled = false;
 
     const initPayPal = async () => {
+      const rejectHandler = (event: PromiseRejectionEvent) => {
+        event.preventDefault();
+      };
+      window.addEventListener("unhandledrejection", rejectHandler);
+
       try {
         const clientToken: string = (window as any).__paypalClientToken;
         if (!clientToken) {
           console.error("PayPal client token not available");
+          setPaypalLoadError(true);
           return;
         }
 
@@ -1476,7 +1486,7 @@ const Register: React.FC = () => {
           onCancel: () => {
             try {
               showToast({
-                type: "info",
+                type: "warning",
                 title: "تم إلغاء الدفع",
                 message: "تم إلغاء عملية الدفع عبر باي بال.",
               });
@@ -1545,13 +1555,13 @@ const Register: React.FC = () => {
             paypalButton.removeEventListener("click", onClick);
           };
         }
-      } catch (e) {
+      } catch (e: any) {
         console.error("PayPal init error:", e);
-        showToast({
-          type: "error",
-          title: "خطأ في تهيئة باي بال",
-          message: "فشل في تحميل باي بال. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
-        });
+        setPaypalLoadError(true);
+      } finally {
+        setTimeout(() => {
+          window.removeEventListener("unhandledrejection", rejectHandler);
+        }, 2000);
       }
     };
 
@@ -1564,7 +1574,7 @@ const Register: React.FC = () => {
         paypalCleanupRef.current = null;
       }
     };
-  }, [isPaypal, paypalReady]);
+  }, [isPaypal, isOnPaymentStep, paypalReady]);
 
   useEffect(() => {
     if (!isPaypal) {
