@@ -83,13 +83,13 @@ app.use(async (_req, res, next) => {
     if (settings.enableCSP) {
       const cspDirectives = [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.paypal.com https://www.sandbox.paypal.com https://*.paypal.com https://*.paypalobjects.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: blob: https: http:",
         "connect-src 'self' https: wss:",
         "media-src 'self' blob: https:",
-        "frame-src 'self'",
+        "frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://*.paypal.com",
         settings.blockIframeEmbed ? "frame-ancestors 'none'" : "frame-ancestors 'self'",
         "object-src 'none'",
         "base-uri 'self'",

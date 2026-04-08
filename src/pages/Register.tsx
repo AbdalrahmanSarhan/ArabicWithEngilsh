@@ -1351,44 +1351,66 @@ const Register: React.FC = () => {
 
   const [paypalReady, setPaypalReady] = useState(false);
   const [paypalProcessing, setPaypalProcessing] = useState(false);
+  const [paypalLoadError, setPaypalLoadError] = useState(false);
   const paypalButtonRef = useRef<HTMLDivElement>(null);
   const paypalInitializedRef = useRef(false);
   const acceptTermsRef = useRef(acceptTerms);
   acceptTermsRef.current = acceptTerms;
 
+  const loadPayPalSDKFn = async () => {
+    setPaypalLoadError(false);
+    setPaypalReady(false);
+    try {
+      const setupRes = await fetch("/api/paypal/setup");
+      const setupData = await setupRes.json();
+      if (setupData.error) {
+        console.error("PayPal setup failed:", setupData.error);
+        setPaypalLoadError(true);
+        return;
+      }
+      (window as any).__paypalClientToken = setupData.clientToken;
+      const paypalMode = setupData.mode || "sandbox";
+
+      const existingScript = document.querySelector('script[src*="paypal.com/web-sdk"]');
+      if (existingScript) {
+        existingScript.remove();
+        delete (window as any).paypal;
+      }
+
+      const script = document.createElement("script");
+      script.src = paypalMode === "live"
+        ? "https://www.paypal.com/web-sdk/v6/core"
+        : "https://www.sandbox.paypal.com/web-sdk/v6/core";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+
+      const loadTimeout = setTimeout(() => {
+        if (!(window as any).paypal) {
+          console.error("PayPal SDK load timeout");
+          setPaypalLoadError(true);
+        }
+      }, 15000);
+
+      script.onload = () => {
+        clearTimeout(loadTimeout);
+        setPaypalReady(true);
+        setPaypalLoadError(false);
+      };
+      script.onerror = () => {
+        clearTimeout(loadTimeout);
+        console.error("PayPal SDK script failed to load");
+        setPaypalLoadError(true);
+      };
+      document.body.appendChild(script);
+    } catch (e) {
+      console.error("Failed to load PayPal SDK", e);
+      setPaypalLoadError(true);
+    }
+  };
+
   useEffect(() => {
     if (!isPaypal || paypalInitializedRef.current) return;
-
-    const loadPayPalSDK = async () => {
-      try {
-        const setupRes = await fetch("/api/paypal/setup");
-        const setupData = await setupRes.json();
-        if (setupData.error) {
-          console.error("PayPal setup failed:", setupData.error);
-          return;
-        }
-        (window as any).__paypalClientToken = setupData.clientToken;
-        const paypalMode = setupData.mode || "sandbox";
-
-        if (!(window as any).paypal) {
-          const script = document.createElement("script");
-          script.src = paypalMode === "live"
-            ? "https://www.paypal.com/web-sdk/v6/core"
-            : "https://www.sandbox.paypal.com/web-sdk/v6/core";
-          script.async = true;
-          script.onload = () => {
-            setPaypalReady(true);
-          };
-          document.body.appendChild(script);
-        } else {
-          setPaypalReady(true);
-        }
-      } catch (e) {
-        console.error("Failed to load PayPal SDK", e);
-      }
-    };
-
-    loadPayPalSDK();
+    loadPayPalSDKFn();
   }, [isPaypal]);
 
   const paypalCleanupRef = useRef<(() => void) | null>(null);
@@ -1547,6 +1569,7 @@ const Register: React.FC = () => {
   useEffect(() => {
     if (!isPaypal) {
       paypalInitializedRef.current = false;
+      setPaypalLoadError(false);
     }
   }, [isPaypal]);
 
@@ -4345,10 +4368,29 @@ const Register: React.FC = () => {
                                     <div className="w-8 h-8 border-3 border-[#003087] border-t-transparent rounded-full animate-spin" />
                                     <p className="text-sm font-bold text-[#003087]">جارٍ معالجة الدفع...</p>
                                   </div>
+                                ) : paypalLoadError ? (
+                                  <div className="flex flex-col items-center gap-3 py-4">
+                                    <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+                                      <X className="w-5 h-5 text-red-500" />
+                                    </div>
+                                    <p className="text-xs text-red-500 font-medium text-center">
+                                      فشل في تحميل باي بال. تأكد من اتصالك بالإنترنت.
+                                    </p>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        paypalInitializedRef.current = false;
+                                        loadPayPalSDKFn();
+                                      }}
+                                      className="px-4 py-2 bg-[#0070ba] hover:bg-[#003087] text-white text-xs font-bold rounded-lg transition-colors"
+                                    >
+                                      إعادة المحاولة
+                                    </button>
+                                  </div>
                                 ) : !paypalReady ? (
                                   <div className="flex flex-col items-center gap-3 py-4">
                                     <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                                    <p className="text-xs text-sketch-pencil">Loading PayPal...</p>
+                                    <p className="text-xs text-sketch-pencil">جارٍ تحميل باي بال...</p>
                                   </div>
                                 ) : (
                                   <div ref={paypalButtonRef}>

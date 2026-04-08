@@ -39,14 +39,42 @@ export async function getClientToken() {
     `${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`,
   ).toString("base64");
 
-  const { result } = await oAuthAuthorizationController.requestToken(
-    {
-      authorization: `Basic ${auth}`,
-    },
-    { intent: "sdk_init", response_type: "client_token" },
-  );
+  const baseUrl = isPayPalLive
+    ? "https://api-m.paypal.com"
+    : "https://api-m.sandbox.paypal.com";
 
-  return result.accessToken;
+  const response = await fetch(`${baseUrl}/v1/oauth2/token`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Basic ${auth}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Accept": "application/json",
+      "Accept-Language": "en_US",
+    },
+    body: new URLSearchParams({
+      "grant_type": "client_credentials",
+      "response_type": "client_token",
+      "intent": "sdk_init",
+    }).toString(),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`PayPal token request failed: ${response.status} ${errorText}`);
+  }
+
+  const data = await response.json();
+
+  if (data.client_token) {
+    return data.client_token;
+  }
+
+  if (data.access_token && data.access_token.startsWith("eyJ")) {
+    return data.access_token;
+  }
+
+  console.error("PayPal response missing client_token. Available fields:", Object.keys(data));
+  throw new Error("PayPal response did not include client_token. Verify credentials support client token generation.");
 }
 
 /*  Process transactions */
