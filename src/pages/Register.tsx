@@ -4348,7 +4348,7 @@ const Register: React.FC = () => {
                                 ) : !paypalReady ? (
                                   <div className="flex flex-col items-center gap-3 py-4">
                                     <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                                    <p className="text-xs text-sketch-pencil">جارٍ تحميل باي بال...</p>
+                                    <p className="text-xs text-sketch-pencil">Loading PayPal...</p>
                                   </div>
                                 ) : (
                                   <div ref={paypalButtonRef}>
