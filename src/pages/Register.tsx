@@ -1428,7 +1428,14 @@ const Register: React.FC = () => {
       const rejectHandler = (event: PromiseRejectionEvent) => {
         event.preventDefault();
       };
+      const errorHandler = (event: ErrorEvent) => {
+        if (event.message?.includes?.("paypal") || event.filename?.includes?.("paypal") || (event.error && typeof event.error === 'object' && Object.keys(event.error).length === 0)) {
+          event.preventDefault();
+          return true;
+        }
+      };
       window.addEventListener("unhandledrejection", rejectHandler);
+      window.addEventListener("error", errorHandler);
 
       try {
         const clientToken: string = (window as any).__paypalClientToken;
@@ -1440,10 +1447,21 @@ const Register: React.FC = () => {
 
         if (cancelled) return;
 
-        const sdkInstance = await (window as any).paypal.createInstance({
-          clientToken,
-          components: ["paypal-payments"],
-        });
+        let sdkInstance;
+        try {
+          sdkInstance = await (window as any).paypal.createInstance({
+            clientToken,
+            components: ["paypal-payments"],
+          });
+        } catch (sdkError) {
+          setPaypalLoadError(true);
+          return;
+        }
+
+        if (!sdkInstance) {
+          setPaypalLoadError(true);
+          return;
+        }
 
         if (cancelled) return;
 
@@ -1556,12 +1574,12 @@ const Register: React.FC = () => {
           };
         }
       } catch (e: any) {
-        console.error("PayPal init error:", e);
         setPaypalLoadError(true);
       } finally {
         setTimeout(() => {
           window.removeEventListener("unhandledrejection", rejectHandler);
-        }, 2000);
+          window.removeEventListener("error", errorHandler);
+        }, 3000);
       }
     };
 
