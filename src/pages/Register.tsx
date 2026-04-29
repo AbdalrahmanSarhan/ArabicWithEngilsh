@@ -948,7 +948,16 @@ const Register: React.FC = () => {
           couponCode: data.coupon.code,
         }));
       } else {
-        setCouponError(data.message || "كود الخصم غير صالح");
+        const arabicMsg = data.message === 'Coupon expired'
+          ? 'عذراً، انتهت صلاحية هذا الكود'
+          : data.message === 'Coupon not found'
+            ? 'عذراً، كود الخصم غير صالح'
+            : data.message === 'Coupon usage limit reached'
+              ? 'عذراً، تم استنفاد عدد مرات استخدام هذا الكود'
+              : data.message === 'Coupon not yet valid'
+                ? 'عذراً، لم يبدأ هذا العرض بعد'
+                : 'كود الخصم غير صالح';
+        setCouponError(arabicMsg);
       }
     } catch (error) {
       console.error("Error validating coupon:", error);

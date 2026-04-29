@@ -145,14 +145,25 @@ export function registerCouponRoutes(app: Express): void {
   app.post("/api/coupons", requireAdminAuth, async (req, res) => {
     try {
       const body = req.body;
+      const validFrom = body.validFrom ? new Date(body.validFrom) : null;
+      const validUntil = body.validUntil ? new Date(body.validUntil) : null;
+      const now = new Date();
+
+      if (validUntil && validUntil < now) {
+        return res.status(400).json({ message: "تاريخ الانتهاء يجب أن يكون في المستقبل" });
+      }
+      if (validFrom && validUntil && validFrom >= validUntil) {
+        return res.status(400).json({ message: "تاريخ البدء يجب أن يكون قبل تاريخ الانتهاء" });
+      }
+
       const data: InsertCoupon = {
         code: body.code?.toUpperCase(),
         nameAr: body.nameAr || null,
         nameEn: body.nameEn || null,
         discountType: body.discountType || 'percentage',
         discountValue: body.discountValue || 0,
-        validFrom: body.validFrom ? new Date(body.validFrom) : null,
-        validUntil: body.validUntil ? new Date(body.validUntil) : null,
+        validFrom,
+        validUntil,
         maxUsage: body.maxUsage || null,
         isActive: body.isActive !== undefined ? body.isActive : true,
         isAutoApply: body.isAutoApply || false,

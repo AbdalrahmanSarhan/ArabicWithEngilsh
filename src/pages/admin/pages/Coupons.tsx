@@ -57,6 +57,23 @@ const Coupons: React.FC = () => {
 
   const handleCreateCoupon = async () => {
     if (!newCoupon.code || !newCoupon.discount || !newCoupon.expiryDate) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    const expiryDate = new Date(newCoupon.expiryDate + 'T23:59:59');
+    const now = new Date();
+    if (expiryDate < now) {
+      setErrorMsg('تاريخ الانتهاء يجب أن يكون في المستقبل');
+      return;
+    }
+    if (newCoupon.validFrom) {
+      const startDate = new Date(newCoupon.validFrom + 'T00:00:00');
+      if (startDate >= expiryDate) {
+        setErrorMsg('تاريخ البدء يجب أن يكون قبل تاريخ الانتهاء');
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const body = {
@@ -262,6 +279,12 @@ const Coupons: React.FC = () => {
                 </button>
               </div>
               <div className="p-4 space-y-4">
+                {errorMsg && (
+                  <div className="p-3 bg-red-50 dark:bg-red-900/20 border-2 border-dashed border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-sm flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    {errorMsg}
+                  </div>
+                )}
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">كود الكوبون</label>
                   <input type="text" value={newCoupon.code} onChange={e => setNewCoupon({...newCoupon, code: e.target.value.toUpperCase()})} placeholder="مثال: WELCOME20" className="sketch-input w-full py-2 font-mono uppercase" />
@@ -296,12 +319,12 @@ const Coupons: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ البدء (اختياري)</label>
-                    <input type="date" value={newCoupon.validFrom} onChange={e => setNewCoupon({...newCoupon, validFrom: e.target.value})} className="sketch-input w-full py-2" />
+                    <input type="date" value={newCoupon.validFrom} min={new Date().toISOString().split('T')[0]} onChange={e => setNewCoupon({...newCoupon, validFrom: e.target.value})} className="sketch-input w-full py-2" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">تاريخ الانتهاء</label>
-                  <input type="date" value={newCoupon.expiryDate} onChange={e => setNewCoupon({...newCoupon, expiryDate: e.target.value})} className="sketch-input w-full py-2" />
+                  <input type="date" value={newCoupon.expiryDate} min={newCoupon.validFrom || new Date().toISOString().split('T')[0]} onChange={e => setNewCoupon({...newCoupon, expiryDate: e.target.value})} className="sketch-input w-full py-2" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">وصف العرض (اختياري)</label>
