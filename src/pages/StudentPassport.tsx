@@ -177,7 +177,7 @@ const StudentPassport: React.FC = () => {
 
         <h2 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo mt-8 mb-3">مغامرات تنتظرك</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="grid-locked-adventures">
-          {AVAILABLE.filter((a) => !completed.has('LONDON')).map((a) => (
+          {AVAILABLE.filter(() => !completed.has('LONDON')).map((a) => (
             <div key={a.slug} className={`${card} p-4 opacity-90`} data-testid={`locked-adventure-${a.slug}`}>
               <div className="flex items-center justify-between">
                 <div className="text-3xl">{a.cityEmoji}</div>

@@ -110,6 +110,7 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   
   const isAdminPage = location.pathname.startsWith('/admin');
+  const isStudentArea = location.pathname === '/dashboard' || location.pathname === '/passport' || location.pathname === '/login';
 
   if (isAdminPage) {
     return (
@@ -197,10 +198,12 @@ const AppContent: React.FC = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-        <Suspense fallback={null}>
-          <FloatingWhatsApp />
-          <ScrollTriggeredCTA />
-        </Suspense>
+        {!isStudentArea && (
+          <Suspense fallback={null}>
+            <FloatingWhatsApp />
+            <ScrollTriggeredCTA />
+          </Suspense>
+        )}
       </ContentProtection>
     </div>
   );

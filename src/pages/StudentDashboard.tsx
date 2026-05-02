@@ -30,8 +30,8 @@ interface DashboardData {
   quests: Quest[];
   wordOfDay: { en: string; ar: string; example: string };
   savedWords: Word[];
-  continueItem: any;
-  adventureProgress: { count: number; latest: any } | null;
+  continueItem: { type: string; id?: string; slug?: string; title?: string; subtitle?: string; at?: string } | null;
+  adventureProgress: { count: number; latest: { id: string; score: number | null; totalQuestions: number | null } | null } | null;
   recommendations: { courses: RecCourse[]; ebooks: RecEbook[]; articles: RecArticle[] };
   passport: { name: string; stamps: Array<{ id: string; location: string; score: number; total: number; date: string }> };
 }
@@ -404,8 +404,8 @@ const WordOfDay: React.FC<{ data: DashboardData; onSave: (w: { en: string; ar: s
         <div className="mt-4 pt-4 border-t border-dashed border-gray-200 dark:border-dark-600">
           <div className="text-[11px] text-sketch-pencil dark:text-gray-400 mb-2">آخر كلمات حفظتها</div>
           <div className="flex flex-wrap gap-1.5">
-            {data.savedWords.slice(0, 6).map((sw, i) => (
-              <div key={i} className="text-[11px] px-2 py-1 bg-gray-100 dark:bg-dark-700 rounded text-sketch-ink dark:text-gray-200" title={sw.ar} dir="ltr">
+            {data.savedWords.slice(0, 6).map((sw) => (
+              <div key={sw.en} className="text-[11px] px-2 py-1 bg-gray-100 dark:bg-dark-700 rounded text-sketch-ink dark:text-gray-200" title={sw.ar} dir="ltr">
                 {sw.en}
               </div>
             ))}
@@ -554,10 +554,16 @@ const PassportPreview: React.FC<{ data: DashboardData }> = ({ data }) => {
           </div>
         )}
       </div>
-      <Link to="/adventure" className={`mt-3 w-full py-2 text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isSketch ? 'border-[2px] border-indigo-300 dark:border-indigo-700 rounded text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20' : 'border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'}`}>
-        <Plane className="w-3.5 h-3.5" />
-        اكسب ختماً جديداً
-      </Link>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link to="/passport" data-testid="link-full-passport" className={`py-2 text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${isSketch ? 'border-[2px] border-indigo-300 dark:border-indigo-700 rounded text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20' : 'border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20'}`}>
+          <Stamp className="w-3.5 h-3.5" />
+          الجواز الكامل
+        </Link>
+        <Link to="/adventure" className={`py-2 text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-white ${isSketch ? 'bg-indigo-500 border-[2px] border-indigo-700 rounded' : 'bg-gradient-to-br from-indigo-500 to-blue-600 rounded-lg'}`}>
+          <Plane className="w-3.5 h-3.5" />
+          ختم جديد
+        </Link>
+      </div>
     </div>
   );
 };
@@ -636,7 +642,7 @@ const FloatingMentor: React.FC = () => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || 'تعذر الرد');
       setChat((c) => [...c, { role: 'bot', text: data.reply || '...' }]);
-    } catch (e: any) {
+    } catch {
       setChat((c) => [...c, { role: 'bot', text: 'عذراً، صار خطأ. حاول مرة أخرى بعد قليل.' }]);
     } finally {
       setLoading(false);
@@ -684,8 +690,27 @@ const FloatingMentor: React.FC = () => {
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
                 {chat.map((m, i) => (
                   <div key={i} className={`flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}`}>
-                    <div className={`max-w-[80%] px-3 py-2 text-sm ${m.role === 'user' ? (isSketch ? 'bg-primary-500 text-white border-[2px] border-primary-700 rounded' : 'bg-primary-500 text-white rounded-2xl rounded-bl-sm') : (isSketch ? 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 border-[2px] border-gray-300 dark:border-dark-600 rounded' : 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 rounded-2xl rounded-br-sm')}`}>
+                    <div className={`max-w-[85%] px-3 py-2 text-sm ${m.role === 'user' ? (isSketch ? 'bg-primary-500 text-white border-[2px] border-primary-700 rounded' : 'bg-primary-500 text-white rounded-2xl rounded-bl-sm') : (isSketch ? 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 border-[2px] border-gray-300 dark:border-dark-600 rounded' : 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 rounded-2xl rounded-br-sm')}`}>
                       <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
+                      {m.role === 'bot' && i > 0 && typeof window !== 'undefined' && 'speechSynthesis' in window && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            try {
+                              window.speechSynthesis.cancel();
+                              const u = new SpeechSynthesisUtterance(m.text);
+                              u.lang = 'ar-SA';
+                              u.rate = 0.95;
+                              window.speechSynthesis.speak(u);
+                            } catch {}
+                          }}
+                          aria-label="استمع للرد"
+                          data-testid={`button-mentor-tts-${i}`}
+                          className="mt-1 text-[10px] inline-flex items-center gap-1 text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                        >
+                          <Volume2 className="w-3 h-3" /> استمع
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -754,8 +779,8 @@ const StudentDashboard: React.FC = () => {
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || 'فشل تحميل اللوحة');
       setData(json);
-    } catch (e: any) {
-      setError(e.message || 'حدث خطأ');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'حدث خطأ');
     } finally {
       setLoading(false);
     }
@@ -784,8 +809,8 @@ const StudentDashboard: React.FC = () => {
       if (!res.ok) throw new Error(json.message);
       showToast(`+${json.xpGained || q.xp} XP — أحسنت!`);
       await fetchDashboard();
-    } catch (e: any) {
-      showToast(e.message || 'تعذر تسجيل المهمة');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'تعذر تسجيل المهمة');
     } finally {
       setQuestPending(null);
     }
@@ -804,8 +829,8 @@ const StudentDashboard: React.FC = () => {
       if (!res.ok) throw new Error(json.message);
       showToast('تمت إضافة الكلمة لقاموسك');
       await fetchDashboard();
-    } catch (e: any) {
-      showToast(e.message || 'تعذر الحفظ');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'تعذر الحفظ');
     } finally {
       setSavingWord(false);
     }

@@ -95,7 +95,9 @@ function readCookie(req: Request, name: string): string | null {
 }
 
 function isProductionMode(): boolean {
-  return process.env.NODE_ENV === "production" || !!process.env.REPL_SLUG;
+  // Strict: only true production toggles Secure+SameSite=None.
+  // In dev (including Replit dev workspaces) we keep SameSite=Lax so HTTP cookies work.
+  return process.env.NODE_ENV === "production";
 }
 
 function setStudentCookie(res: Response, token: string, maxAgeMs: number): void {
