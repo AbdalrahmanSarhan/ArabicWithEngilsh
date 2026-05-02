@@ -3,10 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
-  MapPin, ChevronLeft, CheckCircle, ArrowLeft,
+  MapPin, ChevronLeft, CheckCircle,
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
   Globe, Check, X, Clock, Zap, Navigation, Volume2, VolumeX, Stamp,
-  Award, MessageCircle, ArrowRight
+  Award, MessageCircle, ArrowRight, Footprints, Train, CloudDrizzle
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
@@ -77,7 +77,7 @@ type Phase = 'intro' | 'traveling' | 'scenario' | 'lead-capture';
 
 const iconMap: Record<string, React.ElementType> = {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
-  MapPin, Globe, BookOpen, Star,
+  MapPin, Globe, BookOpen, Star, Footprints, Train,
 };
 
 function getIconComponent(name: string | undefined, fallbackIdx: number = 0): React.ElementType {
@@ -158,25 +158,63 @@ const PassportStamp: React.FC<{ icon: React.ElementType; stampColor: string; lab
   </motion.div>
 );
 
-const TravelTransition: React.FC<{ to: string; icon: React.ElementType; toImage: string; onComplete: () => void }> = ({ to, icon: DestIcon, toImage, onComplete }) => {
-  useEffect(() => { playTransitionSound(); const t = setTimeout(onComplete, 2500); return () => clearTimeout(t); }, [onComplete]);
+function getTransportForLeg(fromIcon: string, toIcon: string): { iconName: string; labelAr: string; minutes: number } {
+  if (fromIcon === 'Plane') return { iconName: 'Car', labelAr: 'بسيارة الأجرة', minutes: 35 };
+  if (toIcon === 'Hotel') return { iconName: 'Car', labelAr: 'بسيارة الأجرة', minutes: 18 };
+  if (toIcon === 'Coffee' || fromIcon === 'Coffee') return { iconName: 'Footprints', labelAr: 'سيراً على الأقدام', minutes: 8 };
+  if (toIcon === 'ShoppingBag' || fromIcon === 'ShoppingBag') return { iconName: 'Train', labelAr: 'بمترو لندن', minutes: 22 };
+  if (toIcon === 'AlertTriangle') return { iconName: 'Footprints', labelAr: 'بسرعة سيراً', minutes: 5 };
+  return { iconName: 'Train', labelAr: 'بمترو لندن', minutes: 15 };
+}
+
+function getTimeOfDayMeta(timeLabel: string | undefined) {
+  const normalized = (timeLabel || '')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const hourMatch = normalized.match(/(\d{1,2})/);
+  const hour = hourMatch ? parseInt(hourMatch[1], 10) : 12;
+  if (hour >= 5 && hour < 9) return { hour, period: 'الصباح الباكر', overlay: 'from-orange-300/35 via-rose-200/15 to-blue-900/30', sky: '#fda770', icon: '🌅' };
+  if (hour >= 9 && hour < 12) return { hour, period: 'صباحاً', overlay: 'from-sky-300/25 via-transparent to-blue-900/20', sky: '#7dc8f0', icon: '☀️' };
+  if (hour >= 12 && hour < 15) return { hour, period: 'وقت الظهيرة', overlay: 'from-amber-100/15 via-transparent to-blue-900/15', sky: '#ffd87a', icon: '🌤️' };
+  if (hour >= 15 && hour < 18) return { hour, period: 'بعد الظهر', overlay: 'from-amber-300/25 via-orange-200/10 to-blue-900/30', sky: '#ffb066', icon: '🌥️' };
+  if (hour >= 18 && hour < 20) return { hour, period: 'ساعة الغروب', overlay: 'from-orange-500/35 via-pink-400/15 to-purple-900/45', sky: '#ff7849', icon: '🌇' };
+  if (hour >= 20 && hour < 23) return { hour, period: 'مساءً', overlay: 'from-indigo-700/40 via-purple-900/30 to-slate-950/55', sky: '#3a4a8a', icon: '🌃' };
+  return { hour, period: 'منتصف الليل', overlay: 'from-slate-900/55 via-indigo-950/45 to-black/65', sky: '#1a2050', icon: '🌙' };
+}
+
+const TravelTransition: React.FC<{ to: string; icon: React.ElementType; toImage: string; transportIcon: React.ElementType; transportLabelAr: string; transportMinutes: number; onComplete: () => void }> = ({ to, icon: DestIcon, toImage, transportIcon: TransportIcon, transportLabelAr, transportMinutes, onComplete }) => {
+  useEffect(() => { playTransitionSound(); const t = setTimeout(onComplete, 2800); return () => clearTimeout(t); }, [onComplete]);
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
-      <div className="relative w-full max-w-lg mx-auto px-6 text-center">
-        <img src={toImage} alt={to} className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
-        <div className="relative z-10">
-          <motion.div initial={{ x: -100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2, type: 'spring' }} className="mb-6">
-            <motion.div animate={{ x: [0, 200], opacity: [1, 1, 0] }} transition={{ duration: 1.5, delay: 0.5 }}>
-              <ArrowRight className="w-8 h-8 text-white/60" />
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
+      {toImage && <img src={toImage} alt={to} className="absolute inset-0 w-full h-full object-cover opacity-25 blur-md" />}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80" />
+      <div className="relative z-10 w-full max-w-lg mx-auto px-6 text-center">
+        <motion.p initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-white/50 text-[11px] font-bold tracking-widest uppercase mb-3">In transit · في الطريق</motion.p>
+
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }} className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+            <MapPin className="w-6 h-6 text-white/60" />
+          </motion.div>
+          <div className="flex-1 max-w-[140px] relative h-1 rounded-full bg-white/10 overflow-hidden">
+            <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.2, delay: 0.3 }} className="absolute inset-0 bg-gradient-to-r from-primary-400 via-primary-300 to-primary-200 origin-left" />
+            <motion.div animate={{ x: ['-30px', '140px'] }} transition={{ duration: 2.2, delay: 0.3, ease: 'easeInOut' }} className="absolute -top-3 w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center shadow-lg shadow-primary-500/40">
+              <TransportIcon className="w-3.5 h-3.5 text-white" />
             </motion.div>
+          </div>
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 1.4 }} className="w-14 h-14 rounded-2xl bg-primary-500/20 backdrop-blur-md flex items-center justify-center border border-primary-300/40">
+            <DestIcon className="w-6 h-6 text-white" />
           </motion.div>
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8, type: 'spring', stiffness: 150 }} className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-4 border border-white/20">
-            <DestIcon className="w-12 h-12 text-white" />
-          </motion.div>
-          <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.2 }} className="text-white/60 text-xs font-medium mb-2">الوجهة التالية</motion.p>
-          <motion.h3 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.4 }} className="text-2xl font-black font-cairo text-white">{to}</motion.h3>
-          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.3, duration: 2.2 }} className="h-1 bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300 rounded-full mt-6 origin-right" />
         </div>
+
+        <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 mb-4">
+          <TransportIcon className="w-3.5 h-3.5 text-primary-300" />
+          <span className="text-white/85 text-[11px] font-medium">{transportLabelAr}</span>
+          <span className="w-1 h-1 rounded-full bg-white/30" />
+          <span className="text-white/85 text-[11px] font-bold">~{transportMinutes} دقيقة</span>
+        </motion.div>
+
+        <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.6 }} className="text-white/55 text-xs font-medium mb-1">المحطة التالية</motion.p>
+        <motion.h3 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.8 }} className="text-2xl font-black font-cairo text-white drop-shadow-lg">{to}</motion.h3>
       </div>
     </motion.div>
   );
@@ -424,20 +462,49 @@ const Adventure: React.FC = () => {
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen relative" dir="rtl">
         {phase === 'intro' && (<div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />)}
-        {(phase === 'scenario' || phase === 'traveling') && (<div className={`fixed inset-0 bg-gradient-to-b ${currentVariant.bg} -z-10 transition-colors duration-700`} />)}
+        {(phase === 'scenario' || phase === 'traveling') && (() => {
+          const tod = getTimeOfDayMeta(currentTimeLabel);
+          return (
+            <>
+              <div className="fixed inset-0 -z-10 bg-slate-900 transition-colors duration-700" style={{ backgroundColor: tod.sky }} />
+              {currentImage && (
+                <motion.div
+                  key={`bg-${currentIdx}`}
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: 1.18 }}
+                  transition={{ opacity: { duration: 1.0 }, scale: { duration: 28, ease: 'linear' } }}
+                  className="fixed inset-0 -z-10"
+                >
+                  <img src={currentImage} alt="" className="w-full h-full object-cover" />
+                </motion.div>
+              )}
+              <div className={`fixed inset-0 -z-10 bg-gradient-to-b ${tod.overlay} transition-all duration-700`} />
+              <div className="fixed inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/40 dark:from-black/85 dark:via-black/50 dark:to-black/55" />
+            </>
+          );
+        })()}
         {phase === 'lead-capture' && (<div className="fixed inset-0 bg-gradient-to-b from-amber-50 via-yellow-50 to-white dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 -z-10" />)}
         {phase !== 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-30" />}
         {phase === 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-20" />}
 
         <AnimatePresence>
-          {travelingTo && (
-            <TravelTransition
-              to={travelingTo.to}
-              icon={getIconComponent(scenarios[travelingTo.nextIdx]?.icon, travelingTo.nextIdx)}
-              toImage={travelingTo.toImage}
-              onComplete={handleTravelComplete}
-            />
-          )}
+          {travelingTo && (() => {
+            const fromIcon = scenarios[travelingTo.nextIdx - 1]?.icon || 'Plane';
+            const toIcon = scenarios[travelingTo.nextIdx]?.icon || 'MapPin';
+            const leg = getTransportForLeg(fromIcon, toIcon);
+            const TIcon = getIconComponent(leg.iconName, 0);
+            return (
+              <TravelTransition
+                to={travelingTo.to}
+                icon={getIconComponent(toIcon, travelingTo.nextIdx)}
+                toImage={travelingTo.toImage}
+                transportIcon={TIcon}
+                transportLabelAr={leg.labelAr}
+                transportMinutes={leg.minutes}
+                onComplete={handleTravelComplete}
+              />
+            );
+          })()}
         </AnimatePresence>
 
         <AnimatePresence>
@@ -614,21 +681,48 @@ const Adventure: React.FC = () => {
                 </motion.div>
               )}
 
-              {phase === 'scenario' && currentScenario && (
+              {phase === 'scenario' && currentScenario && (() => {
+                const tod = getTimeOfDayMeta(currentTimeLabel);
+                let dayNumber = 1;
+                for (let i = 0; i <= currentIdx; i++) {
+                  if (i === 0) continue;
+                  const prevHour = getTimeOfDayMeta(scenarios[i - 1]?.timeLabel).hour;
+                  const curHour = getTimeOfDayMeta(scenarios[i]?.timeLabel).hour;
+                  if (curHour < prevHour) dayNumber += 1;
+                }
+                const cityLabel = adventure.stampLocationLabel || adventure.titleAr;
+                return (
                 <motion.div key={`scenario-${currentIdx}`} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.4, ease: 'easeOut' }}>
+                  <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center justify-center">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/25 shadow-lg shadow-black/30 ring-1 ring-black/10">
+                      <span className="text-base leading-none">{tod.icon}</span>
+                      <div className="flex items-center gap-1.5 text-white">
+                        <MapPin className="w-3 h-3 opacity-80" />
+                        <span className="text-[11px] font-bold tracking-tight">{cityLabel}</span>
+                      </div>
+                      <span className="w-1 h-1 rounded-full bg-white/40" />
+                      <span className="text-[10px] font-medium text-white/85">اليوم {dayNumber}</span>
+                      <span className="w-1 h-1 rounded-full bg-white/40" />
+                      <span className="text-[10px] font-medium text-white/85">{tod.period}</span>
+                      {currentTimeLabel && (<>
+                        <span className="w-1 h-1 rounded-full bg-white/40" />
+                        <span className="text-[10px] font-bold text-white">{currentTimeLabel.replace(/^الساعة\s*/, '')}</span>
+                      </>)}
+                      <span className="w-1 h-1 rounded-full bg-white/40 hidden sm:block" />
+                      <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-medium text-white/85">
+                        <CloudDrizzle className="w-3 h-3" />12°
+                      </span>
+                    </div>
+                  </motion.div>
+
                   <div className="mb-5">
                     <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        {React.createElement(currentIcon, { className: 'w-5 h-5 text-primary-500' })}
-                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">الموقف {currentIdx + 1} من {totalScenarios}</span>
+                      <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border border-white/40 dark:border-slate-700/60 shadow-sm">
+                        {React.createElement(currentIcon, { className: 'w-4 h-4 text-primary-500' })}
+                        <span className="text-[11px] font-bold text-gray-700 dark:text-gray-200">الموقف {currentIdx + 1} من {totalScenarios}</span>
                       </div>
-                      <div className="flex items-center gap-3">
-                        {currentTimeLabel && (
-                          <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 flex items-center gap-1">
-                            <Clock className="w-3 h-3" />{currentTimeLabel}
-                          </span>
-                        )}
-                        <div className="flex items-center gap-1 bg-white dark:bg-slate-800 rounded-full px-3 py-1 shadow-sm border border-gray-100 dark:border-slate-700">
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1 bg-white/85 dark:bg-slate-800/85 backdrop-blur-md rounded-full px-2.5 py-1 shadow-sm border border-white/40 dark:border-slate-700/60">
                           <Trophy className="w-3.5 h-3.5 text-amber-500" />
                           <span className="text-xs font-bold text-gray-700 dark:text-gray-200">{score}/{answers.length}</span>
                         </div>
@@ -661,23 +755,15 @@ const Adventure: React.FC = () => {
                     />
                   )}
 
-                  <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg border border-gray-100 dark:border-slate-700">
-                    <div className="relative px-5 py-8 md:px-7 md:py-10 overflow-hidden">
-                      {currentImage ? (
-                        <img src={currentImage} alt={currentScenario.titleEn} className="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
-                      ) : (
-                        <div className={`absolute inset-0 bg-gradient-to-br ${currentVariant.gradient}`} />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
-                      <div className="relative z-10">
-                        <div className="flex items-center gap-3 mb-3">
-                          <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200 }} className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl">
-                            {React.createElement(currentIcon, { className: 'w-7 h-7 text-white drop-shadow-lg' })}
-                          </motion.div>
-                          <div>
-                            <h2 className="text-xl font-bold font-cairo text-white drop-shadow-lg">{currentScenario.titleAr}</h2>
-                            <p className="text-xs text-white/90 font-medium drop-shadow-md" dir="ltr">{currentScenario.titleEn}</p>
-                          </div>
+                  <div className="rounded-2xl overflow-hidden bg-white/92 dark:bg-slate-800/90 backdrop-blur-xl shadow-2xl shadow-black/30 border border-white/40 dark:border-slate-700/60 ring-1 ring-black/5">
+                    <div className="relative px-5 py-4 md:px-7 md:py-5 bg-gradient-to-r from-black/85 via-black/70 to-black/55 overflow-hidden">
+                      <div className="relative z-10 flex items-center gap-3">
+                        <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200 }} className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/25 shadow-lg flex-shrink-0">
+                          {React.createElement(currentIcon, { className: 'w-5 h-5 text-white drop-shadow-lg' })}
+                        </motion.div>
+                        <div className="min-w-0">
+                          <h2 className="text-lg md:text-xl font-bold font-cairo text-white drop-shadow truncate">{currentScenario.titleAr}</h2>
+                          <p className="text-[11px] text-white/80 font-medium truncate" dir="ltr">{currentScenario.titleEn}</p>
                         </div>
                       </div>
                     </div>
@@ -813,7 +899,8 @@ const Adventure: React.FC = () => {
                     </div>
                   </div>
                 </motion.div>
-              )}
+                );
+              })()}
 
               {phase === 'lead-capture' && (
                 <motion.div key="lead-capture" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
