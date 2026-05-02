@@ -20,13 +20,8 @@ export interface StudentRequest extends Request {
   studentSessionId?: string;
 }
 
-/**
- * Auth design: HMAC-SHA256 signed cookie carrying a `student_sessions` row id.
- * Every authenticated request validates the HMAC AND looks up the row to
- * confirm it has not been revoked or expired server-side. Logout flips
- * `revoked_at`, immediately invalidating the cookie even though the HMAC
- * remains valid until natural expiry.
- */
+// HMAC-signed cookie carries a student_sessions row id; logout revokes the row
+// so a leaked cookie is invalidated even before its HMAC expires.
 
 function emailIsValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
@@ -54,12 +49,6 @@ function isProductionMode(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
-/**
- * Student cookie is HttpOnly + SameSite=Lax (always). The student app is
- * same-origin (the SPA is served by the same Express server), so Lax is
- * sufficient and gives us first-line CSRF defense for cross-site POSTs.
- * `Secure` is added in production so the cookie never leaves over HTTP.
- */
 function setStudentCookie(res: Response, token: string, maxAgeMs: number): void {
   const isProd = isProductionMode();
   const parts = [
@@ -86,35 +75,19 @@ function clearStudentCookie(res: Response): void {
   res.append("Set-Cookie", parts.join("; "));
 }
 
-/**
- * Defense-in-depth against CSRF / cross-origin credentialed requests:
- * the global CORS config reflects origins for credentials, so we explicitly
- * reject any cookie-authenticated request whose Origin/Referer is not the
- * same host as the API. Same-origin requests (no Origin header, e.g. simple
- * navigations) and trusted dev hosts are allowed.
- */
+// Same-origin check on cookie-authenticated requests; CORS reflects origins for
+// credentials, so we reject anything whose Origin/Referer host !== request host.
 function isAllowedOrigin(req: Request): boolean {
-  const origin = req.get("origin");
-  const referer = req.get("referer");
-  const source = origin || referer;
-  if (!source) return true; // same-origin / native fetch w/o Origin
+  const source = req.get("origin") || req.get("referer");
+  if (!source) return true;
   let host: string;
-  try {
-    host = new URL(source).host;
-  } catch {
-    return false;
-  }
+  try { host = new URL(source).host; } catch { return false; }
   const requestHost = req.get("host") || "";
   if (host === requestHost) return true;
-  // Allow Replit dev preview / Vite dev server when running locally.
   if (!isProductionMode() && /(?:\.replit\.dev|\.repl\.co|localhost:\d+|127\.0\.0\.1:\d+)$/.test(host)) return true;
-  // Allow explicit allow-list from env.
-  const allowList = (process.env.STUDENT_ALLOWED_ORIGINS || "")
-    .split(",").map((s) => s.trim()).filter(Boolean);
+  const allowList = (process.env.STUDENT_ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
   for (const allowed of allowList) {
-    try {
-      if (new URL(allowed).host === host) return true;
-    } catch {}
+    try { if (new URL(allowed).host === host) return true; } catch {}
   }
   return false;
 }
@@ -147,13 +120,8 @@ async function findExistingStudentName(email: string): Promise<string | null> {
   return null;
 }
 
-/**
- * Ensure a `student_profiles` row exists for this email, then run the
- * shared `recomputeStudentProfile` sync to reconcile XP/streak/badges
- * with the student's current Discovery + Adventure + Registration data.
- * The recompute is idempotent (uses `credited_activity` to avoid
- * double-counting), so it's safe to run on every login.
- */
+// Insert profile row if missing, then run the idempotent recompute (uses
+// credited_activity to avoid double-counting XP) so login reconciles state.
 async function ensureProfile(email: string): Promise<void> {
   const [exists] = await db.select({ id: studentProfiles.id })
     .from(studentProfiles)

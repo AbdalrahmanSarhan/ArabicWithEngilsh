@@ -127,11 +127,8 @@ const WORD_BANK: Array<{ en: string; ar: string; example: string }> = [
   { en: "Reward", ar: "مكافأة", example: "Give yourself a reward for finishing." },
 ];
 
-/**
- * Compute a YYYY-MM-DD "day" key in the student's IANA timezone (e.g. Asia/Amman),
- * so daily quests refresh at the student's local midnight, not UTC midnight.
- * Falls back to UTC if the timezone string is invalid.
- */
+// YYYY-MM-DD in the student's IANA timezone so daily quests refresh at the
+// student's local midnight, not UTC.
 function dateKey(d: Date = new Date(), timeZone?: string): string {
   if (timeZone) {
     try {
