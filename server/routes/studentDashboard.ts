@@ -6,12 +6,13 @@ import {
   registrations,
   discoverySubmissions,
   adventureResults,
+  adventures,
   courses,
   ebooks,
   articles,
   payments,
 } from "@shared/schema";
-import { desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { requireStudentAuth, type StudentRequest } from "./studentAuth";
 import { chatWithAI } from "../utils/aiService";
 import rateLimit from "express-rate-limit";
@@ -195,6 +196,7 @@ interface RegistrationRow {
 
 interface AdventureRow {
   id: string;
+  adventureId: string | null;
   email: string | null;
   name: string | null;
   score: number | null;
@@ -203,6 +205,15 @@ interface AdventureRow {
   weaknesses: string[] | null;
   completedAt: Date | null;
   createdAt: Date | null;
+}
+
+interface AdventureCatalogRow {
+  id: string;
+  slug: string;
+  titleAr: string;
+  toCity: string;
+  stampLocationLabel: string;
+  sortOrder: number;
 }
 
 interface PaymentRow {
@@ -217,10 +228,11 @@ interface AggregatedSources {
   registrations: RegistrationRow[];
   adventures: AdventureRow[];
   payments: PaymentRow[];
+  adventureCatalog: AdventureCatalogRow[];
 }
 
 async function loadSources(email: string): Promise<AggregatedSources> {
-  const [discoveryArr, regsList, advList] = await Promise.all([
+  const [discoveryArr, regsList, advList, advCatalog] = await Promise.all([
     db.select({
       id: discoverySubmissions.id,
       email: discoverySubmissions.email,
@@ -240,6 +252,7 @@ async function loadSources(email: string): Promise<AggregatedSources> {
     }).from(registrations).where(eq(registrations.email, email)).orderBy(desc(registrations.createdAt)).catch((): RegistrationRow[] => []),
     db.select({
       id: adventureResults.id,
+      adventureId: adventureResults.adventureId,
       email: adventureResults.email,
       name: adventureResults.name,
       score: adventureResults.score,
@@ -249,6 +262,14 @@ async function loadSources(email: string): Promise<AggregatedSources> {
       completedAt: adventureResults.completedAt,
       createdAt: adventureResults.createdAt,
     }).from(adventureResults).where(eq(adventureResults.email, email)).orderBy(desc(adventureResults.createdAt)).catch((): AdventureRow[] => []),
+    db.select({
+      id: adventures.id,
+      slug: adventures.slug,
+      titleAr: adventures.titleAr,
+      toCity: adventures.toCity,
+      stampLocationLabel: adventures.stampLocationLabel,
+      sortOrder: adventures.sortOrder,
+    }).from(adventures).where(eq(adventures.isActive, true)).orderBy(asc(adventures.sortOrder)).catch((): AdventureCatalogRow[] => []),
   ]);
   const discovery = discoveryArr[0] || null;
   let payList: PaymentRow[] = [];
@@ -261,7 +282,7 @@ async function loadSources(email: string): Promise<AggregatedSources> {
       createdAt: payments.createdAt,
     }).from(payments).where(inArray(payments.registrationId, regIds)).orderBy(desc(payments.createdAt)).catch((): PaymentRow[] => []);
   }
-  return { discovery, registrations: regsList, adventures: advList, payments: payList };
+  return { discovery, registrations: regsList, adventures: advList, payments: payList, adventureCatalog: advCatalog };
 }
 
 function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
@@ -553,16 +574,36 @@ export function registerStudentDashboardRoutes(app: Express): void {
         continueItem,
         adventureProgress: advProgress,
         recommendations: { courses: recs.courses, ebooks: recs.ebooks, articles: recs.articles },
-        passport: {
-          name: profile.displayName,
-          stamps: src.adventures.map((a) => ({
-            id: a.id,
-            location: "LONDON",
-            score: a.score || 0,
-            total: a.totalQuestions || 0,
-            date: a.completedAt || a.createdAt,
-          })),
-        },
+        passport: (() => {
+          const catalogById = new Map(src.adventureCatalog.map((c) => [c.id, c]));
+          const completedAdventureIds = new Set(
+            src.adventures.map((a) => a.adventureId).filter((id): id is string => !!id),
+          );
+          const stamps = src.adventures.map((a) => {
+            const cat = a.adventureId ? catalogById.get(a.adventureId) : undefined;
+            return {
+              id: a.id,
+              adventureId: a.adventureId,
+              slug: cat?.slug || null,
+              title: cat?.titleAr || "مغامرة",
+              cityName: cat?.toCity || "",
+              location: cat?.stampLocationLabel || "ADVENTURE",
+              score: a.score || 0,
+              total: a.totalQuestions || 0,
+              date: a.completedAt || a.createdAt,
+            };
+          });
+          const lockedAdventures = src.adventureCatalog
+            .filter((c) => !completedAdventureIds.has(c.id))
+            .map((c) => ({
+              id: c.id,
+              slug: c.slug,
+              title: c.titleAr,
+              cityName: c.toCity,
+              location: c.stampLocationLabel,
+            }));
+          return { name: profile.displayName, stamps, lockedAdventures };
+        })(),
         meta: { fetchedAt: new Date().toISOString() },
       });
     } catch (e) {

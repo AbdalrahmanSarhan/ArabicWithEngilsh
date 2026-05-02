@@ -8,21 +8,29 @@ import { useStudentAuth } from '../context/StudentAuthContext';
 
 interface PassportStamp {
   id: string;
+  adventureId: string | null;
+  slug: string | null;
+  title: string;
+  cityName: string;
   location: string;
   score: number;
   total: number;
   date: string | null;
 }
 
-interface AvailableAdventure {
+interface LockedAdventure {
+  id: string;
   slug: string;
   title: string;
-  cityEmoji: string;
+  cityName: string;
+  location: string;
 }
 
-const AVAILABLE: AvailableAdventure[] = [
-  { slug: 'london-72-hours', title: '72 ساعة في لندن', cityEmoji: '🇬🇧' },
-];
+interface PassportPayload {
+  name: string;
+  stamps: PassportStamp[];
+  lockedAdventures: LockedAdventure[];
+}
 
 const StudentPassport: React.FC = () => {
   const navigate = useNavigate();
@@ -30,7 +38,7 @@ const StudentPassport: React.FC = () => {
   const { designStyle } = useTheme();
   const isSketch = designStyle === 'sketch';
 
-  const [data, setData] = useState<{ name: string; stamps: PassportStamp[] } | null>(null);
+  const [data, setData] = useState<PassportPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -61,7 +69,9 @@ const StudentPassport: React.FC = () => {
     ? 'bg-white dark:bg-dark-800 border-[2.5px] border-gray-300 dark:border-dark-600 rounded shadow-[4px_4px_0_rgba(44,62,80,0.10)]'
     : 'bg-white/85 dark:bg-dark-800/85 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl shadow-[0_10px_30px_-10px_rgba(52,152,219,0.25)]';
 
-  const completed = new Set((data?.stamps || []).map((s) => s.location.toUpperCase()));
+  const stamps = data?.stamps || [];
+  const lockedAdventures = data?.lockedAdventures || [];
+  const uniqueCities = new Set(stamps.map((s) => (s.cityName || s.location).toUpperCase()).filter(Boolean));
 
   if (authLoading || loading) {
     return (
@@ -113,14 +123,14 @@ const StudentPassport: React.FC = () => {
                 <MapPin className="w-4 h-4" />
                 <div className="text-[11px] font-bold">مدن مفتوحة</div>
               </div>
-              <div className="text-2xl font-extrabold text-sketch-ink dark:text-white mt-1">{completed.size}</div>
+              <div className="text-2xl font-extrabold text-sketch-ink dark:text-white mt-1" data-testid="stat-cities-count">{uniqueCities.size}</div>
             </div>
             <div className={`p-3 ${isSketch ? 'border-[2px] border-violet-300 rounded bg-violet-50/60 dark:bg-violet-900/20' : 'rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-violet-200/60 dark:border-violet-800/40'}`}>
               <div className="flex items-center gap-2 text-violet-700 dark:text-violet-400">
                 <Plane className="w-4 h-4" />
                 <div className="text-[11px] font-bold">قادمة قريباً</div>
               </div>
-              <div className="text-2xl font-extrabold text-sketch-ink dark:text-white mt-1">{Math.max(0, AVAILABLE.length - completed.size)}</div>
+              <div className="text-2xl font-extrabold text-sketch-ink dark:text-white mt-1" data-testid="stat-locked-count">{lockedAdventures.length}</div>
             </div>
           </div>
         </motion.div>
@@ -132,69 +142,76 @@ const StudentPassport: React.FC = () => {
         )}
 
         <h2 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo mb-3 mt-2">أختامك المكتسبة</h2>
-        {(!data || data.stamps.length === 0) ? (
+        {stamps.length === 0 ? (
           <div className={`${card} p-8 text-center`} data-testid="state-stamps-empty">
             <div className="text-5xl mb-2">🛂</div>
             <div className="text-sm text-sketch-pencil dark:text-gray-400 mb-3">لا توجد أختام بعد — ابدأ أول مغامرة!</div>
             <Link to="/adventure" className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-white ${isSketch ? 'bg-primary-500 border-[2px] border-primary-700 rounded' : 'bg-gradient-to-br from-primary-500 to-blue-600 rounded-lg'}`}>
-              <Plane className="w-4 h-4" /> ابدأ مغامرة لندن
+              <Plane className="w-4 h-4" /> ابدأ أول مغامرة
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="grid-stamps">
-            {data.stamps.map((s) => (
-              <motion.div
-                key={s.id}
-                whileHover={{ scale: 1.02 }}
-                className={`${card} p-4`}
-                data-testid={`stamp-${s.id}`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="text-3xl">🛂</div>
-                  <div className={`text-[10px] font-bold px-2 py-0.5 ${isSketch ? 'border-[1.5px] border-emerald-300 rounded bg-emerald-50 dark:bg-emerald-900/30' : 'rounded-md bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/60'} text-emerald-700 dark:text-emerald-300`}>
-                    مكتمل
-                  </div>
-                </div>
-                <div className="text-base font-extrabold text-indigo-800 dark:text-indigo-300 mt-2" dir="ltr">{s.location}</div>
-                <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">
-                  النتيجة: <span className="font-mono font-bold text-sketch-ink dark:text-white">{s.score}/{s.total}</span>
-                </div>
-                {s.date && (
-                  <div className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-1 font-mono" dir="ltr">
-                    {new Date(s.date).toISOString().slice(0, 10)}
-                  </div>
-                )}
-                <Link
-                  to="/adventure"
-                  className={`mt-3 w-full py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 ${isSketch ? 'border-[2px] border-primary-300 dark:border-primary-700 rounded text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20' : 'border border-primary-200 dark:border-primary-800 rounded-lg text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+            {stamps.map((s) => {
+              const replayHref = s.slug ? `/adventure/${s.slug}` : '/adventure';
+              return (
+                <motion.div
+                  key={s.id}
+                  whileHover={{ scale: 1.02 }}
+                  className={`${card} p-4`}
+                  data-testid={`stamp-${s.id}`}
                 >
-                  <RefreshCw className="w-3 h-3" /> العب مرة أخرى
-                </Link>
-              </motion.div>
-            ))}
+                  <div className="flex items-center justify-between">
+                    <div className="text-3xl">🛂</div>
+                    <div className={`text-[10px] font-bold px-2 py-0.5 ${isSketch ? 'border-[1.5px] border-emerald-300 rounded bg-emerald-50 dark:bg-emerald-900/30' : 'rounded-md bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/60'} text-emerald-700 dark:text-emerald-300`}>
+                      مكتمل
+                    </div>
+                  </div>
+                  <div className="text-base font-extrabold text-indigo-800 dark:text-indigo-300 mt-2" dir="ltr">{s.location}</div>
+                  <div className="text-sm font-bold text-sketch-ink dark:text-white mt-1">{s.title}</div>
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">
+                    النتيجة: <span className="font-mono font-bold text-sketch-ink dark:text-white">{s.score}/{s.total}</span>
+                  </div>
+                  {s.date && (
+                    <div className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-1 font-mono" dir="ltr">
+                      {new Date(s.date).toISOString().slice(0, 10)}
+                    </div>
+                  )}
+                  <Link
+                    to={replayHref}
+                    className={`mt-3 w-full py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 ${isSketch ? 'border-[2px] border-primary-300 dark:border-primary-700 rounded text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20' : 'border border-primary-200 dark:border-primary-800 rounded-lg text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+                  >
+                    <RefreshCw className="w-3 h-3" /> العب مرة أخرى
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         )}
 
         <h2 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo mt-8 mb-3">مغامرات تنتظرك</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="grid-locked-adventures">
-          {AVAILABLE.filter(() => !completed.has('LONDON')).map((a) => (
-            <div key={a.slug} className={`${card} p-4 opacity-90`} data-testid={`locked-adventure-${a.slug}`}>
+          {lockedAdventures.map((a) => (
+            <div key={a.id} className={`${card} p-4 opacity-90`} data-testid={`locked-adventure-${a.slug}`}>
               <div className="flex items-center justify-between">
-                <div className="text-3xl">{a.cityEmoji}</div>
+                <div className="text-3xl">🛂</div>
                 <Lock className="w-4 h-4 text-gray-400" />
               </div>
-              <div className="text-sm font-bold text-sketch-ink dark:text-white mt-2">{a.title}</div>
-              <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">أكمل هذه المغامرة لتحصل على ختمك الأول</div>
+              <div className="text-[11px] font-bold text-indigo-700/80 dark:text-indigo-300/80 mt-2" dir="ltr">{a.location}</div>
+              <div className="text-sm font-bold text-sketch-ink dark:text-white mt-1">{a.title}</div>
+              <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">أكمل هذه المغامرة لتحصل على ختمها</div>
               <Link
-                to="/adventure"
+                to={`/adventure/${a.slug}`}
                 className={`mt-3 inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white ${isSketch ? 'bg-primary-500 border-[2px] border-primary-700 rounded' : 'bg-gradient-to-br from-primary-500 to-blue-600 rounded-lg'}`}
               >
                 <Plane className="w-3 h-3" /> ابدأ الآن
               </Link>
             </div>
           ))}
-          {AVAILABLE.length === 0 && (
-            <div className="col-span-full text-center text-sm text-sketch-pencil dark:text-gray-400">المزيد من المغامرات قريباً 🚀</div>
+          {lockedAdventures.length === 0 && (
+            <div className="col-span-full text-center text-sm text-sketch-pencil dark:text-gray-400" data-testid="state-no-locked-adventures">
+              أتممت كل المغامرات المتاحة! المزيد قريباً 🚀
+            </div>
           )}
         </div>
       </main>
