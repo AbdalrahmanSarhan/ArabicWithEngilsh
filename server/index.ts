@@ -36,6 +36,8 @@ import { registerMessagingRoutes } from "./routes/messaging";
 import { registerLandingPageRoutes } from "./routes/landingPages";
 import { registerExchangeRateRoutes } from "./routes/exchangeRates";
 import { registerAdventureRoutes } from "./routes/adventure";
+import { registerStudentAuthRoutes } from "./routes/studentAuth";
+import { registerStudentDashboardRoutes } from "./routes/studentDashboard";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { createPaypalOrder, capturePaypalOrder, loadPaypalDefault } from "./paypal";
 import path from "path";
@@ -189,6 +191,8 @@ async function setupRoutes() {
   registerLandingPageRoutes(app);
   registerExchangeRateRoutes(app);
   registerAdventureRoutes(app);
+  registerStudentAuthRoutes(app);
+  registerStudentDashboardRoutes(app);
   registerObjectStorageRoutes(app);
 
   app.get("/api/paypal/setup", async (req, res) => {
@@ -445,6 +449,37 @@ async function runDatabaseMigrations() {
       ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS related_article_ids JSONB DEFAULT '[]';
       ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS applied_discount_percent INTEGER NOT NULL DEFAULT 0;
     `).catch(() => {});
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS student_otps (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        email VARCHAR(255) NOT NULL,
+        code_hash VARCHAR(128) NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        expires_at TIMESTAMP NOT NULL,
+        consumed_at TIMESTAMP,
+        ip_address VARCHAR(64),
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_student_otps_email ON student_otps(email);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS student_profiles (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        email VARCHAR(255) NOT NULL UNIQUE,
+        display_name VARCHAR(255),
+        xp INTEGER NOT NULL DEFAULT 0,
+        streak_days INTEGER NOT NULL DEFAULT 0,
+        last_active_on VARCHAR(20),
+        completed_content JSONB DEFAULT '[]',
+        completed_quests JSONB DEFAULT '[]',
+        saved_words JSONB DEFAULT '[]',
+        unlocked_badges JSONB DEFAULT '[]',
+        last_seen_content JSONB,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_student_profiles_email ON student_profiles(email);
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

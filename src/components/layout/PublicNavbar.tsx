@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, ArrowRight, Clock, Plane } from 'lucide-react';
+import { Moon, Sun, Users, Pencil, Home, Type, Plus, Minus, RotateCcw, Palette, Settings, BookOpen, Clock, Plane, LayoutDashboard } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import { useStudentAuth } from '../../context/StudentAuthContext';
 import Logo from '../ui/Logo';
 
 type PageContext = 'home' | 'guide' | 'article' | 'register' | 'about' | 'utility' | 'course' | 'discovery' | 'default';
@@ -24,6 +25,7 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
 }) => {
   const { theme, toggleTheme, fontSize, increaseFontSize, decreaseFontSize, setFontSize, designStyle, toggleDesignStyle } = useTheme();
   const { currency, setCurrency, rates } = useCurrency();
+  const { isAuthenticated: isStudent } = useStudentAuth();
   const location = useLocation();
   const [showFontMenu, setShowFontMenu] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
@@ -376,6 +378,19 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
             >
               <Plane style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
               <span className="whitespace-nowrap">مغامرة لندن</span>
+            </Link>
+          )}
+
+          {location.pathname !== '/dashboard' && location.pathname !== '/login' && (
+            <Link
+              to={isStudent ? '/dashboard' : '/login'}
+              aria-label={isStudent ? 'لوحتي التعليمية' : 'تسجيل دخول الطالب'}
+              style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
+              className={`sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder} ${isStudent ? 'text-emerald-600 dark:text-emerald-400 hover:border-emerald-300' : 'text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500'}`}
+              data-testid="link-student-dashboard"
+            >
+              <LayoutDashboard style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
+              <span className="whitespace-nowrap">{isStudent ? 'لوحتي' : 'دخول الطالب'}</span>
             </Link>
           )}
 

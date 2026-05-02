@@ -83,3 +83,6 @@ export * from "./models/couponEvent";
 
 // Adventure models
 export * from "./models/adventure";
+
+// Student authentication & profiles
+export * from "./models/studentAuth";

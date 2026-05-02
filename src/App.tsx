@@ -4,6 +4,7 @@ import { AdminProvider } from './pages/admin/AdminContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CurrencyProvider } from './context/CurrencyContext';
+import { StudentAuthProvider } from './context/StudentAuthContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -38,6 +39,8 @@ const Discovery = React.lazy(() => import('./pages/Discovery'));
 const DiscoveryResults = React.lazy(() => import('./pages/DiscoveryResults'));
 const AdventurePage = React.lazy(() => import('./pages/Adventure'));
 const AdventureResultsPage = React.lazy(() => import('./pages/AdventureResults'));
+const StudentLogin = React.lazy(() => import('./pages/StudentLogin'));
+const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -181,6 +184,8 @@ const AppContent: React.FC = () => {
             <Route path="/adventure" element={<AdventurePage />} />
             <Route path="/adventure/results/:id" element={<AdventureResultsPage />} />
             <Route path="/adventure/:slug" element={<AdventurePage />} />
+            <Route path="/login" element={<StudentLogin />} />
+            <Route path="/dashboard" element={<StudentDashboard />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />
@@ -205,13 +210,15 @@ const App: React.FC = () => {
       <ThemeProvider>
         <LanguageProvider>
           <CurrencyProvider>
-            <ToastProvider>
-              <Router>
-                <ScrollToTop />
-                <PageTracker />
-                <AppContent />
-              </Router>
-            </ToastProvider>
+            <StudentAuthProvider>
+              <ToastProvider>
+                <Router>
+                  <ScrollToTop />
+                  <PageTracker />
+                  <AppContent />
+                </Router>
+              </ToastProvider>
+            </StudentAuthProvider>
           </CurrencyProvider>
         </LanguageProvider>
       </ThemeProvider>
