@@ -262,13 +262,14 @@ export function registerAdventureRoutes(app: Express): void {
         if (cid && !smartCourseIds.includes(cid)) smartCourseIds.push(cid);
       }
 
-      let pickedCourseIds = smartCourseIds.slice(0, 3);
+      const activeCoursesList = await db.select().from(courses).where(eq(courses.isActive, true));
+      const activeCourseIdSet = new Set(activeCoursesList.map(c => c.id));
+      let pickedCourseIds = smartCourseIds.filter(id => activeCourseIdSet.has(id)).slice(0, 3);
       let legacyRecommended: string | null = null;
 
       if (pickedCourseIds.length === 0) {
         const fallbackType = survivalScore >= 80 ? "conversation" : "foundation";
-        const coursesList = await db.select().from(courses).where(eq(courses.isActive, true));
-        const matched = coursesList.find(c => c.courseType === fallbackType);
+        const matched = activeCoursesList.find(c => c.courseType === fallbackType);
         if (matched) {
           pickedCourseIds = [matched.id];
           legacyRecommended = matched.id;
@@ -298,9 +299,9 @@ export function registerAdventureRoutes(app: Express): void {
         appliedDiscountPercent: discountPercent,
       }).returning();
 
-      const scoreBand = survivalScore >= 85 ? "score-pro" :
+      const scoreBand = survivalScore >= 85 ? "score-excellent" :
                          survivalScore >= 70 ? "score-good" :
-                         survivalScore >= 50 ? "score-low" : "score-needs-help";
+                         survivalScore >= 50 ? "score-average" : "score-needs-work";
       const weakSkillTags = weakSkillKeys.map(k => `weak-${k}`);
       const crmTagBase = ["adventure", `adventure-${adventure.slug}`, scoreBand, ...weakSkillTags];
       const customTags = (adventure.crmTags as string[] | null) || [];
