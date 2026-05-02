@@ -12,7 +12,8 @@
     "preview": "vite preview --host 0.0.0.0 --port 5000",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test:auth": "tsx --test server/__tests__/studentSession.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.19.0",

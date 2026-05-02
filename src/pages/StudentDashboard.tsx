@@ -25,7 +25,12 @@ interface DashboardData {
   };
   skills: Skill[];
   weakestSkill: { key: string; label: string };
-  journey: { current: string; next: string; progressPct: number };
+  journey: {
+    current: string;
+    next: string;
+    progressPct: number;
+    stations: Array<{ id: string; label: string; href: string; status: 'done' | 'current' | 'next' | 'future' }>;
+  };
   badges: Badge[];
   quests: Quest[];
   wordOfDay: { en: string; ar: string; example: string };
@@ -158,6 +163,13 @@ const OnboardingBanner: React.FC<{ data: DashboardData }> = ({ data }) => {
 const SkillsCompass: React.FC<{ data: DashboardData }> = ({ data }) => {
   const { isSketch, card } = useCard();
   const skills = data.skills;
+  const focusRecommendations = (skillKey?: string) => {
+    const target = document.getElementById('card-recommendations');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.setAttribute('data-focus-skill', skillKey || data.weakestSkill.key);
+    }
+  };
   const size = 220;
   const cx = size / 2;
   const cy = size / 2;
@@ -241,7 +253,14 @@ const SkillsCompass: React.FC<{ data: DashboardData }> = ({ data }) => {
         </svg>
         <div className="flex-1 w-full space-y-2">
           {skills.map((s) => (
-            <div key={s.key} className="flex items-center gap-2 text-xs" data-testid={`skill-${s.key}`}>
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => focusRecommendations(s.key)}
+              data-testid={`skill-${s.key}`}
+              aria-label={`اقتراحات لمهارة ${s.label}`}
+              className="w-full flex items-center gap-2 text-xs text-right rounded px-1 py-0.5 hover:bg-primary-50/60 dark:hover:bg-primary-900/20 transition-colors"
+            >
               <span className="w-16 sm:w-20 shrink-0 text-sketch-ink dark:text-gray-200">{s.label}</span>
               <div className={`flex-1 h-2 ${isSketch ? 'border-[1.5px] border-gray-300 dark:border-dark-600 rounded' : 'rounded-full'} bg-gray-100 dark:bg-dark-700 overflow-hidden`}>
                 <motion.div
@@ -252,46 +271,91 @@ const SkillsCompass: React.FC<{ data: DashboardData }> = ({ data }) => {
                 />
               </div>
               <span className="w-8 text-left font-mono text-sketch-pencil dark:text-gray-400">{s.value}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
-      <p className="mt-4 text-[11px] text-sketch-pencil dark:text-gray-500 leading-relaxed">
-        💡 أضعف نقطة الآن: <strong className="text-sketch-ink dark:text-white">{data.weakestSkill.label}</strong> — اقترح لك تمارين تركّز عليها.
-      </p>
+      <button
+        type="button"
+        onClick={() => focusRecommendations(data.weakestSkill.key)}
+        data-testid="link-weakest-skill"
+        className="mt-4 w-full text-right text-[11px] text-sketch-pencil dark:text-gray-500 leading-relaxed hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+      >
+        💡 أضعف نقطة الآن: <strong className="text-sketch-ink dark:text-white">{data.weakestSkill.label}</strong> — اضغط لرؤية تمارين تركّز عليها.
+      </button>
     </div>
   );
 };
 
 // ---------------- Journey Map ----------------
+const STATION_STYLE: Record<'done' | 'current' | 'next' | 'future', {
+  bullet: string; label: string; icon: React.ReactNode;
+}> = {
+  done: {
+    bullet: 'bg-emerald-500 text-white border-emerald-700',
+    label: 'text-sketch-ink dark:text-white',
+    icon: <span className="text-xs">✓</span>,
+  },
+  current: {
+    bullet: 'bg-amber-400 text-amber-900 border-amber-600 ring-4 ring-amber-200 dark:ring-amber-900/40 animate-pulse',
+    label: 'text-amber-700 dark:text-amber-300 font-extrabold',
+    icon: <Plane className="w-4 h-4" />,
+  },
+  next: {
+    bullet: 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 border-dashed border-primary-400',
+    label: 'text-primary-600 dark:text-primary-400',
+    icon: <ChevronLeft className="w-4 h-4" />,
+  },
+  future: {
+    bullet: 'bg-gray-100 dark:bg-dark-700 text-gray-400 border-gray-300 dark:border-dark-600',
+    label: 'text-sketch-pencil dark:text-gray-500',
+    icon: <Star className="w-3.5 h-3.5" />,
+  },
+};
+
 const JourneyMap: React.FC<{ data: DashboardData }> = ({ data }) => {
   const { isSketch, card } = useCard();
   const { journey, adventureProgress } = data;
+  const stations = journey.stations || [];
   return (
     <div className={`${card} p-5 sm:p-6`} data-testid="card-journey">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex items-center gap-2 mb-4">
         <MapPin className="w-5 h-5 text-emerald-500" />
         <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white font-cairo">خريطة رحلتك</h3>
       </div>
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center text-white font-bold text-sm ${isSketch ? 'bg-emerald-500 border-[2px] border-emerald-700 rounded' : 'bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl'}`}>
-          ✓
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[11px] text-sketch-pencil dark:text-gray-400">المحطة الحالية</div>
-          <div className="text-sm font-bold text-sketch-ink dark:text-white truncate">{journey.current}</div>
-        </div>
-      </div>
-      <div className="my-3 mr-5 sm:mr-6 border-r-2 border-dashed border-gray-300 dark:border-dark-600 h-6" />
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center text-primary-600 dark:text-primary-400 ${isSketch ? 'border-[2px] border-dashed border-primary-400 dark:border-primary-600 rounded bg-primary-50/40 dark:bg-primary-900/20' : 'border-2 border-dashed border-primary-400 dark:border-primary-600 rounded-xl bg-primary-50 dark:bg-primary-900/20'}`}>
-          <Plane className="w-5 h-5" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[11px] text-sketch-pencil dark:text-gray-400">المحطة القادمة</div>
-          <div className="text-sm font-bold text-primary-600 dark:text-primary-400 truncate">{journey.next}</div>
-        </div>
-      </div>
+
+      <ol className="relative space-y-1" data-testid="list-stations">
+        {stations.map((s, idx) => {
+          const style = STATION_STYLE[s.status];
+          const isLast = idx === stations.length - 1;
+          return (
+            <li key={s.id} className="flex items-stretch gap-3" data-testid={`station-${s.id}`} data-status={s.status}>
+              <div className="flex flex-col items-center shrink-0">
+                <Link
+                  to={s.href}
+                  aria-label={`${s.label} — ${s.status === 'done' ? 'مكتمل' : s.status === 'current' ? 'محطتك الحالية' : 'قادم'}`}
+                  className={`w-9 h-9 flex items-center justify-center font-bold text-xs border-[2px] ${isSketch ? 'rounded' : 'rounded-xl'} ${style.bullet} hover:scale-110 transition-transform`}
+                  data-testid={`station-bullet-${s.id}`}
+                >
+                  {style.icon}
+                </Link>
+                {!isLast && <div className="flex-1 my-1 w-0.5 border-r-2 border-dashed border-gray-300 dark:border-dark-600 min-h-[18px]" />}
+              </div>
+              <Link
+                to={s.href}
+                className="flex-1 min-w-0 py-1.5 hover:translate-x-[-2px] transition-transform"
+                data-testid={`station-link-${s.id}`}
+              >
+                <div className="text-[10px] uppercase tracking-wider text-sketch-pencil dark:text-gray-500">
+                  {s.status === 'done' ? 'مكتمل' : s.status === 'current' ? 'الآن' : s.status === 'next' ? 'القادم' : 'لاحقاً'}
+                </div>
+                <div className={`text-sm truncate ${style.label}`}>{s.label}</div>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
       <div className="mt-4 pt-4 border-t border-dashed border-gray-300 dark:border-dark-600">
         <div className="flex items-center justify-between text-[11px] text-sketch-pencil dark:text-gray-400 mb-1.5">
           <span>إجمالي التقدم</span>
@@ -810,10 +874,21 @@ const StudentDashboard: React.FC = () => {
     }
   }, [authLoading, isAuthenticated, navigate]);
 
+  // Send the student's IANA timezone so daily quests roll over at LOCAL midnight,
+  // not UTC midnight. Falls back to undefined on older browsers (server then uses UTC).
+  const studentTz = useMemo(() => {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
+  }, []);
+
+  const tzHeaders = (extra?: Record<string, string>): Record<string, string> => ({
+    ...(extra || {}),
+    ...(studentTz ? { 'x-student-tz': studentTz } : {}),
+  });
+
   const fetchDashboard = async () => {
     try {
       setError('');
-      const res = await fetch('/api/student/dashboard', { credentials: 'include' });
+      const res = await fetch('/api/student/dashboard', { credentials: 'include', headers: tzHeaders() });
       if (res.status === 401) {
         navigate('/login', { replace: true });
         return;
@@ -844,7 +919,7 @@ const StudentDashboard: React.FC = () => {
       const res = await fetch('/api/student/quests/complete', {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: tzHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ questId: q.id }),
       });
       const json = await res.json();

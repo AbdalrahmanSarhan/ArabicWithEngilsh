@@ -68,13 +68,20 @@ function mapAdventureLabel(label: string): SkillKey | undefined {
   return ADVENTURE_EN_TO_SKILL[trimmed.toLowerCase()];
 }
 
+interface JourneyStation {
+  id: string;
+  label: string;
+  href: string;
+  status: "done" | "current" | "next" | "future";
+}
+
 // Real Discovery goal values: career | abroad | conversation | ielts | kids
-const GOAL_TO_JOURNEY: Record<string, { current: string; next: string }> = {
-  career: { current: "إنجليزي العمل", next: "محطة المقابلات والاجتماعات" },
-  abroad: { current: "أكاديمي للسفر", next: "محطة IELTS / TOEFL" },
-  conversation: { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" },
-  ielts: { current: "تحضير IELTS", next: "محطة الاختبار النهائي" },
-  kids: { current: "تعلم مع الأطفال", next: "محطة القراءة الممتعة" },
+const GOAL_TO_JOURNEY: Record<string, { current: string; next: string; final: { label: string; href: string } }> = {
+  career: { current: "إنجليزي العمل", next: "محطة المقابلات والاجتماعات", final: { label: "وظيفة باللغتين", href: "/services" } },
+  abroad: { current: "أكاديمي للسفر", next: "محطة IELTS / TOEFL", final: { label: "السفر بثقة", href: "/services" } },
+  conversation: { current: "اكتشف اللغة", next: "محطة المحادثة الحرة", final: { label: "محادث طليق", href: "/services" } },
+  ielts: { current: "تحضير IELTS", next: "محطة الاختبار النهائي", final: { label: "نتيجة IELTS عالية", href: "/services" } },
+  kids: { current: "تعلم مع الأطفال", next: "محطة القراءة الممتعة", final: { label: "طفل قارئ بالإنجليزية", href: "/services" } },
 };
 
 // Real course types: foundation | kids | assessment | business | embassy | ielts | conversation
@@ -119,11 +126,38 @@ const WORD_BANK: Array<{ en: string; ar: string; example: string }> = [
   { en: "Reward", ar: "مكافأة", example: "Give yourself a reward for finishing." },
 ];
 
-function dateKey(d = new Date()): string {
+/**
+ * Compute a YYYY-MM-DD "day" key in the student's IANA timezone (e.g. Asia/Amman),
+ * so daily quests refresh at the student's local midnight, not UTC midnight.
+ * Falls back to UTC if the timezone string is invalid.
+ */
+function dateKey(d: Date = new Date(), timeZone?: string): string {
+  if (timeZone) {
+    try {
+      // 'en-CA' formats dates as YYYY-MM-DD natively
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(d);
+    } catch {
+      // fall through to UTC
+    }
+  }
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, "0");
   const day = String(d.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/** Pull and sanitize the IANA timezone the client sent (header or query). */
+function readClientTimezone(req: StudentRequest): string | undefined {
+  const raw = (req.header("x-student-tz") || (req.query?.tz as string) || "").toString().trim();
+  if (!raw) return undefined;
+  // IANA tz: letters, digits, '/', '_', '+', '-'. Reject anything else.
+  if (!/^[A-Za-z0-9_+\-/]{1,64}$/.test(raw)) return undefined;
+  return raw;
 }
 
 function hashSeed(s: string): number {
@@ -131,8 +165,8 @@ function hashSeed(s: string): number {
   return h.readUInt32BE(0);
 }
 
-function pickWord(email: string): typeof WORD_BANK[number] {
-  const seed = hashSeed(`${email}|${dateKey()}`);
+function pickWord(email: string, tz?: string): typeof WORD_BANK[number] {
+  const seed = hashSeed(`${email}|${dateKey(new Date(), tz)}`);
   return WORD_BANK[seed % WORD_BANK.length];
 }
 
@@ -187,23 +221,47 @@ interface AggregatedSources {
 
 async function loadSources(email: string): Promise<AggregatedSources> {
   const [discoveryArr, regsList, advList] = await Promise.all([
-    db.select().from(discoverySubmissions).where(eq(discoverySubmissions.email, email)).orderBy(desc(discoverySubmissions.createdAt)).limit(1).catch(() => []),
-    db.select().from(registrations).where(eq(registrations.email, email)).orderBy(desc(registrations.createdAt)).catch(() => []),
-    db.select().from(adventureResults).where(eq(adventureResults.email, email)).orderBy(desc(adventureResults.createdAt)).catch(() => []),
+    db.select({
+      id: discoverySubmissions.id,
+      email: discoverySubmissions.email,
+      name: discoverySubmissions.name,
+      level: discoverySubmissions.level,
+      goal: discoverySubmissions.goal,
+      createdAt: discoverySubmissions.createdAt,
+    }).from(discoverySubmissions).where(eq(discoverySubmissions.email, email)).orderBy(desc(discoverySubmissions.createdAt)).limit(1).catch((): DiscoveryRow[] => []),
+    db.select({
+      id: registrations.id,
+      email: registrations.email,
+      fullName: registrations.fullName,
+      courseType: registrations.courseType,
+      packageType: registrations.packageType,
+      status: registrations.status,
+      createdAt: registrations.createdAt,
+    }).from(registrations).where(eq(registrations.email, email)).orderBy(desc(registrations.createdAt)).catch((): RegistrationRow[] => []),
+    db.select({
+      id: adventureResults.id,
+      email: adventureResults.email,
+      name: adventureResults.name,
+      score: adventureResults.score,
+      totalQuestions: adventureResults.totalQuestions,
+      strengths: adventureResults.strengths,
+      weaknesses: adventureResults.weaknesses,
+      completedAt: adventureResults.completedAt,
+      createdAt: adventureResults.createdAt,
+    }).from(adventureResults).where(eq(adventureResults.email, email)).orderBy(desc(adventureResults.createdAt)).catch((): AdventureRow[] => []),
   ]);
-  const discovery = (discoveryArr[0] as DiscoveryRow | undefined) || null;
+  const discovery = discoveryArr[0] || null;
   let payList: PaymentRow[] = [];
   if (regsList.length > 0) {
     const regIds = regsList.map((r) => r.id);
-    const rawPays = await db.select().from(payments).where(inArray(payments.registrationId, regIds)).orderBy(desc(payments.createdAt)).catch(() => []);
-    payList = rawPays as unknown as PaymentRow[];
+    payList = await db.select({
+      id: payments.id,
+      registrationId: payments.registrationId,
+      status: payments.status,
+      createdAt: payments.createdAt,
+    }).from(payments).where(inArray(payments.registrationId, regIds)).orderBy(desc(payments.createdAt)).catch((): PaymentRow[] => []);
   }
-  return {
-    discovery,
-    registrations: regsList as unknown as RegistrationRow[],
-    adventures: advList as unknown as AdventureRow[],
-    payments: payList,
-  };
+  return { discovery, registrations: regsList, adventures: advList, payments: payList };
 }
 
 function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
@@ -249,11 +307,54 @@ function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
   return skills;
 }
 
-function nextStation(src: AggregatedSources, skills: Record<SkillKey, number>): { current: string; next: string; progressPct: number } {
+function nextStation(src: AggregatedSources, skills: Record<SkillKey, number>): {
+  current: string; next: string; progressPct: number;
+  stations: JourneyStation[];
+} {
   const goal = (src.discovery?.goal || "").toLowerCase();
-  const entry = GOAL_TO_JOURNEY[goal] || { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" };
+  const entry = GOAL_TO_JOURNEY[goal] || GOAL_TO_JOURNEY.conversation;
   const avg = SKILL_KEYS.reduce((s, k) => s + skills[k], 0) / SKILL_KEYS.length;
-  return { ...entry, progressPct: Math.round(avg) };
+
+  // Build a clickable, ordered station list reflecting the student's progress.
+  const stations: JourneyStation[] = [
+    {
+      id: "discover",
+      label: "اكتشاف المستوى",
+      href: "/discover",
+      status: src.discovery ? "done" : "current",
+    },
+    {
+      id: "adventure",
+      label: "مغامرة لندن",
+      href: "/adventure",
+      status: src.adventures.length > 0 ? "done" : (src.discovery ? "current" : "next"),
+    },
+    {
+      id: "course",
+      label: entry.current,
+      href: src.registrations.length > 0 ? "/dashboard" : "/services",
+      status: src.registrations.length > 0 ? "current" : "next",
+    },
+    {
+      id: "next-stage",
+      label: entry.next,
+      href: "/services",
+      status: src.registrations.length > 0 ? "next" : "future",
+    },
+    {
+      id: "final",
+      label: entry.final.label,
+      href: entry.final.href,
+      status: "future",
+    },
+  ];
+
+  return {
+    current: entry.current,
+    next: entry.next,
+    progressPct: Math.round(avg),
+    stations,
+  };
 }
 
 function deriveBadges(profile: StudentProfile, src: AggregatedSources): Array<{ id: string; title: string; desc: string; unlocked: boolean; icon: string }> {
@@ -290,22 +391,22 @@ interface ArticleRec {
 }
 
 async function loadRecommendations(src: AggregatedSources, skills: Record<SkillKey, number>) {
-  const courseRows = (await db.select({
+  const courseRows = await db.select({
     id: courses.id, slug: courses.slug, nameAr: courses.nameAr, nameEn: courses.nameEn,
     descriptionAr: courses.descriptionAr, level: courses.level, courseType: courses.courseType,
     icon: courses.icon, iconColor: courses.iconColor, isFeatured: courses.isFeatured,
-  }).from(courses).where(eq(courses.isActive, true)).limit(20).catch(() => [])) as unknown as CourseRec[];
+  }).from(courses).where(eq(courses.isActive, true)).limit(20).catch((): CourseRec[] => []);
 
-  const ebookRows = (await db.select({
+  const ebookRows = await db.select({
     id: ebooks.id, slug: ebooks.slug, titleAr: ebooks.titleAr,
     shortDescriptionAr: ebooks.shortDescriptionAr, icon: ebooks.icon, iconColor: ebooks.iconColor,
-  }).from(ebooks).where(eq(ebooks.isActive, true)).orderBy(desc(ebooks.isFeatured)).limit(6).catch(() => [])) as unknown as EbookRec[];
+  }).from(ebooks).where(eq(ebooks.isActive, true)).orderBy(desc(ebooks.isFeatured)).limit(6).catch((): EbookRec[] => []);
 
-  const articleRows = (await db.select({
+  const articleRows = await db.select({
     id: articles.id, slug: articles.slug, titleAr: articles.titleAr,
     excerptAr: articles.excerptAr, coverImage: articles.coverImage, level: articles.level,
     readingTimeMinutes: articles.readingTimeMinutes,
-  }).from(articles).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt)).limit(20).catch(() => [])) as unknown as ArticleRec[];
+  }).from(articles).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt)).limit(20).catch((): ArticleRec[] => []);
 
   const goal = (src.discovery?.goal || "").toLowerCase();
   const level = (src.discovery?.level || "").toLowerCase();
@@ -339,8 +440,8 @@ async function loadRecommendations(src: AggregatedSources, skills: Record<SkillK
 
 interface DailyQuest { id: string; title: string; desc: string; xp: number; href?: string; action?: string }
 
-function buildDailyQuests(email: string, profile: StudentProfile, _src: AggregatedSources): Array<DailyQuest & { done: boolean }> {
-  const today = dateKey();
+function buildDailyQuests(email: string, profile: StudentProfile, _src: AggregatedSources, tz?: string): Array<DailyQuest & { done: boolean }> {
+  const today = dateKey(new Date(), tz);
   const completedToday = new Set(
     (profile.completedQuests || [])
       .filter((q) => q.date === today)
@@ -348,7 +449,7 @@ function buildDailyQuests(email: string, profile: StudentProfile, _src: Aggregat
   );
   const seed = hashSeed(`${email}|${today}|quests`);
 
-  const word = pickWord(email);
+  const word = pickWord(email, tz);
   const pool: DailyQuest[] = [
     { id: "word", title: "احفظ كلمة اليوم", desc: `${word.en} = ${word.ar}`, xp: 10, action: "save-word" },
     { id: "read", title: "اقرأ مقالاً قصيراً", desc: "اختر مقالاً من قسم الدليل واقرأه كاملاً", xp: 15, href: "/guide" },
@@ -391,26 +492,33 @@ export function registerStudentDashboardRoutes(app: Express): void {
       const [profile] = await db.select().from(studentProfiles).where(eq(studentProfiles.email, email));
       if (!profile) return res.status(404).json({ message: "الملف غير موجود" });
 
+      const tz = readClientTimezone(req);
       const src = await loadSources(email);
       const skills = computeSkills(src);
       const journey = nextStation(src, skills);
       const badges = deriveBadges(profile, src);
       const recs = await loadRecommendations(src, skills);
-      const quests = buildDailyQuests(email, profile, src);
+      const quests = buildDailyQuests(email, profile, src, tz);
       const level = nextLevelInfo(profile.xp || 0);
-      const word = pickWord(email);
+      const word = pickWord(email, tz);
 
-      // Continue learning: real lastSeenContent first, else last registration's course, else first recommendation
+      // Continue learning: real lastSeenContent first, else last registration's course
+      // (resolve to a real course slug, never to the bare /services list), else first recommendation.
       let continueItem: { type: string; id: string; slug?: string; title?: string; subtitle?: string; at?: string } | null = profile.lastSeenContent || null;
       if (!continueItem && src.registrations[0]) {
         const reg = src.registrations[0];
-        continueItem = {
-          type: "course",
-          id: "",
-          slug: "",
-          title: reg.courseType ? `كورس ${reg.courseType}` : "كورسك المسجَّل",
-          subtitle: `الباقة: ${reg.packageType || ""}`,
-        };
+        const matchingCourse = reg.courseType
+          ? recs.courses.find((c) => (c.courseType || "").toLowerCase() === reg.courseType!.toLowerCase())
+          : null;
+        if (matchingCourse) {
+          continueItem = {
+            type: "course",
+            id: matchingCourse.id,
+            slug: matchingCourse.slug || "",
+            title: matchingCourse.nameAr,
+            subtitle: reg.packageType ? `الباقة: ${reg.packageType}` : undefined,
+          };
+        }
       }
       if (!continueItem && recs.courses[0]) {
         const c = recs.courses[0];
@@ -472,13 +580,14 @@ export function registerStudentDashboardRoutes(app: Express): void {
       const [profile] = await db.select().from(studentProfiles).where(eq(studentProfiles.email, email));
       if (!profile) return res.status(404).json({ message: "الملف غير موجود" });
 
-      const today = dateKey();
+      const tz = readClientTimezone(req);
+      const today = dateKey(new Date(), tz);
       const existing = profile.completedQuests || [];
       if (existing.some((q) => q.date === today && q.questId === questId)) {
         return res.json({ message: "تم بالفعل اليوم", xp: profile.xp, streakDays: profile.streakDays });
       }
 
-      const quests = buildDailyQuests(email, profile, await loadSources(email));
+      const quests = buildDailyQuests(email, profile, await loadSources(email), tz);
       const q = quests.find((x) => x.id === questId);
       if (!q) return res.status(400).json({ message: "المهمة غير موجودة لليوم" });
       const xpGain = q.xp;
@@ -488,7 +597,7 @@ export function registerStudentDashboardRoutes(app: Express): void {
       let streak = profile.streakDays || 0;
       const last = profile.lastActiveOn || "";
       if (last !== today) {
-        const yesterday = dateKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
+        const yesterday = dateKey(new Date(Date.now() - 24 * 60 * 60 * 1000), tz);
         streak = last === yesterday ? streak + 1 : 1;
       }
 
