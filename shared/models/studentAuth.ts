@@ -24,6 +24,16 @@ export const studentProfiles = pgTable("student_profiles", {
   savedWords: jsonb("saved_words").$type<Array<{ en: string; ar: string; example?: string; at: string }>>().default([]),
   unlockedBadges: jsonb("unlocked_badges").$type<string[]>().default([]),
   lastSeenContent: jsonb("last_seen_content").$type<{ type: string; id: string; slug?: string; title?: string; at: string } | null>(),
+  /**
+   * Source-record IDs already credited toward XP. Lets the recompute
+   * service stay idempotent: every Discovery/Adventure/Registration row
+   * is awarded exactly once, even if the sync runs many times.
+   */
+  creditedActivity: jsonb("credited_activity").$type<{
+    discovery: string[];
+    adventure: string[];
+    registration: string[];
+  }>().default({ discovery: [], adventure: [], registration: [] }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (t) => [index("idx_student_profiles_email").on(t.email)]);

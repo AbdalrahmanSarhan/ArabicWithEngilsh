@@ -6,6 +6,7 @@ import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { sendEmailWithSender } from "../utils/emailService";
 import rateLimit from "express-rate-limit";
 import { signSession, parseSession, readCookieFromHeader } from "../utils/studentSession";
+import { recomputeStudentProfile } from "../services/studentProfileSync";
 
 export const STUDENT_COOKIE_NAME = "student_session";
 const SESSION_TTL_DAYS = 30;
@@ -147,107 +148,24 @@ async function findExistingStudentName(email: string): Promise<string | null> {
 }
 
 /**
- * Backfill XP / streak / unlocked-badges for new (or zero-progress) profiles
- * from the student's pre-existing Discovery + Adventure + Registration
- * activity, so returning students don't land at zero on first dashboard
- * load. Idempotent: only runs when xp == 0 to avoid double-awarding.
+ * Ensure a `student_profiles` row exists for this email, then run the
+ * shared `recomputeStudentProfile` sync to reconcile XP/streak/badges
+ * with the student's current Discovery + Adventure + Registration data.
+ * The recompute is idempotent (uses `credited_activity` to avoid
+ * double-counting), so it's safe to run on every login.
  */
-async function backfillFromLegacyActivity(email: string): Promise<{
-  xp: number;
-  streakDays: number;
-  lastActiveOn: string | null;
-  unlockedBadges: string[];
-}> {
-  const XP_PER_DISCOVERY = 30;
-  const XP_PER_ADVENTURE = 50;
-  const XP_PER_REGISTRATION = 100;
-
-  let xp = 0;
-  const badges = new Set<string>();
-  let mostRecent: Date | null = null;
-
-  const trackActivity = (d: Date | null | undefined) => {
-    if (!d) return;
-    if (!mostRecent || d > mostRecent) mostRecent = d;
-  };
-
-  try {
-    const discoveries = await db.select({ createdAt: discoverySubmissions.createdAt })
-      .from(discoverySubmissions)
-      .where(eq(discoverySubmissions.email, email));
-    if (discoveries.length > 0) {
-      xp += discoveries.length * XP_PER_DISCOVERY;
-      badges.add("discovery_complete");
-      discoveries.forEach((d) => trackActivity(d.createdAt));
-    }
-  } catch {}
-
-  try {
-    const adventures = await db.select({ createdAt: adventureResults.createdAt })
-      .from(adventureResults)
-      .where(eq(adventureResults.email, email));
-    if (adventures.length > 0) {
-      xp += adventures.length * XP_PER_ADVENTURE;
-      badges.add("first_adventure");
-      if (adventures.length >= 3) badges.add("adventure_explorer");
-      adventures.forEach((a) => trackActivity(a.createdAt));
-    }
-  } catch {}
-
-  try {
-    const regs = await db.select({ createdAt: registrations.createdAt })
-      .from(registrations)
-      .where(eq(registrations.email, email));
-    if (regs.length > 0) {
-      xp += regs.length * XP_PER_REGISTRATION;
-      badges.add("enrolled_student");
-      regs.forEach((r) => trackActivity(r.createdAt));
-    }
-  } catch {}
-
-  // Streak: 1 day if last activity is within 24h; otherwise 0 (a stale
-  // returning student gets a clean slate, not a fake streak).
-  let streakDays = 0;
-  let lastActiveOn: string | null = null;
-  if (mostRecent) {
-    const activityDate = mostRecent as Date;
-    const ageMs = Date.now() - activityDate.getTime();
-    if (ageMs < 24 * 60 * 60 * 1000) streakDays = 1;
-    lastActiveOn = activityDate.toISOString().slice(0, 10);
-  }
-
-  return { xp, streakDays, lastActiveOn, unlockedBadges: Array.from(badges) };
-}
-
 async function ensureProfile(email: string): Promise<void> {
-  const [exists] = await db.select({ id: studentProfiles.id, xp: studentProfiles.xp })
+  const [exists] = await db.select({ id: studentProfiles.id })
     .from(studentProfiles)
     .where(eq(studentProfiles.email, email));
-  if (exists) {
-    // Already provisioned; if previously created at zero XP and they have
-    // legacy activity now, top them up. Idempotent (only runs on xp==0).
-    if ((exists.xp || 0) === 0) {
-      const { xp, streakDays, lastActiveOn, unlockedBadges } = await backfillFromLegacyActivity(email);
-      if (xp > 0) {
-        await db.update(studentProfiles)
-          .set({ xp, streakDays, lastActiveOn, unlockedBadges, updatedAt: new Date() })
-          .where(eq(studentProfiles.email, email));
-      }
-    }
-    return;
+  if (!exists) {
+    const displayName = await findExistingStudentName(email);
+    await db.insert(studentProfiles).values({
+      email,
+      displayName: displayName || email.split("@")[0],
+    }).onConflictDoNothing();
   }
-  const [displayName, backfill] = await Promise.all([
-    findExistingStudentName(email),
-    backfillFromLegacyActivity(email),
-  ]);
-  await db.insert(studentProfiles).values({
-    email,
-    displayName: displayName || email.split("@")[0],
-    xp: backfill.xp,
-    streakDays: backfill.streakDays,
-    lastActiveOn: backfill.lastActiveOn,
-    unlockedBadges: backfill.unlockedBadges,
-  }).onConflictDoNothing();
+  await recomputeStudentProfile(email);
 }
 
 async function createSessionRow(email: string, expiresAt: Date, req: Request): Promise<string> {

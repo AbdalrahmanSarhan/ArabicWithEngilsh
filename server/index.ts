@@ -481,6 +481,10 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_student_profiles_email ON student_profiles(email);
     `);
     await pool.query(`
+      ALTER TABLE student_profiles
+        ADD COLUMN IF NOT EXISTS credited_activity JSONB DEFAULT '{"discovery":[],"adventure":[],"registration":[]}';
+    `).catch(() => {});
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS student_sessions (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         email VARCHAR(255) NOT NULL,

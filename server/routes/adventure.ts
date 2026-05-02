@@ -1,6 +1,7 @@
 import type { Express, RequestHandler } from "express";
 import { db } from "../db";
 import { adventures, adventureScenarios, adventureResults, adventureStarts, courses, ebooks, articles } from "@shared/schema";
+import { syncStudentProfileBackground } from "../services/studentProfileSync";
 import type { AdventureOption } from "@shared/schema";
 import { desc, eq, asc, sql, count, and, isNull } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
@@ -282,10 +283,11 @@ export function registerAdventureRoutes(app: Express): void {
 
       const discountPercent = Math.max(0, Math.min(90, adventure.discountPercent || 0));
 
+      const studentEmailLc = email.toLowerCase().trim();
       const [result] = await db.insert(adventureResults).values({
         adventureId: adventure.id,
         name: name.trim(),
-        email: email.toLowerCase().trim(),
+        email: studentEmailLc,
         phone: phone ? phone.trim() : null,
         answers: validatedAnswers,
         score: computedScore,
@@ -298,6 +300,9 @@ export function registerAdventureRoutes(app: Express): void {
         relatedArticleIds: configuredArticleIds,
         appliedDiscountPercent: discountPercent,
       }).returning();
+
+      // Keep student dashboard XP/badges in sync if a profile exists.
+      syncStudentProfileBackground(studentEmailLc);
 
       const scoreBand = survivalScore >= 85 ? "score-excellent" :
                          survivalScore >= 70 ? "score-good" :

@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
 import { registrations, type InsertRegistration } from "@shared/schema";
+import { syncStudentProfileBackground } from "../services/studentProfileSync";
 import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
 import { sendWelcomeEmail } from "../utils/emailService";
@@ -43,7 +44,10 @@ export function registerRegistrationRoutes(app: Express): void {
       }
       const data = validation.sanitizedData as InsertRegistration;
       const [newRegistration] = await db.insert(registrations).values(data).returning();
-      
+
+      // Keep student dashboard XP/badges in sync if a profile exists.
+      syncStudentProfileBackground(newRegistration.email);
+
       if (newRegistration.courseType) {
         sendWelcomeEmail(newRegistration.email, newRegistration.fullName).catch(err => {
           console.error("Failed to send welcome email:", err);

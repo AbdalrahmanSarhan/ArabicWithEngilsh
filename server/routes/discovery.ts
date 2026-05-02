@@ -5,6 +5,7 @@ import { desc, eq, and, asc } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { notifyAdmin } from "../utils/adminNotifications";
+import { syncStudentProfileBackground } from "../services/studentProfileSync";
 
 const validUserTypes = ["student", "employee", "parent", "school", "traveler"];
 const validGoals = ["career", "abroad", "conversation", "ielts", "kids"];
@@ -531,9 +532,10 @@ export function registerDiscoveryRoutes(app: Express): void {
 
       const recommendations = await generateRecommendations(userType, goal, level, learningStyle, studyTime, quizScore, quizDetails);
 
+      const studentEmailLc = email.trim().toLowerCase();
       const [submission] = await db.insert(discoverySubmissions).values({
         name: name.trim(),
-        email: email.trim().toLowerCase(),
+        email: studentEmailLc,
         phone: phone || null,
         userType,
         goal,
@@ -550,6 +552,9 @@ export function registerDiscoveryRoutes(app: Express): void {
           recommendations,
         },
       }).returning();
+
+      // Keep student dashboard XP/badges in sync if a profile exists.
+      syncStudentProfileBackground(studentEmailLc);
 
       autoAddToCrm({
         name: name.trim(),
