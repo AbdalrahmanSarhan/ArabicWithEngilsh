@@ -300,10 +300,14 @@ export function registerStudentAuthRoutes(app: Express): void {
       const codeHash = hashOtp(rawCode);
       const now = new Date();
 
+      // Load the latest active OTP for this email FIRST, then enforce
+      // per-OTP attempt lockout BEFORE comparing the submitted code.
+      // Otherwise a wrong code never matches the row and the lockout
+      // branch (which only ran on a successful row lookup) is unreachable,
+      // letting attackers brute-force the OTP up to the route rate-limit.
       const [otp] = await db.select().from(studentOtps)
         .where(and(
           eq(studentOtps.email, rawEmail),
-          eq(studentOtps.codeHash, codeHash),
           gt(studentOtps.expiresAt, now),
           isNull(studentOtps.consumedAt),
         ))
@@ -311,14 +315,20 @@ export function registerStudentAuthRoutes(app: Express): void {
         .limit(1);
 
       if (!otp) {
-        await db.update(studentOtps)
-          .set({ attempts: sql`${studentOtps.attempts} + 1` })
-          .where(and(eq(studentOtps.email, rawEmail), isNull(studentOtps.consumedAt)));
         return res.status(401).json({ message: "الرمز غير صحيح أو انتهت صلاحيته" });
       }
 
       if ((otp.attempts || 0) >= MAX_ATTEMPTS) {
+        // Mark consumed so a fresh OTP must be requested.
+        await db.update(studentOtps).set({ consumedAt: now }).where(eq(studentOtps.id, otp.id));
         return res.status(429).json({ message: "محاولات كثيرة، اطلب رمزاً جديداً" });
+      }
+
+      if (otp.codeHash !== codeHash) {
+        await db.update(studentOtps)
+          .set({ attempts: sql`${studentOtps.attempts} + 1` })
+          .where(eq(studentOtps.id, otp.id));
+        return res.status(401).json({ message: "الرمز غير صحيح أو انتهت صلاحيته" });
       }
 
       await db.update(studentOtps)

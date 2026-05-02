@@ -186,6 +186,63 @@ test("words/save + track-content: persistence visible on next /dashboard load", 
   try { await db.delete(studentProfiles).where(eq(studentProfiles.email, email)); } catch {}
 });
 
+test("OTP lockout: 5 wrong codes lock the OTP and even the correct code is rejected after", async () => {
+  await ensureServerUp();
+  const email = `lockout-${RUN_ID}@arwithen-test.invalid`;
+
+  // Issue an OTP; capture the real devCode for the final correct-attempt assertion.
+  const send = await fetch(`${BASE}/api/student/auth/send-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email }),
+  });
+  assert.equal(send.status, 200);
+  const { devCode } = await send.json() as { devCode?: string };
+  assert.ok(devCode, "dev code required for this test");
+
+  // Submit 5 deliberately-wrong codes.
+  // MAX_ATTEMPTS = 5, so on the 6th request the OTP must be locked.
+  for (let i = 0; i < 5; i++) {
+    const wrong = String(100000 + ((Number(devCode) + 1 + i) % 900000));
+    const res = await fetch(`${BASE}/api/student/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: ORIGIN },
+      body: JSON.stringify({ email, code: wrong }),
+    });
+    assert.equal(res.status, 401, `wrong attempt #${i + 1} must be 401, got ${res.status}`);
+  }
+
+  // 6th attempt — even with the CORRECT code — must be rejected with 429,
+  // because the per-OTP attempt counter has reached MAX_ATTEMPTS.
+  const correct = await fetch(`${BASE}/api/student/auth/verify-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email, code: devCode }),
+  });
+  assert.equal(correct.status, 429, "correct code after 5 wrong attempts must lock out the OTP");
+
+  // A fresh OTP must work again (lockout is per-OTP, not per-email).
+  const reSend = await fetch(`${BASE}/api/student/auth/send-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email }),
+  });
+  assert.equal(reSend.status, 200);
+  const { devCode: nextCode } = await reSend.json() as { devCode?: string };
+  assert.ok(nextCode);
+  const recover = await fetch(`${BASE}/api/student/auth/verify-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email, code: nextCode }),
+  });
+  assert.equal(recover.status, 200, "fresh OTP must succeed after lockout");
+
+  // Cleanup
+  try { await db.delete(studentSessions).where(eq(studentSessions.email, email)); } catch {}
+  try { await db.delete(studentOtps).where(eq(studentOtps.email, email)); } catch {}
+  try { await db.delete(studentProfiles).where(eq(studentProfiles.email, email)); } catch {}
+});
+
 test("CSRF guard: cross-origin send-otp is rejected", async () => {
   await ensureServerUp();
   const res = await fetch(`${BASE}/api/student/auth/send-otp`, {
