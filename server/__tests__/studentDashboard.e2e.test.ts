@@ -4,19 +4,7 @@ import { db } from "../db";
 import { studentProfiles, studentSessions, studentOtps } from "@shared/models/studentAuth";
 import { eq } from "drizzle-orm";
 
-/**
- * End-to-end HTTP test for the unified student dashboard. Drives the real
- * Express server (port 3001) over HTTP — exactly what a browser would do.
- *
- * Coverage (Task #18, step 19):
- *  1. OTP send + verify → Set-Cookie issued
- *  2. /me reflects authenticated session (server-side session row)
- *  3. /dashboard returns the linked profile + passport payload
- *  4. /quests/complete increments XP and starts a streak
- *  5. /logout revokes the cookie server-side (subsequent /me → 401)
- *
- * Run with:  npm run test:e2e
- */
+/** HTTP E2E for the student dashboard against the running dev server. */
 
 const BASE = process.env.E2E_BASE_URL || "http://localhost:3001";
 const ORIGIN = process.env.E2E_ORIGIN || "http://localhost:5000";

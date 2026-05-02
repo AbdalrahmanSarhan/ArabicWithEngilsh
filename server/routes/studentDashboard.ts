@@ -203,6 +203,9 @@ interface AdventureRow {
   totalQuestions: number | null;
   strengths: string[] | null;
   weaknesses: string[] | null;
+  recommendedCourseIds: string[] | null;
+  recommendedEbookIds: string[] | null;
+  relatedArticleIds: string[] | null;
   completedAt: Date | null;
   createdAt: Date | null;
 }
@@ -259,6 +262,9 @@ async function loadSources(email: string): Promise<AggregatedSources> {
       totalQuestions: adventureResults.totalQuestions,
       strengths: adventureResults.strengths,
       weaknesses: adventureResults.weaknesses,
+      recommendedCourseIds: adventureResults.recommendedCourseIds,
+      recommendedEbookIds: adventureResults.recommendedEbookIds,
+      relatedArticleIds: adventureResults.relatedArticleIds,
       completedAt: adventureResults.completedAt,
       createdAt: adventureResults.createdAt,
     }).from(adventureResults).where(eq(adventureResults.email, email)).orderBy(desc(adventureResults.createdAt)).catch((): AdventureRow[] => []),
@@ -412,9 +418,7 @@ interface ArticleRec {
 }
 
 async function loadRecommendations(src: AggregatedSources, skills: Record<SkillKey, number>) {
-  // Only surface courses that have a slug — the public course page resolves by slug,
-  // so a slugless row would 404. Filtering at the source keeps every downstream
-  // consumer (recommendations + continueItem) safe from broken links.
+  // Skip slugless courses — the public course page is /courses/:slug.
   const courseRowsRaw = await db.select({
     id: courses.id, slug: courses.slug, nameAr: courses.nameAr, nameEn: courses.nameEn,
     descriptionAr: courses.descriptionAr, level: courses.level, courseType: courses.courseType,
@@ -438,8 +442,22 @@ async function loadRecommendations(src: AggregatedSources, skills: Record<SkillK
   const weakest = SKILL_KEYS.reduce((min, k) => skills[k] < skills[min] ? k : min, SKILL_KEYS[0]);
   const wantedTypes = GOAL_TO_COURSE_TYPES[goal] || [];
 
+  // Reuse the Adventure recommendation pipeline. Adventure submissions persist
+  // recommendedCourseIds / recommendedEbookIds / relatedArticleIds (server/routes/adventure.ts);
+  // give those a strong positive boost so the dashboard "smart picks" stay
+  // consistent with what the student already saw on /adventure/results.
+  const advCourseIds = new Set<string>();
+  const advEbookIds = new Set<string>();
+  const advArticleIds = new Set<string>();
+  for (const a of src.adventures) {
+    (a.recommendedCourseIds || []).forEach((id) => advCourseIds.add(id));
+    (a.recommendedEbookIds || []).forEach((id) => advEbookIds.add(id));
+    (a.relatedArticleIds || []).forEach((id) => advArticleIds.add(id));
+  }
+
   const scoredCourses = courseRows.map((c) => {
     let score = 0;
+    if (advCourseIds.has(c.id)) score += 25;
     const ct = (c.courseType || "").toLowerCase();
     if (ct && wantedTypes.includes(ct)) score += 10;
     if (level && c.level && (c.level.toLowerCase() === level || c.level.toLowerCase() === "all")) score += 6;
@@ -449,15 +467,20 @@ async function loadRecommendations(src: AggregatedSources, skills: Record<SkillK
     return { course: c, score };
   }).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.course);
 
+  const scoredEbooks = ebookRows.map((e) => {
+    let score = advEbookIds.has(e.id) ? 25 : 0;
+    return { ebook: e, score };
+  }).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.ebook);
+
   const scoredArticles = articleRows.map((a) => {
-    let score = 0;
+    let score = advArticleIds.has(a.id) ? 25 : 0;
     if (level && (a.level?.toLowerCase() === level || a.level?.toLowerCase() === "all")) score += 5;
     return { article: a, score };
   }).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.article);
 
   return {
     courses: scoredCourses,
-    ebooks: ebookRows.slice(0, 4),
+    ebooks: scoredEbooks,
     articles: scoredArticles,
     weakestSkill: weakest,
   };

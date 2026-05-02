@@ -247,9 +247,7 @@ export function registerStudentAuthRoutes(app: Express): void {
       const expiresAt = new Date(Date.now() + OTP_TTL_MIN * 60 * 1000);
       const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket.remoteAddress || "";
 
-      // Invalidate any prior unconsumed codes for this email so the new code is the
-      // ONLY one that can be redeemed. Defends against an attacker who guesses an
-      // older still-valid code while the user is requesting a fresh one.
+      // Invalidate any prior unconsumed codes — only the latest code can be redeemed.
       await db.update(studentOtps)
         .set({ consumedAt: new Date() })
         .where(and(eq(studentOtps.email, rawEmail), isNull(studentOtps.consumedAt)));

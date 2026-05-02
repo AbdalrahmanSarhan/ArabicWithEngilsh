@@ -56,8 +56,8 @@ const StudentLogin: React.FC = () => {
       setSecondsLeft(60);
       setInfo('تم إرسال الرمز إلى بريدك. تحقق من البريد الوارد.');
       if (data.devCode) setDevCode(data.devCode);
-    } catch (err: any) {
-      setError(err.message || 'حدث خطأ');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حدث خطأ');
     } finally {
       setLoading(false);
     }
@@ -82,8 +82,8 @@ const StudentLogin: React.FC = () => {
       if (!res.ok) throw new Error(data.message || 'الرمز غير صحيح');
       await refresh();
       navigate('/dashboard', { replace: true });
-    } catch (err: any) {
-      setError(err.message || 'حدث خطأ');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حدث خطأ');
     } finally {
       setLoading(false);
     }

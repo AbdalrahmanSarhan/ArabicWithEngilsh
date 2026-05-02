@@ -481,7 +481,9 @@ const WordOfDay: React.FC<{ data: DashboardData; onSave: (w: { en: string; ar: s
 };
 
 // ---------------- Continue Learning ----------------
-const CONTINUE_TYPE_META: Record<string, { href: (slug: string, id: string) => string; label: string; icon: React.ComponentType<any>; color: string; bgGrad: string; bgSketch: string }> = {
+type IconComponent = React.ComponentType<{ className?: string }>;
+
+const CONTINUE_TYPE_META: Record<string, { href: (slug: string, id: string) => string; label: string; icon: IconComponent; color: string; bgGrad: string; bgSketch: string }> = {
   course: {
     href: (slug) => slug ? `/courses/${slug}` : '/services',
     label: 'كورسك',
@@ -589,7 +591,7 @@ const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
 };
 
 // ---------------- Achievements Wall ----------------
-const ICONS: Record<string, React.ComponentType<any>> = {
+const ICONS: Record<string, IconComponent> = {
   Sparkles, Compass, Plane, Award, GraduationCap, Star, Trophy, Flame,
 };
 const AchievementsWall: React.FC<{ data: DashboardData }> = ({ data }) => {

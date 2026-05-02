@@ -2,9 +2,6 @@ import { db } from "../db";
 import { studentProfiles, registrations, discoverySubmissions, adventureResults } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
-/**
- * XP awarded per legacy activity record. Public so admin/UI can stay in sync.
- */
 export const LEGACY_XP = {
   discovery: 30,
   adventure: 50,
@@ -37,14 +34,7 @@ function normalizeCredited(raw: unknown): CreditedActivity {
   };
 }
 
-/**
- * Idempotent profile sync. Awards XP and badges for any new
- * Discovery / Adventure / Registration records the student has on file
- * since the last sync. Safe to call from POST routes after each insert
- * AND on login — duplicate runs are no-ops.
- *
- * Returns whether anything changed and the deltas, mainly for testing.
- */
+/** Idempotent: credits new Discovery/Adventure/Registration rows since last sync. */
 export async function recomputeStudentProfile(rawEmail: string): Promise<RecomputeResult> {
   const email = String(rawEmail || "").trim().toLowerCase();
   if (!email) return { changed: false, xpAdded: 0, badgesAdded: [] };
@@ -123,9 +113,7 @@ export async function recomputeStudentProfile(rawEmail: string): Promise<Recompu
   }
   if (regs.length > 0) badges.add("enrolled_student");
 
-  // ---- Streak / lastActive ----
-  // Recompute never DOWNGRADES the streak (quest XP keeps it alive); it
-  // only bumps to 1 if a fresh legacy activity is within the last day.
+  // Streak: never downgraded by recompute; bumped to >=1 if activity within last 24h.
   let streakDays = profile.streakDays || 0;
   let lastActiveOn = profile.lastActiveOn || null;
   if (mostRecent) {
@@ -152,7 +140,6 @@ export async function recomputeStudentProfile(rawEmail: string): Promise<Recompu
     updatedAt: new Date(),
   }).where(eq(studentProfiles.id, profile.id));
 
-  // Compute "added" badges for return value (cheap diff)
   const before = new Set(Array.isArray(profile.unlockedBadges) ? profile.unlockedBadges : []);
   const badgesAdded: string[] = [];
   badges.forEach((b) => { if (!before.has(b)) badgesAdded.push(b); });
@@ -160,11 +147,7 @@ export async function recomputeStudentProfile(rawEmail: string): Promise<Recompu
   return { changed: true, xpAdded: xpDelta, badgesAdded };
 }
 
-/**
- * Fire-and-forget convenience wrapper for write-path hooks. Errors are
- * logged but never thrown — student-profile sync should never break the
- * primary write (Discovery submission, Adventure result, Registration).
- */
+/** Fire-and-forget wrapper for write-path hooks; errors logged, never thrown. */
 export function syncStudentProfileBackground(email: string | null | undefined): void {
   if (!email) return;
   recomputeStudentProfile(email).catch((e) => {

@@ -10,15 +10,7 @@ import {
 import { eq } from "drizzle-orm";
 import { recomputeStudentProfile, LEGACY_XP } from "../services/studentProfileSync";
 
-/**
- * Integration test for the recompute service. It uses the real database
- * (the dev DB injected via DATABASE_URL), so it works in any environment
- * that already has migrations applied. All test rows are namespaced under
- * a unique email so they cannot collide with real student data, and they
- * are deleted in `after()`.
- *
- * Run with:  npm run test:profile-sync
- */
+/** Integration tests for recomputeStudentProfile against the real DB. */
 
 const RUN_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const TEST_EMAIL = `sync-test-${RUN_ID}@arwithen-test.invalid`;
@@ -37,7 +29,6 @@ after(async () => {
 test("recomputeStudentProfile awards XP for legacy activity", async () => {
   await cleanup();
 
-  // Pre-existing legacy activity from BEFORE the dashboard existed.
   await db.insert(discoverySubmissions).values({
     name: "Sync Test", email: TEST_EMAIL, userType: "student",
     goal: "conversation", level: "beginner", learningStyle: "visual",
@@ -51,7 +42,6 @@ test("recomputeStudentProfile awards XP for legacy activity", async () => {
     fullName: "Sync Test", email: TEST_EMAIL, registrationPath: "now",
   });
 
-  // Profile didn't exist when the legacy data landed; create it now.
   await db.insert(studentProfiles).values({
     email: TEST_EMAIL,
     displayName: "Sync Test",
@@ -80,15 +70,12 @@ test("recomputeStudentProfile awards XP for legacy activity", async () => {
 });
 
 test("recomputeStudentProfile is idempotent — re-running awards nothing", async () => {
-  // Profile already at full credit from previous test.
   const second = await recomputeStudentProfile(TEST_EMAIL);
   assert.equal(second.changed, false, "second run must be a no-op");
   assert.equal(second.xpAdded, 0);
 });
 
 test("recomputeStudentProfile credits NEW activity that arrived after first sync", async () => {
-  // Simulate a second Discovery submission landing after the dashboard
-  // was already showing the student's stats.
   await db.insert(discoverySubmissions).values({
     name: "Sync Test", email: TEST_EMAIL, userType: "student",
     goal: "ielts", level: "intermediate", learningStyle: "auditory",
@@ -101,10 +88,9 @@ test("recomputeStudentProfile credits NEW activity that arrived after first sync
 });
 
 test("recomputeStudentProfile preserves quest-earned XP", async () => {
-  // The student earned 25 XP from quests AFTER the legacy backfill.
-  // Recompute should NOT wipe that out — it adds, never replaces.
+  // Quest XP must survive recompute — recompute only ADDS, never replaces.
   await db.update(studentProfiles)
-    .set({ xp: 1000 }) // pretend they earned a lot of quest XP
+    .set({ xp: 1000 })
     .where(eq(studentProfiles.email, TEST_EMAIL));
 
   await db.insert(adventureResults).values({
