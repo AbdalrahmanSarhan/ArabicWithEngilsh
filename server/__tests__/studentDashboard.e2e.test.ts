@@ -125,6 +125,79 @@ test("full dashboard flow: OTP login → /me → /dashboard → quest → logout
   assert.equal(meAfter.status, 401, "revoked session must reject /me");
 });
 
+test("words/save + track-content: persistence visible on next /dashboard load", async () => {
+  await ensureServerUp();
+
+  // Login as a fresh student
+  const email = `last-mile-${RUN_ID}@arwithen-test.invalid`;
+  const send = await fetch(`${BASE}/api/student/auth/send-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email }),
+  });
+  const { devCode } = await send.json() as { devCode: string };
+  const verify = await fetch(`${BASE}/api/student/auth/verify-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify({ email, code: devCode }),
+  });
+  const cookie = (verify.headers.get("set-cookie") || "").split(";")[0];
+  assert.ok(cookie.startsWith("student_session="), "must have session cookie");
+
+  // Save the word of the day
+  const dashRes1 = await fetch(`${BASE}/api/student/dashboard`, {
+    headers: { Cookie: cookie, Origin: ORIGIN },
+  });
+  const dash1 = await dashRes1.json() as { wordOfDay: { en: string; ar: string } };
+  const word = dash1.wordOfDay;
+
+  const saveRes = await fetch(`${BASE}/api/student/words/save`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookie, Origin: ORIGIN },
+    body: JSON.stringify({ en: word.en, ar: word.ar }),
+  });
+  assert.equal(saveRes.status, 200);
+  const save = await saveRes.json() as { savedWords: Array<{ en: string }> };
+  assert.ok(save.savedWords.some((w) => w.en === word.en), "saved word must appear in response");
+
+  // Track content read
+  const trackRes = await fetch(`${BASE}/api/student/track-content`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookie, Origin: ORIGIN },
+    body: JSON.stringify({ type: "article", id: "test-article-id", slug: "test-article", title: "Test Article" }),
+  });
+  assert.equal(trackRes.status, 200);
+
+  // Reload dashboard — both should be reflected
+  const dashRes2 = await fetch(`${BASE}/api/student/dashboard`, {
+    headers: { Cookie: cookie, Origin: ORIGIN },
+  });
+  const dash2 = await dashRes2.json() as {
+    savedWords: Array<{ en: string }>;
+    continueItem: { type: string; slug?: string; title?: string } | null;
+  };
+  assert.ok(dash2.savedWords.some((w) => w.en === word.en), "savedWords should persist on reload");
+  assert.ok(dash2.continueItem, "continueItem should exist after track-content");
+  assert.equal(dash2.continueItem?.type, "article");
+  assert.equal(dash2.continueItem?.slug, "test-article");
+
+  // Saving the same word again must be idempotent
+  const saveAgain = await fetch(`${BASE}/api/student/words/save`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookie, Origin: ORIGIN },
+    body: JSON.stringify({ en: word.en, ar: word.ar }),
+  });
+  assert.equal(saveAgain.status, 200);
+  const saveAgainBody = await saveAgain.json() as { savedWords: Array<{ en: string }> };
+  const occurrences = saveAgainBody.savedWords.filter((w) => w.en === word.en).length;
+  assert.equal(occurrences, 1, "duplicate save must not create duplicate entries");
+
+  // Cleanup this email's profile/sessions
+  try { await db.delete(studentSessions).where(eq(studentSessions.email, email)); } catch {}
+  try { await db.delete(studentOtps).where(eq(studentOtps.email, email)); } catch {}
+  try { await db.delete(studentProfiles).where(eq(studentProfiles.email, email)); } catch {}
+});
+
 test("CSRF guard: cross-origin send-otp is rejected", async () => {
   await ensureServerUp();
   const res = await fetch(`${BASE}/api/student/auth/send-otp`, {
