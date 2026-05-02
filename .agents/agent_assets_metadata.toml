@@ -54,3 +54,39 @@ id = "hIhgyqRLHyhKC3Kt561-n"
 uri = "file://public/images/adventure/guide-sarah.png"
 type = "image"
 title = "sarah guide avatar"
+
+[[generated]]
+id = "jFFIe51fAeQF9jIUYULOR"
+uri = "file://public/images/adventure/ielts-mock-exam-hero.png"
+type = "image"
+title = "ielts-exam-room"
+
+[[generated]]
+id = "B2F8H7jT2cIOR2vn8DSpb"
+uri = "file://public/images/adventure/dubai-job-interview-hero.png"
+type = "image"
+title = "dubai-office-interview"
+
+[[generated]]
+id = "_bMY2lI_9v_zFXBRJTB5J"
+uri = "file://public/images/adventure/us-embassy-visa-hero.png"
+type = "image"
+title = "us-embassy-visa-window"
+
+[[generated]]
+id = "Dm0rIyPb2U5FC5YgQZn26"
+uri = "file://public/images/adventure/kids-amusement-park-hero.png"
+type = "image"
+title = "kids-amusement-park"
+
+[[generated]]
+id = "3OlvFdWrUXWQTI_G1ov9L"
+uri = "file://public/images/adventure/foundation-first-day-hero.png"
+type = "image"
+title = "foundation-classroom"
+
+[[generated]]
+id = "nNJgO7Rp0HxizJlcd7N6H"
+uri = "file://public/images/adventure/nyc-48h-hero.png"
+type = "image"
+title = "nyc-skyline"

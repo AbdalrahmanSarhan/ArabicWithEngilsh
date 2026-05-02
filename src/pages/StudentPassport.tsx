@@ -147,6 +147,7 @@ const StudentPassport: React.FC = () => {
                         className="absolute inset-0 w-full h-full object-cover"
                         loading="lazy"
                         data-testid={`stamp-image-${s.id}`}
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center text-5xl">🛂</div>
@@ -198,6 +199,7 @@ const StudentPassport: React.FC = () => {
                     className="absolute inset-0 w-full h-full object-cover grayscale opacity-70"
                     loading="lazy"
                     data-testid={`locked-image-${a.slug}`}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-50">🛂</div>
