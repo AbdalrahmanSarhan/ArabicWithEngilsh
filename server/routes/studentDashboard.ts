@@ -733,6 +733,36 @@ export function registerStudentDashboardRoutes(app: Express): void {
     }
   });
 
+  app.get("/api/student/mentor/daily-tip", aiLimiter, requireStudentAuth, async (req: StudentRequest, res: Response) => {
+    try {
+      const email = req.studentEmail!;
+      const src = await loadSources(email);
+      const [profile] = await db.select().from(studentProfiles).where(eq(studentProfiles.email, email));
+      const skills = computeSkills(src);
+      const weakest = SKILL_KEYS.reduce((min, k) => skills[k] < skills[min] ? k : min, SKILL_KEYS[0]);
+      const recs = await loadRecommendations(src, skills);
+      const topCourse = recs.courses[0]?.nameAr || "";
+
+      const context = [
+        `اسم الطالب: ${profile?.displayName || ""}`,
+        `المستوى: ${src.discovery?.level || "غير محدد"}`,
+        `الهدف: ${src.discovery?.goal || "غير محدد"}`,
+        `XP: ${profile?.xp || 0}`,
+        `أيام متتالية: ${profile?.streakDays || 0}`,
+        `أضعف مهارة: ${SKILL_LABELS[weakest]} (${skills[weakest]}%)`,
+        `أعلى توصية: ${topCourse}`,
+      ].join("\n");
+
+      const prompt = `بناءً على بيانات الطالب التالية، اكتب نصيحة يومية واحدة قصيرة (3-4 أسطر) تحييه باسمه، تذكر سلسلة أيامه إن وُجدت، تقترح خطوة تركز على أضعف مهارة، وتختم بسؤال تحفيزي. لا تستخدم قوائم.\n\n${context}`;
+      const systemBoost = `أنت "ساعد"، مرشد دافئ ومشجع لطلاب منصة "عربي مع إنجليزي". تتحدث بالعربية بأسلوب ودود قصير وعملي.`;
+      const reply = await chatWithAI(prompt, systemBoost);
+      res.json({ reply });
+    } catch (e) {
+      console.error("[student-dashboard] daily-tip error:", e);
+      res.status(500).json({ message: "تعذر تحميل نصيحة اليوم" });
+    }
+  });
+
   app.post("/api/student/mentor/chat", aiLimiter, requireStudentAuth, async (req: StudentRequest, res: Response) => {
     try {
       const email = req.studentEmail!;

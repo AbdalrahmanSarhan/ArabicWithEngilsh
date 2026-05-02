@@ -160,15 +160,13 @@ const OnboardingBanner: React.FC<{ data: DashboardData }> = ({ data }) => {
 };
 
 // ---------------- Skills Compass ----------------
-const SkillsCompass: React.FC<{ data: DashboardData }> = ({ data }) => {
+const SkillsCompass: React.FC<{ data: DashboardData; selectedSkill: string | null; onSelectSkill: (key: string) => void }> = ({ data, selectedSkill, onSelectSkill }) => {
   const { isSketch, card } = useCard();
   const skills = data.skills;
-  const focusRecommendations = (skillKey?: string) => {
+  const focusRecommendations = (skillKey: string) => {
+    onSelectSkill(skillKey);
     const target = document.getElementById('card-recommendations');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      target.setAttribute('data-focus-skill', skillKey || data.weakestSkill.key);
-    }
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const size = 220;
   const cx = size / 2;
@@ -259,7 +257,8 @@ const SkillsCompass: React.FC<{ data: DashboardData }> = ({ data }) => {
               onClick={() => focusRecommendations(s.key)}
               data-testid={`skill-${s.key}`}
               aria-label={`اقتراحات لمهارة ${s.label}`}
-              className="w-full flex items-center gap-2 text-xs text-right rounded px-1 py-0.5 hover:bg-primary-50/60 dark:hover:bg-primary-900/20 transition-colors"
+              aria-pressed={selectedSkill === s.key}
+              className={`w-full flex items-center gap-2 text-xs text-right rounded px-1 py-0.5 transition-colors ${selectedSkill === s.key ? 'bg-primary-100 dark:bg-primary-900/30 ring-1 ring-primary-400' : 'hover:bg-primary-50/60 dark:hover:bg-primary-900/20'}`}
             >
               <span className="w-16 sm:w-20 shrink-0 text-sketch-ink dark:text-gray-200">{s.label}</span>
               <div className={`flex-1 h-2 ${isSketch ? 'border-[1.5px] border-gray-300 dark:border-dark-600 rounded' : 'rounded-full'} bg-gray-100 dark:bg-dark-700 overflow-hidden`}>
@@ -691,14 +690,59 @@ const PassportPreview: React.FC<{ data: DashboardData }> = ({ data }) => {
 };
 
 // ---------------- Smart Picks ----------------
-const SmartPicks: React.FC<{ data: DashboardData }> = ({ data }) => {
+const SKILL_TO_COURSE_TYPES: Record<string, string[]> = {
+  conversation: ['conversation', 'speaking'],
+  grammar: ['grammar'],
+  writing: ['business', 'writing'],
+  listening: ['conversation', 'listening'],
+  vocabulary: ['general', 'vocabulary'],
+  reading: ['business', 'general'],
+};
+
+const SmartPicks: React.FC<{ data: DashboardData; selectedSkill: string | null; onClearSkill: () => void }> = ({ data, selectedSkill, onClearSkill }) => {
   const { isSketch, card } = useCard();
-  const { courses, ebooks, articles } = data.recommendations;
+  const { ebooks } = data.recommendations;
+  const skillLabel = selectedSkill ? data.skills.find((s) => s.key === selectedSkill)?.label : null;
+  const wantedTypes = selectedSkill ? (SKILL_TO_COURSE_TYPES[selectedSkill] || []) : [];
+
+  const courses = useMemo(() => {
+    const list = [...data.recommendations.courses];
+    if (!selectedSkill) return list;
+    return list.sort((a, b) => {
+      const aMatch = a.courseType && wantedTypes.includes(a.courseType.toLowerCase()) ? 1 : 0;
+      const bMatch = b.courseType && wantedTypes.includes(b.courseType.toLowerCase()) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+  }, [data.recommendations.courses, selectedSkill, wantedTypes]);
+
+  const articles = useMemo(() => {
+    const list = [...data.recommendations.articles];
+    if (!selectedSkill) return list;
+    const skillKeyword = (skillLabel || '').toLowerCase();
+    return list.sort((a, b) => {
+      const aHit = (a.titleAr + ' ' + (a.excerptAr || '')).toLowerCase().includes(skillKeyword) ? 1 : 0;
+      const bHit = (b.titleAr + ' ' + (b.excerptAr || '')).toLowerCase().includes(skillKeyword) ? 1 : 0;
+      return bHit - aHit;
+    });
+  }, [data.recommendations.articles, selectedSkill, skillLabel]);
+
   return (
     <div className={`${card} p-5 sm:p-6`} data-testid="card-recommendations">
-      <div className="flex items-center gap-2 mb-4">
-        <Lightbulb className="w-5 h-5 text-yellow-500" />
-        <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white font-cairo">مختارات لك</h3>
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2">
+          <Lightbulb className="w-5 h-5 text-yellow-500" />
+          <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white font-cairo">مختارات لك</h3>
+        </div>
+        {selectedSkill && skillLabel && (
+          <button
+            type="button"
+            onClick={onClearSkill}
+            data-testid="badge-skill-filter"
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 hover:bg-primary-200 transition-colors"
+          >
+            تركيز: {skillLabel} <X className="w-3 h-3" />
+          </button>
+        )}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {courses.slice(0, 2).map((c) => (
@@ -759,7 +803,25 @@ const FloatingMentor: React.FC<{ data: DashboardData }> = ({ data }) => {
     { role: 'bot', text: buildDailyTip(data) },
   ]);
   const [loading, setLoading] = useState(false);
+  const [tipFetched, setTipFetched] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Replace the local fallback tip with a real AI-generated daily tip from
+  // the server. Runs once on mount; falls back silently to the local tip.
+  useEffect(() => {
+    if (tipFetched) return;
+    setTipFetched(true);
+    (async () => {
+      try {
+        const res = await fetch('/api/student/mentor/daily-tip', { credentials: 'include' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json?.reply) {
+          setChat((c) => [{ role: 'bot', text: json.reply }, ...c.slice(1)]);
+        }
+      } catch {}
+    })();
+  }, [tipFetched]);
 
   const send = async () => {
     const text = msg.trim();
@@ -827,7 +889,7 @@ const FloatingMentor: React.FC<{ data: DashboardData }> = ({ data }) => {
                   <div key={i} className={`flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}`}>
                     <div className={`max-w-[85%] px-3 py-2 text-sm ${m.role === 'user' ? (isSketch ? 'bg-primary-500 text-white border-[2px] border-primary-700 rounded' : 'bg-primary-500 text-white rounded-2xl rounded-bl-sm') : (isSketch ? 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 border-[2px] border-gray-300 dark:border-dark-600 rounded' : 'bg-gray-100 dark:bg-dark-700 text-sketch-ink dark:text-gray-100 rounded-2xl rounded-br-sm')}`}>
                       <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                      {m.role === 'bot' && i > 0 && typeof window !== 'undefined' && 'speechSynthesis' in window && (
+                      {m.role === 'bot' && typeof window !== 'undefined' && 'speechSynthesis' in window && (
                         <button
                           type="button"
                           onClick={() => {
@@ -896,6 +958,7 @@ const StudentDashboard: React.FC = () => {
   const [questPending, setQuestPending] = useState<string | null>(null);
   const [savingWord, setSavingWord] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -1027,9 +1090,9 @@ const StudentDashboard: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
             <div className="lg:col-span-2 space-y-4 sm:space-y-5">
               <WelcomeCard data={data} onLogout={handleLogout} />
-              <SkillsCompass data={data} />
+              <SkillsCompass data={data} selectedSkill={selectedSkill} onSelectSkill={setSelectedSkill} />
               <DailyQuests data={data} onComplete={completeQuest} pending={questPending} />
-              <SmartPicks data={data} />
+              <SmartPicks data={data} selectedSkill={selectedSkill} onClearSkill={() => setSelectedSkill(null)} />
             </div>
             <div className="space-y-4 sm:space-y-5">
               <JourneyMap data={data} />
