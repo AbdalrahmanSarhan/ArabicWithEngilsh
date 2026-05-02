@@ -28,6 +28,27 @@ export const studentProfiles = pgTable("student_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (t) => [index("idx_student_profiles_email").on(t.email)]);
 
+/**
+ * Persistent student sessions — the cookie carries this row's id, so logout
+ * (revoked_at) and TTL expiry are enforced server-side on every request.
+ * Without this table the cookie would be stateless and uninvalidatable.
+ */
+export const studentSessions = pgTable("student_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email", { length: 255 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  revokedAt: timestamp("revoked_at"),
+  ipAddress: varchar("ip_address", { length: 64 }),
+  userAgent: varchar("user_agent", { length: 512 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  lastUsedAt: timestamp("last_used_at").defaultNow(),
+}, (t) => [
+  index("idx_student_sessions_email").on(t.email),
+  index("idx_student_sessions_expires_at").on(t.expiresAt),
+]);
+
 export type StudentOtp = typeof studentOtps.$inferSelect;
 export type StudentProfile = typeof studentProfiles.$inferSelect;
 export type InsertStudentProfile = typeof studentProfiles.$inferInsert;
+export type StudentSession = typeof studentSessions.$inferSelect;
+export type InsertStudentSession = typeof studentSessions.$inferInsert;

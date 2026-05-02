@@ -480,6 +480,20 @@ async function runDatabaseMigrations() {
       );
       CREATE INDEX IF NOT EXISTS idx_student_profiles_email ON student_profiles(email);
     `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS student_sessions (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        email VARCHAR(255) NOT NULL,
+        expires_at TIMESTAMP NOT NULL,
+        revoked_at TIMESTAMP,
+        ip_address VARCHAR(64),
+        user_agent VARCHAR(512),
+        created_at TIMESTAMP DEFAULT NOW(),
+        last_used_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_student_sessions_email ON student_sessions(email);
+      CREATE INDEX IF NOT EXISTS idx_student_sessions_expires_at ON student_sessions(expires_at);
+    `);
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);
