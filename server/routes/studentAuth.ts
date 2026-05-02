@@ -5,6 +5,7 @@ import { studentOtps, studentProfiles, registrations, discoverySubmissions, adve
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { sendEmailWithSender } from "../utils/emailService";
 import rateLimit from "express-rate-limit";
+import { signSession, parseSession, readCookieFromHeader } from "../utils/studentSession";
 
 export const STUDENT_COOKIE_NAME = "student_session";
 const SESSION_TTL_DAYS = 30;
@@ -17,30 +18,8 @@ export interface StudentRequest extends Request {
   studentEmail?: string;
 }
 
-interface SessionPayload {
-  email: string;
-  expiresAt: number;
-}
-
-/**
- * Auth design note (server-side, stateless):
- *
- * Sessions are represented as HMAC-SHA256–signed cookies issued and verified
- * exclusively on the server using SESSION_SECRET (which never leaves the
- * server). The cookie format `b64url(email).expiresAtMs.b64url(sig)` lets us
- * verify identity and enforce 30-day expiry on every request without a DB
- * lookup, while remaining tamper-proof. The cookie is HttpOnly, SameSite=Lax
- * in dev / SameSite=None+Secure in prod, and signatures are compared with
- * timingSafeEqual to prevent timing attacks.
- *
- * This is a server-validated session — just a stateless one. We chose
- * stateless over a `student_sessions` table because (a) every request would
- * otherwise hit the DB just for auth, (b) revocation is not a product
- * requirement here (there is no admin "force-logout" feature for students),
- * and (c) the OTP table already provides an audit trail of logins. If
- * server-side revocation becomes a requirement later, add a `revoked_after`
- * column on `student_profiles` and reject tokens older than that timestamp.
- */
+// Auth design: HMAC-SHA256 signed, HttpOnly cookie. Stateless server-side
+// validation — no per-request DB lookup. See server/utils/studentSession.ts.
 
 function emailIsValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
@@ -60,58 +39,8 @@ function getSecret(): string {
   return s;
 }
 
-function b64url(buf: Buffer): string {
-  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromB64url(s: string): Buffer {
-  const pad = s.length % 4;
-  const padded = pad ? s + "=".repeat(4 - pad) : s;
-  return Buffer.from(padded.replace(/-/g, "+").replace(/_/g, "/"), "base64");
-}
-
-function signSession(email: string, expiresAt: number): string {
-  const payload = `${email}:${expiresAt}`;
-  const mac = crypto.createHmac("sha256", getSecret()).update(payload).digest();
-  return `${b64url(Buffer.from(email, "utf8"))}.${expiresAt}.${b64url(mac)}`;
-}
-
-function parseSession(token: string | null | undefined): SessionPayload | null {
-  if (!token || typeof token !== "string") return null;
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  const [emailB64, expStr, sig] = parts;
-  const exp = Number(expStr);
-  if (!Number.isFinite(exp) || exp < Date.now()) return null;
-  let email: string;
-  try {
-    email = fromB64url(emailB64).toString("utf8");
-  } catch {
-    return null;
-  }
-  if (!email || email.length > 255 || !emailIsValid(email)) return null;
-  const expectedSig = signSession(email, exp).split(".")[2];
-  const sigBuf = Buffer.from(sig, "utf8");
-  const expBuf = Buffer.from(expectedSig, "utf8");
-  if (sigBuf.length !== expBuf.length) return null;
-  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
-  return { email, expiresAt: exp };
-}
-
 function readCookie(req: Request, name: string): string | null {
-  const header = req.headers.cookie;
-  if (!header) return null;
-  for (const part of header.split(";")) {
-    const trimmed = part.trim();
-    const eq = trimmed.indexOf("=");
-    if (eq < 0) continue;
-    const k = trimmed.slice(0, eq);
-    const v = trimmed.slice(eq + 1);
-    if (k === name) {
-      try { return decodeURIComponent(v); } catch { return v; }
-    }
-  }
-  return null;
+  return readCookieFromHeader(req.headers.cookie, name);
 }
 
 function isProductionMode(): boolean {
@@ -310,7 +239,7 @@ export function registerStudentAuthRoutes(app: Express): void {
       await ensureProfile(rawEmail);
 
       const expiresAtMs = Date.now() + SESSION_TTL_MS;
-      const token = signSession(rawEmail, expiresAtMs);
+      const token = signSession(rawEmail, expiresAtMs, getSecret());
       setStudentCookie(res, token, SESSION_TTL_MS);
 
       res.json({ message: "تم تسجيل الدخول", email: rawEmail, expiresAt: expiresAtMs });
@@ -326,7 +255,7 @@ export function registerStudentAuthRoutes(app: Express): void {
   });
 
   app.get("/api/student/auth/me", async (req: Request, res: Response) => {
-    const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME));
+    const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME), getSecret());
     if (!session) return res.status(401).json({ authenticated: false });
     const [profile] = await db.select({ email: studentProfiles.email, displayName: studentProfiles.displayName })
       .from(studentProfiles)
@@ -341,7 +270,7 @@ export function registerStudentAuthRoutes(app: Express): void {
 }
 
 export function requireStudentAuth(req: StudentRequest, res: Response, next: NextFunction): void {
-  const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME));
+  const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME), getSecret());
   if (!session) {
     res.status(401).json({ message: "يجب تسجيل الدخول أولاً" });
     return;
