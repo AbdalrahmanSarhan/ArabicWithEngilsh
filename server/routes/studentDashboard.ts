@@ -384,21 +384,35 @@ function nextStation(src: AggregatedSources, skills: Record<SkillKey, number>): 
   };
 }
 
+// Maps the badge IDs that `studentProfileSync` writes to `unlocked_badges`
+// onto the UI badge IDs surfaced here, so the persisted set is the single
+// source of truth and any future sync-only badge stays visible.
+const SYNC_TO_UI_BADGE: Record<string, string> = {
+  discovery_complete: "discovery",
+  first_adventure: "adventure_first",
+  adventure_explorer: "adventure_pro",
+  enrolled_student: "registered",
+};
+
 function deriveBadges(profile: StudentProfile, src: AggregatedSources): Array<{ id: string; title: string; desc: string; unlocked: boolean; icon: string }> {
   const hasReg = src.registrations.length > 0;
   const adventuresDone = src.adventures.length;
   const xp = profile.xp || 0;
   const streak = profile.streakDays || 0;
+  const stored = new Set<string>(Array.isArray(profile.unlockedBadges) ? profile.unlockedBadges : []);
+  const storedUi = new Set<string>();
+  stored.forEach((id) => { storedUi.add(SYNC_TO_UI_BADGE[id] || id); });
+  const ui = (id: string, derived: boolean) => derived || storedUi.has(id);
   return [
     { id: "welcome", title: "بداية الرحلة", desc: "سجلت دخولك للوحة لأول مرة", icon: "Sparkles", unlocked: true },
-    { id: "discovery", title: "اكتشفت مستواك", desc: "أكملت اختبار اكتشاف المستوى", icon: "Compass", unlocked: !!src.discovery },
-    { id: "adventure_first", title: "أول مغامرة", desc: "أكملت أول مغامرة تعليمية", icon: "Plane", unlocked: adventuresDone >= 1 },
-    { id: "adventure_pro", title: "مغامر محترف", desc: "أكملت 3 مغامرات", icon: "Award", unlocked: adventuresDone >= 3 },
-    { id: "registered", title: "طالب رسمي", desc: "سجّلت في كورس", icon: "GraduationCap", unlocked: hasReg },
-    { id: "xp_100", title: "100 XP", desc: "جمعت أول 100 نقطة", icon: "Star", unlocked: xp >= 100 },
-    { id: "xp_500", title: "500 XP", desc: "وصلت إلى 500 نقطة", icon: "Trophy", unlocked: xp >= 500 },
-    { id: "streak_3", title: "3 أيام متتالية", desc: "تعلمت 3 أيام بدون توقف", icon: "Flame", unlocked: streak >= 3 },
-    { id: "streak_7", title: "أسبوع كامل", desc: "حافظت على 7 أيام متتالية", icon: "Flame", unlocked: streak >= 7 },
+    { id: "discovery", title: "اكتشفت مستواك", desc: "أكملت اختبار اكتشاف المستوى", icon: "Compass", unlocked: ui("discovery", !!src.discovery) },
+    { id: "adventure_first", title: "أول مغامرة", desc: "أكملت أول مغامرة تعليمية", icon: "Plane", unlocked: ui("adventure_first", adventuresDone >= 1) },
+    { id: "adventure_pro", title: "مغامر محترف", desc: "أكملت 3 مغامرات", icon: "Award", unlocked: ui("adventure_pro", adventuresDone >= 3) },
+    { id: "registered", title: "طالب رسمي", desc: "سجّلت في كورس", icon: "GraduationCap", unlocked: ui("registered", hasReg) },
+    { id: "xp_100", title: "100 XP", desc: "جمعت أول 100 نقطة", icon: "Star", unlocked: ui("xp_100", xp >= 100) },
+    { id: "xp_500", title: "500 XP", desc: "وصلت إلى 500 نقطة", icon: "Trophy", unlocked: ui("xp_500", xp >= 500) },
+    { id: "streak_3", title: "3 أيام متتالية", desc: "تعلمت 3 أيام بدون توقف", icon: "Flame", unlocked: ui("streak_3", streak >= 3) },
+    { id: "streak_7", title: "أسبوع كامل", desc: "حافظت على 7 أيام متتالية", icon: "Flame", unlocked: ui("streak_7", streak >= 7) },
   ];
 }
 
