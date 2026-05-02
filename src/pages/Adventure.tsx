@@ -209,6 +209,14 @@ const Adventure: React.FC = () => {
   const [showStamp, setShowStamp] = useState(false);
   const [travelingTo, setTravelingTo] = useState<{ to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
   const [guideReaction, setGuideReaction] = useState<string | null>(null);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+
+  const handleSpeakOption = useCallback((text: string, idx: number) => {
+    if (!text) return;
+    stopGuideVoice();
+    setSpeakingIdx(idx);
+    playGuideVoice(text, () => setSpeakingIdx(null)).catch(() => setSpeakingIdx(null));
+  }, []);
 
   useEffect(() => {
     if (!adventure) return;
@@ -719,7 +727,30 @@ const Adventure: React.FC = () => {
                                    String.fromCharCode(65 + i)}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-semibold text-gray-800 dark:text-white" dir="ltr">{opt.textEn}</p>
+                                  <div className="flex items-start gap-2" dir="ltr">
+                                    <p className="text-sm font-semibold text-gray-800 dark:text-white flex-1">{opt.textEn}</p>
+                                    <span
+                                      role="button"
+                                      tabIndex={0}
+                                      aria-label="استمع للنطق"
+                                      title="استمع للنطق"
+                                      onClick={(e) => { e.stopPropagation(); handleSpeakOption(opt.textEn, i); }}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          handleSpeakOption(opt.textEn, i);
+                                        }
+                                      }}
+                                      className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                                        speakingIdx === i
+                                          ? 'bg-blue-500 text-white shadow-sm animate-pulse'
+                                          : 'bg-blue-50 dark:bg-slate-600 text-blue-500 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-slate-500'
+                                      }`}
+                                    >
+                                      <Volume2 className="w-3.5 h-3.5" />
+                                    </span>
+                                  </div>
                                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{opt.textAr}</p>
                                   {revealed && feedback && (isSelected || isCorrectOpt) && (
                                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600">
