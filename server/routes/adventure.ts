@@ -1,6 +1,6 @@
 import type { Express, RequestHandler } from "express";
 import { db } from "../db";
-import { adventures, adventureScenarios, adventureResults, adventureStarts, courses } from "@shared/schema";
+import { adventures, adventureScenarios, adventureResults, adventureStarts, courses, ebooks, articles } from "@shared/schema";
 import type { AdventureOption } from "@shared/schema";
 import { desc, eq, asc, sql, count, and, isNull } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
@@ -240,14 +240,46 @@ export function registerAdventureRoutes(app: Express): void {
       }
 
       const survivalScore = Math.round((computedScore / totalQuestions) * 100);
-      let recommendedCourse = "foundation";
-      if (survivalScore >= 80) {
-        recommendedCourse = "conversation";
+
+      const weakSkillMap = (adventure.weakSkillCourseMap as Record<string, string> | null) || {};
+      const configuredCourseIds = (adventure.recommendedCourseIds as string[] | null) || [];
+      const configuredEbookIds = (adventure.recommendedEbookIds as string[] | null) || [];
+      const configuredArticleIds = (adventure.relatedArticleIds as string[] | null) || [];
+
+      const weakSkillKeys: string[] = [];
+      for (const skill of Object.keys(skillTotal)) {
+        const correct = skillCorrect[skill] || 0;
+        const total = skillTotal[skill];
+        if (correct < total / 2) weakSkillKeys.push(skill);
       }
 
-      const coursesList = await db.select().from(courses)
-        .where(eq(courses.isActive, true));
-      const matchedCourse = coursesList.find(c => c.courseType === recommendedCourse);
+      const smartCourseIds: string[] = [];
+      for (const skill of weakSkillKeys) {
+        const cid = weakSkillMap[skill];
+        if (cid && !smartCourseIds.includes(cid)) smartCourseIds.push(cid);
+      }
+      for (const cid of configuredCourseIds) {
+        if (cid && !smartCourseIds.includes(cid)) smartCourseIds.push(cid);
+      }
+
+      let pickedCourseIds = smartCourseIds.slice(0, 3);
+      let legacyRecommended: string | null = null;
+
+      if (pickedCourseIds.length === 0) {
+        const fallbackType = survivalScore >= 80 ? "conversation" : "foundation";
+        const coursesList = await db.select().from(courses).where(eq(courses.isActive, true));
+        const matched = coursesList.find(c => c.courseType === fallbackType);
+        if (matched) {
+          pickedCourseIds = [matched.id];
+          legacyRecommended = matched.id;
+        } else {
+          legacyRecommended = fallbackType;
+        }
+      } else {
+        legacyRecommended = pickedCourseIds[0];
+      }
+
+      const discountPercent = Math.max(0, Math.min(90, adventure.discountPercent || 0));
 
       const [result] = await db.insert(adventureResults).values({
         adventureId: adventure.id,
@@ -259,20 +291,29 @@ export function registerAdventureRoutes(app: Express): void {
         totalQuestions,
         strengths: computedStrengths,
         weaknesses: computedWeaknesses,
-        recommendedCourse: matchedCourse?.id || recommendedCourse,
+        recommendedCourse: legacyRecommended,
+        recommendedCourseIds: pickedCourseIds,
+        recommendedEbookIds: configuredEbookIds,
+        relatedArticleIds: configuredArticleIds,
+        appliedDiscountPercent: discountPercent,
       }).returning();
 
-      const crmTagBase = ["adventure", adventure.slug];
+      const scoreBand = survivalScore >= 85 ? "score-pro" :
+                         survivalScore >= 70 ? "score-good" :
+                         survivalScore >= 50 ? "score-low" : "score-needs-help";
+      const weakSkillTags = weakSkillKeys.map(k => `weak-${k}`);
+      const crmTagBase = ["adventure", `adventure-${adventure.slug}`, scoreBand, ...weakSkillTags];
       const customTags = (adventure.crmTags as string[] | null) || [];
       const finalTags = Array.from(new Set([...crmTagBase, ...customTags]));
 
+      const weakLabels = weakSkillKeys.map(k => skillLabels[k] || k).join("، ") || "—";
       autoAddToCrm({
         name: name.trim(),
         email: email.toLowerCase().trim(),
         phone: phone || null,
         source: "adventure",
         tags: finalTags,
-        notes: `${adventure.titleAr} — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})`,
+        notes: `${adventure.titleAr} — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})\nنقاط الضعف: ${weakLabels}\nكورسات مرشحة: ${pickedCourseIds.length}`,
       }).catch(() => {});
 
       res.json({
@@ -280,12 +321,7 @@ export function registerAdventureRoutes(app: Express): void {
         result: {
           id: result.id,
           score: survivalScore,
-          recommendedCourse: matchedCourse ? {
-            id: matchedCourse.id,
-            slug: matchedCourse.slug,
-            nameAr: matchedCourse.nameAr,
-            courseType: matchedCourse.courseType,
-          } : null,
+          recommendedCourseIds: pickedCourseIds,
           strengths: computedStrengths,
           weaknesses: computedWeaknesses,
         },
@@ -304,10 +340,58 @@ export function registerAdventureRoutes(app: Express): void {
         return res.status(404).json({ message: "Result not found" });
       }
 
-      let courseInfo = null;
-      if (result.recommendedCourse) {
+      const recCourseIds = (result.recommendedCourseIds as string[] | null) || [];
+      const recEbookIds = (result.recommendedEbookIds as string[] | null) || [];
+      const relArticleIds = (result.relatedArticleIds as string[] | null) || [];
+
+      const allCourseIds = recCourseIds.length > 0 ? recCourseIds :
+        (result.recommendedCourse ? [result.recommendedCourse] : []);
+
+      let recommendedCourses: any[] = [];
+      let courseInfo: any = null;
+      if (allCourseIds.length > 0 || result.recommendedCourse) {
         const coursesList = await db.select().from(courses).where(eq(courses.isActive, true));
-        courseInfo = coursesList.find(c => c.id === result.recommendedCourse || c.courseType === result.recommendedCourse) || null;
+        recommendedCourses = allCourseIds
+          .map(cid => coursesList.find(c => c.id === cid || c.courseType === cid))
+          .filter(Boolean)
+          .map(c => ({
+            id: c!.id,
+            slug: c!.slug,
+            nameAr: c!.nameAr,
+            courseType: c!.courseType,
+            individualPrice: c!.individualPrice,
+          }));
+        if (result.recommendedCourse) {
+          const legacy = coursesList.find(c => c.id === result.recommendedCourse || c.courseType === result.recommendedCourse);
+          if (legacy) {
+            courseInfo = {
+              id: legacy.id,
+              slug: legacy.slug,
+              nameAr: legacy.nameAr,
+              courseType: legacy.courseType,
+              individualPrice: legacy.individualPrice,
+            };
+          }
+        }
+        if (!courseInfo && recommendedCourses.length > 0) courseInfo = recommendedCourses[0];
+      }
+
+      let recommendedEbooks: any[] = [];
+      if (recEbookIds.length > 0) {
+        const ebooksList = await db.select().from(ebooks).where(eq(ebooks.isActive, true));
+        recommendedEbooks = recEbookIds
+          .map(eid => ebooksList.find(e => e.id === eid))
+          .filter(Boolean)
+          .map(e => ({ id: e!.id, slug: e!.slug, titleAr: e!.titleAr, shortDescriptionAr: e!.shortDescriptionAr }));
+      }
+
+      let relatedArticles: any[] = [];
+      if (relArticleIds.length > 0) {
+        const articlesList = await db.select().from(articles);
+        relatedArticles = relArticleIds
+          .map(aid => articlesList.find(a => a.id === aid))
+          .filter(Boolean)
+          .map(a => ({ id: a!.id, slug: a!.slug, titleAr: a!.titleAr, coverImage: a!.coverImage }));
       }
 
       let adventureInfo = null;
@@ -341,13 +425,11 @@ export function registerAdventureRoutes(app: Express): void {
           weaknesses: result.weaknesses,
           completedAt: result.completedAt,
           adventure: adventureInfo,
-          courseInfo: courseInfo ? {
-            id: courseInfo.id,
-            slug: courseInfo.slug,
-            nameAr: courseInfo.nameAr,
-            courseType: courseInfo.courseType,
-            individualPrice: courseInfo.individualPrice,
-          } : null,
+          courseInfo,
+          recommendedCourses,
+          recommendedEbooks,
+          relatedArticles,
+          appliedDiscountPercent: result.appliedDiscountPercent || 0,
         },
       });
     } catch (error) {
@@ -432,6 +514,11 @@ export function registerAdventureRoutes(app: Express): void {
         seoKeywords: Array.isArray(data.seoKeywords) ? data.seoKeywords : [],
         durationMinutes: typeof data.durationMinutes === "number" ? data.durationMinutes : 5,
         crmTags: Array.isArray(data.crmTags) ? data.crmTags : [],
+        recommendedCourseIds: Array.isArray(data.recommendedCourseIds) ? data.recommendedCourseIds.filter((x: any) => typeof x === "string") : [],
+        recommendedEbookIds: Array.isArray(data.recommendedEbookIds) ? data.recommendedEbookIds.filter((x: any) => typeof x === "string") : [],
+        relatedArticleIds: Array.isArray(data.relatedArticleIds) ? data.relatedArticleIds.filter((x: any) => typeof x === "string") : [],
+        weakSkillCourseMap: (data.weakSkillCourseMap && typeof data.weakSkillCourseMap === "object" && !Array.isArray(data.weakSkillCourseMap)) ? data.weakSkillCourseMap : {},
+        discountPercent: typeof data.discountPercent === "number" ? Math.max(0, Math.min(90, data.discountPercent)) : 0,
         isActive: data.isActive !== false,
         isDefault: data.isDefault === true,
         sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 0,
@@ -461,6 +548,14 @@ export function registerAdventureRoutes(app: Express): void {
       for (const f of arrayFields) {
         if (Array.isArray(data[f])) updates[f] = data[f];
       }
+      const idArrayFields = ["recommendedCourseIds", "recommendedEbookIds", "relatedArticleIds"];
+      for (const f of idArrayFields) {
+        if (Array.isArray(data[f])) updates[f] = data[f].filter((x: any) => typeof x === "string");
+      }
+      if (data.weakSkillCourseMap && typeof data.weakSkillCourseMap === "object" && !Array.isArray(data.weakSkillCourseMap)) {
+        updates.weakSkillCourseMap = data.weakSkillCourseMap;
+      }
+      if (typeof data.discountPercent === "number") updates.discountPercent = Math.max(0, Math.min(90, data.discountPercent));
       if (typeof data.durationMinutes === "number") updates.durationMinutes = data.durationMinutes;
       if (typeof data.sortOrder === "number") updates.sortOrder = data.sortOrder;
       if (typeof data.isActive === "boolean") updates.isActive = data.isActive;

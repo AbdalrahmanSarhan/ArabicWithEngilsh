@@ -2,13 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import {
-  Trophy, Star, TrendingUp, BookOpen, Loader2, Share2, CheckCircle, XCircle,
-  Plane, ArrowLeft, Sparkles, Target, ChevronLeft, MapPin, Award
+  Trophy, Star, TrendingUp, BookOpen, Loader2, Share2, CheckCircle,
+  Plane, ArrowLeft, Sparkles, Target, ChevronLeft, MapPin, Award, FileText, Tag, Download, ExternalLink
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+
+interface RecCourse { id: string; slug: string; nameAr: string; courseType: string; individualPrice: number; }
+interface RecEbook { id: string; slug: string; titleAr: string; shortDescriptionAr?: string | null; }
+interface RelArticle { id: string; slug: string; titleAr: string; coverImage?: string | null; }
 
 interface AdventureResultData {
   id: string;
@@ -18,13 +22,11 @@ interface AdventureResultData {
   survivalScore: number;
   strengths: string[];
   weaknesses: string[];
-  courseInfo: {
-    id: string;
-    slug: string;
-    nameAr: string;
-    courseType: string;
-    individualPrice: number;
-  } | null;
+  courseInfo: RecCourse | null;
+  recommendedCourses: RecCourse[];
+  recommendedEbooks: RecEbook[];
+  relatedArticles: RelArticle[];
+  appliedDiscountPercent: number;
   adventure?: {
     id: string;
     slug: string;
@@ -256,38 +258,128 @@ const AdventureResults: React.FC = () => {
                   </motion.div>
                 )}
 
-                {data.courseInfo && (
+                {(data.recommendedCourses?.length > 0 || data.courseInfo) && (
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
                     className="sketch-card p-6 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800"
                   >
+                    <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+                          <Award className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                        </div>
+                        <h3 className="font-bold text-lg text-sketch-ink dark:text-white">
+                          {(data.recommendedCourses?.length || 0) > 1 ? 'الدورات المناسبة لك' : 'الدورة المناسبة لك'}
+                        </h3>
+                      </div>
+                      {data.appliedDiscountPercent > 0 && (
+                        <span className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1">
+                          <Tag className="w-3 h-3" />
+                          خصم {data.appliedDiscountPercent}% للمغامرين
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-3">
+                      {(data.recommendedCourses?.length > 0 ? data.recommendedCourses : (data.courseInfo ? [data.courseInfo] : [])).map((course, idx) => (
+                        <div key={course.id} className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-dark-800 sketch-border">
+                          <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+                            <BookOpen className="w-6 h-6 text-primary-600 dark:text-primary-400" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-sketch-ink dark:text-white truncate">{course.nameAr}</h4>
+                            <p className="text-xs text-sketch-pencil dark:text-gray-400">
+                              {idx === 0 ? 'الأنسب لك حسب نقاط ضعفك' : 'بديل قوي لتطوير مهاراتك'}
+                            </p>
+                          </div>
+                          <Link
+                            to={`/register?course=${course.slug}&name=${encodeURIComponent(data.name)}${data.appliedDiscountPercent > 0 ? `&discount=${data.appliedDiscountPercent}&from=adventure` : ''}${leadState.leadEmail ? `&email=${encodeURIComponent(leadState.leadEmail)}` : ''}${leadState.leadPhone ? `&phone=${encodeURIComponent(leadState.leadPhone)}` : ''}`}
+                            className="px-4 py-2 rounded-lg bg-primary-500 text-white text-xs font-bold hover:bg-primary-600 flex items-center gap-1 shrink-0"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            سجّل
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+
+                {data.recommendedEbooks?.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.35 }}
+                    className="sketch-card p-6"
+                  >
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-                        <Award className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                      <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+                        <Download className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                       </div>
-                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">الدورة المناسبة لك</h3>
+                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">كتب مجانية لرحلتك</h3>
                     </div>
-
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-dark-800 sketch-border mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
-                        <BookOpen className="w-6 h-6 text-primary-600 dark:text-primary-400" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sketch-ink dark:text-white">{data.courseInfo.nameAr}</h4>
-                        <p className="text-xs text-sketch-pencil dark:text-gray-400">مصمم خصيصاً لتطوير نقاط ضعفك وتعزيز نقاط قوتك</p>
-                      </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {data.recommendedEbooks.map(ebook => (
+                        <Link
+                          key={ebook.id}
+                          to={`/ebooks/${ebook.slug}`}
+                          className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/10 sketch-border hover:bg-emerald-100 dark:hover:bg-emerald-900/20 transition-colors group"
+                        >
+                          <div className="flex items-start gap-3">
+                            <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-sm text-sketch-ink dark:text-white truncate">{ebook.titleAr}</h4>
+                              {ebook.shortDescriptionAr && (
+                                <p className="text-[11px] text-sketch-pencil dark:text-gray-400 mt-1 line-clamp-2">{ebook.shortDescriptionAr}</p>
+                              )}
+                              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold inline-flex items-center gap-1 mt-2 group-hover:gap-2 transition-all">
+                                <Download className="w-3 h-3" /> حمّله الآن مجاناً
+                              </span>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
+                  </motion.div>
+                )}
 
-                    <Link
-                      to={`/register?course=${data.courseInfo.slug}&name=${encodeURIComponent(data.name)}${leadState.leadEmail ? `&email=${encodeURIComponent(leadState.leadEmail)}` : ''}${leadState.leadPhone ? `&phone=${encodeURIComponent(leadState.leadPhone)}` : ''}`}
-                      className="w-full sketch-button py-3 text-sm justify-center inline-flex"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      <span>سجّل الآن</span>
-                      <ChevronLeft className="w-4 h-4" />
-                    </Link>
+                {data.relatedArticles?.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="sketch-card p-6"
+                  >
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+                        <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <h3 className="font-bold text-lg text-sketch-ink dark:text-white">للمزيد من القراءة</h3>
+                    </div>
+                    <div className="space-y-2">
+                      {data.relatedArticles.map(article => (
+                        <Link
+                          key={article.id}
+                          to={`/guide/${article.slug}`}
+                          className="flex items-center gap-3 p-3 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 hover:bg-blue-100 dark:hover:bg-blue-900/20 transition-colors group"
+                        >
+                          {article.coverImage ? (
+                            <img src={article.coverImage} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                          ) : (
+                            <div className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
+                              <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-sm text-sketch-ink dark:text-white line-clamp-2">{article.titleAr}</h4>
+                          </div>
+                          <ExternalLink className="w-4 h-4 text-blue-500 shrink-0 group-hover:translate-x-[-2px] transition-transform" />
+                        </Link>
+                      ))}
+                    </div>
                   </motion.div>
                 )}
 

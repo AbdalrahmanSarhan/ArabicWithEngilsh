@@ -47,6 +47,12 @@ export const adventures = pgTable("adventures", {
   durationMinutes: integer("duration_minutes").notNull().default(5),
   crmTags: jsonb("crm_tags").$type<string[]>().default([]),
 
+  recommendedCourseIds: jsonb("recommended_course_ids").$type<string[]>().default([]),
+  recommendedEbookIds: jsonb("recommended_ebook_ids").$type<string[]>().default([]),
+  relatedArticleIds: jsonb("related_article_ids").$type<string[]>().default([]),
+  weakSkillCourseMap: jsonb("weak_skill_course_map").$type<Record<string, string>>().default({}),
+  discountPercent: integer("discount_percent").notNull().default(0),
+
   isActive: boolean("is_active").default(true),
   isDefault: boolean("is_default").default(false),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -93,6 +99,10 @@ export const adventureResults = pgTable("adventure_results", {
   strengths: jsonb("strengths").$type<string[]>().default([]),
   weaknesses: jsonb("weaknesses").$type<string[]>().default([]),
   recommendedCourse: varchar("recommended_course", { length: 255 }),
+  recommendedCourseIds: jsonb("recommended_course_ids").$type<string[]>().default([]),
+  recommendedEbookIds: jsonb("recommended_ebook_ids").$type<string[]>().default([]),
+  relatedArticleIds: jsonb("related_article_ids").$type<string[]>().default([]),
+  appliedDiscountPercent: integer("applied_discount_percent").notNull().default(0),
   completedAt: timestamp("completed_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
 });

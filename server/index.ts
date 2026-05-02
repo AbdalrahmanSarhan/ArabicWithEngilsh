@@ -432,6 +432,19 @@ async function runDatabaseMigrations() {
     await pool.query(`
       ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS adventure_id VARCHAR;
     `).catch(() => {});
+    await pool.query(`
+      ALTER TABLE adventures ADD COLUMN IF NOT EXISTS recommended_course_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventures ADD COLUMN IF NOT EXISTS recommended_ebook_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventures ADD COLUMN IF NOT EXISTS related_article_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventures ADD COLUMN IF NOT EXISTS weak_skill_course_map JSONB DEFAULT '{}';
+      ALTER TABLE adventures ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0;
+    `).catch(() => {});
+    await pool.query(`
+      ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS recommended_course_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS recommended_ebook_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS related_article_ids JSONB DEFAULT '[]';
+      ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS applied_discount_percent INTEGER NOT NULL DEFAULT 0;
+    `).catch(() => {});
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

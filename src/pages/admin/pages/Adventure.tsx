@@ -71,11 +71,20 @@ interface AdventureItem {
   seoKeywords: string[];
   durationMinutes: number;
   crmTags: string[];
+  recommendedCourseIds: string[];
+  recommendedEbookIds: string[];
+  relatedArticleIds: string[];
+  weakSkillCourseMap: Record<string, string>;
+  discountPercent: number;
   isActive: boolean;
   isDefault: boolean;
   sortOrder: number;
   scenariosCount?: number;
 }
+
+interface PickerCourse { id: string; nameAr: string; courseType?: string; }
+interface PickerEbook { id: string; titleAr: string; slug: string; }
+interface PickerArticle { id: string; titleAr: string; slug: string; }
 
 interface Stats {
   totalStarted: number;
@@ -116,8 +125,19 @@ const emptyAdventure = (): Partial<AdventureItem> => ({
   correctReactions: [], wrongReactions: [],
   leadCaptureDialogue: '', seoTitle: '', seoDescription: '',
   seoKeywords: [], durationMinutes: 5, crmTags: [],
+  recommendedCourseIds: [], recommendedEbookIds: [], relatedArticleIds: [],
+  weakSkillCourseMap: {}, discountPercent: 0,
   isActive: true, isDefault: false, sortOrder: 0,
 });
+
+const SKILL_LABELS_AR: Record<string, string> = {
+  grammar: 'القواعد',
+  vocabulary: 'المفردات',
+  conversation: 'المحادثة',
+  politeness: 'الأدب واللباقة',
+  negotiation: 'التفاوض',
+  emergency: 'حالات الطوارئ',
+};
 
 const Adventure: React.FC = () => {
   const [adventures, setAdventures] = useState<AdventureItem[]>([]);
@@ -134,8 +154,39 @@ const Adventure: React.FC = () => {
   const [advFormError, setAdvFormError] = useState<string>('');
   const [advFormSaving, setAdvFormSaving] = useState(false);
   const [creatingAdventure, setCreatingAdventure] = useState(false);
+  const [pickerCourses, setPickerCourses] = useState<PickerCourse[]>([]);
+  const [pickerEbooks, setPickerEbooks] = useState<PickerEbook[]>([]);
+  const [pickerArticles, setPickerArticles] = useState<PickerArticle[]>([]);
 
   const selected = adventures.find(a => a.id === selectedId) || null;
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [cRes, eRes, aRes] = await Promise.all([
+          fetch('/api/courses'), fetch('/api/ebooks'), fetch('/api/articles'),
+        ]);
+        if (cRes.ok) {
+          const data = await cRes.json();
+          const list = Array.isArray(data) ? data : (data.courses || []);
+          setPickerCourses(list.map((c: any) => ({ id: c.id, nameAr: c.nameAr, courseType: c.courseType })));
+        }
+        if (eRes.ok) {
+          const data = await eRes.json();
+          const list = Array.isArray(data) ? data : (data.ebooks || []);
+          setPickerEbooks(list.map((e: any) => ({ id: e.id, titleAr: e.titleAr, slug: e.slug })));
+        }
+        if (aRes.ok) {
+          const data = await aRes.json();
+          const list = Array.isArray(data) ? data : (data.articles || []);
+          setPickerArticles(list.map((row: any) => {
+            const a = row?.article ? row.article : row;
+            return { id: a.id, titleAr: a.titleAr, slug: a.slug };
+          }).filter((a: any) => a.id && a.titleAr));
+        }
+      } catch (e) { console.error('picker load failed', e); }
+    })();
+  }, []);
 
   const fetchAdventures = async () => {
     try {
@@ -449,7 +500,7 @@ const Adventure: React.FC = () => {
             </div>
           </div>
         </div>
-        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew />
+        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew pickerCourses={pickerCourses} pickerEbooks={pickerEbooks} pickerArticles={pickerArticles} />
       </div>
     );
   }
@@ -489,7 +540,7 @@ const Adventure: React.FC = () => {
       </div>
 
       {tab === 'overview' && advForm && (
-        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew={false} />
+        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew={false} pickerCourses={pickerCourses} pickerEbooks={pickerEbooks} pickerArticles={pickerArticles} />
       )}
 
       {tab === 'stats' && stats && (
@@ -662,7 +713,18 @@ const AdventureFormCard: React.FC<{
   updateField: <K extends keyof AdventureItem>(f: K, v: AdventureItem[K]) => void;
   updateArrayField: (f: 'scenarioDialogues' | 'correctReactions' | 'wrongReactions' | 'seoKeywords' | 'crmTags', v: string) => void;
   onSave: () => void; saving: boolean; error: string; isNew: boolean;
-}> = ({ form, updateField, updateArrayField, onSave, saving, error, isNew }) => {
+  pickerCourses: PickerCourse[]; pickerEbooks: PickerEbook[]; pickerArticles: PickerArticle[];
+}> = ({ form, updateField, updateArrayField, onSave, saving, error, isNew, pickerCourses, pickerEbooks, pickerArticles }) => {
+  const toggleId = (field: 'recommendedCourseIds' | 'recommendedEbookIds' | 'relatedArticleIds', id: string) => {
+    const current = (form[field] as string[] | undefined) || [];
+    const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+    updateField(field, next as any);
+  };
+  const updateSkillMap = (skill: string, courseId: string) => {
+    const map = { ...(form.weakSkillCourseMap || {}) };
+    if (!courseId) delete map[skill]; else map[skill] = courseId;
+    updateField('weakSkillCourseMap', map as any);
+  };
   return (
     <div className="space-y-6">
       <div className="sketch-card p-5">
@@ -769,6 +831,102 @@ const AdventureFormCard: React.FC<{
           <TextField label="SEO Description" value={form.seoDescription || ''} onChange={v => updateField('seoDescription', v as any)} rows={2} />
           <TextField label={`SEO Keywords (${(form.seoKeywords || []).length})`} value={(form.seoKeywords || []).join('\n')} onChange={v => updateArrayField('seoKeywords', v)} rows={3} placeholder="كلمة في كل سطر" helper="كلمة في كل سطر" />
           <TextField label={`CRM Tags (${(form.crmTags || []).length})`} value={(form.crmTags || []).join('\n')} onChange={v => updateArrayField('crmTags', v)} rows={3} placeholder="tag في كل سطر" helper="يتم إضافة 'adventure' و slug تلقائياً" />
+        </div>
+      </div>
+
+      <div className="sketch-card p-5">
+        <h3 className="font-bold text-sketch-ink dark:text-white mb-2 flex items-center gap-2">
+          <BookOpen className="w-5 h-5 text-primary-500" />التوصيات والروابط الذكية
+        </h3>
+        <p className="text-xs text-sketch-pencil dark:text-gray-400 mb-4">حدد ما الذي يظهر للمتعلم في صفحة النتيجة بعد المغامرة.</p>
+
+        <div className="space-y-5">
+          <div>
+            <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-2 block">
+              الكورسات المرشحة ({(form.recommendedCourseIds || []).length} محدد)
+            </label>
+            <p className="text-[10px] text-gray-400 mb-2">تظهر للمتعلم كتوصيات في صفحة النتيجة. الترتيب: نقاط الضعف أولاً ثم هذه القائمة.</p>
+            <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-gray-50 dark:bg-dark-700 rounded-lg">
+              {pickerCourses.length === 0 ? (
+                <span className="text-xs text-gray-400">لا توجد كورسات</span>
+              ) : pickerCourses.map(c => {
+                const selected = (form.recommendedCourseIds || []).includes(c.id);
+                return (
+                  <button key={c.id} type="button" onClick={() => toggleId('recommendedCourseIds', c.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${selected ? 'bg-primary-500 text-white' : 'bg-white dark:bg-dark-800 text-sketch-ink dark:text-gray-200 border border-gray-200 dark:border-dark-600'}`}>
+                    {selected ? '✓ ' : '+ '}{c.nameAr}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-2 block">
+              ربط نقاط الضعف بكورس مخصص
+            </label>
+            <p className="text-[10px] text-gray-400 mb-2">عند ضعف المتعلم في مهارة معيّنة، يُرشَّح الكورس المرتبط بها أولاً.</p>
+            <div className="space-y-2">
+              {Object.entries(SKILL_LABELS_AR).map(([skill, label]) => (
+                <div key={skill} className="grid grid-cols-2 gap-2 items-center">
+                  <span className="text-xs font-bold text-sketch-ink dark:text-white">{label}</span>
+                  <select value={(form.weakSkillCourseMap || {})[skill] || ''} onChange={e => updateSkillMap(skill, e.target.value)}
+                    className="sketch-input text-xs">
+                    <option value="">— لا شيء —</option>
+                    {pickerCourses.map(c => (<option key={c.id} value={c.id}>{c.nameAr}</option>))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-2 block">
+              الكتب المرتبطة ({(form.recommendedEbookIds || []).length} محدد)
+            </label>
+            <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-gray-50 dark:bg-dark-700 rounded-lg">
+              {pickerEbooks.length === 0 ? (
+                <span className="text-xs text-gray-400">لا توجد كتب</span>
+              ) : pickerEbooks.map(e => {
+                const selected = (form.recommendedEbookIds || []).includes(e.id);
+                return (
+                  <button key={e.id} type="button" onClick={() => toggleId('recommendedEbookIds', e.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${selected ? 'bg-primary-500 text-white' : 'bg-white dark:bg-dark-800 text-sketch-ink dark:text-gray-200 border border-gray-200 dark:border-dark-600'}`}>
+                    {selected ? '✓ ' : '+ '}{e.titleAr}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-2 block">
+              المقالات المرتبطة ({(form.relatedArticleIds || []).length} محدد)
+            </label>
+            <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-gray-50 dark:bg-dark-700 rounded-lg">
+              {pickerArticles.length === 0 ? (
+                <span className="text-xs text-gray-400">لا توجد مقالات</span>
+              ) : pickerArticles.map(a => {
+                const selected = (form.relatedArticleIds || []).includes(a.id);
+                return (
+                  <button key={a.id} type="button" onClick={() => toggleId('relatedArticleIds', a.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${selected ? 'bg-primary-500 text-white' : 'bg-white dark:bg-dark-800 text-sketch-ink dark:text-gray-200 border border-gray-200 dark:border-dark-600'}`}>
+                    {selected ? '✓ ' : '+ '}{a.titleAr}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">نسبة الخصم للمغامرين (%)</label>
+              <input type="number" min={0} max={90} value={form.discountPercent || 0}
+                onChange={e => updateField('discountPercent', (parseInt(e.target.value) || 0) as any)}
+                className="sketch-input w-full text-sm" />
+              <p className="text-[10px] text-gray-400 mt-1">يُحفظ مع كل نتيجة لاستخدامه لاحقاً في صفحة الكورس أو التسجيل.</p>
+            </div>
+          </div>
         </div>
       </div>
 
