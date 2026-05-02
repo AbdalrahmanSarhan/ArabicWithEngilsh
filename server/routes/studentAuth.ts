@@ -44,11 +44,15 @@ function readCookie(req: Request, name: string): string | null {
 }
 
 function isProductionMode(): boolean {
-  // Strict: only true production toggles Secure+SameSite=None.
-  // In dev (including Replit dev workspaces) we keep SameSite=Lax so HTTP cookies work.
   return process.env.NODE_ENV === "production";
 }
 
+/**
+ * Student cookie is HttpOnly + SameSite=Lax (always). The student app is
+ * same-origin (the SPA is served by the same Express server), so Lax is
+ * sufficient and gives us first-line CSRF defense for cross-site POSTs.
+ * `Secure` is added in production so the cookie never leaves over HTTP.
+ */
 function setStudentCookie(res: Response, token: string, maxAgeMs: number): void {
   const isProd = isProductionMode();
   const parts = [
@@ -56,7 +60,7 @@ function setStudentCookie(res: Response, token: string, maxAgeMs: number): void 
     "HttpOnly",
     "Path=/",
     `Max-Age=${Math.floor(maxAgeMs / 1000)}`,
-    `SameSite=${isProd ? "None" : "Lax"}`,
+    "SameSite=Lax",
   ];
   if (isProd) parts.push("Secure");
   res.append("Set-Cookie", parts.join("; "));
@@ -69,10 +73,43 @@ function clearStudentCookie(res: Response): void {
     "HttpOnly",
     "Path=/",
     "Max-Age=0",
-    `SameSite=${isProd ? "None" : "Lax"}`,
+    "SameSite=Lax",
   ];
   if (isProd) parts.push("Secure");
   res.append("Set-Cookie", parts.join("; "));
+}
+
+/**
+ * Defense-in-depth against CSRF / cross-origin credentialed requests:
+ * the global CORS config reflects origins for credentials, so we explicitly
+ * reject any cookie-authenticated request whose Origin/Referer is not the
+ * same host as the API. Same-origin requests (no Origin header, e.g. simple
+ * navigations) and trusted dev hosts are allowed.
+ */
+function isAllowedOrigin(req: Request): boolean {
+  const origin = req.get("origin");
+  const referer = req.get("referer");
+  const source = origin || referer;
+  if (!source) return true; // same-origin / native fetch w/o Origin
+  let host: string;
+  try {
+    host = new URL(source).host;
+  } catch {
+    return false;
+  }
+  const requestHost = req.get("host") || "";
+  if (host === requestHost) return true;
+  // Allow Replit dev preview / Vite dev server when running locally.
+  if (!isProductionMode() && /(?:\.replit\.dev|\.repl\.co|localhost:\d+|127\.0\.0\.1:\d+)$/.test(host)) return true;
+  // Allow explicit allow-list from env.
+  const allowList = (process.env.STUDENT_ALLOWED_ORIGINS || "")
+    .split(",").map((s) => s.trim()).filter(Boolean);
+  for (const allowed of allowList) {
+    try {
+      if (new URL(allowed).host === host) return true;
+    } catch {}
+  }
+  return false;
 }
 
 async function findExistingStudentName(email: string): Promise<string | null> {
@@ -134,6 +171,7 @@ const verifyLimiter = rateLimit({
 export function registerStudentAuthRoutes(app: Express): void {
   app.post("/api/student/auth/send-otp", sendLimiter, async (req: Request, res: Response) => {
     try {
+      if (!isAllowedOrigin(req)) return res.status(403).json({ message: "Forbidden" });
       const rawEmail = String(req.body?.email || "").trim().toLowerCase();
       if (!emailIsValid(rawEmail)) {
         return res.status(400).json({ message: "البريد الإلكتروني غير صحيح" });
@@ -202,6 +240,7 @@ export function registerStudentAuthRoutes(app: Express): void {
 
   app.post("/api/student/auth/verify-otp", verifyLimiter, async (req: Request, res: Response) => {
     try {
+      if (!isAllowedOrigin(req)) return res.status(403).json({ message: "Forbidden" });
       const rawEmail = String(req.body?.email || "").trim().toLowerCase();
       const rawCode = String(req.body?.code || "").trim();
       if (!emailIsValid(rawEmail) || !/^\d{6}$/.test(rawCode)) {
@@ -249,12 +288,14 @@ export function registerStudentAuthRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/student/auth/logout", (_req: Request, res: Response) => {
+  app.post("/api/student/auth/logout", (req: Request, res: Response) => {
+    if (!isAllowedOrigin(req)) return res.status(403).json({ message: "Forbidden" });
     clearStudentCookie(res);
     res.json({ message: "تم تسجيل الخروج" });
   });
 
   app.get("/api/student/auth/me", async (req: Request, res: Response) => {
+    if (!isAllowedOrigin(req)) return res.status(403).json({ authenticated: false });
     const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME), getSecret());
     if (!session) return res.status(401).json({ authenticated: false });
     const [profile] = await db.select({ email: studentProfiles.email, displayName: studentProfiles.displayName })
@@ -270,6 +311,12 @@ export function registerStudentAuthRoutes(app: Express): void {
 }
 
 export function requireStudentAuth(req: StudentRequest, res: Response, next: NextFunction): void {
+  // CSRF / cross-origin guard: any cookie-authenticated request must
+  // come from the same origin (or an explicit allow-list).
+  if (!isAllowedOrigin(req)) {
+    res.status(403).json({ message: "Forbidden: cross-origin request" });
+    return;
+  }
   const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME), getSecret());
   if (!session) {
     res.status(401).json({ message: "يجب تسجيل الدخول أولاً" });
