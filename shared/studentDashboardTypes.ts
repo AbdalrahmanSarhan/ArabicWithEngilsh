@@ -102,10 +102,9 @@ export interface StudentDashboardPayload {
     ebooks: StudentRecEbook[];
     articles: StudentRecArticle[];
   };
-  passport: {
-    name: string;
-    stamps: Array<{ id: string; location: string; score: number; total: number; date: string }>;
-  };
+  passport: StudentPassportPayload;
+  meta?: { fetchedAt: string };
+  skillLabels?: Record<string, string>;
 }
 
 export interface StudentPassportStamp {
