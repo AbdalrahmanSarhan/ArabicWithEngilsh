@@ -417,9 +417,46 @@ const WordOfDay: React.FC<{ data: DashboardData; onSave: (w: { en: string; ar: s
 };
 
 // ---------------- Continue Learning ----------------
+const CONTINUE_TYPE_META: Record<string, { href: (slug: string, id: string) => string; label: string; icon: React.ComponentType<any>; color: string; bgGrad: string; bgSketch: string }> = {
+  course: {
+    href: (slug, id) => slug ? `/courses/${slug}` : (id ? `/courses/${id}` : '/services'),
+    label: 'كورسك',
+    icon: GraduationCap,
+    color: 'emerald',
+    bgGrad: 'bg-gradient-to-br from-emerald-400 to-emerald-600',
+    bgSketch: 'bg-emerald-500 border-[2px] border-emerald-700 rounded',
+  },
+  ebook: {
+    href: (slug) => slug ? `/ebooks/${slug}` : '/ebooks',
+    label: 'كتابك الإلكتروني',
+    icon: BookOpen,
+    color: 'blue',
+    bgGrad: 'bg-gradient-to-br from-blue-400 to-blue-600',
+    bgSketch: 'bg-blue-500 border-[2px] border-blue-700 rounded',
+  },
+  article: {
+    href: (slug) => slug ? `/guide/${slug}` : '/guide',
+    label: 'مقالك',
+    icon: BookOpen,
+    color: 'purple',
+    bgGrad: 'bg-gradient-to-br from-purple-400 to-purple-600',
+    bgSketch: 'bg-purple-500 border-[2px] border-purple-700 rounded',
+  },
+  adventure: {
+    href: (slug) => slug ? `/adventure/${slug}` : '/adventure',
+    label: 'مغامرتك',
+    icon: Plane,
+    color: 'primary',
+    bgGrad: 'bg-gradient-to-br from-primary-400 to-blue-600',
+    bgSketch: 'bg-primary-500 border-[2px] border-primary-700 rounded',
+  },
+};
+
 const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
   const { isSketch, card } = useCard();
   const { continueItem, adventureProgress } = data;
+  const meta = continueItem ? CONTINUE_TYPE_META[continueItem.type] : null;
+  const ContinueIcon = meta?.icon || GraduationCap;
 
   return (
     <div className={`${card} p-5 sm:p-6`} data-testid="card-continue">
@@ -429,7 +466,7 @@ const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
       </div>
       <div className="space-y-3">
         {adventureProgress ? (
-          <Link to="/adventure" className={`flex items-center gap-3 p-3 transition-all ${isSketch ? 'border-[2px] border-gray-200 dark:border-dark-600 rounded hover:border-primary-400 hover:bg-primary-50/30 dark:hover:bg-primary-900/10' : 'border border-gray-200/60 dark:border-dark-600 rounded-xl hover:border-primary-300 hover:bg-primary-50/30 dark:hover:bg-primary-900/10'}`}>
+          <Link to="/adventure" data-testid="link-continue-adventure-progress" className={`flex items-center gap-3 p-3 transition-all ${isSketch ? 'border-[2px] border-gray-200 dark:border-dark-600 rounded hover:border-primary-400 hover:bg-primary-50/30 dark:hover:bg-primary-900/10' : 'border border-gray-200/60 dark:border-dark-600 rounded-xl hover:border-primary-300 hover:bg-primary-50/30 dark:hover:bg-primary-900/10'}`}>
             <div className={`shrink-0 w-12 h-12 flex items-center justify-center text-white ${isSketch ? 'bg-primary-500 border-[2px] border-primary-700 rounded' : 'bg-gradient-to-br from-primary-400 to-blue-600 rounded-xl'}`}>
               <Plane className="w-5 h-5" />
             </div>
@@ -440,7 +477,7 @@ const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
             <ChevronLeft className="w-4 h-4 text-sketch-pencil dark:text-gray-500" />
           </Link>
         ) : (
-          <Link to="/adventure" className={`flex items-center gap-3 p-3 transition-all ${isSketch ? 'border-[2px] border-dashed border-gray-300 dark:border-dark-600 rounded hover:border-primary-400' : 'border border-dashed border-gray-300 dark:border-dark-600 rounded-xl hover:border-primary-300'}`}>
+          <Link to="/adventure" data-testid="link-continue-adventure-empty" className={`flex items-center gap-3 p-3 transition-all ${isSketch ? 'border-[2px] border-dashed border-gray-300 dark:border-dark-600 rounded hover:border-primary-400' : 'border border-dashed border-gray-300 dark:border-dark-600 rounded-xl hover:border-primary-300'}`}>
             <div className={`shrink-0 w-12 h-12 flex items-center justify-center text-primary-600 dark:text-primary-400 ${isSketch ? 'bg-primary-50 border-[2px] border-primary-300 rounded' : 'bg-primary-50 dark:bg-primary-900/30 rounded-xl'}`}>
               <Plane className="w-5 h-5" />
             </div>
@@ -452,13 +489,18 @@ const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
           </Link>
         )}
 
-        {continueItem?.type === 'course' && (
-          <Link to={continueItem.slug ? `/courses/${continueItem.slug}` : '/services'} className={`flex items-center gap-3 p-3 transition-all ${isSketch ? 'border-[2px] border-gray-200 dark:border-dark-600 rounded hover:border-emerald-400 hover:bg-emerald-50/30 dark:hover:bg-emerald-900/10' : 'border border-gray-200/60 dark:border-dark-600 rounded-xl hover:border-emerald-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-900/10'}`}>
-            <div className={`shrink-0 w-12 h-12 flex items-center justify-center text-white ${isSketch ? 'bg-emerald-500 border-[2px] border-emerald-700 rounded' : 'bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl'}`}>
-              <GraduationCap className="w-5 h-5" />
+        {continueItem && meta && (
+          <Link
+            to={meta.href(continueItem.slug || '', continueItem.id || '')}
+            data-testid={`link-continue-${continueItem.type}`}
+            className={`flex items-center gap-3 p-3 transition-all ${isSketch ? `border-[2px] border-gray-200 dark:border-dark-600 rounded hover:border-${meta.color}-400 hover:bg-${meta.color}-50/30 dark:hover:bg-${meta.color}-900/10` : `border border-gray-200/60 dark:border-dark-600 rounded-xl hover:border-${meta.color}-300 hover:bg-${meta.color}-50/30 dark:hover:bg-${meta.color}-900/10`}`}
+          >
+            <div className={`shrink-0 w-12 h-12 flex items-center justify-center text-white ${isSketch ? meta.bgSketch : `${meta.bgGrad} rounded-xl`}`}>
+              <ContinueIcon className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-bold text-sketch-ink dark:text-white truncate">{continueItem.title}</div>
+              <div className="text-[10px] font-semibold text-sketch-pencil dark:text-gray-400 uppercase tracking-wider mb-0.5">{meta.label}</div>
+              <div className="text-sm font-bold text-sketch-ink dark:text-white truncate">{continueItem.title || meta.label}</div>
               {continueItem.subtitle && <div className="text-xs text-sketch-pencil dark:text-gray-400 truncate">{continueItem.subtitle}</div>}
             </div>
             <ChevronLeft className="w-4 h-4 text-sketch-pencil dark:text-gray-500" />

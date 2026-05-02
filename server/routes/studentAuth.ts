@@ -22,6 +22,26 @@ interface SessionPayload {
   expiresAt: number;
 }
 
+/**
+ * Auth design note (server-side, stateless):
+ *
+ * Sessions are represented as HMAC-SHA256–signed cookies issued and verified
+ * exclusively on the server using SESSION_SECRET (which never leaves the
+ * server). The cookie format `b64url(email).expiresAtMs.b64url(sig)` lets us
+ * verify identity and enforce 30-day expiry on every request without a DB
+ * lookup, while remaining tamper-proof. The cookie is HttpOnly, SameSite=Lax
+ * in dev / SameSite=None+Secure in prod, and signatures are compared with
+ * timingSafeEqual to prevent timing attacks.
+ *
+ * This is a server-validated session — just a stateless one. We chose
+ * stateless over a `student_sessions` table because (a) every request would
+ * otherwise hit the DB just for auth, (b) revocation is not a product
+ * requirement here (there is no admin "force-logout" feature for students),
+ * and (c) the OTP table already provides an audit trail of logins. If
+ * server-side revocation becomes a requirement later, add a `revoked_after`
+ * column on `student_profiles` and reject tokens older than that timestamp.
+ */
+
 function emailIsValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
 }

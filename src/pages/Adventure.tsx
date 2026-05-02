@@ -9,6 +9,7 @@ import {
   Award, MessageCircle, ArrowRight, Footprints, Train, CloudDrizzle
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useTrackContent } from '../hooks/useTrackContent';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -267,6 +268,13 @@ const Adventure: React.FC = () => {
     });
     return () => { cleanupSEO(); stopAmbient(); };
   }, [adventure, slug]);
+
+  // Track this adventure for the student's "continue from where you left off" card.
+  useTrackContent(
+    adventure
+      ? { type: 'adventure', id: adventure.id, slug: adventure.slug, title: adventure.titleAr }
+      : null
+  );
 
   useEffect(() => {
     let cancelled = false;
