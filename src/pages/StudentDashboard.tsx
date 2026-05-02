@@ -724,12 +724,25 @@ const SmartPicks: React.FC<{ data: DashboardData }> = ({ data }) => {
 };
 
 // ---------------- Floating Mentor ----------------
-const FloatingMentor: React.FC = () => {
+function buildDailyTip(data: DashboardData): string {
+  const name = (data.profile.displayName || '').split(' ')[0] || 'صديقي';
+  const streak = data.profile.streakDays || 0;
+  const weakest = data.skills.find((s) => s.key === data.weakestSkill?.key) || null;
+  const nextCourse = data.recommendations?.courses?.[0];
+  const parts: string[] = [`أهلاً ${name}!`];
+  if (streak > 0) parts.push(`سلسلتك الآن ${streak} ${streak === 1 ? 'يوم' : 'أيام'} متتالية — حافظ عليها 🔥`);
+  if (weakest && weakest.value < 60) parts.push(`نصيحة اليوم: ركّز على مهارة "${weakest.label}" — مستواك فيها ${weakest.value}%.`);
+  if (nextCourse?.nameAr) parts.push(`اقترح أن تبدأ بـ: ${nextCourse.nameAr}.`);
+  parts.push('اسألني عن أي كلمة أو قاعدة، أو خطتك القادمة.');
+  return parts.join(' ');
+}
+
+const FloatingMentor: React.FC<{ data: DashboardData }> = ({ data }) => {
   const { isSketch } = useCard();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState('');
-  const [chat, setChat] = useState<Array<{ role: 'user' | 'bot'; text: string }>>([
-    { role: 'bot', text: 'مرحباً! أنا "ساعد"، مرشدك في رحلة التعلم. اسألني أي شيء عن الإنجليزي أو خطتك القادمة.' },
+  const [chat, setChat] = useState<Array<{ role: 'user' | 'bot'; text: string }>>(() => [
+    { role: 'bot', text: buildDailyTip(data) },
   ]);
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1015,18 +1028,41 @@ const StudentDashboard: React.FC = () => {
         </div>
       </main>
 
-      <FloatingMentor />
+      <FloatingMentor data={data} />
 
       <AnimatePresence>
         {toast && (
           <motion.div
+            key="toast-wrap"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-sm font-bold text-white shadow-xl ${isSketch ? 'bg-emerald-500 border-[2px] border-emerald-700 rounded shadow-[3px_3px_0_rgba(44,62,80,0.20)]' : 'bg-emerald-500 rounded-xl shadow-[0_10px_30px_-5px_rgba(16,185,129,0.5)]'}`}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50"
             data-testid="toast"
           >
-            {toast}
+            <div className={`relative px-4 py-2.5 text-sm font-bold text-white shadow-xl ${isSketch ? 'bg-emerald-500 border-[2px] border-emerald-700 rounded shadow-[3px_3px_0_rgba(44,62,80,0.20)]' : 'bg-emerald-500 rounded-xl shadow-[0_10px_30px_-5px_rgba(16,185,129,0.5)]'}`}>
+              {toast}
+              {toast.includes('XP') && (
+                <span className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true">
+                  {[0, 1, 2, 3, 4, 5].map((i) => {
+                    const angle = (i / 6) * Math.PI * 2;
+                    const dx = Math.cos(angle) * 60;
+                    const dy = Math.sin(angle) * 40;
+                    return (
+                      <motion.span
+                        key={i}
+                        initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
+                        animate={{ x: dx, y: dy, opacity: 0, scale: 1.2 }}
+                        transition={{ duration: 0.9, ease: 'easeOut' }}
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-amber-300"
+                      >
+                        <Sparkles className="w-4 h-4 drop-shadow" />
+                      </motion.span>
+                    );
+                  })}
+                </span>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
