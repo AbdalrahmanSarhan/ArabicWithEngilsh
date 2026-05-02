@@ -4,7 +4,7 @@ import { db } from "../db";
 import { studentOtps, studentProfiles, studentSessions, registrations, discoverySubmissions, adventureResults } from "@shared/schema";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { sendEmailWithSender } from "../utils/emailService";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { signSession, parseSession, readCookieFromHeader } from "../utils/studentSession";
 import { recomputeStudentProfile } from "../services/studentProfileSync";
 
@@ -190,11 +190,14 @@ function originGate(req: Request, res: Response, next: () => void): void {
 // Key limiters by email when present, else by IP. Per-identity buckets
 // stop one student's flow from rate-limiting another's, and let the test
 // suite use unique RUN_ID emails without cross-contamination.
-const limiterKey = (req: Request): string => {
+// Use the library's ipKeyGenerator helper for the IP fallback so IPv6
+// addresses are normalized correctly and can't bypass limits.
+const limiterKey = (req: Request, res: any): string => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   if (email) return `email:${email}`;
-  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown";
-  return `ip:${ip}`;
+  const fwd = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim();
+  if (fwd) return `ip:${ipKeyGenerator(fwd)}`;
+  return `ip:${ipKeyGenerator(req.ip || "unknown")}`;
 };
 
 const sendLimiter = rateLimit({
