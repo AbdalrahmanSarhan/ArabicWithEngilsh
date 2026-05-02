@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTrackContent } from '../hooks/useTrackContent';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, ArrowLeft, Check, AlertCircle, CheckCircle,
@@ -86,6 +87,8 @@ const CoursePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { theme } = useTheme();
   const [course, setCourse] = useState<CourseData | null>(null);
+  const trackArgs = useMemo(() => course ? { type: 'course' as const, id: course.id, slug: course.slug, title: course.nameAr } : null, [course]);
+  useTrackContent(trackArgs);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activePlan, setActivePlan] = useState<string>('');

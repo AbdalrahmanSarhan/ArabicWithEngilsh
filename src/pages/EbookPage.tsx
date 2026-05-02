@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTrackContent } from '../hooks/useTrackContent';
 import { motion } from 'framer-motion';
 import { 
   ArrowLeft, ArrowRight, Check, Download,
@@ -67,6 +68,8 @@ const EbookPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { theme } = useTheme();
   const [ebook, setEbook] = useState<Ebook | null>(null);
+  const trackArgs = useMemo(() => ebook ? { type: 'ebook' as const, id: ebook.id, slug: ebook.slug, title: ebook.titleAr } : null, [ebook]);
+  useTrackContent(trackArgs);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { speak, stop, speaking } = useTextToSpeech();

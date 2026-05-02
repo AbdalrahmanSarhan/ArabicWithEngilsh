@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { db } from "../db";
 import { studentOtps, studentProfiles, registrations, discoverySubmissions, adventureResults } from "@shared/schema";
@@ -6,10 +6,21 @@ import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { sendEmailWithSender } from "../utils/emailService";
 import rateLimit from "express-rate-limit";
 
-const SESSION_KEY = "studentEmail";
+export const STUDENT_COOKIE_NAME = "student_session";
+const SESSION_TTL_DAYS = 30;
+const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 const OTP_TTL_MIN = 10;
 const OTP_THROTTLE_PER_HOUR = 5;
 const MAX_ATTEMPTS = 5;
+
+export interface StudentRequest extends Request {
+  studentEmail?: string;
+}
+
+interface SessionPayload {
+  email: string;
+  expiresAt: number;
+}
 
 function emailIsValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 255;
@@ -21,6 +32,96 @@ function hashOtp(code: string): string {
 
 function genCode(): string {
   return String(crypto.randomInt(100000, 1000000));
+}
+
+function getSecret(): string {
+  const s = process.env.SESSION_SECRET;
+  if (!s) throw new Error("SESSION_SECRET is required for student auth");
+  return s;
+}
+
+function b64url(buf: Buffer): string {
+  return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromB64url(s: string): Buffer {
+  const pad = s.length % 4;
+  const padded = pad ? s + "=".repeat(4 - pad) : s;
+  return Buffer.from(padded.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+}
+
+function signSession(email: string, expiresAt: number): string {
+  const payload = `${email}:${expiresAt}`;
+  const mac = crypto.createHmac("sha256", getSecret()).update(payload).digest();
+  return `${b64url(Buffer.from(email, "utf8"))}.${expiresAt}.${b64url(mac)}`;
+}
+
+function parseSession(token: string | null | undefined): SessionPayload | null {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [emailB64, expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || exp < Date.now()) return null;
+  let email: string;
+  try {
+    email = fromB64url(emailB64).toString("utf8");
+  } catch {
+    return null;
+  }
+  if (!email || email.length > 255 || !emailIsValid(email)) return null;
+  const expectedSig = signSession(email, exp).split(".")[2];
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expBuf.length) return null;
+  if (!crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+  return { email, expiresAt: exp };
+}
+
+function readCookie(req: Request, name: string): string | null {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq < 0) continue;
+    const k = trimmed.slice(0, eq);
+    const v = trimmed.slice(eq + 1);
+    if (k === name) {
+      try { return decodeURIComponent(v); } catch { return v; }
+    }
+  }
+  return null;
+}
+
+function isProductionMode(): boolean {
+  return process.env.NODE_ENV === "production" || !!process.env.REPL_SLUG;
+}
+
+function setStudentCookie(res: Response, token: string, maxAgeMs: number): void {
+  const isProd = isProductionMode();
+  const parts = [
+    `${STUDENT_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    "HttpOnly",
+    "Path=/",
+    `Max-Age=${Math.floor(maxAgeMs / 1000)}`,
+    `SameSite=${isProd ? "None" : "Lax"}`,
+  ];
+  if (isProd) parts.push("Secure");
+  res.append("Set-Cookie", parts.join("; "));
+}
+
+function clearStudentCookie(res: Response): void {
+  const isProd = isProductionMode();
+  const parts = [
+    `${STUDENT_COOKIE_NAME}=`,
+    "HttpOnly",
+    "Path=/",
+    "Max-Age=0",
+    `SameSite=${isProd ? "None" : "Lax"}`,
+  ];
+  if (isProd) parts.push("Secure");
+  res.append("Set-Cookie", parts.join("; "));
 }
 
 async function findExistingStudentName(email: string): Promise<string | null> {
@@ -186,45 +287,43 @@ export function registerStudentAuthRoutes(app: Express): void {
 
       await ensureProfile(rawEmail);
 
-      (req.session as any)[SESSION_KEY] = rawEmail;
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => err ? reject(err) : resolve());
-      });
+      const expiresAtMs = Date.now() + SESSION_TTL_MS;
+      const token = signSession(rawEmail, expiresAtMs);
+      setStudentCookie(res, token, SESSION_TTL_MS);
 
-      res.json({ message: "تم تسجيل الدخول", email: rawEmail });
+      res.json({ message: "تم تسجيل الدخول", email: rawEmail, expiresAt: expiresAtMs });
     } catch (e) {
       console.error("[student-auth] verify-otp error:", e);
       res.status(500).json({ message: "حدث خطأ أثناء التحقق" });
     }
   });
 
-  app.post("/api/student/auth/logout", async (req: Request, res: Response) => {
-    try {
-      if (req.session) {
-        delete (req.session as any)[SESSION_KEY];
-        await new Promise<void>((resolve) => req.session.save(() => resolve()));
-      }
-      res.json({ message: "تم تسجيل الخروج" });
-    } catch {
-      res.json({ message: "تم تسجيل الخروج" });
-    }
+  app.post("/api/student/auth/logout", (_req: Request, res: Response) => {
+    clearStudentCookie(res);
+    res.json({ message: "تم تسجيل الخروج" });
   });
 
   app.get("/api/student/auth/me", async (req: Request, res: Response) => {
-    const email = (req.session as any)?.[SESSION_KEY];
-    if (!email) return res.status(401).json({ authenticated: false });
+    const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME));
+    if (!session) return res.status(401).json({ authenticated: false });
     const [profile] = await db.select({ email: studentProfiles.email, displayName: studentProfiles.displayName })
       .from(studentProfiles)
-      .where(eq(studentProfiles.email, email));
-    res.json({ authenticated: true, email, displayName: profile?.displayName || email.split("@")[0] });
+      .where(eq(studentProfiles.email, session.email));
+    res.json({
+      authenticated: true,
+      email: session.email,
+      displayName: profile?.displayName || session.email.split("@")[0],
+      expiresAt: session.expiresAt,
+    });
   });
 }
 
-export function requireStudentAuth(req: Request, res: Response, next: Function) {
-  const email = (req.session as any)?.[SESSION_KEY];
-  if (!email) return res.status(401).json({ message: "يجب تسجيل الدخول أولاً" });
-  (req as any).studentEmail = email;
+export function requireStudentAuth(req: StudentRequest, res: Response, next: NextFunction): void {
+  const session = parseSession(readCookie(req, STUDENT_COOKIE_NAME));
+  if (!session) {
+    res.status(401).json({ message: "يجب تسجيل الدخول أولاً" });
+    return;
+  }
+  req.studentEmail = session.email;
   next();
 }
-
-export const STUDENT_SESSION_KEY = SESSION_KEY;

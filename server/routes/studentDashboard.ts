@@ -12,9 +12,10 @@ import {
   payments,
 } from "@shared/schema";
 import { desc, eq, inArray } from "drizzle-orm";
-import { requireStudentAuth } from "./studentAuth";
+import { requireStudentAuth, type StudentRequest } from "./studentAuth";
 import { chatWithAI } from "../utils/aiService";
 import rateLimit from "express-rate-limit";
+import type { StudentProfile } from "@shared/models/studentAuth";
 
 const SKILL_KEYS = ["vocabulary", "grammar", "listening", "conversation", "reading", "writing"] as const;
 type SkillKey = typeof SKILL_KEYS[number];
@@ -36,7 +37,8 @@ const LEVEL_BASE: Record<string, number> = {
   fluent: 88,
 };
 
-const ADVENTURE_SKILL_MAP: Record<string, SkillKey> = {
+// Map adventure scenario.skillCategories (English keys) → 6-skill compass key
+const ADVENTURE_EN_TO_SKILL: Record<string, SkillKey> = {
   vocabulary: "vocabulary",
   grammar: "grammar",
   conversation: "conversation",
@@ -46,6 +48,42 @@ const ADVENTURE_SKILL_MAP: Record<string, SkillKey> = {
   listening: "listening",
   reading: "reading",
   writing: "writing",
+};
+
+// Map Arabic labels actually stored in adventure_results.strengths/weaknesses (from server/routes/adventure.ts skillLabels)
+const ADVENTURE_AR_TO_SKILL: Record<string, SkillKey> = {
+  "القواعد": "grammar",
+  "المفردات": "vocabulary",
+  "المحادثة": "conversation",
+  "الأدب واللباقة": "conversation",
+  "التفاوض": "conversation",
+  "حالات الطوارئ": "listening",
+};
+
+function mapAdventureLabel(label: string): SkillKey | undefined {
+  if (!label) return undefined;
+  const trimmed = String(label).trim();
+  const ar = ADVENTURE_AR_TO_SKILL[trimmed];
+  if (ar) return ar;
+  return ADVENTURE_EN_TO_SKILL[trimmed.toLowerCase()];
+}
+
+// Real Discovery goal values: career | abroad | conversation | ielts | kids
+const GOAL_TO_JOURNEY: Record<string, { current: string; next: string }> = {
+  career: { current: "إنجليزي العمل", next: "محطة المقابلات والاجتماعات" },
+  abroad: { current: "أكاديمي للسفر", next: "محطة IELTS / TOEFL" },
+  conversation: { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" },
+  ielts: { current: "تحضير IELTS", next: "محطة الاختبار النهائي" },
+  kids: { current: "تعلم مع الأطفال", next: "محطة القراءة الممتعة" },
+};
+
+// Real course types: foundation | kids | assessment | business | embassy | ielts | conversation
+const GOAL_TO_COURSE_TYPES: Record<string, string[]> = {
+  career: ["business", "foundation"],
+  abroad: ["ielts", "embassy", "foundation"],
+  conversation: ["conversation", "foundation"],
+  ielts: ["ielts", "foundation"],
+  kids: ["kids"],
 };
 
 const WORD_BANK: Array<{ en: string; ar: string; example: string }> = [
@@ -102,25 +140,70 @@ function clamp(v: number, lo = 0, hi = 100): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
+interface DiscoveryRow {
+  id: string;
+  email: string;
+  name: string | null;
+  level: string | null;
+  goal: string | null;
+  createdAt: Date | null;
+}
+
+interface RegistrationRow {
+  id: string;
+  email: string;
+  fullName: string | null;
+  courseType: string | null;
+  packageType: string | null;
+  status: string | null;
+  createdAt: Date | null;
+}
+
+interface AdventureRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  score: number | null;
+  totalQuestions: number | null;
+  strengths: string[] | null;
+  weaknesses: string[] | null;
+  completedAt: Date | null;
+  createdAt: Date | null;
+}
+
+interface PaymentRow {
+  id: string;
+  registrationId: string | null;
+  status: string | null;
+  createdAt: Date | null;
+}
+
 interface AggregatedSources {
-  discovery: any | null;
-  registrations: any[];
-  adventures: any[];
-  payments: any[];
+  discovery: DiscoveryRow | null;
+  registrations: RegistrationRow[];
+  adventures: AdventureRow[];
+  payments: PaymentRow[];
 }
 
 async function loadSources(email: string): Promise<AggregatedSources> {
-  const [discovery, regsList, advList] = await Promise.all([
-    db.select().from(discoverySubmissions).where(eq(discoverySubmissions.email, email)).orderBy(desc(discoverySubmissions.createdAt)).limit(1).then((r) => r[0] || null).catch(() => null),
+  const [discoveryArr, regsList, advList] = await Promise.all([
+    db.select().from(discoverySubmissions).where(eq(discoverySubmissions.email, email)).orderBy(desc(discoverySubmissions.createdAt)).limit(1).catch(() => []),
     db.select().from(registrations).where(eq(registrations.email, email)).orderBy(desc(registrations.createdAt)).catch(() => []),
     db.select().from(adventureResults).where(eq(adventureResults.email, email)).orderBy(desc(adventureResults.createdAt)).catch(() => []),
   ]);
-  let payList: any[] = [];
+  const discovery = (discoveryArr[0] as DiscoveryRow | undefined) || null;
+  let payList: PaymentRow[] = [];
   if (regsList.length > 0) {
-    const regIds = regsList.map((r: any) => r.id);
-    payList = await db.select().from(payments).where(inArray(payments.registrationId, regIds)).orderBy(desc(payments.createdAt)).catch(() => []);
+    const regIds = regsList.map((r) => r.id);
+    const rawPays = await db.select().from(payments).where(inArray(payments.registrationId, regIds)).orderBy(desc(payments.createdAt)).catch(() => []);
+    payList = rawPays as unknown as PaymentRow[];
   }
-  return { discovery, registrations: regsList, adventures: advList, payments: payList };
+  return {
+    discovery,
+    registrations: regsList as unknown as RegistrationRow[],
+    adventures: advList as unknown as AdventureRow[],
+    payments: payList,
+  };
 }
 
 function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
@@ -136,7 +219,6 @@ function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
     writing: base - 2,
   };
 
-  // Adventure boost: adjust by score & strengths/weaknesses
   for (const adv of src.adventures) {
     const total = adv.totalQuestions || 1;
     const score = adv.score || 0;
@@ -144,24 +226,22 @@ function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
     const overallBoost = Math.round((accuracy - 0.5) * 16); // -8..+8
     for (const k of SKILL_KEYS) skills[k] = clamp(skills[k] + overallBoost);
 
-    const strengths: string[] = Array.isArray(adv.strengths) ? adv.strengths : [];
-    const weaknesses: string[] = Array.isArray(adv.weaknesses) ? adv.weaknesses : [];
+    const strengths = Array.isArray(adv.strengths) ? adv.strengths : [];
+    const weaknesses = Array.isArray(adv.weaknesses) ? adv.weaknesses : [];
     for (const s of strengths) {
-      const k = ADVENTURE_SKILL_MAP[String(s).toLowerCase()] as SkillKey | undefined;
+      const k = mapAdventureLabel(s);
       if (k) skills[k] = clamp(skills[k] + 8);
     }
     for (const w of weaknesses) {
-      const k = ADVENTURE_SKILL_MAP[String(w).toLowerCase()] as SkillKey | undefined;
+      const k = mapAdventureLabel(w);
       if (k) skills[k] = clamp(skills[k] - 5);
     }
   }
 
-  // Registration provides confidence boost
   if (src.registrations.length > 0) {
     for (const k of SKILL_KEYS) skills[k] = clamp(skills[k] + 4);
   }
-  // Approved payment indicates active learner
-  if (src.payments.some((p: any) => p.status === "completed" || p.status === "approved")) {
+  if (src.payments.some((p) => p.status === "completed" || p.status === "approved")) {
     for (const k of SKILL_KEYS) skills[k] = clamp(skills[k] + 6);
   }
 
@@ -170,26 +250,18 @@ function computeSkills(src: AggregatedSources): Record<SkillKey, number> {
 }
 
 function nextStation(src: AggregatedSources, skills: Record<SkillKey, number>): { current: string; next: string; progressPct: number } {
-  const goal = src.discovery?.goal as string | undefined;
-  const map: Record<string, { current: string; next: string }> = {
-    travel: { current: "أساسيات الإنجليزي", next: "محطة السفر بثقة" },
-    work: { current: "إنجليزي العمل", next: "محطة المقابلات والاجتماعات" },
-    study: { current: "أكاديمي", next: "محطة IELTS / TOEFL" },
-    exam: { current: "تحضير الاختبار", next: "محطة الاختبار النهائي" },
-    business: { current: "إنجليزي الأعمال", next: "محطة العروض والمفاوضات" },
-    fun: { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" },
-  };
-  const entry = (goal && map[goal]) || { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" };
+  const goal = (src.discovery?.goal || "").toLowerCase();
+  const entry = GOAL_TO_JOURNEY[goal] || { current: "اكتشف اللغة", next: "محطة المحادثة الحرة" };
   const avg = SKILL_KEYS.reduce((s, k) => s + skills[k], 0) / SKILL_KEYS.length;
   return { ...entry, progressPct: Math.round(avg) };
 }
 
-function deriveBadges(profile: any, src: AggregatedSources): Array<{ id: string; title: string; desc: string; unlocked: boolean; icon: string }> {
+function deriveBadges(profile: StudentProfile, src: AggregatedSources): Array<{ id: string; title: string; desc: string; unlocked: boolean; icon: string }> {
   const hasReg = src.registrations.length > 0;
   const adventuresDone = src.adventures.length;
-  const xp = profile?.xp || 0;
-  const streak = profile?.streakDays || 0;
-  const all = [
+  const xp = profile.xp || 0;
+  const streak = profile.streakDays || 0;
+  return [
     { id: "welcome", title: "بداية الرحلة", desc: "سجلت دخولك للوحة لأول مرة", icon: "Sparkles", unlocked: true },
     { id: "discovery", title: "اكتشفت مستواك", desc: "أكملت اختبار اكتشاف المستوى", icon: "Compass", unlocked: !!src.discovery },
     { id: "adventure_first", title: "أول مغامرة", desc: "أكملت أول مغامرة تعليمية", icon: "Plane", unlocked: adventuresDone >= 1 },
@@ -200,67 +272,84 @@ function deriveBadges(profile: any, src: AggregatedSources): Array<{ id: string;
     { id: "streak_3", title: "3 أيام متتالية", desc: "تعلمت 3 أيام بدون توقف", icon: "Flame", unlocked: streak >= 3 },
     { id: "streak_7", title: "أسبوع كامل", desc: "حافظت على 7 أيام متتالية", icon: "Flame", unlocked: streak >= 7 },
   ];
-  return all;
+}
+
+interface CourseRec {
+  id: string; slug: string | null; nameAr: string; nameEn: string;
+  descriptionAr: string | null; level: string | null; courseType: string | null;
+  icon: string | null; iconColor: string | null; isFeatured: boolean | null;
+}
+interface EbookRec {
+  id: string; slug: string; titleAr: string;
+  shortDescriptionAr: string | null; icon: string | null; iconColor: string | null;
+}
+interface ArticleRec {
+  id: string; slug: string; titleAr: string;
+  excerptAr: string | null; coverImage: string | null; level: string | null;
+  readingTimeMinutes: number | null;
 }
 
 async function loadRecommendations(src: AggregatedSources, skills: Record<SkillKey, number>) {
-  const courseRows = await db.select({
+  const courseRows = (await db.select({
     id: courses.id, slug: courses.slug, nameAr: courses.nameAr, nameEn: courses.nameEn,
     descriptionAr: courses.descriptionAr, level: courses.level, courseType: courses.courseType,
     icon: courses.icon, iconColor: courses.iconColor, isFeatured: courses.isFeatured,
-  }).from(courses).where(eq(courses.isActive, true)).limit(20).catch(() => []);
+  }).from(courses).where(eq(courses.isActive, true)).limit(20).catch(() => [])) as unknown as CourseRec[];
 
-  const ebookRows = await db.select({
+  const ebookRows = (await db.select({
     id: ebooks.id, slug: ebooks.slug, titleAr: ebooks.titleAr,
     shortDescriptionAr: ebooks.shortDescriptionAr, icon: ebooks.icon, iconColor: ebooks.iconColor,
-  }).from(ebooks).where(eq(ebooks.isActive, true)).orderBy(desc(ebooks.isFeatured)).limit(6).catch(() => []);
+  }).from(ebooks).where(eq(ebooks.isActive, true)).orderBy(desc(ebooks.isFeatured)).limit(6).catch(() => [])) as unknown as EbookRec[];
 
-  const articleRows = await db.select({
+  const articleRows = (await db.select({
     id: articles.id, slug: articles.slug, titleAr: articles.titleAr,
     excerptAr: articles.excerptAr, coverImage: articles.coverImage, level: articles.level,
     readingTimeMinutes: articles.readingTimeMinutes,
-  }).from(articles).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt)).limit(20).catch(() => []);
+  }).from(articles).where(eq(articles.status, "published")).orderBy(desc(articles.publishedAt)).limit(20).catch(() => [])) as unknown as ArticleRec[];
 
-  // Score courses by goal/level affinity
-  const goal = (src.discovery?.goal as string) || "";
-  const level = (src.discovery?.level as string) || "";
+  const goal = (src.discovery?.goal || "").toLowerCase();
+  const level = (src.discovery?.level || "").toLowerCase();
   const weakest = SKILL_KEYS.reduce((min, k) => skills[k] < skills[min] ? k : min, SKILL_KEYS[0]);
+  const wantedTypes = GOAL_TO_COURSE_TYPES[goal] || [];
 
-  const scoredCourses = courseRows.map((c: any) => {
+  const scoredCourses = courseRows.map((c) => {
     let score = 0;
-    if (goal && c.courseType && c.courseType.toLowerCase().includes(goal)) score += 10;
-    if (level && c.level && c.level.toLowerCase() === level) score += 8;
-    if (weakest === "conversation" && c.courseType?.toLowerCase().includes("conv")) score += 6;
-    if (weakest === "writing" && c.courseType?.toLowerCase().includes("business")) score += 4;
+    const ct = (c.courseType || "").toLowerCase();
+    if (ct && wantedTypes.includes(ct)) score += 10;
+    if (level && c.level && (c.level.toLowerCase() === level || c.level.toLowerCase() === "all")) score += 6;
+    if (weakest === "conversation" && ct === "conversation") score += 6;
+    if (weakest === "writing" && ct === "business") score += 4;
     if (c.isFeatured) score += 2;
-    return { ...c, _score: score };
-  }).sort((a: any, b: any) => b._score - a._score).slice(0, 4);
+    return { course: c, score };
+  }).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.course);
 
-  const scoredArticles = articleRows.map((a: any) => {
+  const scoredArticles = articleRows.map((a) => {
     let score = 0;
-    if (level && (a.level === level || a.level === "all")) score += 5;
-    return { ...a, _score: score };
-  }).sort((a: any, b: any) => b._score - a._score).slice(0, 4);
+    if (level && (a.level?.toLowerCase() === level || a.level?.toLowerCase() === "all")) score += 5;
+    return { article: a, score };
+  }).sort((a, b) => b.score - a.score).slice(0, 4).map((x) => x.article);
 
   return {
-    courses: scoredCourses.map(({ _score, ...c }: any) => c),
+    courses: scoredCourses,
     ebooks: ebookRows.slice(0, 4),
-    articles: scoredArticles.map(({ _score, ...a }: any) => a),
+    articles: scoredArticles,
     weakestSkill: weakest,
   };
 }
 
-function buildDailyQuests(email: string, profile: any, _src: AggregatedSources): Array<{ id: string; title: string; desc: string; xp: number; href?: string; action?: string; done: boolean }> {
+interface DailyQuest { id: string; title: string; desc: string; xp: number; href?: string; action?: string }
+
+function buildDailyQuests(email: string, profile: StudentProfile, _src: AggregatedSources): Array<DailyQuest & { done: boolean }> {
   const today = dateKey();
   const completedToday = new Set(
-    (profile?.completedQuests || [])
-      .filter((q: any) => q.date === today)
-      .map((q: any) => q.questId)
+    (profile.completedQuests || [])
+      .filter((q) => q.date === today)
+      .map((q) => q.questId)
   );
   const seed = hashSeed(`${email}|${today}|quests`);
 
   const word = pickWord(email);
-  const pool: Array<{ id: string; title: string; desc: string; xp: number; href?: string; action?: string }> = [
+  const pool: DailyQuest[] = [
     { id: "word", title: "احفظ كلمة اليوم", desc: `${word.en} = ${word.ar}`, xp: 10, action: "save-word" },
     { id: "read", title: "اقرأ مقالاً قصيراً", desc: "اختر مقالاً من قسم الدليل واقرأه كاملاً", xp: 15, href: "/guide" },
     { id: "adventure", title: "تابع مغامرتك", desc: "أكمل مشهداً واحداً من مغامرة لندن", xp: 20, href: "/adventure" },
@@ -269,19 +358,17 @@ function buildDailyQuests(email: string, profile: any, _src: AggregatedSources):
     { id: "review", title: "راجع كلمة محفوظة", desc: "افتح إحدى كلماتك المحفوظة وابنِ بها جملة", xp: 10, action: "self-check" },
   ];
 
-  // pick 3 deterministic + always include "word"
-  const picked: typeof pool = [pool[0]];
+  const picked: DailyQuest[] = [pool[0]];
   const rest = pool.slice(1);
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 && rest.length > 0; i++) {
     const idx = (seed + i * 7) % rest.length;
-    const item = rest.splice(idx % rest.length, 1)[0];
+    const item = rest.splice(idx, 1)[0];
     if (item) picked.push(item);
   }
   return picked.map((q) => ({ ...q, done: completedToday.has(q.id) }));
 }
 
 function nextLevelInfo(xp: number) {
-  // Levels: 0-99 = 1, 100-249 = 2, 250-499 = 3, then +250 each
   const thresholds = [0, 100, 250, 500, 750, 1000, 1300, 1600, 2000, 2500];
   let level = 1;
   for (let i = 0; i < thresholds.length; i++) {
@@ -295,10 +382,12 @@ function nextLevelInfo(xp: number) {
 
 const aiLimiter = rateLimit({ windowMs: 60 * 1000, max: 8, message: { message: "كثير من الطلبات للمرشد" } });
 
+const VALID_CONTENT_TYPES = new Set(["course", "ebook", "article", "adventure"]);
+
 export function registerStudentDashboardRoutes(app: Express): void {
-  app.get("/api/student/dashboard", requireStudentAuth as any, async (req: any, res: Response) => {
+  app.get("/api/student/dashboard", requireStudentAuth, async (req: StudentRequest, res: Response) => {
     try {
-      const email: string = req.studentEmail;
+      const email = req.studentEmail!;
       const [profile] = await db.select().from(studentProfiles).where(eq(studentProfiles.email, email));
       if (!profile) return res.status(404).json({ message: "الملف غير موجود" });
 
@@ -311,8 +400,8 @@ export function registerStudentDashboardRoutes(app: Express): void {
       const level = nextLevelInfo(profile.xp || 0);
       const word = pickWord(email);
 
-      // Continue learning: prefer last seen, else last registration's course, else first recommendation
-      let continueItem: any = profile.lastSeenContent || null;
+      // Continue learning: real lastSeenContent first, else last registration's course, else first recommendation
+      let continueItem: { type: string; id: string; slug?: string; title?: string; subtitle?: string; at?: string } | null = profile.lastSeenContent || null;
       if (!continueItem && src.registrations[0]) {
         const reg = src.registrations[0];
         continueItem = {
@@ -325,10 +414,9 @@ export function registerStudentDashboardRoutes(app: Express): void {
       }
       if (!continueItem && recs.courses[0]) {
         const c = recs.courses[0];
-        continueItem = { type: "course", id: c.id, slug: c.slug, title: c.nameAr };
+        continueItem = { type: "course", id: c.id, slug: c.slug || "", title: c.nameAr };
       }
 
-      // Adventure progress
       const advProgress = src.adventures.length > 0 ? {
         count: src.adventures.length,
         latest: src.adventures[0],
@@ -348,7 +436,7 @@ export function registerStudentDashboardRoutes(app: Express): void {
         },
         skills: SKILL_KEYS.map((k) => ({ key: k, label: SKILL_LABELS[k], value: skills[k] })),
         skillLabels: SKILL_LABELS,
-        weakestSkill: { key: recs.weakestSkill, label: SKILL_LABELS[recs.weakestSkill as SkillKey] },
+        weakestSkill: { key: recs.weakestSkill, label: SKILL_LABELS[recs.weakestSkill] },
         journey,
         badges,
         quests,
@@ -359,11 +447,11 @@ export function registerStudentDashboardRoutes(app: Express): void {
         recommendations: { courses: recs.courses, ebooks: recs.ebooks, articles: recs.articles },
         passport: {
           name: profile.displayName,
-          stamps: src.adventures.map((a: any) => ({
+          stamps: src.adventures.map((a) => ({
             id: a.id,
             location: "LONDON",
-            score: a.score,
-            total: a.totalQuestions,
+            score: a.score || 0,
+            total: a.totalQuestions || 0,
             date: a.completedAt || a.createdAt,
           })),
         },
@@ -375,9 +463,9 @@ export function registerStudentDashboardRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/student/quests/complete", requireStudentAuth as any, async (req: any, res: Response) => {
+  app.post("/api/student/quests/complete", requireStudentAuth, async (req: StudentRequest, res: Response) => {
     try {
-      const email: string = req.studentEmail;
+      const email = req.studentEmail!;
       const questId = String(req.body?.questId || "").slice(0, 50);
       if (!questId) return res.status(400).json({ message: "معرف المهمة مطلوب" });
 
@@ -385,24 +473,21 @@ export function registerStudentDashboardRoutes(app: Express): void {
       if (!profile) return res.status(404).json({ message: "الملف غير موجود" });
 
       const today = dateKey();
-      const existing = (profile.completedQuests || []) as any[];
+      const existing = profile.completedQuests || [];
       if (existing.some((q) => q.date === today && q.questId === questId)) {
         return res.json({ message: "تم بالفعل اليوم", xp: profile.xp, streakDays: profile.streakDays });
       }
 
-      // determine xp from quest pool — re-build to get xp for this quest
       const quests = buildDailyQuests(email, profile, await loadSources(email));
       const q = quests.find((x) => x.id === questId);
-      const xpGain = q?.xp || 5;
+      if (!q) return res.status(400).json({ message: "المهمة غير موجودة لليوم" });
+      const xpGain = q.xp;
 
       const newCompleted = [...existing, { date: today, questId, xp: xpGain }].slice(-200);
 
-      // Streak: last active was yesterday → +1; today already → unchanged; else reset to 1
       let streak = profile.streakDays || 0;
       const last = profile.lastActiveOn || "";
-      if (last === today) {
-        // already counted today
-      } else {
+      if (last !== today) {
         const yesterday = dateKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
         streak = last === yesterday ? streak + 1 : 1;
       }
@@ -423,9 +508,9 @@ export function registerStudentDashboardRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/student/words/save", requireStudentAuth as any, async (req: any, res: Response) => {
+  app.post("/api/student/words/save", requireStudentAuth, async (req: StudentRequest, res: Response) => {
     try {
-      const email: string = req.studentEmail;
+      const email = req.studentEmail!;
       const en = String(req.body?.en || "").slice(0, 80);
       const ar = String(req.body?.ar || "").slice(0, 200);
       const example = String(req.body?.example || "").slice(0, 300);
@@ -433,9 +518,9 @@ export function registerStudentDashboardRoutes(app: Express): void {
 
       const [profile] = await db.select().from(studentProfiles).where(eq(studentProfiles.email, email));
       if (!profile) return res.status(404).json({ message: "الملف غير موجود" });
-      const saved = (profile.savedWords || []) as any[];
+      const saved = profile.savedWords || [];
       if (saved.some((w) => w.en.toLowerCase() === en.toLowerCase())) {
-        return res.json({ message: "محفوظة مسبقاً", savedWords: saved });
+        return res.json({ message: "محفوظة مسبقاً", savedWords: saved.slice(0, 12) });
       }
       const next = [{ en, ar, example, at: new Date().toISOString() }, ...saved].slice(0, 100);
       await db.update(studentProfiles).set({ savedWords: next, updatedAt: new Date() }).where(eq(studentProfiles.email, email));
@@ -446,9 +531,34 @@ export function registerStudentDashboardRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/student/mentor/chat", aiLimiter, requireStudentAuth as any, async (req: any, res: Response) => {
+  // Real "continue from where you left off" tracking — pages POST here on view
+  app.post("/api/student/track-content", requireStudentAuth, async (req: StudentRequest, res: Response) => {
     try {
-      const email: string = req.studentEmail;
+      const email = req.studentEmail!;
+      const type = String(req.body?.type || "").trim().toLowerCase();
+      const id = String(req.body?.id || "").slice(0, 100);
+      const slug = String(req.body?.slug || "").slice(0, 200);
+      const title = String(req.body?.title || "").slice(0, 200);
+      if (!VALID_CONTENT_TYPES.has(type)) {
+        return res.status(400).json({ message: "نوع المحتوى غير صالح" });
+      }
+      if (!id && !slug) {
+        return res.status(400).json({ message: "id أو slug مطلوب" });
+      }
+      const lastSeenContent = { type, id, slug, title, at: new Date().toISOString() };
+      await db.update(studentProfiles)
+        .set({ lastSeenContent, updatedAt: new Date() })
+        .where(eq(studentProfiles.email, email));
+      res.json({ message: "ok", lastSeenContent });
+    } catch (e) {
+      console.error("[student-dashboard] track-content error:", e);
+      res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.post("/api/student/mentor/chat", aiLimiter, requireStudentAuth, async (req: StudentRequest, res: Response) => {
+    try {
+      const email = req.studentEmail!;
       const message = String(req.body?.message || "").slice(0, 1500);
       if (!message) return res.status(400).json({ message: "الرسالة مطلوبة" });
 
@@ -463,7 +573,7 @@ export function registerStudentDashboardRoutes(app: Express): void {
         `الهدف من الإنجليزي: ${src.discovery?.goal || "غير محدد"}`,
         `XP الحالي: ${profile?.xp || 0}`,
         `أيام متتالية: ${profile?.streakDays || 0}`,
-        `أضعف مهارة: ${SKILL_LABELS[weakest as SkillKey]}`,
+        `أضعف مهارة: ${SKILL_LABELS[weakest]}`,
         `عدد المغامرات المكتملة: ${src.adventures.length}`,
         `هل سجل في كورس: ${src.registrations.length > 0 ? "نعم" : "لا"}`,
       ].join("\n");

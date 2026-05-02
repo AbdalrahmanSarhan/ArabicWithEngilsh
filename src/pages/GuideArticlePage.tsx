@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTrackContent } from '../hooks/useTrackContent';
 import { motion } from 'framer-motion';
 import { BookOpen, Clock, Eye, Star, ArrowRight, Tag, Calendar, List, ChevronDown, ChevronUp, MessageCircle, Link2, Compass, Lightbulb, BookMarked, AlertTriangle, Target, Volume2, Brain, MessagesSquare, Layers } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -101,6 +102,8 @@ const GuideArticlePage: React.FC = () => {
   const { theme } = useTheme();
   const { speak, stop, speaking } = useTextToSpeech();
   const [data, setData] = useState<ArticleData | null>(null);
+  const trackArgs = useMemo(() => data?.article ? { type: 'article' as const, id: data.article.id, slug: data.article.slug, title: data.article.titleAr } : null, [data]);
+  useTrackContent(trackArgs);
   const [relatedArticles, setRelatedArticles] = useState<RelatedArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

@@ -41,6 +41,7 @@ const AdventurePage = React.lazy(() => import('./pages/Adventure'));
 const AdventureResultsPage = React.lazy(() => import('./pages/AdventureResults'));
 const StudentLogin = React.lazy(() => import('./pages/StudentLogin'));
 const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard'));
+const StudentPassport = React.lazy(() => import('./pages/StudentPassport'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -186,6 +187,7 @@ const AppContent: React.FC = () => {
             <Route path="/adventure/:slug" element={<AdventurePage />} />
             <Route path="/login" element={<StudentLogin />} />
             <Route path="/dashboard" element={<StudentDashboard />} />
+            <Route path="/passport" element={<StudentPassport />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />
