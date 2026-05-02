@@ -10,36 +10,15 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 import { useTheme } from '../context/ThemeContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 
-interface Skill { key: string; label: string; value: number }
-interface Quest { id: string; title: string; desc: string; xp: number; href?: string; action?: string; done: boolean }
-interface Word { en: string; ar: string; example?: string; at?: string }
-interface Badge { id: string; title: string; desc: string; unlocked: boolean; icon: string }
-interface RecCourse { id: string; slug: string | null; nameAr: string; nameEn?: string; descriptionAr?: string | null; level?: string; courseType?: string; icon?: string; iconColor?: string }
-interface RecEbook { id: string; slug: string; titleAr: string; shortDescriptionAr?: string | null; icon?: string; iconColor?: string }
-interface RecArticle { id: string; slug: string; titleAr: string; excerptAr?: string | null; coverImage?: string | null; level?: string; readingTimeMinutes?: number }
-interface DashboardData {
-  profile: {
-    email: string; displayName: string; xp: number; streakDays: number;
-    level: { level: number; xpToNext: number; progressPct: number; nextThr: number };
-    isOnboarded: boolean; hasDiscovery: boolean; hasAdventure: boolean; hasRegistration: boolean;
-  };
-  skills: Skill[];
-  weakestSkill: { key: string; label: string };
-  journey: {
-    current: string;
-    next: string;
-    progressPct: number;
-    stations: Array<{ id: string; label: string; href: string; status: 'done' | 'current' | 'next' | 'future' }>;
-  };
-  badges: Badge[];
-  quests: Quest[];
-  wordOfDay: { en: string; ar: string; example: string };
-  savedWords: Word[];
-  continueItem: { type: string; id?: string; slug?: string; title?: string; subtitle?: string; at?: string } | null;
-  adventureProgress: { count: number; latest: { id: string; score: number | null; totalQuestions: number | null } | null } | null;
-  recommendations: { courses: RecCourse[]; ebooks: RecEbook[]; articles: RecArticle[] };
-  passport: { name: string; stamps: Array<{ id: string; location: string; score: number; total: number; date: string }> };
-}
+import type {
+  StudentDashboardPayload,
+  StudentSkill as Skill,
+  StudentBadge as Badge,
+  StudentQuest as Quest,
+  StudentSavedWord as Word,
+} from '@shared/studentDashboardTypes';
+
+type DashboardData = StudentDashboardPayload;
 
 const cardSketch = 'bg-white dark:bg-dark-800 border-[2.5px] border-gray-300 dark:border-dark-600 rounded shadow-[4px_4px_0_rgba(44,62,80,0.10)]';
 const cardPremium = 'bg-white/85 dark:bg-dark-800/85 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl shadow-[0_10px_30px_-10px_rgba(52,152,219,0.25)]';

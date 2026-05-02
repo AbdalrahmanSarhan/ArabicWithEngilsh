@@ -6,31 +6,9 @@ import PublicNavbar from '../components/layout/PublicNavbar';
 import { useTheme } from '../context/ThemeContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 
-interface PassportStamp {
-  id: string;
-  adventureId: string | null;
-  slug: string | null;
-  title: string;
-  cityName: string;
-  location: string;
-  score: number;
-  total: number;
-  date: string | null;
-}
-
-interface LockedAdventure {
-  id: string;
-  slug: string;
-  title: string;
-  cityName: string;
-  location: string;
-}
-
-interface PassportPayload {
-  name: string;
-  stamps: PassportStamp[];
-  lockedAdventures: LockedAdventure[];
-}
+import type {
+  StudentPassportPayload as PassportPayload,
+} from '@shared/studentDashboardTypes';
 
 const StudentPassport: React.FC = () => {
   const navigate = useNavigate();

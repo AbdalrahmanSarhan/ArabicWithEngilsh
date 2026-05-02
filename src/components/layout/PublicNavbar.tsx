@@ -384,13 +384,13 @@ const PublicNavbar: React.FC<PublicNavbarProps> = ({
           {location.pathname !== '/dashboard' && location.pathname !== '/login' && (
             <Link
               to={isStudent ? '/dashboard' : '/login'}
-              aria-label={isStudent ? 'لوحتي التعليمية' : 'تسجيل دخول الطالب'}
+              aria-label="لوحتي التعليمية"
               style={{ maxHeight: 32, lineHeight: 1, padding: '0 8px' }}
               className={`sm:!px-4 sm:!max-h-10 shrink-0 overflow-hidden ${btnBase} font-medium gap-[2px] sm:gap-1.5 text-[11px] sm:text-sm ${btnBorder} ${isStudent ? 'text-emerald-600 dark:text-emerald-400 hover:border-emerald-300' : 'text-sketch-ink dark:text-white hover:border-primary-300 hover:text-primary-500'}`}
               data-testid="link-student-dashboard"
             >
               <LayoutDashboard style={{ width: 14, height: 14 }} className="sm:!w-[18px] sm:!h-[18px] shrink-0" />
-              <span className="whitespace-nowrap">{isStudent ? 'لوحتي' : 'دخول الطالب'}</span>
+              <span className="whitespace-nowrap">لوحتي</span>
             </Link>
           )}
 
