@@ -6,7 +6,8 @@ import {
   MapPin, ChevronLeft, CheckCircle,
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
   Globe, Check, X, Clock, Zap, Navigation, Volume2, VolumeX, Stamp,
-  Award, MessageCircle, ArrowRight, Footprints, Train, CloudDrizzle
+  Award, MessageCircle, Footprints, Train, CloudDrizzle,
+  Wind, Sun, Building2, Mic, Users, Banknote, Code, Bus, Ticket, Ruler
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useTrackContent } from '../hooks/useTrackContent';
@@ -20,6 +21,7 @@ import {
   playClickSound, playTransitionSound,
   playGuideVoice, stopGuideVoice
 } from '../utils/adventureSounds';
+import { getAdventureTheme, getThemeVariantForIndex, type AdventureTheme } from '../config/adventureThemes';
 
 interface DisplayOption { textEn: string; textAr: string; }
 interface RevealedFeedback { feedbackEn: string; feedbackAr: string; isCorrect: boolean; }
@@ -79,20 +81,14 @@ type Phase = 'intro' | 'traveling' | 'scenario' | 'lead-capture';
 const iconMap: Record<string, React.ElementType> = {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
   MapPin, Globe, BookOpen, Star, Footprints, Train,
+  Wind, Sun, Building2, Mic, Users, Banknote, Code, Bus, Ticket, Ruler,
+  Phone, Mail, MessageCircle, CloudDrizzle, Award, Trophy, Sparkles,
 };
 
 function getIconComponent(name: string | undefined, fallbackIdx: number = 0): React.ElementType {
   if (name && iconMap[name]) return iconMap[name];
   const fallbacks = [Plane, Hotel, Coffee, ShoppingBag, UtensilsCrossed, Car, AlertTriangle];
   return fallbacks[fallbackIdx % fallbacks.length];
-}
-
-function getThemeForIndex(idx: number) {
-  const variants = [
-    { gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', stampColor: 'from-primary-500 to-primary-700' },
-    { gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', stampColor: 'from-primary-400 to-primary-600' },
-  ];
-  return variants[idx % variants.length];
 }
 
 const TypewriterText: React.FC<{ text: string; speed?: number; onDone?: () => void }> = ({ text, speed = 30, onDone }) => {
@@ -110,7 +106,7 @@ const TypewriterText: React.FC<{ text: string; speed?: number; onDone?: () => vo
   return (<span>{displayed}{!done && <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-middle" />}</span>);
 };
 
-const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean; guideName: string; guideRoleAr: string; guideAvatar: string }> = ({ message, delay = 0, speak = true, guideName, guideRoleAr, guideAvatar }) => {
+const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean; guideName: string; guideRoleAr: string; guideAvatar: string; theme?: AdventureTheme }> = ({ message, delay = 0, speak = true, guideName, guideRoleAr, guideAvatar, theme }) => {
   const [show, setShow] = useState(delay === 0);
   const voicePlayedRef = useRef(false);
   const messageRef = useRef(message);
@@ -127,6 +123,9 @@ const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean;
     }
   }, [show, message, speak]);
   if (!show) return null;
+  const nameColor = theme?.guideNameColor || 'text-blue-500 dark:text-blue-400';
+  const bubbleBg = theme?.guideMessageBg || 'bg-blue-50 dark:bg-blue-900/30';
+  const bubbleBorder = theme?.guideMessageBorder || 'border-blue-100 dark:border-blue-800/50';
   return (
     <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex items-start gap-3 mb-5">
       <div className="relative shrink-0">
@@ -134,8 +133,8 @@ const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean;
         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white dark:border-slate-800" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-bold text-blue-500 dark:text-blue-400 mb-1">{guideName} — {guideRoleAr}</p>
-        <div className="relative bg-blue-50 dark:bg-blue-900/30 rounded-2xl rounded-tr-sm px-4 py-3 border border-blue-100 dark:border-blue-800/50">
+        <p className={`text-[10px] font-bold mb-1 ${nameColor}`}>{guideName} — {guideRoleAr}</p>
+        <div className={`relative rounded-2xl rounded-tr-sm px-4 py-3 border ${bubbleBg} ${bubbleBorder}`}>
           <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
             <TypewriterText text={message} speed={25} />
           </p>
@@ -158,15 +157,6 @@ const PassportStamp: React.FC<{ icon: React.ElementType; stampColor: string; lab
     </motion.div>
   </motion.div>
 );
-
-function getTransportForLeg(fromIcon: string, toIcon: string): { iconName: string; labelAr: string; minutes: number } {
-  if (fromIcon === 'Plane') return { iconName: 'Car', labelAr: 'بسيارة الأجرة', minutes: 35 };
-  if (toIcon === 'Hotel') return { iconName: 'Car', labelAr: 'بسيارة الأجرة', minutes: 18 };
-  if (toIcon === 'Coffee' || fromIcon === 'Coffee') return { iconName: 'Footprints', labelAr: 'سيراً على الأقدام', minutes: 8 };
-  if (toIcon === 'ShoppingBag' || fromIcon === 'ShoppingBag') return { iconName: 'Train', labelAr: 'بمترو لندن', minutes: 22 };
-  if (toIcon === 'AlertTriangle') return { iconName: 'Footprints', labelAr: 'بسرعة سيراً', minutes: 5 };
-  return { iconName: 'Train', labelAr: 'بمترو لندن', minutes: 15 };
-}
 
 function getTimeOfDayMeta(timeLabel: string | undefined) {
   const normalized = (timeLabel || '')
@@ -308,7 +298,9 @@ const Adventure: React.FC = () => {
   const currentScenario = scenarios[currentIdx];
   const totalScenarios = scenarios.length;
   const score = answers.filter(a => a.isCorrect).length;
-  const currentVariant = getThemeForIndex(currentIdx);
+  const advTheme = getAdventureTheme(adventure?.slug);
+  const currentVariant = getThemeVariantForIndex(advTheme, currentIdx);
+  const WeatherIcon = getIconComponent(advTheme.weatherIconName, 0);
   const currentIcon = currentScenario ? getIconComponent(currentScenario.icon, currentIdx) : Plane;
   const currentImage = currentScenario?.imageUrl || '';
   const currentTimeLabel = currentScenario?.timeLabel || '';
@@ -469,7 +461,7 @@ const Adventure: React.FC = () => {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen relative" dir="rtl">
-        {phase === 'intro' && (<div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />)}
+        {phase === 'intro' && (<div className={`fixed inset-0 -z-10 ${advTheme.introBgClass}`} />)}
         {(phase === 'scenario' || phase === 'traveling') && (() => {
           const tod = getTimeOfDayMeta(currentTimeLabel);
           return (
@@ -491,7 +483,7 @@ const Adventure: React.FC = () => {
             </>
           );
         })()}
-        {phase === 'lead-capture' && (<div className="fixed inset-0 bg-gradient-to-b from-amber-50 via-yellow-50 to-white dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 -z-10" />)}
+        {phase === 'lead-capture' && (<div className={`fixed inset-0 -z-10 ${advTheme.leadCaptureBgClass}`} />)}
         {phase !== 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-30" />}
         {phase === 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-20" />}
 
@@ -499,7 +491,7 @@ const Adventure: React.FC = () => {
           {travelingTo && (() => {
             const fromIcon = scenarios[travelingTo.nextIdx - 1]?.icon || 'Plane';
             const toIcon = scenarios[travelingTo.nextIdx]?.icon || 'MapPin';
-            const leg = getTransportForLeg(fromIcon, toIcon);
+            const leg = advTheme.transportFor(fromIcon, toIcon);
             const TIcon = getIconComponent(leg.iconName, 0);
             return (
               <TravelTransition
@@ -554,24 +546,24 @@ const Adventure: React.FC = () => {
         <AnimatePresence>
           {showPassport && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setShowPassport(false)}>
-              <motion.div initial={{ scale: 0.8, y: 50 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.8, y: 50 }} onClick={e => e.stopPropagation()} className="bg-gradient-to-b from-blue-900 to-blue-950 rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-blue-800">
+              <motion.div initial={{ scale: 0.8, y: 50 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.8, y: 50 }} onClick={e => e.stopPropagation()} className={`rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-white/10 ${advTheme.passportBgClass}`}>
                 <div className="text-center mb-5">
-                  <Stamp className="w-8 h-8 text-blue-300" />
+                  <Stamp className={`w-8 h-8 mx-auto ${advTheme.passportTextClass}`} />
                   <h3 className="text-white font-bold text-lg mt-2">{adventure.passportTitleAr}</h3>
-                  <p className="text-blue-300 text-xs">{adventure.passportSubtitleAr}</p>
+                  <p className={`text-xs ${advTheme.passportTextClass}`}>{adventure.passportSubtitleAr}</p>
                 </div>
                 <div className="grid grid-cols-4 gap-3 mb-4">
                   {scenarios.map((sc, i) => {
                     const completed = i < answers.length;
                     const Icon = getIconComponent(sc.icon, i);
-                    const variant = getThemeForIndex(i);
+                    const variant = getThemeVariantForIndex(advTheme, i);
                     return (
                       <div key={sc.id} className="flex flex-col items-center">
                         {completed ? (
                           <PassportStamp icon={Icon} stampColor={variant.stampColor} label={sc.titleAr} index={i} isCorrect={answers[i]?.isCorrect || false} />
                         ) : (
-                          <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed border-blue-700/50 flex items-center justify-center">
-                            <Icon className="w-5 h-5 text-blue-700/30" />
+                          <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed flex items-center justify-center ${advTheme.passportSlotBorder}`}>
+                            <Icon className={`w-5 h-5 ${advTheme.passportSlotIcon}`} />
                           </div>
                         )}
                       </div>
@@ -579,7 +571,7 @@ const Adventure: React.FC = () => {
                   })}
                 </div>
                 <div className="text-center">
-                  <p className="text-blue-200 text-xs">{answers.length} من {totalScenarios} أختام</p>
+                  <p className={`text-xs ${advTheme.passportSubtextClass}`}>{answers.length} من {totalScenarios} أختام</p>
                 </div>
               </motion.div>
             </motion.div>
@@ -594,7 +586,7 @@ const Adventure: React.FC = () => {
                   <div className="relative -mx-4 sm:-mx-6 md:-mx-0 overflow-hidden rounded-none md:rounded-3xl bg-black shadow-2xl">
                     <div className="relative min-h-[50vh] md:min-h-[55vh] flex items-end overflow-hidden">
                       <img src={adventure.heroImage} alt={adventure.heroImageAlt} className="absolute inset-0 w-full h-full object-cover scale-105" style={{ animation: 'slowZoom 20s ease-in-out infinite alternate' }} />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/20" />
                       <div className="relative z-10 w-full px-5 pb-8 md:px-10 md:pb-10 text-center">
                         <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white/90 mb-4">
                           <Globe className="w-3.5 h-3.5" />
@@ -603,7 +595,7 @@ const Adventure: React.FC = () => {
                         <motion.h1 initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="text-4xl md:text-6xl font-black font-cairo text-white mb-2 drop-shadow-2xl leading-tight">
                           {adventure.heroTitleAr}
                         </motion.h1>
-                        <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/80 text-sm md:text-lg font-medium drop-shadow-lg max-w-md mx-auto">
+                        <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }} className="text-white text-sm md:text-lg font-semibold max-w-md mx-auto" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.85), 0 0 16px rgba(0,0,0,0.6)' }}>
                           {adventure.heroSubtitleAr}
                         </motion.p>
                         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }} className="flex items-center justify-center gap-4 mt-5 text-white/60 text-xs">
@@ -617,11 +609,11 @@ const Adventure: React.FC = () => {
                     </div>
 
                     <div className="bg-white dark:bg-slate-900 px-5 py-6 md:px-8 md:py-8">
-                      <GuideMessage message={adventure.introDialogue} delay={800} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+                      <GuideMessage message={adventure.introDialogue} delay={800} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} theme={advTheme} />
 
-                      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }} className="relative p-4 md:p-5 rounded-2xl bg-gradient-to-l from-blue-50 to-sky-50 dark:from-slate-800 dark:to-slate-800/80 border border-blue-100 dark:border-slate-700 mb-6">
-                        <div className="absolute -top-2.5 right-4 bg-blue-600 text-white text-[9px] font-black px-3 py-0.5 rounded-full tracking-wide">
-                          BOARDING PASS
+                      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }} className={`relative p-4 md:p-5 rounded-2xl border dark:border-slate-700 mb-6 bg-gradient-to-l from-gray-50 to-white dark:from-slate-800 dark:to-slate-800/80 border-gray-200`}>
+                        <div className={`absolute -top-2.5 right-4 text-white text-[9px] font-black px-3 py-0.5 rounded-full tracking-wide bg-gradient-to-r ${advTheme.primaryGradient}`}>
+                          {advTheme.passLabel}
                         </div>
                         <div className="flex items-center justify-between pt-3">
                           <div className="text-right">
@@ -631,11 +623,11 @@ const Adventure: React.FC = () => {
                           </div>
                           <div className="flex-1 flex items-center justify-center px-3 md:px-6">
                             <div className="flex items-center gap-1 w-full">
-                              <div className="h-[2px] flex-1 bg-gradient-to-l from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded" />
-                              <motion.div animate={{ x: [-8, 8, -8] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="bg-blue-600 rounded-full p-1.5">
+                              <div className={`h-[2px] flex-1 rounded bg-gradient-to-l ${advTheme.primaryGradient} opacity-60`} />
+                              <motion.div animate={{ x: [-8, 8, -8] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className={`rounded-full p-1.5 bg-gradient-to-br ${advTheme.primaryGradient}`}>
                                 <Plane className="w-4 h-4 text-white -rotate-90" />
                               </motion.div>
-                              <div className="h-[2px] flex-1 bg-gradient-to-r from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded border-dashed" />
+                              <div className={`h-[2px] flex-1 rounded border-dashed bg-gradient-to-r ${advTheme.primaryGradient} opacity-60`} />
                             </div>
                           </div>
                           <div className="text-left">
@@ -655,7 +647,7 @@ const Adventure: React.FC = () => {
                                 {sc.imageUrl ? (
                                   <img src={sc.imageUrl} alt={sc.titleAr} className="w-full h-full object-cover" loading="lazy" />
                                 ) : (
-                                  <div className={`w-full h-full bg-gradient-to-br ${getThemeForIndex(i).gradient} flex items-center justify-center`}>
+                                  <div className={`w-full h-full bg-gradient-to-br ${getThemeVariantForIndex(advTheme, i).gradient} flex items-center justify-center`}>
                                     {React.createElement(getIconComponent(sc.icon, i), { className: 'w-5 h-5 text-white' })}
                                   </div>
                                 )}
@@ -666,13 +658,13 @@ const Adventure: React.FC = () => {
                           ))}
                         </div>
                         <div className="mt-2 h-1 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <motion.div initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 1.5, duration: 1.5, ease: 'easeOut' }} className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-400 rounded-full" />
+                          <motion.div initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 1.5, duration: 1.5, ease: 'easeOut' }} className={`h-full bg-gradient-to-r ${advTheme.primaryGradient} rounded-full`} />
                         </div>
                       </motion.div>
 
                       <motion.button initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.6 }} whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.97 }}
                         onClick={() => { enableAudio(); trackStart(); setPhase('scenario'); }}
-                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-700 hover:via-blue-600 hover:to-sky-600 text-white font-bold text-base md:text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group">
+                        className={`w-full relative overflow-hidden bg-gradient-to-r ${advTheme.ctaGradient} ${advTheme.ctaHoverGradient} text-white font-bold text-base md:text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group`}>
                         <motion.span animate={{ x: [0, -3, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
                           <Plane className="w-5 h-5 md:w-6 md:h-6 group-hover:scale-110 transition-transform" />
                         </motion.span>
@@ -717,9 +709,11 @@ const Adventure: React.FC = () => {
                         <span className="text-[10px] font-bold text-white">{currentTimeLabel.replace(/^الساعة\s*/, '')}</span>
                       </>)}
                       <span className="w-1 h-1 rounded-full bg-white/40 hidden sm:block" />
-                      <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-medium text-white/85">
-                        <CloudDrizzle className="w-3 h-3" />12°
-                      </span>
+                      {advTheme.showWeather && (
+                        <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-medium text-white/85">
+                          <WeatherIcon className="w-3 h-3" />{advTheme.weatherTemp}
+                        </span>
+                      )}
                     </div>
                   </motion.div>
 
@@ -760,6 +754,7 @@ const Adventure: React.FC = () => {
                       message={adventure.scenarioDialogues[currentIdx % adventure.scenarioDialogues.length]}
                       key={`guide-intro-${currentIdx}`}
                       guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar}
+                      theme={advTheme}
                     />
                   )}
 
@@ -796,7 +791,7 @@ const Adventure: React.FC = () => {
                           const isSelected = selectedOption === i;
                           const feedback = revealedFeedbacks?.[i];
                           const isCorrectOpt = feedback?.isCorrect === true;
-                          let cardStyle = 'bg-white dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-md';
+                          let cardStyle = `bg-white dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:shadow-md`;
                           if (revealed && feedback) {
                             if (isCorrectOpt) cardStyle = 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500 shadow-green-100 dark:shadow-none';
                             else if (isSelected && !isCorrectOpt) cardStyle = 'bg-red-50 dark:bg-red-900/20 border-red-400 dark:border-red-500 shadow-red-100 dark:shadow-none';
@@ -811,8 +806,7 @@ const Adventure: React.FC = () => {
                                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition-all ${
                                   revealed && isCorrectOpt ? 'bg-green-500 text-white shadow-sm' :
                                   revealed && isSelected && !isCorrectOpt ? 'bg-red-500 text-white shadow-sm' :
-                                  isSelected && checking ? 'bg-blue-500 text-white' :
-                                  isSelected ? 'bg-blue-500 text-white' :
+                                  isSelected ? `bg-gradient-to-br ${advTheme.primaryGradient} text-white shadow-sm` :
                                   'bg-gray-100 dark:bg-slate-600 text-gray-500 dark:text-gray-300'
                                 }`}>
                                   {revealed && isCorrectOpt ? <Check className="w-4 h-4" /> :
@@ -863,7 +857,7 @@ const Adventure: React.FC = () => {
                       {revealed && (
                         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                           {guideReaction && (
-                            <GuideMessage message={guideReaction} key={`guide-reaction-${currentIdx}-${answers.length}`} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+                            <GuideMessage message={guideReaction} key={`guide-reaction-${currentIdx}-${answers.length}`} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} theme={advTheme} />
                           )}
 
                           <button onClick={() => setShowPhrases(!showPhrases)} className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all">
@@ -937,13 +931,13 @@ const Adventure: React.FC = () => {
                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 text-center">أختام جواز سفرك</p>
                       <div className="flex items-center justify-center gap-2 flex-wrap">
                         {answers.map((a, i) => (
-                          <PassportStamp key={i} icon={getIconComponent(scenarios[i]?.icon, i)} stampColor={getThemeForIndex(i).stampColor} label={scenarios[i]?.titleAr || ''} index={i} isCorrect={a.isCorrect} />
+                          <PassportStamp key={i} icon={getIconComponent(scenarios[i]?.icon, i)} stampColor={getThemeVariantForIndex(advTheme, i).stampColor} label={scenarios[i]?.titleAr || ''} index={i} isCorrect={a.isCorrect} />
                         ))}
                       </div>
                     </div>
 
                     <div className="px-6 py-8 md:px-8">
-                      <GuideMessage message={adventure.leadCaptureDialogue} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+                      <GuideMessage message={adventure.leadCaptureDialogue} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} theme={advTheme} />
 
                       <div className="space-y-4">
                         <div>
@@ -984,7 +978,7 @@ const Adventure: React.FC = () => {
                         )}
 
                         <motion.button whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }} onClick={handleSubmit} disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                          className={`w-full bg-gradient-to-r ${advTheme.finishGradient} ${advTheme.finishHoverGradient} text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50`}>
                           {isSubmitting ? (<Loader2 className="w-5 h-5 animate-spin" />) : (<><Sparkles className="w-5 h-5" /><span>اكشف نتيجتك</span></>)}
                         </motion.button>
                       </div>

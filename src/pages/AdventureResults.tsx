@@ -9,6 +9,7 @@ import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
+import { getAdventureTheme, getSurvivalLevelFor } from '../config/adventureThemes';
 
 interface RecCourse { id: string; slug: string; nameAr: string; courseType: string; individualPrice: number; }
 interface RecEbook { id: string; slug: string; titleAr: string; shortDescriptionAr?: string | null; }
@@ -39,11 +40,8 @@ interface AdventureResultData {
   completedAt: string;
 }
 
-const getSurvivalLevel = (score: number) => {
-  if (score >= 85) return { label: 'ناجٍ محترف!', emoji: '🏆', color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-200 dark:border-green-800', desc: 'لغتك الإنجليزية ممتازة! يمكنك التعامل مع أي موقف بثقة.' };
-  if (score >= 70) return { label: 'ناجٍ جيد', emoji: '⭐', color: 'text-primary-600 dark:text-primary-400', bg: 'bg-primary-50 dark:bg-primary-900/20', border: 'border-primary-200 dark:border-primary-800', desc: 'مستوى جيد! لكن هناك مجال للتحسين في بعض المواقف.' };
-  if (score >= 50) return { label: 'ناجٍ بالكاد', emoji: '😅', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20', border: 'border-amber-200 dark:border-amber-800', desc: 'تحتاج إلى تطوير بعض المهارات للتعامل بارتياح أكبر.' };
-  return { label: 'لم تنجُ!', emoji: '😬', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-200 dark:border-red-800', desc: 'لا تقلق! الجميع يبدأ من مكان ما. الأهم أن تبدأ الآن.' };
+const getSurvivalLevel = (score: number, slug?: string | null) => {
+  return getSurvivalLevelFor(getAdventureTheme(slug), score);
 };
 
 const AdventureResults: React.FC = () => {
@@ -116,7 +114,7 @@ const AdventureResults: React.FC = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
-  const survivalLevel = data ? getSurvivalLevel(data.survivalScore) : null;
+  const survivalLevel = data ? getSurvivalLevel(data.survivalScore, data.adventure?.slug) : null;
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
@@ -206,11 +204,7 @@ const AdventureResults: React.FC = () => {
                       initial={{ width: 0 }}
                       animate={{ width: `${data.survivalScore}%` }}
                       transition={{ duration: 1, delay: 0.3 }}
-                      className={`h-full rounded-full ${
-                        data.survivalScore >= 85 ? 'bg-green-500' :
-                        data.survivalScore >= 70 ? 'bg-primary-500' :
-                        data.survivalScore >= 50 ? 'bg-amber-500' : 'bg-red-500'
-                      }`}
+                      className={`h-full rounded-full ${survivalLevel.barColor}`}
                     />
                   </div>
                 </motion.div>
