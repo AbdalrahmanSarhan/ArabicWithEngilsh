@@ -483,7 +483,7 @@ const WordOfDay: React.FC<{ data: DashboardData; onSave: (w: { en: string; ar: s
 // ---------------- Continue Learning ----------------
 const CONTINUE_TYPE_META: Record<string, { href: (slug: string, id: string) => string; label: string; icon: React.ComponentType<any>; color: string; bgGrad: string; bgSketch: string }> = {
   course: {
-    href: (slug, id) => slug ? `/courses/${slug}` : (id ? `/courses/${id}` : '/services'),
+    href: (slug) => slug ? `/courses/${slug}` : '/services',
     label: 'كورسك',
     icon: GraduationCap,
     color: 'emerald',

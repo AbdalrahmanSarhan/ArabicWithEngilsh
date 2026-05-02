@@ -412,11 +412,15 @@ interface ArticleRec {
 }
 
 async function loadRecommendations(src: AggregatedSources, skills: Record<SkillKey, number>) {
-  const courseRows = await db.select({
+  // Only surface courses that have a slug — the public course page resolves by slug,
+  // so a slugless row would 404. Filtering at the source keeps every downstream
+  // consumer (recommendations + continueItem) safe from broken links.
+  const courseRowsRaw = await db.select({
     id: courses.id, slug: courses.slug, nameAr: courses.nameAr, nameEn: courses.nameEn,
     descriptionAr: courses.descriptionAr, level: courses.level, courseType: courses.courseType,
     icon: courses.icon, iconColor: courses.iconColor, isFeatured: courses.isFeatured,
-  }).from(courses).where(eq(courses.isActive, true)).limit(20).catch((): CourseRec[] => []);
+  }).from(courses).where(eq(courses.isActive, true)).limit(40).catch((): CourseRec[] => []);
+  const courseRows = courseRowsRaw.filter((c) => !!c.slug).slice(0, 20);
 
   const ebookRows = await db.select({
     id: ebooks.id, slug: ebooks.slug, titleAr: ebooks.titleAr,
