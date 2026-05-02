@@ -209,12 +209,33 @@ async function revokeSession(sid: string): Promise<void> {
   }
 }
 
+// Origin/CSRF gate runs BEFORE the rate limiter so cross-origin requests
+// always get 403 — they must never be able to consume rate-limit quota.
+function originGate(req: Request, res: Response, next: () => void): void {
+  if (!isAllowedOrigin(req)) {
+    res.status(403).json({ message: "Forbidden" });
+    return;
+  }
+  next();
+}
+
+// Key limiters by email when present, else by IP. Per-identity buckets
+// stop one student's flow from rate-limiting another's, and let the test
+// suite use unique RUN_ID emails without cross-contamination.
+const limiterKey = (req: Request): string => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (email) return `email:${email}`;
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown";
+  return `ip:${ip}`;
+};
+
 const sendLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: { message: "محاولات كثيرة، يرجى المحاولة لاحقاً" },
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: limiterKey,
 });
 
 const verifyLimiter = rateLimit({
@@ -223,12 +244,12 @@ const verifyLimiter = rateLimit({
   message: { message: "محاولات كثيرة، يرجى المحاولة لاحقاً" },
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: limiterKey,
 });
 
 export function registerStudentAuthRoutes(app: Express): void {
-  app.post("/api/student/auth/send-otp", sendLimiter, async (req: Request, res: Response) => {
+  app.post("/api/student/auth/send-otp", originGate, sendLimiter, async (req: Request, res: Response) => {
     try {
-      if (!isAllowedOrigin(req)) return res.status(403).json({ message: "Forbidden" });
       const rawEmail = String(req.body?.email || "").trim().toLowerCase();
       if (!emailIsValid(rawEmail)) {
         return res.status(400).json({ message: "البريد الإلكتروني غير صحيح" });
@@ -300,9 +321,8 @@ export function registerStudentAuthRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/student/auth/verify-otp", verifyLimiter, async (req: Request, res: Response) => {
+  app.post("/api/student/auth/verify-otp", originGate, verifyLimiter, async (req: Request, res: Response) => {
     try {
-      if (!isAllowedOrigin(req)) return res.status(403).json({ message: "Forbidden" });
       const rawEmail = String(req.body?.email || "").trim().toLowerCase();
       const rawCode = String(req.body?.code || "").trim();
       if (!emailIsValid(rawEmail) || !/^\d{6}$/.test(rawCode)) {

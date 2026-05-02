@@ -483,38 +483,52 @@ const WordOfDay: React.FC<{ data: DashboardData; onSave: (w: { en: string; ar: s
 // ---------------- Continue Learning ----------------
 type IconComponent = React.ComponentType<{ className?: string }>;
 
-const CONTINUE_TYPE_META: Record<string, { href: (slug: string, id: string) => string; label: string; icon: IconComponent; color: string; bgGrad: string; bgSketch: string }> = {
+interface ContinueMeta {
+  href: (slug: string, id: string) => string;
+  label: string;
+  icon: IconComponent;
+  bgGrad: string;
+  bgSketch: string;
+  hoverSketch: string;
+  hoverPremium: string;
+}
+
+const CONTINUE_TYPE_META: Record<string, ContinueMeta> = {
   course: {
     href: (slug) => slug ? `/courses/${slug}` : '/services',
     label: 'كورسك',
     icon: GraduationCap,
-    color: 'emerald',
     bgGrad: 'bg-gradient-to-br from-emerald-400 to-emerald-600',
     bgSketch: 'bg-emerald-500 border-[2px] border-emerald-700 rounded',
+    hoverSketch: 'hover:border-emerald-400 hover:bg-emerald-50/30 dark:hover:bg-emerald-900/10',
+    hoverPremium: 'hover:border-emerald-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-900/10',
   },
   ebook: {
     href: (slug) => slug ? `/ebooks/${slug}` : '/ebooks',
     label: 'كتابك الإلكتروني',
     icon: BookOpen,
-    color: 'blue',
     bgGrad: 'bg-gradient-to-br from-blue-400 to-blue-600',
     bgSketch: 'bg-blue-500 border-[2px] border-blue-700 rounded',
+    hoverSketch: 'hover:border-blue-400 hover:bg-blue-50/30 dark:hover:bg-blue-900/10',
+    hoverPremium: 'hover:border-blue-300 hover:bg-blue-50/30 dark:hover:bg-blue-900/10',
   },
   article: {
     href: (slug) => slug ? `/guide/${slug}` : '/guide',
     label: 'مقالك',
     icon: BookOpen,
-    color: 'purple',
     bgGrad: 'bg-gradient-to-br from-purple-400 to-purple-600',
     bgSketch: 'bg-purple-500 border-[2px] border-purple-700 rounded',
+    hoverSketch: 'hover:border-purple-400 hover:bg-purple-50/30 dark:hover:bg-purple-900/10',
+    hoverPremium: 'hover:border-purple-300 hover:bg-purple-50/30 dark:hover:bg-purple-900/10',
   },
   adventure: {
     href: (slug) => slug ? `/adventure/${slug}` : '/adventure',
     label: 'مغامرتك',
     icon: Plane,
-    color: 'primary',
     bgGrad: 'bg-gradient-to-br from-primary-400 to-blue-600',
     bgSketch: 'bg-primary-500 border-[2px] border-primary-700 rounded',
+    hoverSketch: 'hover:border-primary-400 hover:bg-primary-50/30 dark:hover:bg-primary-900/10',
+    hoverPremium: 'hover:border-primary-300 hover:bg-primary-50/30 dark:hover:bg-primary-900/10',
   },
 };
 
@@ -559,7 +573,7 @@ const ContinueLearning: React.FC<{ data: DashboardData }> = ({ data }) => {
           <Link
             to={meta.href(continueItem.slug || '', continueItem.id || '')}
             data-testid={`link-continue-${continueItem.type}`}
-            className={`flex items-center gap-3 p-3 transition-all ${isSketch ? `border-[2px] border-gray-200 dark:border-dark-600 rounded hover:border-${meta.color}-400 hover:bg-${meta.color}-50/30 dark:hover:bg-${meta.color}-900/10` : `border border-gray-200/60 dark:border-dark-600 rounded-xl hover:border-${meta.color}-300 hover:bg-${meta.color}-50/30 dark:hover:bg-${meta.color}-900/10`}`}
+            className={`flex items-center gap-3 p-3 transition-all ${isSketch ? `border-[2px] border-gray-200 dark:border-dark-600 rounded ${meta.hoverSketch}` : `border border-gray-200/60 dark:border-dark-600 rounded-xl ${meta.hoverPremium}`}`}
           >
             <div className={`shrink-0 w-12 h-12 flex items-center justify-center text-white ${isSketch ? meta.bgSketch : `${meta.bgGrad} rounded-xl`}`}>
               <ContinueIcon className="w-5 h-5" />
