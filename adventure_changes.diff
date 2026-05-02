@@ -1,0 +1,3252 @@
+diff --git a/server/routes/adventure.ts b/server/routes/adventure.ts
+index 3f2c8cf..fb7866b 100644
+--- a/server/routes/adventure.ts
++++ b/server/routes/adventure.ts
+@@ -1,8 +1,8 @@
+ import type { Express, RequestHandler } from "express";
+ import { db } from "../db";
+-import { adventureScenarios, adventureResults, adventureStarts, courses } from "@shared/schema";
++import { adventures, adventureScenarios, adventureResults, adventureStarts, courses } from "@shared/schema";
+ import type { AdventureOption } from "@shared/schema";
+-import { desc, eq, asc, sql, count } from "drizzle-orm";
++import { desc, eq, asc, sql, count, and, isNull } from "drizzle-orm";
+ import { requireAdminAuth } from "./adminAuth";
+ import { autoAddToCrm } from "../utils/crmAutoAdd";
+ import { pool } from "../db";
+@@ -18,11 +18,51 @@ interface SubmittedAnswer {
+   category?: string;
+ }
+ 
++async function resolveAdventure(slug?: string) {
++  if (slug && slug.trim()) {
++    const [adv] = await db.select().from(adventures).where(eq(adventures.slug, slug.trim()));
++    if (adv) return adv;
++  }
++  const [defaultAdv] = await db.select().from(adventures).where(eq(adventures.isDefault, true)).limit(1);
++  if (defaultAdv) return defaultAdv;
++  const [first] = await db.select().from(adventures).where(eq(adventures.isActive, true)).orderBy(asc(adventures.sortOrder)).limit(1);
++  return first || null;
++}
++
+ export function registerAdventureRoutes(app: Express): void {
+-  app.get("/api/adventure/scenarios", async (_req, res) => {
++
++  const handleConfig: RequestHandler = async (req, res) => {
++    try {
++      const adv = await resolveAdventure(req.params.slug);
++      if (!adv) {
++        return res.status(404).json({ message: "Adventure not found" });
++      }
++      const scenarios = await db.select().from(adventureScenarios)
++        .where(and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adv.id)))
++        .orderBy(asc(adventureScenarios.sortOrder));
++
++      const sanitized = scenarios.map(s => ({
++        ...s,
++        options: (s.options as AdventureOption[]).map(({ isCorrect, ...opt }) => opt),
++      }));
++      res.json({ adventure: adv, scenarios: sanitized });
++    } catch (error) {
++      console.error("Error fetching adventure config:", error);
++      res.status(500).json({ message: "Failed to fetch adventure" });
++    }
++  };
++  app.get("/api/adventure/config", handleConfig);
++  app.get("/api/adventure/config/:slug", handleConfig);
++
++  app.get("/api/adventure/scenarios", async (req, res) => {
+     try {
++      const slug = typeof req.query.slug === "string" ? req.query.slug : undefined;
++      const adv = await resolveAdventure(slug);
++      const where = adv
++        ? and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adv.id))
++        : eq(adventureScenarios.isActive, true);
+       const scenarios = await db.select().from(adventureScenarios)
+-        .where(eq(adventureScenarios.isActive, true))
++        .where(where)
+         .orderBy(asc(adventureScenarios.sortOrder));
+ 
+       const sanitized = scenarios.map(s => ({
+@@ -69,11 +109,18 @@ export function registerAdventureRoutes(app: Express): void {
+ 
+   app.post("/api/adventure/start", async (req, res) => {
+     try {
+-      const { sessionId } = req.body;
++      const { sessionId, adventureId, slug } = req.body;
+       if (!sessionId || typeof sessionId !== "string" || sessionId.length > 100) {
+         return res.status(400).json({ message: "Invalid session" });
+       }
+-      await db.insert(adventureStarts).values({ sessionId: sessionId.trim() });
++      let resolvedAdventureId: string | null = null;
++      if (adventureId && typeof adventureId === "string") {
++        resolvedAdventureId = adventureId;
++      } else {
++        const adv = await resolveAdventure(typeof slug === "string" ? slug : undefined);
++        resolvedAdventureId = adv?.id || null;
++      }
++      await db.insert(adventureStarts).values({ sessionId: sessionId.trim(), adventureId: resolvedAdventureId });
+       res.json({ success: true });
+     } catch (error) {
+       console.error("Error tracking adventure start:", error);
+@@ -83,12 +130,11 @@ export function registerAdventureRoutes(app: Express): void {
+ 
+   app.post("/api/adventure/submit", async (req, res) => {
+     try {
+-      const { name, email, phone, answers } = req.body;
++      const { name, email, phone, answers, adventureId, slug } = req.body;
+ 
+       if (!name || !email || !phone || !Array.isArray(answers) || answers.length === 0) {
+         return res.status(400).json({ message: "Missing required fields" });
+       }
+-
+       if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
+         return res.status(400).json({ message: "Invalid name" });
+       }
+@@ -98,12 +144,24 @@ export function registerAdventureRoutes(app: Express): void {
+       if (typeof phone !== "string" || phone.trim().length < 5 || phone.trim().length > 20) {
+         return res.status(400).json({ message: "Invalid phone" });
+       }
+-      if (answers.length > 20) {
++      if (answers.length > 50) {
+         return res.status(400).json({ message: "Too many answers" });
+       }
+ 
++      let adventure = null;
++      if (adventureId && typeof adventureId === "string") {
++        const [a] = await db.select().from(adventures).where(eq(adventures.id, adventureId));
++        adventure = a || null;
++      }
++      if (!adventure) {
++        adventure = await resolveAdventure(typeof slug === "string" ? slug : undefined);
++      }
++      if (!adventure) {
++        return res.status(400).json({ message: "Adventure not found" });
++      }
++
+       const activeScenarios = await db.select().from(adventureScenarios)
+-        .where(eq(adventureScenarios.isActive, true))
++        .where(and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adventure.id)))
+         .orderBy(asc(adventureScenarios.sortOrder));
+ 
+       const scenarioMap = new Map(activeScenarios.map(s => [s.id, s]));
+@@ -192,6 +250,7 @@ export function registerAdventureRoutes(app: Express): void {
+       const matchedCourse = coursesList.find(c => c.courseType === recommendedCourse);
+ 
+       const [result] = await db.insert(adventureResults).values({
++        adventureId: adventure.id,
+         name: name.trim(),
+         email: email.toLowerCase().trim(),
+         phone: phone ? phone.trim() : null,
+@@ -203,13 +262,17 @@ export function registerAdventureRoutes(app: Express): void {
+         recommendedCourse: matchedCourse?.id || recommendedCourse,
+       }).returning();
+ 
++      const crmTagBase = ["adventure", adventure.slug];
++      const customTags = (adventure.crmTags as string[] | null) || [];
++      const finalTags = Array.from(new Set([...crmTagBase, ...customTags]));
++
+       autoAddToCrm({
+         name: name.trim(),
+         email: email.toLowerCase().trim(),
+         phone: phone || null,
+         source: "adventure",
+-        tags: ["adventure", "london-72h"],
+-        notes: `مغامرة 72 ساعة في لندن — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})`,
++        tags: finalTags,
++        notes: `${adventure.titleAr} — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})`,
+       }).catch(() => {});
+ 
+       res.json({
+@@ -247,6 +310,22 @@ export function registerAdventureRoutes(app: Express): void {
+         courseInfo = coursesList.find(c => c.id === result.recommendedCourse || c.courseType === result.recommendedCourse) || null;
+       }
+ 
++      let adventureInfo = null;
++      if (result.adventureId) {
++        const [adv] = await db.select().from(adventures).where(eq(adventures.id, result.adventureId));
++        if (adv) {
++          adventureInfo = {
++            id: adv.id,
++            slug: adv.slug,
++            titleAr: adv.titleAr,
++            heroTitleAr: adv.heroTitleAr,
++            seoTitle: adv.seoTitle,
++            seoDescription: adv.seoDescription,
++            seoKeywords: adv.seoKeywords,
++          };
++        }
++      }
++
+       const survivalScore = result.totalQuestions > 0
+         ? Math.round((result.score / result.totalQuestions) * 100) : 0;
+ 
+@@ -261,6 +340,7 @@ export function registerAdventureRoutes(app: Express): void {
+           strengths: result.strengths,
+           weaknesses: result.weaknesses,
+           completedAt: result.completedAt,
++          adventure: adventureInfo,
+           courseInfo: courseInfo ? {
+             id: courseInfo.id,
+             slug: courseInfo.slug,
+@@ -278,9 +358,155 @@ export function registerAdventureRoutes(app: Express): void {
+ 
+   const auth: RequestHandler[] = [requireAdminAuth as RequestHandler];
+ 
+-  app.get("/api/admin/adventure/scenarios", ...auth, async (_req, res) => {
++  app.get("/api/admin/adventures", ...auth, async (_req, res) => {
++    try {
++      const list = await db.select().from(adventures).orderBy(asc(adventures.sortOrder), asc(adventures.createdAt));
++      const counts = await db.select({
++        adventureId: adventureScenarios.adventureId,
++        count: count(),
++      }).from(adventureScenarios).groupBy(adventureScenarios.adventureId);
++      const countMap = new Map(counts.map(c => [c.adventureId, Number(c.count)]));
++      res.json(list.map(a => ({ ...a, scenariosCount: countMap.get(a.id) || 0 })));
++    } catch (error) {
++      console.error("Error fetching adventures:", error);
++      res.status(500).json({ message: "Failed to fetch adventures" });
++    }
++  });
++
++  app.get("/api/admin/adventures/:id", ...auth, async (req, res) => {
++    try {
++      const [adv] = await db.select().from(adventures).where(eq(adventures.id, req.params.id));
++      if (!adv) return res.status(404).json({ message: "Not found" });
++      res.json(adv);
++    } catch (error) {
++      console.error("Error fetching adventure:", error);
++      res.status(500).json({ message: "Failed to fetch adventure" });
++    }
++  });
++
++  app.post("/api/admin/adventures", ...auth, async (req, res) => {
++    try {
++      const data = req.body || {};
++      const required = ["slug", "titleAr", "titleEn", "heroTitleAr", "heroSubtitleAr", "heroImage", "introDialogue", "leadCaptureDialogue", "seoTitle", "seoDescription"];
++      for (const f of required) {
++        if (!data[f] || typeof data[f] !== "string" || !data[f].trim()) {
++          return res.status(400).json({ message: `الحقل '${f}' مطلوب` });
++        }
++      }
++      const slugSafe = String(data.slug).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
++      if (!slugSafe) return res.status(400).json({ message: "Slug غير صالح" });
++
++      const existing = await db.select().from(adventures).where(eq(adventures.slug, slugSafe));
++      if (existing.length > 0) return res.status(400).json({ message: "هذا الـ slug مستخدم مسبقاً" });
++
++      const insertData: any = {
++        slug: slugSafe,
++        titleAr: data.titleAr,
++        titleEn: data.titleEn,
++        heroBadgeAr: data.heroBadgeAr || "مغامرة تعلم تفاعلية",
++        heroTitleAr: data.heroTitleAr,
++        heroSubtitleAr: data.heroSubtitleAr,
++        heroImage: data.heroImage,
++        heroImageAlt: data.heroImageAlt || data.titleEn,
++        fromCode: data.fromCode || "AMM",
++        fromCity: data.fromCity || "عَمّان",
++        toCode: data.toCode || "LHR",
++        toCity: data.toCity || "لندن",
++        stationsLabelAr: data.stationsLabelAr || "محطات الرحلة",
++        stampLocationLabel: data.stampLocationLabel || "ADVENTURE",
++        passportTitleAr: data.passportTitleAr || "جواز سفر المغامرة",
++        passportSubtitleAr: data.passportSubtitleAr || "أختام رحلتك",
++        ctaButtonAr: data.ctaButtonAr || "ابدأ المغامرة الآن",
++        loadingTextAr: data.loadingTextAr || "جارٍ تحميل رحلتك...",
++        completionTitleAr: data.completionTitleAr || "أحسنت! أتممت المغامرة",
++        guideName: data.guideName || "سارة",
++        guideRoleAr: data.guideRoleAr || "مرافقتك",
++        guideAvatar: data.guideAvatar || "/images/adventure/guide-sarah.png",
++        introDialogue: data.introDialogue,
++        scenarioDialogues: Array.isArray(data.scenarioDialogues) ? data.scenarioDialogues : [],
++        correctReactions: Array.isArray(data.correctReactions) ? data.correctReactions : [],
++        wrongReactions: Array.isArray(data.wrongReactions) ? data.wrongReactions : [],
++        leadCaptureDialogue: data.leadCaptureDialogue,
++        seoTitle: data.seoTitle,
++        seoDescription: data.seoDescription,
++        seoKeywords: Array.isArray(data.seoKeywords) ? data.seoKeywords : [],
++        durationMinutes: typeof data.durationMinutes === "number" ? data.durationMinutes : 5,
++        crmTags: Array.isArray(data.crmTags) ? data.crmTags : [],
++        isActive: data.isActive !== false,
++        isDefault: data.isDefault === true,
++        sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 0,
++      };
++
++      if (insertData.isDefault) {
++        await db.update(adventures).set({ isDefault: false }).where(eq(adventures.isDefault, true));
++      }
++
++      const [created] = await db.insert(adventures).values(insertData).returning();
++      res.json(created);
++    } catch (error) {
++      console.error("Error creating adventure:", error);
++      res.status(500).json({ message: "Failed to create adventure" });
++    }
++  });
++
++  app.put("/api/admin/adventures/:id", ...auth, async (req, res) => {
+     try {
+-      const scenarios = await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
++      const data = req.body || {};
++      const updates: any = {};
++      const stringFields = ["titleAr", "titleEn", "heroBadgeAr", "heroTitleAr", "heroSubtitleAr", "heroImage", "heroImageAlt", "fromCode", "fromCity", "toCode", "toCity", "stationsLabelAr", "stampLocationLabel", "passportTitleAr", "passportSubtitleAr", "ctaButtonAr", "loadingTextAr", "completionTitleAr", "guideName", "guideRoleAr", "guideAvatar", "introDialogue", "leadCaptureDialogue", "seoTitle", "seoDescription"];
++      for (const f of stringFields) {
++        if (data[f] !== undefined) updates[f] = data[f];
++      }
++      const arrayFields = ["scenarioDialogues", "correctReactions", "wrongReactions", "seoKeywords", "crmTags"];
++      for (const f of arrayFields) {
++        if (Array.isArray(data[f])) updates[f] = data[f];
++      }
++      if (typeof data.durationMinutes === "number") updates.durationMinutes = data.durationMinutes;
++      if (typeof data.sortOrder === "number") updates.sortOrder = data.sortOrder;
++      if (typeof data.isActive === "boolean") updates.isActive = data.isActive;
++      if (typeof data.isDefault === "boolean") {
++        if (data.isDefault) {
++          await db.update(adventures).set({ isDefault: false }).where(eq(adventures.isDefault, true));
++        }
++        updates.isDefault = data.isDefault;
++      }
++      if (typeof data.slug === "string" && data.slug.trim()) {
++        const slugSafe = data.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
++        const existing = await db.select().from(adventures).where(and(eq(adventures.slug, slugSafe), sql`${adventures.id} != ${req.params.id}`));
++        if (existing.length > 0) return res.status(400).json({ message: "هذا الـ slug مستخدم مسبقاً" });
++        updates.slug = slugSafe;
++      }
++      updates.updatedAt = new Date();
++
++      const [updated] = await db.update(adventures).set(updates).where(eq(adventures.id, req.params.id)).returning();
++      if (!updated) return res.status(404).json({ message: "Not found" });
++      res.json(updated);
++    } catch (error) {
++      console.error("Error updating adventure:", error);
++      res.status(500).json({ message: "Failed to update adventure" });
++    }
++  });
++
++  app.delete("/api/admin/adventures/:id", ...auth, async (req, res) => {
++    try {
++      const [adv] = await db.select().from(adventures).where(eq(adventures.id, req.params.id));
++      if (!adv) return res.status(404).json({ message: "Not found" });
++      if (adv.isDefault) return res.status(400).json({ message: "لا يمكن حذف المغامرة الافتراضية" });
++      await db.delete(adventures).where(eq(adventures.id, req.params.id));
++      res.json({ success: true });
++    } catch (error) {
++      console.error("Error deleting adventure:", error);
++      res.status(500).json({ message: "Failed to delete adventure" });
++    }
++  });
++
++  app.get("/api/admin/adventure/scenarios", ...auth, async (req, res) => {
++    try {
++      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
++      const where = adventureId ? eq(adventureScenarios.adventureId, adventureId) : undefined;
++      const scenarios = where
++        ? await db.select().from(adventureScenarios).where(where).orderBy(asc(adventureScenarios.sortOrder))
++        : await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
+       res.json(scenarios);
+     } catch (error) {
+       console.error("Error fetching admin adventure scenarios:", error);
+@@ -291,7 +517,7 @@ export function registerAdventureRoutes(app: Express): void {
+   app.put("/api/admin/adventure/scenarios/:id", ...auth, async (req, res) => {
+     try {
+       const { id } = req.params;
+-      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, isActive } = req.body;
++      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, isActive, imageUrl, timeLabel, adventureId } = req.body;
+       const [updated] = await db.update(adventureScenarios)
+         .set({
+           ...(titleAr !== undefined && { titleAr }),
+@@ -304,6 +530,9 @@ export function registerAdventureRoutes(app: Express): void {
+           ...(learnedPhrases !== undefined && { learnedPhrases }),
+           ...(sortOrder !== undefined && { sortOrder }),
+           ...(isActive !== undefined && { isActive }),
++          ...(imageUrl !== undefined && { imageUrl }),
++          ...(timeLabel !== undefined && { timeLabel }),
++          ...(adventureId !== undefined && { adventureId }),
+           updatedAt: new Date(),
+         })
+         .where(eq(adventureScenarios.id, id))
+@@ -320,17 +549,28 @@ export function registerAdventureRoutes(app: Express): void {
+ 
+   app.post("/api/admin/adventure/scenarios", ...auth, async (req, res) => {
+     try {
+-      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder } = req.body;
++      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, imageUrl, timeLabel, adventureId } = req.body;
+       if (!titleAr || !titleEn || !descriptionAr || !descriptionEn || !options || !learnedPhrases) {
+         return res.status(400).json({ message: "Missing required fields" });
+       }
++      let resolvedAdventureId = adventureId;
++      if (!resolvedAdventureId) {
++        const adv = await resolveAdventure();
++        resolvedAdventureId = adv?.id || null;
++      }
++      if (!resolvedAdventureId) {
++        return res.status(400).json({ message: "لم يتم العثور على مغامرة لربط السيناريو بها" });
++      }
+       const [created] = await db.insert(adventureScenarios).values({
++        adventureId: resolvedAdventureId,
+         titleAr, titleEn, descriptionAr, descriptionEn,
+         icon: icon || "MapPin",
+         skillCategories: skillCategories || ["grammar"],
+         options,
+         learnedPhrases,
+         sortOrder: sortOrder || 0,
++        imageUrl: imageUrl || "",
++        timeLabel: timeLabel || "",
+       }).returning();
+       res.json(created);
+     } catch (error) {
+@@ -350,10 +590,19 @@ export function registerAdventureRoutes(app: Express): void {
+     }
+   });
+ 
+-  app.get("/api/admin/adventure/stats", ...auth, async (_req, res) => {
++  app.get("/api/admin/adventure/stats", ...auth, async (req, res) => {
+     try {
+-      const [startsCount] = await db.select({ count: count() }).from(adventureStarts);
+-      const results = await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
++      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
++
++      const startsCountQuery = adventureId
++        ? db.select({ count: count() }).from(adventureStarts).where(eq(adventureStarts.adventureId, adventureId))
++        : db.select({ count: count() }).from(adventureStarts);
++      const [startsCount] = await startsCountQuery;
++
++      const resultsQuery = adventureId
++        ? db.select().from(adventureResults).where(eq(adventureResults.adventureId, adventureId)).orderBy(desc(adventureResults.createdAt))
++        : db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
++      const results = await resultsQuery;
+ 
+       const totalStarted = startsCount?.count || 0;
+       const totalCompleted = results.length;
+@@ -383,7 +632,10 @@ export function registerAdventureRoutes(app: Express): void {
+         }
+       });
+ 
+-      const scenarios = await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
++      const scenariosQuery = adventureId
++        ? db.select().from(adventureScenarios).where(eq(adventureScenarios.adventureId, adventureId)).orderBy(asc(adventureScenarios.sortOrder))
++        : db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
++      const scenarios = await scenariosQuery;
+       const scenarioErrorList = scenarios.map(s => ({
+         id: s.id,
+         title: s.titleAr,
+@@ -412,9 +664,12 @@ export function registerAdventureRoutes(app: Express): void {
+     }
+   });
+ 
+-  app.get("/api/admin/adventure/results", ...auth, async (_req, res) => {
++  app.get("/api/admin/adventure/results", ...auth, async (req, res) => {
+     try {
+-      const results = await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
++      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
++      const results = adventureId
++        ? await db.select().from(adventureResults).where(eq(adventureResults.adventureId, adventureId)).orderBy(desc(adventureResults.createdAt))
++        : await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
+       res.json(results.map(r => ({
+         ...r,
+         survivalScore: Math.round((r.score / r.totalQuestions) * 100),
+diff --git a/src/App.tsx b/src/App.tsx
+index 9fd6871..e7a4f2f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -180,6 +180,7 @@ const AppContent: React.FC = () => {
+             <Route path="/discover/results/:id" element={<DiscoveryResults />} />
+             <Route path="/adventure" element={<AdventurePage />} />
+             <Route path="/adventure/results/:id" element={<AdventureResultsPage />} />
++            <Route path="/adventure/:slug" element={<AdventurePage />} />
+             <Route path="/design-system" element={<DesignSystemPage />} />
+             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
+             <Route path="/guide" element={<GuidePage />} />
+diff --git a/src/pages/Adventure.tsx b/src/pages/Adventure.tsx
+index 6335b71..a3281bc 100644
+--- a/src/pages/Adventure.tsx
++++ b/src/pages/Adventure.tsx
+@@ -1,41 +1,28 @@
+ import React, { useState, useEffect, useCallback, useRef } from 'react';
+ import { motion, AnimatePresence } from 'framer-motion';
+-import { useNavigate } from 'react-router-dom';
++import { useNavigate, useParams } from 'react-router-dom';
+ import {
+   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
+-  MapPin, ChevronLeft, ChevronRight, CheckCircle, XCircle, ArrowLeft,
++  MapPin, ChevronLeft, CheckCircle, ArrowLeft,
+   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
+-  Globe, Check, X, Clock, Heart, Zap, Navigation, Volume2, VolumeX, Stamp,
+-  GraduationCap, Target, Award, MessageCircle, ArrowRight, Shield
++  Globe, Check, X, Clock, Zap, Navigation, Volume2, VolumeX, Stamp,
++  Award, MessageCircle, ArrowRight
+ } from 'lucide-react';
+ import { useTheme } from '../context/ThemeContext';
+ import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+ import PublicNavbar from '../components/layout/PublicNavbar';
+ import PublicFooter from '../components/layout/PublicFooter';
+ import {
+-  initAudio, setMuted, getMuted,
++  initAudio, setMuted,
+   startAmbient, stopAmbient,
+   playCorrectSound, playWrongSound, playStampSound,
+   playClickSound, playTransitionSound,
+   playGuideVoice, stopGuideVoice
+ } from '../utils/adventureSounds';
+ 
+-interface DisplayOption {
+-  textEn: string;
+-  textAr: string;
+-}
+-
+-interface RevealedFeedback {
+-  feedbackEn: string;
+-  feedbackAr: string;
+-  isCorrect: boolean;
+-}
+-
+-interface LearnedPhrase {
+-  phraseEn: string;
+-  meaningAr: string;
+-  example?: string;
+-}
++interface DisplayOption { textEn: string; textAr: string; }
++interface RevealedFeedback { feedbackEn: string; feedbackAr: string; isCorrect: boolean; }
++interface LearnedPhrase { phraseEn: string; meaningAr: string; example?: string; }
+ 
+ interface Scenario {
+   id: string;
+@@ -47,6 +34,43 @@ interface Scenario {
+   options: DisplayOption[];
+   learnedPhrases: LearnedPhrase[];
+   sortOrder: number;
++  imageUrl?: string;
++  timeLabel?: string;
++}
++
++interface AdventureConfig {
++  id: string;
++  slug: string;
++  titleAr: string;
++  titleEn: string;
++  heroBadgeAr: string;
++  heroTitleAr: string;
++  heroSubtitleAr: string;
++  heroImage: string;
++  heroImageAlt: string;
++  fromCode: string;
++  fromCity: string;
++  toCode: string;
++  toCity: string;
++  stationsLabelAr: string;
++  stampLocationLabel: string;
++  passportTitleAr: string;
++  passportSubtitleAr: string;
++  ctaButtonAr: string;
++  loadingTextAr: string;
++  completionTitleAr: string;
++  guideName: string;
++  guideRoleAr: string;
++  guideAvatar: string;
++  introDialogue: string;
++  scenarioDialogues: string[];
++  correctReactions: string[];
++  wrongReactions: string[];
++  leadCaptureDialogue: string;
++  seoTitle: string;
++  seoDescription: string;
++  seoKeywords: string[];
++  durationMinutes: number;
+ }
+ 
+ type Phase = 'intro' | 'traveling' | 'scenario' | 'lead-capture';
+@@ -56,127 +80,60 @@ const iconMap: Record<string, React.ElementType> = {
+   MapPin, Globe, BookOpen, Star,
+ };
+ 
+-const scenarioIcons: Record<number, React.ElementType> = {
+-  0: Plane,
+-  1: Hotel,
+-  2: Coffee,
+-  3: ShoppingBag,
+-  4: UtensilsCrossed,
+-  5: Car,
+-  6: AlertTriangle,
+-};
+-
+-const scenarioThemes = [
+-  { icon: Plane, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 08:00', image: '/images/adventure/airport.png', stampColor: 'from-primary-500 to-primary-700' },
+-  { icon: Hotel, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 11:00', image: '/images/adventure/hotel.png', stampColor: 'from-primary-400 to-primary-600' },
+-  { icon: Coffee, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 13:00', image: '/images/adventure/cafe.png', stampColor: 'from-primary-500 to-primary-700' },
+-  { icon: ShoppingBag, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 16:00', image: '/images/adventure/shopping.png', stampColor: 'from-primary-400 to-primary-600' },
+-  { icon: UtensilsCrossed, gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 19:00', image: '/images/adventure/restaurant.png', stampColor: 'from-primary-500 to-primary-700' },
+-  { icon: Car, gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 22:00', image: '/images/adventure/taxi.png', stampColor: 'from-primary-400 to-primary-600' },
+-  { icon: AlertTriangle, gradient: 'from-primary-500 to-primary-800', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', time: 'الساعة 23:30', image: '/images/adventure/emergency.png', stampColor: 'from-primary-500 to-primary-800' },
+-];
++function getIconComponent(name: string | undefined, fallbackIdx: number = 0): React.ElementType {
++  if (name && iconMap[name]) return iconMap[name];
++  const fallbacks = [Plane, Hotel, Coffee, ShoppingBag, UtensilsCrossed, Car, AlertTriangle];
++  return fallbacks[fallbackIdx % fallbacks.length];
++}
+ 
+-const guideDialogues = {
+-  intro: 'أهلاً! أنا سارة، مرافقتك في رحلة لندن. سنمر معاً على سبعة مواقف حقيقية — من المطار إلى الطوارئ. سأكون بجانبك في كل خطوة. يلّا نبدأ!',
+-  scenarios: [
+-    'وصلنا مطار هيثرو! هذا أول موقف لك — الجوازات والجمارك. تذكّر، الهدوء والوضوح هما مفتاح التعامل في المطارات البريطانية.',
+-    'أحسنت في المطار! الآن وصلنا الفندق. موظف الاستقبال ينتظرك — الانطباع الأول مهم، فاختر عباراتك بعناية.',
+-    'استقررنا في الفندق، والآن وقت استراحة في مقهى لندني. المقاهي هنا لها ثقافة خاصة في الطلب — دعني أرى كيف ستتصرف.',
+-    'ثلاثة مواقف أنجزتها بنجاح! الآن حان وقت التسوق في شارع أكسفورد. هل تعرف كيف تسأل عن المقاسات والأسعار بالإنجليزية؟',
+-    'نصف الرحلة خلفنا! المطعم الآن — العشاء في لندن تجربة مميزة. سأراقب كيف تطلب طعامك وتتعامل مع النادل.',
+-    'خمسة مواقف من سبعة! الآن نركب التاكسي الأسود الشهير. السائقون البريطانيون يتكلمون بسرعة... استعد جيداً.',
+-    'هذا الموقف الأخير — والأهم! حالات الطوارئ تحتاج كلمات دقيقة. الكلمة الصحيحة هنا قد تنقذ حياتك فعلاً. ركّز معي.',
+-  ],
+-  correct: [
+-    'ممتاز! هذا بالضبط ما كنت سأقوله. أنت تتقدم بشكل رائع.',
+-    'أحسنت! أنت تتعامل كأنك عشت في لندن سنوات.',
+-    'رائع! لغتك الإنجليزية أفضل مما تظن. استمر بهذا المستوى.',
+-    'برافو! هذا هو الخيار الأمثل. أنا فخورة بك.',
+-    'إجابة مثالية! واضح أنك تفهم السياق جيداً.',
+-  ],
+-  wrong: [
+-    'لا بأس، هذا موقف صعب. الأهم أنك تعلمت الإجابة الصحيحة الآن — ستتذكرها في المرة القادمة.',
+-    'لا تقلق، كثيرون يخطئون في هذا الموقف. المهم أنك تعرف الصواب الآن وتمضي قدماً.',
+-    'حسناً، هذا خطأ شائع جداً. تعلّم منه — هذه هي فائدة المغامرة.',
+-    'هذا الموقف فيه خدعة. الآن عرفت الفرق — وهذا ما يهم.',
+-  ],
+-  leadCapture: 'أتممت رحلتنا في لندن معاً! سبعة مواقف حقيقية تعلمت منها الكثير. أدخل بياناتك وسأرسل لك تحليلاً كاملاً لمستواك مع نصائح مخصصة.',
+-};
++function getThemeForIndex(idx: number) {
++  const variants = [
++    { gradient: 'from-primary-500 to-primary-700', bg: 'bg-primary-50 dark:bg-primary-950/30', accent: 'text-primary-600 dark:text-primary-400', stampColor: 'from-primary-500 to-primary-700' },
++    { gradient: 'from-primary-400 to-primary-600', bg: 'bg-primary-50/80 dark:bg-primary-950/20', accent: 'text-primary-600 dark:text-primary-400', stampColor: 'from-primary-400 to-primary-600' },
++  ];
++  return variants[idx % variants.length];
++}
+ 
+ const TypewriterText: React.FC<{ text: string; speed?: number; onDone?: () => void }> = ({ text, speed = 30, onDone }) => {
+   const [displayed, setDisplayed] = useState('');
+   const [done, setDone] = useState(false);
+-
+   useEffect(() => {
+-    setDisplayed('');
+-    setDone(false);
++    setDisplayed(''); setDone(false);
+     let i = 0;
+     const timer = setInterval(() => {
+-      i++;
+-      setDisplayed(text.slice(0, i));
+-      if (i >= text.length) {
+-        clearInterval(timer);
+-        setDone(true);
+-        onDone?.();
+-      }
++      i++; setDisplayed(text.slice(0, i));
++      if (i >= text.length) { clearInterval(timer); setDone(true); onDone?.(); }
+     }, speed);
+     return () => clearInterval(timer);
+   }, [text, speed]);
+-
+-  return (
+-    <span>
+-      {displayed}
+-      {!done && <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-middle" />}
+-    </span>
+-  );
++  return (<span>{displayed}{!done && <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-middle" />}</span>);
+ };
+ 
+-const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean }> = ({ message, delay = 0, speak = true }) => {
++const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean; guideName: string; guideRoleAr: string; guideAvatar: string }> = ({ message, delay = 0, speak = true, guideName, guideRoleAr, guideAvatar }) => {
+   const [show, setShow] = useState(delay === 0);
+   const voicePlayedRef = useRef(false);
+   const messageRef = useRef(message);
+-
++  useEffect(() => { messageRef.current = message; voicePlayedRef.current = false; }, [message]);
+   useEffect(() => {
+-    messageRef.current = message;
+-    voicePlayedRef.current = false;
+-  }, [message]);
+-
+-  useEffect(() => {
+-    if (delay > 0) {
+-      const t = setTimeout(() => setShow(true), delay);
+-      return () => clearTimeout(t);
+-    }
++    if (delay > 0) { const t = setTimeout(() => setShow(true), delay); return () => clearTimeout(t); }
+   }, [delay]);
+-
+   useEffect(() => {
+     if (show && speak && !voicePlayedRef.current) {
+       voicePlayedRef.current = true;
+       stopGuideVoice();
+-      const timer = setTimeout(() => {
+-        playGuideVoice(messageRef.current);
+-      }, 150);
++      const timer = setTimeout(() => { playGuideVoice(messageRef.current); }, 150);
+       return () => clearTimeout(timer);
+     }
+   }, [show, message, speak]);
+-
+   if (!show) return null;
+-
+   return (
+-    <motion.div
+-      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+-      animate={{ opacity: 1, y: 0, scale: 1 }}
+-      className="flex items-start gap-3 mb-5"
+-    >
++    <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex items-start gap-3 mb-5">
+       <div className="relative shrink-0">
+-        <img
+-          src="/images/adventure/guide-sarah.png"
+-          alt="سارة - مرافقتك"
+-          className="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-lg"
+-        />
++        <img src={guideAvatar} alt={`${guideName} - ${guideRoleAr}`} className="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-lg" />
+         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 rounded-full border-2 border-white dark:border-slate-800" />
+       </div>
+       <div className="flex-1 min-w-0">
+-        <p className="text-[10px] font-bold text-blue-500 dark:text-blue-400 mb-1">سارة — مرافقتك</p>
++        <p className="text-[10px] font-bold text-blue-500 dark:text-blue-400 mb-1">{guideName} — {guideRoleAr}</p>
+         <div className="relative bg-blue-50 dark:bg-blue-900/30 rounded-2xl rounded-tr-sm px-4 py-3 border border-blue-100 dark:border-blue-800/50">
+           <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
+             <TypewriterText text={message} speed={25} />
+@@ -187,101 +144,38 @@ const GuideMessage: React.FC<{ message: string; delay?: number; speak?: boolean
+   );
+ };
+ 
+-const PassportStamp: React.FC<{ theme: typeof scenarioThemes[0]; label: string; index: number; isCorrect: boolean }> = ({ theme, label, index, isCorrect }) => {
+-  const IconComp = theme.icon;
+-  return (
+-    <motion.div
+-      initial={{ scale: 3, rotate: -25, opacity: 0 }}
+-      animate={{ scale: 1, rotate: Math.random() * 16 - 8, opacity: 1 }}
+-      transition={{ type: 'spring', stiffness: 300, damping: 15, delay: index * 0.15 }}
+-      className="relative"
+-    >
+-      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${theme.stampColor} p-0.5 shadow-lg`}>
+-        <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center">
+-          <IconComp className="w-5 h-5 md:w-6 md:h-6 text-primary-500" />
+-          <span className="text-[7px] md:text-[8px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 leading-none">{label}</span>
+-        </div>
++const PassportStamp: React.FC<{ icon: React.ElementType; stampColor: string; label: string; index: number; isCorrect: boolean }> = ({ icon: IconComp, stampColor, label, index, isCorrect }) => (
++  <motion.div initial={{ scale: 3, rotate: -25, opacity: 0 }} animate={{ scale: 1, rotate: Math.random() * 16 - 8, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 15, delay: index * 0.15 }} className="relative">
++    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br ${stampColor} p-0.5 shadow-lg`}>
++      <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center">
++        <IconComp className="w-5 h-5 md:w-6 md:h-6 text-primary-500" />
++        <span className="text-[7px] md:text-[8px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 leading-none">{label}</span>
+       </div>
+-      <motion.div
+-        initial={{ scale: 0 }}
+-        animate={{ scale: 1 }}
+-        transition={{ delay: index * 0.15 + 0.3 }}
+-        className={`absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${isCorrect ? 'bg-green-500' : 'bg-red-400'}`}
+-      >
+-        {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+-      </motion.div>
++    </div>
++    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: index * 0.15 + 0.3 }} className={`absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${isCorrect ? 'bg-green-500' : 'bg-red-400'}`}>
++      {isCorrect ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+     </motion.div>
+-  );
+-};
+-
+-const TravelTransition: React.FC<{ from: string; to: string; toIconIdx: number; toImage: string; onComplete: () => void }> = ({ from, to, toIconIdx, toImage, onComplete }) => {
+-  const DestIcon = scenarioIcons[toIconIdx] || MapPin;
+-  useEffect(() => {
+-    playTransitionSound();
+-    const t = setTimeout(onComplete, 2500);
+-    return () => clearTimeout(t);
+-  }, [onComplete]);
++  </motion.div>
++);
+ 
++const TravelTransition: React.FC<{ to: string; icon: React.ElementType; toImage: string; onComplete: () => void }> = ({ to, icon: DestIcon, toImage, onComplete }) => {
++  useEffect(() => { playTransitionSound(); const t = setTimeout(onComplete, 2500); return () => clearTimeout(t); }, [onComplete]);
+   return (
+-    <motion.div
+-      initial={{ opacity: 0 }}
+-      animate={{ opacity: 1 }}
+-      exit={{ opacity: 0 }}
+-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+-    >
++    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
+       <div className="relative w-full max-w-lg mx-auto px-6 text-center">
+-        <img
+-          src={toImage}
+-          alt={to}
+-          className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm"
+-        />
++        <img src={toImage} alt={to} className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
+         <div className="relative z-10">
+-          <motion.div
+-            initial={{ x: -100, opacity: 0 }}
+-            animate={{ x: 0, opacity: 1 }}
+-            transition={{ delay: 0.2, type: 'spring' }}
+-            className="mb-6"
+-          >
+-            <motion.div
+-              animate={{ x: [0, 200], opacity: [1, 1, 0] }}
+-              transition={{ duration: 1.5, delay: 0.5 }}
+-            >
++          <motion.div initial={{ x: -100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2, type: 'spring' }} className="mb-6">
++            <motion.div animate={{ x: [0, 200], opacity: [1, 1, 0] }} transition={{ duration: 1.5, delay: 0.5 }}>
+               <ArrowRight className="w-8 h-8 text-white/60" />
+             </motion.div>
+           </motion.div>
+-
+-          <motion.div
+-            initial={{ scale: 0 }}
+-            animate={{ scale: 1 }}
+-            transition={{ delay: 0.8, type: 'spring', stiffness: 150 }}
+-            className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-4 border border-white/20"
+-          >
++          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8, type: 'spring', stiffness: 150 }} className="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-4 border border-white/20">
+             <DestIcon className="w-12 h-12 text-white" />
+           </motion.div>
+-
+-          <motion.p
+-            initial={{ y: 20, opacity: 0 }}
+-            animate={{ y: 0, opacity: 1 }}
+-            transition={{ delay: 1.2 }}
+-            className="text-white/60 text-xs font-medium mb-2"
+-          >
+-            الوجهة التالية
+-          </motion.p>
+-          <motion.h3
+-            initial={{ y: 20, opacity: 0 }}
+-            animate={{ y: 0, opacity: 1 }}
+-            transition={{ delay: 1.4 }}
+-            className="text-2xl font-black font-cairo text-white"
+-          >
+-            {to}
+-          </motion.h3>
+-
+-          <motion.div
+-            initial={{ scaleX: 0 }}
+-            animate={{ scaleX: 1 }}
+-            transition={{ delay: 0.3, duration: 2.2 }}
+-            className="h-1 bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300 rounded-full mt-6 origin-right"
+-          />
++          <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.2 }} className="text-white/60 text-xs font-medium mb-2">الوجهة التالية</motion.p>
++          <motion.h3 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.4 }} className="text-2xl font-black font-cairo text-white">{to}</motion.h3>
++          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.3, duration: 2.2 }} className="h-1 bg-gradient-to-r from-primary-500 via-primary-400 to-primary-300 rounded-full mt-6 origin-right" />
+         </div>
+       </div>
+     </motion.div>
+@@ -291,15 +185,18 @@ const TravelTransition: React.FC<{ from: string; to: string; toIconIdx: number;
+ const Adventure: React.FC = () => {
+   const { theme } = useTheme();
+   const navigate = useNavigate();
++  const { slug } = useParams<{ slug: string }>();
+   const [phase, setPhase] = useState<Phase>('intro');
++  const [adventure, setAdventure] = useState<AdventureConfig | null>(null);
+   const [scenarios, setScenarios] = useState<Scenario[]>([]);
+   const [loading, setLoading] = useState(true);
++  const [notFound, setNotFound] = useState(false);
+   const [currentIdx, setCurrentIdx] = useState(0);
+   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+   const [revealed, setRevealed] = useState(false);
+   const [checking, setChecking] = useState(false);
+   const [revealedFeedbacks, setRevealedFeedbacks] = useState<RevealedFeedback[] | null>(null);
+-  const [correctIndex, setCorrectIndex] = useState<number | null>(null);
++  const [, setCorrectIndex] = useState<number | null>(null);
+   const [showPhrases, setShowPhrases] = useState(false);
+   const [answers, setAnswers] = useState<{ scenarioId: string; selectedOption: number; isCorrect: boolean; category: string }[]>([]);
+   const [leadForm, setLeadForm] = useState({ name: '', email: '', phone: '' });
+@@ -310,72 +207,69 @@ const Adventure: React.FC = () => {
+   const [muted, setMutedState] = useState(false);
+   const [showPassport, setShowPassport] = useState(false);
+   const [showStamp, setShowStamp] = useState(false);
+-  const [travelingTo, setTravelingTo] = useState<{ from: string; to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
++  const [travelingTo, setTravelingTo] = useState<{ to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
+   const [guideReaction, setGuideReaction] = useState<string | null>(null);
+ 
+   useEffect(() => {
++    if (!adventure) return;
+     const baseUrl = getBaseUrl();
+     setPageSEO({
+-      title: '72 ساعة في لندن — مغامرة تعلم تفاعلية | عربي مع إنجليزي',
+-      description: 'عش تجربة 72 ساعة في لندن — 7 مواقف واقعية تختبر لغتك الإنجليزية وتعلّمك عبارات حقيقية تحتاجها في السفر والحياة اليومية',
+-      canonical: `${baseUrl}/adventure`,
+-      keywords: ['تعلم إنجليزي', 'مغامرة تعلم', '72 ساعة في لندن', 'مواقف واقعية', 'عبارات سفر'],
++      title: adventure.seoTitle,
++      description: adventure.seoDescription,
++      canonical: `${baseUrl}/adventure${slug ? `/${slug}` : ''}`,
++      keywords: adventure.seoKeywords || [],
+     });
+     return () => { cleanupSEO(); stopAmbient(); };
+-  }, []);
++  }, [adventure, slug]);
+ 
+   useEffect(() => {
+-    const fetchScenarios = async () => {
++    let cancelled = false;
++    const fetchConfig = async () => {
+       try {
+-        const res = await fetch('/api/adventure/scenarios');
++        setLoading(true);
++        setNotFound(false);
++        const url = slug ? `/api/adventure/config/${encodeURIComponent(slug)}` : '/api/adventure/config';
++        const res = await fetch(url);
++        if (cancelled) return;
++        if (res.status === 404) { setNotFound(true); return; }
+         if (res.ok) {
+           const data = await res.json();
+-          setScenarios(data);
++          setAdventure(data.adventure);
++          setScenarios(data.scenarios);
+         }
+-      } catch {
+-      } finally {
+-        setLoading(false);
++      } catch {} finally {
++        if (!cancelled) setLoading(false);
+       }
+     };
+-    fetchScenarios();
+-  }, []);
++    fetchConfig();
++    return () => { cancelled = true; };
++  }, [slug]);
+ 
+   useEffect(() => {
+-    if (phase === 'scenario' && audioEnabled) {
+-      startAmbient(currentIdx);
+-    }
+-    if (phase === 'lead-capture') {
+-      stopAmbient();
+-    }
++    if (phase === 'scenario' && audioEnabled) startAmbient(currentIdx);
++    if (phase === 'lead-capture') stopAmbient();
+     return () => {};
+   }, [phase, currentIdx, audioEnabled]);
+ 
+   const currentScenario = scenarios[currentIdx];
+   const totalScenarios = scenarios.length;
+   const score = answers.filter(a => a.isCorrect).length;
+-  const currentTheme = scenarioThemes[currentIdx % scenarioThemes.length];
+-
+-  const enableAudio = () => {
+-    initAudio();
+-    setAudioEnabled(true);
+-  };
++  const currentVariant = getThemeForIndex(currentIdx);
++  const currentIcon = currentScenario ? getIconComponent(currentScenario.icon, currentIdx) : Plane;
++  const currentImage = currentScenario?.imageUrl || '';
++  const currentTimeLabel = currentScenario?.timeLabel || '';
+ 
+-  const toggleMute = () => {
+-    const newMuted = !muted;
+-    setMutedState(newMuted);
+-    setMuted(newMuted);
+-  };
++  const enableAudio = () => { initAudio(); setAudioEnabled(true); };
++  const toggleMute = () => { const newMuted = !muted; setMutedState(newMuted); setMuted(newMuted); };
+ 
+   const handleSelectOption = async (idx: number) => {
+-    if (revealed || checking) return;
++    if (revealed || checking || !currentScenario || !adventure) return;
+     setSelectedOption(idx);
+     setChecking(true);
+     if (audioEnabled) playClickSound();
+-
+     try {
+       const res = await fetch('/api/adventure/check', {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
++        method: 'POST', headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ scenarioId: currentScenario.id, selectedOption: idx }),
+       });
+       const data = await res.json();
+@@ -384,25 +278,17 @@ const Adventure: React.FC = () => {
+         setCorrectIndex(data.correctIndex);
+         setRevealed(true);
+         setAnswers(prev => [...prev, {
+-          scenarioId: currentScenario.id,
+-          selectedOption: idx,
+-          isCorrect: data.isCorrect,
+-          category: currentScenario.titleEn,
++          scenarioId: currentScenario.id, selectedOption: idx,
++          isCorrect: data.isCorrect, category: currentScenario.titleEn,
+         }]);
+-
+-        if (audioEnabled) {
+-          if (data.isCorrect) playCorrectSound();
+-          else playWrongSound();
++        if (audioEnabled) { if (data.isCorrect) playCorrectSound(); else playWrongSound(); }
++        const reactions = data.isCorrect ? (adventure.correctReactions || []) : (adventure.wrongReactions || []);
++        if (reactions.length > 0) {
++          setGuideReaction(reactions[Math.floor(Math.random() * reactions.length)]);
+         }
+-
+-        const reactions = data.isCorrect ? guideDialogues.correct : guideDialogues.wrong;
+-        setGuideReaction(reactions[Math.floor(Math.random() * reactions.length)]);
+       }
+-    } catch {
+-      setSelectedOption(null);
+-    } finally {
+-      setChecking(false);
+-    }
++    } catch { setSelectedOption(null); }
++    finally { setChecking(false); }
+   };
+ 
+   const handleNext = () => {
+@@ -410,27 +296,21 @@ const Adventure: React.FC = () => {
+     if (currentIdx < totalScenarios - 1) {
+       setShowStamp(true);
+       if (audioEnabled) playStampSound();
+-
+       setTimeout(() => {
+         setShowStamp(false);
+         const nextIdx = currentIdx + 1;
+-        const nextTheme = scenarioThemes[nextIdx % scenarioThemes.length];
++        const next = scenarios[nextIdx];
+         setTravelingTo({
+-          from: currentScenario.titleAr,
+-          to: scenarios[nextIdx].titleAr,
+-          toIconIdx: nextIdx % scenarioThemes.length,
+-          toImage: nextTheme.image,
++          to: next.titleAr,
++          toIconIdx: nextIdx,
++          toImage: next.imageUrl || '',
+           nextIdx
+         });
+       }, 1200);
+     } else {
+       setShowStamp(true);
+       if (audioEnabled) playStampSound();
+-      setTimeout(() => {
+-        setShowStamp(false);
+-        stopAmbient();
+-        setPhase('lead-capture');
+-      }, 1200);
++      setTimeout(() => { setShowStamp(false); stopAmbient(); setPhase('lead-capture'); }, 1200);
+     }
+   };
+ 
+@@ -456,19 +336,18 @@ const Adventure: React.FC = () => {
+   };
+ 
+   const handleSubmit = async () => {
+-    if (!validateForm()) return;
++    if (!validateForm() || !adventure) return;
+     setIsSubmitting(true);
+     setSubmitError('');
+-
+     try {
+       const res = await fetch('/api/adventure/submit', {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
++        method: 'POST', headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({
+           name: leadForm.name.trim(),
+           email: leadForm.email.toLowerCase().trim(),
+           phone: leadForm.phone ? leadForm.phone.trim() : null,
+           answers,
++          adventureId: adventure.id,
+         }),
+       });
+       const data = await res.json();
+@@ -483,21 +362,18 @@ const Adventure: React.FC = () => {
+       } else {
+         setSubmitError(data.message || 'حدث خطأ، يرجى المحاولة مرة أخرى');
+       }
+-    } catch {
+-      setSubmitError('حدث خطأ في الاتصال');
+-    } finally {
+-      setIsSubmitting(false);
+-    }
++    } catch { setSubmitError('حدث خطأ في الاتصال'); }
++    finally { setIsSubmitting(false); }
+   };
+ 
+   const trackStart = useCallback(() => {
++    if (!adventure) return;
+     const sessionId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+     fetch('/api/adventure/start', {
+-      method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify({ sessionId }),
++      method: 'POST', headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ sessionId, adventureId: adventure.id }),
+     }).catch(() => {});
+-  }, []);
++  }, [adventure]);
+ 
+   if (loading) {
+     return (
+@@ -506,10 +382,29 @@ const Adventure: React.FC = () => {
+           <PublicNavbar pageContext="default" />
+           <main className="relative z-10 container-responsive pt-24 pb-16 flex items-center justify-center min-h-[60vh]">
+             <div className="flex flex-col items-center gap-4">
+-              <div className="relative">
+-                <Plane className="w-12 h-12 text-primary-500 animate-bounce" />
+-              </div>
+-              <p className="text-sketch-pencil dark:text-gray-400 font-bold text-lg">جارٍ تحميل رحلتك إلى لندن...</p>
++              <Plane className="w-12 h-12 text-primary-500 animate-bounce" />
++              <p className="text-sketch-pencil dark:text-gray-400 font-bold text-lg">{adventure?.loadingTextAr || 'جارٍ تحميل رحلتك...'}</p>
++            </div>
++          </main>
++        </div>
++      </div>
++    );
++  }
++
++  if (notFound || !adventure) {
++    return (
++      <div className={theme === 'dark' ? 'dark' : ''}>
++        <div className="min-h-screen doodle-bg relative" dir="rtl">
++          <PublicNavbar pageContext="default" />
++          <main className="relative z-10 container-responsive pt-24 pb-16 flex items-center justify-center min-h-[60vh]">
++            <div className="text-center">
++              <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-4" />
++              <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">المغامرة غير موجودة</h2>
++              <p className="text-sketch-pencil dark:text-gray-400 mb-6">عذراً، لم نتمكن من العثور على هذه المغامرة</p>
++              <button onClick={() => navigate('/adventure')} className="sketch-button px-6 py-2.5 text-sm">
++                <Plane className="w-4 h-4 ml-1" />
++                المغامرة الافتراضية
++              </button>
+             </div>
+           </main>
+         </div>
+@@ -520,24 +415,17 @@ const Adventure: React.FC = () => {
+   return (
+     <div className={theme === 'dark' ? 'dark' : ''}>
+       <div className="min-h-screen relative" dir="rtl">
+-        {phase === 'intro' && (
+-          <div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />
+-        )}
+-        {(phase === 'scenario' || phase === 'traveling') && (
+-          <div className={`fixed inset-0 bg-gradient-to-b ${currentTheme.bg} -z-10 transition-colors duration-700`} />
+-        )}
+-        {phase === 'lead-capture' && (
+-          <div className="fixed inset-0 bg-gradient-to-b from-amber-50 via-yellow-50 to-white dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 -z-10" />
+-        )}
++        {phase === 'intro' && (<div className="fixed inset-0 bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 -z-10" />)}
++        {(phase === 'scenario' || phase === 'traveling') && (<div className={`fixed inset-0 bg-gradient-to-b ${currentVariant.bg} -z-10 transition-colors duration-700`} />)}
++        {phase === 'lead-capture' && (<div className="fixed inset-0 bg-gradient-to-b from-amber-50 via-yellow-50 to-white dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 -z-10" />)}
+         {phase !== 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-30" />}
+         {phase === 'intro' && <div className="fixed inset-0 doodle-bg -z-10 opacity-20" />}
+ 
+         <AnimatePresence>
+           {travelingTo && (
+             <TravelTransition
+-              from={travelingTo.from}
+               to={travelingTo.to}
+-              toIconIdx={travelingTo.toIconIdx}
++              icon={getIconComponent(scenarios[travelingTo.nextIdx]?.icon, travelingTo.nextIdx)}
+               toImage={travelingTo.toImage}
+               onComplete={handleTravelComplete}
+             />
+@@ -545,33 +433,17 @@ const Adventure: React.FC = () => {
+         </AnimatePresence>
+ 
+         <AnimatePresence>
+-          {showStamp && answers.length > 0 && (
+-            <motion.div
+-              initial={{ opacity: 0 }}
+-              animate={{ opacity: 1 }}
+-              exit={{ opacity: 0 }}
+-              className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+-            >
+-              <motion.div
+-                initial={{ scale: 4, rotate: -30, opacity: 0 }}
+-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+-                exit={{ scale: 0.5, opacity: 0 }}
+-                transition={{ type: 'spring', stiffness: 250, damping: 18 }}
+-                className="text-center"
+-              >
+-                <div className={`w-32 h-32 rounded-full bg-gradient-to-br ${currentTheme.stampColor} p-1 shadow-2xl mx-auto`}>
++          {showStamp && answers.length > 0 && currentScenario && (
++            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-sm">
++              <motion.div initial={{ scale: 4, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ type: 'spring', stiffness: 250, damping: 18 }} className="text-center">
++                <div className={`w-32 h-32 rounded-full bg-gradient-to-br ${currentVariant.stampColor} p-1 shadow-2xl mx-auto`}>
+                   <div className="w-full h-full rounded-full bg-white dark:bg-slate-800 flex flex-col items-center justify-center border-4 border-dashed border-gray-200 dark:border-slate-600">
+-                    {React.createElement(currentTheme.icon, { className: 'w-10 h-10 text-primary-500 mb-1' })}
+-                    <span className="text-[10px] font-black text-gray-600 dark:text-gray-300">{currentScenario?.titleAr}</span>
+-                    <span className="text-[8px] text-gray-400 mt-0.5">LONDON 2024</span>
++                    {React.createElement(currentIcon, { className: 'w-10 h-10 text-primary-500 mb-1' })}
++                    <span className="text-[10px] font-black text-gray-600 dark:text-gray-300">{currentScenario.titleAr}</span>
++                    <span className="text-[8px] text-gray-400 mt-0.5">{adventure.stampLocationLabel}</span>
+                   </div>
+                 </div>
+-                <motion.p
+-                  initial={{ y: 10, opacity: 0 }}
+-                  animate={{ y: 0, opacity: 1 }}
+-                  transition={{ delay: 0.3 }}
+-                  className="text-white font-bold text-sm mt-4 drop-shadow-lg flex items-center justify-center gap-2"
+-                >
++                <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="text-white font-bold text-sm mt-4 drop-shadow-lg flex items-center justify-center gap-2">
+                   {answers[answers.length - 1]?.isCorrect
+                     ? <><CheckCircle className="w-4 h-4 text-green-400" /> اجتزت الموقف بنجاح!</>
+                     : <><BookOpen className="w-4 h-4 text-blue-400" /> تعلّمت شيئاً جديداً!</>}
+@@ -584,69 +456,39 @@ const Adventure: React.FC = () => {
+         <PublicNavbar pageContext="default" />
+ 
+         {audioEnabled && phase !== 'intro' && (
+-          <motion.button
+-            initial={{ opacity: 0, scale: 0 }}
+-            animate={{ opacity: 1, scale: 1 }}
+-            onClick={toggleMute}
+-            className="fixed bottom-6 left-6 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform"
+-            title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+-          >
++          <motion.button initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} onClick={toggleMute} className="fixed bottom-6 left-6 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform" title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
+             {muted ? <VolumeX className="w-5 h-5 text-gray-400" /> : <Volume2 className="w-5 h-5 text-blue-500" />}
+           </motion.button>
+         )}
+ 
+         {phase === 'scenario' && answers.length > 0 && (
+-          <motion.button
+-            initial={{ opacity: 0, scale: 0 }}
+-            animate={{ opacity: 1, scale: 1 }}
+-            onClick={() => setShowPassport(!showPassport)}
+-            className="fixed bottom-6 left-20 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform"
+-            title="جواز السفر"
+-          >
++          <motion.button initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} onClick={() => setShowPassport(!showPassport)} className="fixed bottom-6 left-20 z-30 w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-gray-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform" title="جواز السفر">
+             <Stamp className="w-5 h-5 text-primary-500" />
+-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary-500 text-white text-[9px] font-bold flex items-center justify-center">
+-              {answers.length}
+-            </span>
++            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary-500 text-white text-[9px] font-bold flex items-center justify-center">{answers.length}</span>
+           </motion.button>
+         )}
+ 
+         <AnimatePresence>
+           {showPassport && (
+-            <motion.div
+-              initial={{ opacity: 0 }}
+-              animate={{ opacity: 1 }}
+-              exit={{ opacity: 0 }}
+-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+-              onClick={() => setShowPassport(false)}
+-            >
+-              <motion.div
+-                initial={{ scale: 0.8, y: 50 }}
+-                animate={{ scale: 1, y: 0 }}
+-                exit={{ scale: 0.8, y: 50 }}
+-                onClick={e => e.stopPropagation()}
+-                className="bg-gradient-to-b from-blue-900 to-blue-950 rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-blue-800"
+-              >
++            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setShowPassport(false)}>
++              <motion.div initial={{ scale: 0.8, y: 50 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.8, y: 50 }} onClick={e => e.stopPropagation()} className="bg-gradient-to-b from-blue-900 to-blue-950 rounded-2xl p-6 shadow-2xl max-w-sm w-full border border-blue-800">
+                 <div className="text-center mb-5">
+                   <Stamp className="w-8 h-8 text-blue-300" />
+-                  <h3 className="text-white font-bold text-lg mt-2">جواز سفر المغامرة</h3>
+-                  <p className="text-blue-300 text-xs">أختام رحلتك في لندن</p>
++                  <h3 className="text-white font-bold text-lg mt-2">{adventure.passportTitleAr}</h3>
++                  <p className="text-blue-300 text-xs">{adventure.passportSubtitleAr}</p>
+                 </div>
+                 <div className="grid grid-cols-4 gap-3 mb-4">
+-                  {scenarioThemes.map((theme, i) => {
+-                    const answer = answers.find((_, ai) => ai === i);
++                  {scenarios.map((sc, i) => {
+                     const completed = i < answers.length;
++                    const Icon = getIconComponent(sc.icon, i);
++                    const variant = getThemeForIndex(i);
+                     return (
+-                      <div key={i} className="flex flex-col items-center">
++                      <div key={sc.id} className="flex flex-col items-center">
+                         {completed ? (
+-                          <PassportStamp
+-                            theme={theme}
+-                            label={scenarios[i]?.titleAr || ''}
+-                            index={i}
+-                            isCorrect={answers[i]?.isCorrect || false}
+-                          />
++                          <PassportStamp icon={Icon} stampColor={variant.stampColor} label={sc.titleAr} index={i} isCorrect={answers[i]?.isCorrect || false} />
+                         ) : (
+                           <div className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-dashed border-blue-700/50 flex items-center justify-center">
+-                            {React.createElement(theme.icon, { className: 'w-5 h-5 text-blue-700/30' })}
++                            <Icon className="w-5 h-5 text-blue-700/30" />
+                           </div>
+                         )}
+                       </div>
+@@ -663,62 +505,28 @@ const Adventure: React.FC = () => {
+ 
+         <main id="main-content" className="relative z-10 container-responsive pt-24 pb-16">
+           <div className="max-w-2xl mx-auto">
+-
+             <AnimatePresence mode="wait">
+               {phase === 'intro' && (
+-                <motion.div
+-                  key="intro"
+-                  initial={{ opacity: 0 }}
+-                  animate={{ opacity: 1 }}
+-                  exit={{ opacity: 0, scale: 0.95 }}
+-                >
++                <motion.div key="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.95 }}>
+                   <div className="relative -mx-4 sm:-mx-6 md:-mx-0 overflow-hidden rounded-none md:rounded-3xl bg-black shadow-2xl">
+                     <div className="relative min-h-[50vh] md:min-h-[55vh] flex items-end overflow-hidden">
+-                      <img
+-                        src="/images/adventure/london-hero.png"
+-                        alt="London skyline"
+-                        className="absolute inset-0 w-full h-full object-cover scale-105"
+-                        style={{ animation: 'slowZoom 20s ease-in-out infinite alternate' }}
+-                      />
++                      <img src={adventure.heroImage} alt={adventure.heroImageAlt} className="absolute inset-0 w-full h-full object-cover scale-105" style={{ animation: 'slowZoom 20s ease-in-out infinite alternate' }} />
+                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+-
+                       <div className="relative z-10 w-full px-5 pb-8 md:px-10 md:pb-10 text-center">
+-                        <motion.div
+-                          initial={{ y: 30, opacity: 0 }}
+-                          animate={{ y: 0, opacity: 1 }}
+-                          transition={{ delay: 0.2 }}
+-                          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white/90 mb-4"
+-                        >
++                        <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white/90 mb-4">
+                           <Globe className="w-3.5 h-3.5" />
+-                          مغامرة تعلم تفاعلية
++                          {adventure.heroBadgeAr}
+                         </motion.div>
+-
+-                        <motion.h1
+-                          initial={{ y: 30, opacity: 0 }}
+-                          animate={{ y: 0, opacity: 1 }}
+-                          transition={{ delay: 0.4 }}
+-                          className="text-4xl md:text-6xl font-black font-cairo text-white mb-2 drop-shadow-2xl leading-tight"
+-                        >
+-                          72 ساعة في لندن
++                        <motion.h1 initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="text-4xl md:text-6xl font-black font-cairo text-white mb-2 drop-shadow-2xl leading-tight">
++                          {adventure.heroTitleAr}
+                         </motion.h1>
+-                        <motion.p
+-                          initial={{ y: 20, opacity: 0 }}
+-                          animate={{ y: 0, opacity: 1 }}
+-                          transition={{ delay: 0.6 }}
+-                          className="text-white/80 text-sm md:text-lg font-medium drop-shadow-lg max-w-md mx-auto"
+-                        >
+-                          هل يمكنك النجاة بلغتك الإنجليزية؟
++                        <motion.p initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/80 text-sm md:text-lg font-medium drop-shadow-lg max-w-md mx-auto">
++                          {adventure.heroSubtitleAr}
+                         </motion.p>
+-
+-                        <motion.div
+-                          initial={{ y: 20, opacity: 0 }}
+-                          animate={{ y: 0, opacity: 1 }}
+-                          transition={{ delay: 0.8 }}
+-                          className="flex items-center justify-center gap-4 mt-5 text-white/60 text-xs"
+-                        >
+-                          <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> 7 مواقف</span>
++                        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }} className="flex items-center justify-center gap-4 mt-5 text-white/60 text-xs">
++                          <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {totalScenarios} مواقف</span>
+                           <span className="w-1 h-1 rounded-full bg-white/30" />
+-                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 5 دقائق</span>
++                          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {adventure.durationMinutes} دقائق</span>
+                           <span className="w-1 h-1 rounded-full bg-white/30" />
+                           <span className="flex items-center gap-1"><Volume2 className="w-3.5 h-3.5" /> أصوات حقيقية</span>
+                         </motion.div>
+@@ -726,31 +534,22 @@ const Adventure: React.FC = () => {
+                     </div>
+ 
+                     <div className="bg-white dark:bg-slate-900 px-5 py-6 md:px-8 md:py-8">
+-                      <GuideMessage message={guideDialogues.intro} delay={800} />
++                      <GuideMessage message={adventure.introDialogue} delay={800} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+ 
+-                      <motion.div
+-                        initial={{ y: 20, opacity: 0 }}
+-                        animate={{ y: 0, opacity: 1 }}
+-                        transition={{ delay: 1 }}
+-                        className="relative p-4 md:p-5 rounded-2xl bg-gradient-to-l from-blue-50 to-sky-50 dark:from-slate-800 dark:to-slate-800/80 border border-blue-100 dark:border-slate-700 mb-6"
+-                      >
++                      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1 }} className="relative p-4 md:p-5 rounded-2xl bg-gradient-to-l from-blue-50 to-sky-50 dark:from-slate-800 dark:to-slate-800/80 border border-blue-100 dark:border-slate-700 mb-6">
+                         <div className="absolute -top-2.5 right-4 bg-blue-600 text-white text-[9px] font-black px-3 py-0.5 rounded-full tracking-wide">
+                           BOARDING PASS
+                         </div>
+                         <div className="flex items-center justify-between pt-3">
+                           <div className="text-right">
+                             <p className="text-[9px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider mb-1">From</p>
+-                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">AMM</p>
+-                            <p className="text-[10px] text-gray-400 mt-0.5">عَمّان</p>
++                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">{adventure.fromCode}</p>
++                            <p className="text-[10px] text-gray-400 mt-0.5">{adventure.fromCity}</p>
+                           </div>
+                           <div className="flex-1 flex items-center justify-center px-3 md:px-6">
+                             <div className="flex items-center gap-1 w-full">
+                               <div className="h-[2px] flex-1 bg-gradient-to-l from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded" />
+-                              <motion.div
+-                                animate={{ x: [-8, 8, -8] }}
+-                                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+-                                className="bg-blue-600 rounded-full p-1.5"
+-                              >
++                              <motion.div animate={{ x: [-8, 8, -8] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="bg-blue-600 rounded-full p-1.5">
+                                 <Plane className="w-4 h-4 text-white -rotate-90" />
+                               </motion.div>
+                               <div className="h-[2px] flex-1 bg-gradient-to-r from-blue-400 to-blue-200 dark:from-blue-500 dark:to-blue-800 rounded border-dashed" />
+@@ -758,84 +557,48 @@ const Adventure: React.FC = () => {
+                           </div>
+                           <div className="text-left">
+                             <p className="text-[9px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider mb-1">To</p>
+-                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">LHR</p>
+-                            <p className="text-[10px] text-gray-400 mt-0.5">لندن</p>
++                            <p className="text-xl md:text-2xl font-black text-gray-800 dark:text-white leading-none">{adventure.toCode}</p>
++                            <p className="text-[10px] text-gray-400 mt-0.5">{adventure.toCity}</p>
+                           </div>
+                         </div>
+                       </motion.div>
+ 
+-                      <motion.div
+-                        initial={{ y: 15, opacity: 0 }}
+-                        animate={{ y: 0, opacity: 1 }}
+-                        transition={{ delay: 1.1 }}
+-                        className="mb-6"
+-                      >
+-                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-3 text-center uppercase tracking-wider">محطات الرحلة</p>
+-                        <div className="grid grid-cols-7 gap-1.5 md:gap-2">
+-                          {[
+-                            { label: 'المطار', img: '/images/adventure/airport.png', time: '08:00' },
+-                            { label: 'الفندق', img: '/images/adventure/hotel.png', time: '11:00' },
+-                            { label: 'المقهى', img: '/images/adventure/cafe.png', time: '13:00' },
+-                            { label: 'التسوق', img: '/images/adventure/shopping.png', time: '16:00' },
+-                            { label: 'المطعم', img: '/images/adventure/restaurant.png', time: '19:00' },
+-                            { label: 'التاكسي', img: '/images/adventure/taxi.png', time: '22:00' },
+-                            { label: 'الطوارئ', img: '/images/adventure/emergency.png', time: '23:30' },
+-                          ].map((item, i) => (
+-                            <motion.div
+-                              key={i}
+-                              initial={{ scale: 0 }}
+-                              animate={{ scale: 1 }}
+-                              transition={{ delay: 1.2 + i * 0.06, type: 'spring', stiffness: 200 }}
+-                              className="flex flex-col items-center gap-1"
+-                            >
++                      <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.1 }} className="mb-6">
++                        <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-3 text-center uppercase tracking-wider">{adventure.stationsLabelAr}</p>
++                        <div className={`grid gap-1.5 md:gap-2`} style={{ gridTemplateColumns: `repeat(${Math.max(1, scenarios.length)}, minmax(0, 1fr))` }}>
++                          {scenarios.map((sc, i) => (
++                            <motion.div key={sc.id} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.2 + i * 0.06, type: 'spring', stiffness: 200 }} className="flex flex-col items-center gap-1">
+                               <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-md">
+-                                <img src={item.img} alt={item.label} className="w-full h-full object-cover" loading="lazy" />
++                                {sc.imageUrl ? (
++                                  <img src={sc.imageUrl} alt={sc.titleAr} className="w-full h-full object-cover" loading="lazy" />
++                                ) : (
++                                  <div className={`w-full h-full bg-gradient-to-br ${getThemeForIndex(i).gradient} flex items-center justify-center`}>
++                                    {React.createElement(getIconComponent(sc.icon, i), { className: 'w-5 h-5 text-white' })}
++                                  </div>
++                                )}
+                               </div>
+-                              <span className="text-[8px] md:text-[9px] font-bold text-gray-600 dark:text-gray-300 leading-none text-center">{item.label}</span>
+-                              <span className="text-[7px] text-gray-400 dark:text-gray-500 leading-none hidden md:block">{item.time}</span>
++                              <span className="text-[8px] md:text-[9px] font-bold text-gray-600 dark:text-gray-300 leading-none text-center">{sc.titleAr}</span>
++                              {sc.timeLabel && (<span className="text-[7px] text-gray-400 dark:text-gray-500 leading-none hidden md:block">{sc.timeLabel.replace(/^الساعة\s*/, '')}</span>)}
+                             </motion.div>
+                           ))}
+                         </div>
+                         <div className="mt-2 h-1 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
+-                          <motion.div
+-                            initial={{ width: 0 }}
+-                            animate={{ width: '100%' }}
+-                            transition={{ delay: 1.5, duration: 1.5, ease: 'easeOut' }}
+-                            className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-400 rounded-full"
+-                          />
++                          <motion.div initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 1.5, duration: 1.5, ease: 'easeOut' }} className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-400 rounded-full" />
+                         </div>
+                       </motion.div>
+ 
+-                      <motion.button
+-                        initial={{ y: 15, opacity: 0 }}
+-                        animate={{ y: 0, opacity: 1 }}
+-                        transition={{ delay: 1.6 }}
+-                        whileHover={{ y: -2, scale: 1.01 }}
+-                        whileTap={{ scale: 0.97 }}
+-                        onClick={() => {
+-                          enableAudio();
+-                          trackStart();
+-                          setPhase('scenario');
+-                        }}
+-                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-700 hover:via-blue-600 hover:to-sky-600 text-white font-bold text-base md:text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group"
+-                      >
+-                        <motion.span
+-                          animate={{ x: [0, -3, 0] }}
+-                          transition={{ duration: 1.5, repeat: Infinity }}
+-                        >
++                      <motion.button initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.6 }} whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.97 }}
++                        onClick={() => { enableAudio(); trackStart(); setPhase('scenario'); }}
++                        className="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-700 hover:via-blue-600 hover:to-sky-600 text-white font-bold text-base md:text-lg py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 group">
++                        <motion.span animate={{ x: [0, -3, 0] }} transition={{ duration: 1.5, repeat: Infinity }}>
+                           <Plane className="w-5 h-5 md:w-6 md:h-6 group-hover:scale-110 transition-transform" />
+                         </motion.span>
+-                        <span>ابدأ المغامرة الآن</span>
++                        <span>{adventure.ctaButtonAr}</span>
+                         <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+                       </motion.button>
+ 
+-                      <motion.div
+-                        initial={{ opacity: 0 }}
+-                        animate={{ opacity: 1 }}
+-                        transition={{ delay: 1.8 }}
+-                        className="flex items-center justify-center gap-4 mt-4 text-[10px] text-gray-400"
+-                      >
+-                        <span className="flex items-center gap-1"><Volume2 className="w-3 h-3" /> مرشدة صوتية ذكية</span>
++                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 }} className="flex items-center justify-center gap-4 mt-4 text-[10px] text-gray-400">
++                        <span className="flex items-center gap-1"><Volume2 className="w-3 h-3" /> مرافقة صوتية ذكية</span>
+                         <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> مجاني تماماً</span>
+                       </motion.div>
+                     </div>
+@@ -844,31 +607,22 @@ const Adventure: React.FC = () => {
+               )}
+ 
+               {phase === 'scenario' && currentScenario && (
+-                <motion.div
+-                  key={`scenario-${currentIdx}`}
+-                  initial={{ opacity: 0, x: 60 }}
+-                  animate={{ opacity: 1, x: 0 }}
+-                  exit={{ opacity: 0, x: -60 }}
+-                  transition={{ duration: 0.4, ease: 'easeOut' }}
+-                >
++                <motion.div key={`scenario-${currentIdx}`} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.4, ease: 'easeOut' }}>
+                   <div className="mb-5">
+                     <div className="flex items-center justify-between mb-3">
+                       <div className="flex items-center gap-2">
+-                        {React.createElement(currentTheme.icon, { className: 'w-5 h-5 text-primary-500' })}
+-                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
+-                          الموقف {currentIdx + 1} من {totalScenarios}
+-                        </span>
++                        {React.createElement(currentIcon, { className: 'w-5 h-5 text-primary-500' })}
++                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">الموقف {currentIdx + 1} من {totalScenarios}</span>
+                       </div>
+                       <div className="flex items-center gap-3">
+-                        <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 flex items-center gap-1">
+-                          <Clock className="w-3 h-3" />
+-                          {currentTheme.time}
+-                        </span>
++                        {currentTimeLabel && (
++                          <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 flex items-center gap-1">
++                            <Clock className="w-3 h-3" />{currentTimeLabel}
++                          </span>
++                        )}
+                         <div className="flex items-center gap-1 bg-white dark:bg-slate-800 rounded-full px-3 py-1 shadow-sm border border-gray-100 dark:border-slate-700">
+                           <Trophy className="w-3.5 h-3.5 text-amber-500" />
+-                          <span className="text-xs font-bold text-gray-700 dark:text-gray-200">
+-                            {score}/{answers.length}
+-                          </span>
++                          <span className="text-xs font-bold text-gray-700 dark:text-gray-200">{score}/{answers.length}</span>
+                         </div>
+                       </div>
+                     </div>
+@@ -878,15 +632,11 @@ const Adventure: React.FC = () => {
+                         <div key={i} className="flex-1 relative">
+                           <div className={`h-2 rounded-full transition-all duration-500 ${
+                             i < currentIdx ? 'bg-green-400 dark:bg-green-500' :
+-                            i === currentIdx ? `bg-gradient-to-r ${currentTheme.gradient}` :
++                            i === currentIdx ? `bg-gradient-to-r ${currentVariant.gradient}` :
+                             'bg-gray-200 dark:bg-gray-700'
+                           }`} />
+                           {i < currentIdx && (
+-                            <motion.div
+-                              initial={{ scale: 0 }}
+-                              animate={{ scale: 1 }}
+-                              className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-green-400 flex items-center justify-center"
+-                            >
++                            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-green-400 flex items-center justify-center">
+                               <Check className="w-2.5 h-2.5 text-white" />
+                             </motion.div>
+                           )}
+@@ -895,28 +645,26 @@ const Adventure: React.FC = () => {
+                     </div>
+                   </div>
+ 
+-                  <GuideMessage
+-                    message={guideDialogues.scenarios[currentIdx % guideDialogues.scenarios.length]}
+-                    key={`guide-intro-${currentIdx}`}
+-                  />
++                  {adventure.scenarioDialogues && adventure.scenarioDialogues.length > 0 && (
++                    <GuideMessage
++                      message={adventure.scenarioDialogues[currentIdx % adventure.scenarioDialogues.length]}
++                      key={`guide-intro-${currentIdx}`}
++                      guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar}
++                    />
++                  )}
+ 
+                   <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg border border-gray-100 dark:border-slate-700">
+                     <div className="relative px-5 py-8 md:px-7 md:py-10 overflow-hidden">
+-                      <img
+-                        src={currentTheme.image}
+-                        alt={currentScenario.titleEn}
+-                        className="absolute inset-0 w-full h-full object-cover transition-all duration-700"
+-                      />
++                      {currentImage ? (
++                        <img src={currentImage} alt={currentScenario.titleEn} className="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
++                      ) : (
++                        <div className={`absolute inset-0 bg-gradient-to-br ${currentVariant.gradient}`} />
++                      )}
+                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+                       <div className="relative z-10">
+                         <div className="flex items-center gap-3 mb-3">
+-                          <motion.div
+-                            initial={{ scale: 0, rotate: -90 }}
+-                            animate={{ scale: 1, rotate: 0 }}
+-                            transition={{ type: 'spring', stiffness: 200 }}
+-                            className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl"
+-                          >
+-                            {React.createElement(currentTheme.icon, { className: 'w-7 h-7 text-white drop-shadow-lg' })}
++                          <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200 }} className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl">
++                            {React.createElement(currentIcon, { className: 'w-7 h-7 text-white drop-shadow-lg' })}
+                           </motion.div>
+                           <div>
+                             <h2 className="text-xl font-bold font-cairo text-white drop-shadow-lg">{currentScenario.titleAr}</h2>
+@@ -930,8 +678,7 @@ const Adventure: React.FC = () => {
+                       <div className="relative p-4 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 mb-5">
+                         <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                           <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+-                            <Navigation className="w-2.5 h-2.5" />
+-                            الموقف
++                            <Navigation className="w-2.5 h-2.5" />الموقف
+                           </span>
+                         </div>
+                         <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+@@ -939,8 +686,7 @@ const Adventure: React.FC = () => {
+                       </div>
+ 
+                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
+-                        <Zap className="w-3.5 h-3.5" />
+-                        اختر إجابتك:
++                        <Zap className="w-3.5 h-3.5" />اختر إجابتك:
+                       </p>
+ 
+                       <div className="space-y-2.5 mb-5">
+@@ -948,30 +694,17 @@ const Adventure: React.FC = () => {
+                           const isSelected = selectedOption === i;
+                           const feedback = revealedFeedbacks?.[i];
+                           const isCorrectOpt = feedback?.isCorrect === true;
+-
+                           let cardStyle = 'bg-white dark:bg-slate-700/50 border-gray-200 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-md';
+                           if (revealed && feedback) {
+-                            if (isCorrectOpt) {
+-                              cardStyle = 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500 shadow-green-100 dark:shadow-none';
+-                            } else if (isSelected && !isCorrectOpt) {
+-                              cardStyle = 'bg-red-50 dark:bg-red-900/20 border-red-400 dark:border-red-500 shadow-red-100 dark:shadow-none';
+-                            } else {
+-                              cardStyle = 'bg-gray-50 dark:bg-slate-700/30 border-gray-200 dark:border-slate-600 opacity-60';
+-                            }
++                            if (isCorrectOpt) cardStyle = 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500 shadow-green-100 dark:shadow-none';
++                            else if (isSelected && !isCorrectOpt) cardStyle = 'bg-red-50 dark:bg-red-900/20 border-red-400 dark:border-red-500 shadow-red-100 dark:shadow-none';
++                            else cardStyle = 'bg-gray-50 dark:bg-slate-700/30 border-gray-200 dark:border-slate-600 opacity-60';
+                           }
+-
+                           return (
+-                            <motion.button
+-                              key={i}
+-                              initial={{ opacity: 0, x: 20 }}
+-                              animate={{ opacity: 1, x: 0 }}
+-                              transition={{ delay: i * 0.08 }}
+-                              whileHover={!revealed && !checking ? { scale: 1.01, x: -4 } : {}}
+-                              whileTap={!revealed && !checking ? { scale: 0.98 } : {}}
+-                              onClick={() => handleSelectOption(i)}
+-                              disabled={revealed || checking}
+-                              className={`w-full text-right p-4 rounded-xl border-2 transition-all duration-200 ${cardStyle} ${!revealed && !checking ? 'cursor-pointer' : ''}`}
+-                            >
++                            <motion.button key={i} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}
++                              whileHover={!revealed && !checking ? { scale: 1.01, x: -4 } : {}} whileTap={!revealed && !checking ? { scale: 0.98 } : {}}
++                              onClick={() => handleSelectOption(i)} disabled={revealed || checking}
++                              className={`w-full text-right p-4 rounded-xl border-2 transition-all duration-200 ${cardStyle} ${!revealed && !checking ? 'cursor-pointer' : ''}`}>
+                               <div className="flex items-start gap-3">
+                                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition-all ${
+                                   revealed && isCorrectOpt ? 'bg-green-500 text-white shadow-sm' :
+@@ -989,13 +722,8 @@ const Adventure: React.FC = () => {
+                                   <p className="text-sm font-semibold text-gray-800 dark:text-white" dir="ltr">{opt.textEn}</p>
+                                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{opt.textAr}</p>
+                                   {revealed && feedback && (isSelected || isCorrectOpt) && (
+-                                    <motion.div
+-                                      initial={{ opacity: 0, height: 0 }}
+-                                      animate={{ opacity: 1, height: 'auto' }}
+-                                      className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600"
+-                                    >
++                                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600">
+                                       <p className={`text-xs leading-relaxed font-medium ${isCorrectOpt ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+-                                        {isCorrectOpt ? '' : ''}
+                                         {feedback.feedbackAr}
+                                       </p>
+                                     </motion.div>
+@@ -1008,73 +736,45 @@ const Adventure: React.FC = () => {
+                       </div>
+ 
+                       {revealed && (
+-                        <motion.div
+-                          initial={{ opacity: 0, y: 15 }}
+-                          animate={{ opacity: 1, y: 0 }}
+-                          transition={{ delay: 0.2 }}
+-                        >
++                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+                           {guideReaction && (
+-                            <GuideMessage message={guideReaction} key={`guide-reaction-${currentIdx}-${answers.length}`} />
++                            <GuideMessage message={guideReaction} key={`guide-reaction-${currentIdx}-${answers.length}`} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+                           )}
+ 
+-                          <button
+-                            onClick={() => setShowPhrases(!showPhrases)}
+-                            className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all"
+-                          >
++                          <button onClick={() => setShowPhrases(!showPhrases)} className="w-full flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800/50 mb-4 hover:shadow-sm transition-all">
+                             <div className="flex items-center gap-2">
+                               <BookOpen className="w-5 h-5 text-indigo-500" />
+-                              <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+-                                العبارات المستفادة ({currentScenario.learnedPhrases.length})
+-                              </span>
++                              <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">العبارات المستفادة ({currentScenario.learnedPhrases.length})</span>
+                             </div>
+                             <ChevronLeft className={`w-4 h-4 text-indigo-500 transition-transform duration-200 ${showPhrases ? 'rotate-90' : ''}`} />
+                           </button>
+ 
+                           <AnimatePresence>
+                             {showPhrases && (
+-                              <motion.div
+-                                initial={{ opacity: 0, height: 0 }}
+-                                animate={{ opacity: 1, height: 'auto' }}
+-                                exit={{ opacity: 0, height: 0 }}
+-                                className="space-y-2 mb-4 overflow-hidden"
+-                              >
++                              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="space-y-2 mb-4 overflow-hidden">
+                                 {currentScenario.learnedPhrases.map((phrase, i) => (
+-                                  <motion.div
+-                                    key={i}
+-                                    initial={{ opacity: 0, x: 10 }}
+-                                    animate={{ opacity: 1, x: 0 }}
+-                                    transition={{ delay: i * 0.05 }}
+-                                    className="p-3 rounded-xl bg-white dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 shadow-sm"
+-                                  >
+-                                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5" dir="ltr"><MessageCircle className="w-3.5 h-3.5 shrink-0" />{phrase.phraseEn}</p>
++                                  <motion.div key={i} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="p-3 rounded-xl bg-white dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 shadow-sm">
++                                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5" dir="ltr">
++                                      <MessageCircle className="w-3.5 h-3.5 shrink-0" />{phrase.phraseEn}
++                                    </p>
+                                     <p className="text-xs text-gray-700 dark:text-gray-200 mt-1">{phrase.meaningAr}</p>
+-                                    {phrase.example && (
+-                                      <p className="text-[10px] text-gray-400 mt-1 italic" dir="ltr">"{phrase.example}"</p>
+-                                    )}
++                                    {phrase.example && (<p className="text-[10px] text-gray-400 mt-1 italic" dir="ltr">"{phrase.example}"</p>)}
+                                   </motion.div>
+                                 ))}
+                               </motion.div>
+                             )}
+                           </AnimatePresence>
+ 
+-                          <motion.button
+-                            whileHover={{ y: -2, scale: 1.01 }}
+-                            whileTap={{ scale: 0.98 }}
+-                            onClick={handleNext}
+-                            className={`w-full bg-gradient-to-r ${currentTheme.gradient} hover:opacity-90 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm`}
+-                          >
++                          <motion.button whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }} onClick={handleNext}
++                            className={`w-full bg-gradient-to-r ${currentVariant.gradient} hover:opacity-90 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm`}>
+                             {currentIdx < totalScenarios - 1 ? (
+                               <>
+                                 <span>الموقف التالي</span>
+-                                {React.createElement(scenarioThemes[(currentIdx + 1) % scenarioThemes.length].icon, { className: 'w-5 h-5' })}
++                                {React.createElement(getIconComponent(scenarios[currentIdx + 1]?.icon, currentIdx + 1), { className: 'w-5 h-5' })}
+                                 <ChevronLeft className="w-4 h-4" />
+                               </>
+                             ) : (
+-                              <>
+-                                <Trophy className="w-5 h-5" />
+-                                <span>اكتشف نتيجتك</span>
+-                                <Sparkles className="w-4 h-4" />
+-                              </>
++                              <><Trophy className="w-5 h-5" /><span>اكتشف نتيجتك</span><Sparkles className="w-4 h-4" /></>
+                             )}
+                           </motion.button>
+                         </motion.div>
+@@ -1085,12 +785,7 @@ const Adventure: React.FC = () => {
+               )}
+ 
+               {phase === 'lead-capture' && (
+-                <motion.div
+-                  key="lead-capture"
+-                  initial={{ opacity: 0, y: 30 }}
+-                  animate={{ opacity: 1, y: 0 }}
+-                  exit={{ opacity: 0, y: -20 }}
+-                >
++                <motion.div key="lead-capture" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
+                   <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700">
+                     <div className="relative bg-gradient-to-r from-primary-500 via-primary-400 to-primary-600 px-6 py-8 md:py-10 text-center overflow-hidden">
+                       <div className="absolute inset-0 opacity-10">
+@@ -1098,29 +793,14 @@ const Adventure: React.FC = () => {
+                         <Trophy className="absolute bottom-3 left-8 w-8 h-8 text-white" />
+                         <Star className="absolute top-5 left-1/4 w-6 h-6 text-white" />
+                       </div>
+-                      <motion.div
+-                        initial={{ scale: 0, rotate: -180 }}
+-                        animate={{ scale: 1, rotate: 0 }}
+-                        transition={{ type: 'spring', stiffness: 150 }}
+-                        className="relative z-10 w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4 border-2 border-white/40"
+-                      >
++                      <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 150 }} className="relative z-10 w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-4 border-2 border-white/40">
+                         <Trophy className="w-10 h-10 text-white" />
+                       </motion.div>
+-                      <h2 className="relative z-10 text-2xl md:text-3xl font-black font-cairo text-white mb-2 drop-shadow-md">
+-                        أحسنت! أتممت المغامرة
+-                      </h2>
+-                      <p className="relative z-10 text-white/90 text-sm">
+-                        أجبت على {score} من {answers.length} بشكل صحيح
+-                      </p>
++                      <h2 className="relative z-10 text-2xl md:text-3xl font-black font-cairo text-white mb-2 drop-shadow-md">{adventure.completionTitleAr}</h2>
++                      <p className="relative z-10 text-white/90 text-sm">أجبت على {score} من {answers.length} بشكل صحيح</p>
+                       <div className="relative z-10 flex items-center justify-center gap-1.5 mt-3">
+                         {answers.map((a, i) => (
+-                          <motion.div
+-                            key={i}
+-                            initial={{ scale: 0 }}
+-                            animate={{ scale: 1 }}
+-                            transition={{ delay: 0.3 + i * 0.05 }}
+-                            className={`w-7 h-7 rounded-full flex items-center justify-center ${a.isCorrect ? 'bg-white/30' : 'bg-black/20'}`}
+-                          >
++                          <motion.div key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3 + i * 0.05 }} className={`w-7 h-7 rounded-full flex items-center justify-center ${a.isCorrect ? 'bg-white/30' : 'bg-black/20'}`}>
+                             {a.isCorrect ? <Check className="w-4 h-4 text-white" /> : <X className="w-4 h-4 text-white/60" />}
+                           </motion.div>
+                         ))}
+@@ -1131,30 +811,21 @@ const Adventure: React.FC = () => {
+                       <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 text-center">أختام جواز سفرك</p>
+                       <div className="flex items-center justify-center gap-2 flex-wrap">
+                         {answers.map((a, i) => (
+-                          <PassportStamp
+-                            key={i}
+-                            theme={scenarioThemes[i % scenarioThemes.length]}
+-                            label={scenarios[i]?.titleAr || ''}
+-                            index={i}
+-                            isCorrect={a.isCorrect}
+-                          />
++                          <PassportStamp key={i} icon={getIconComponent(scenarios[i]?.icon, i)} stampColor={getThemeForIndex(i).stampColor} label={scenarios[i]?.titleAr || ''} index={i} isCorrect={a.isCorrect} />
+                         ))}
+                       </div>
+                     </div>
+ 
+                     <div className="px-6 py-8 md:px-8">
+-                      <GuideMessage message={guideDialogues.leadCapture} />
++                      <GuideMessage message={adventure.leadCaptureDialogue} guideName={adventure.guideName} guideRoleAr={adventure.guideRoleAr} guideAvatar={adventure.guideAvatar} />
+ 
+                       <div className="space-y-4">
+                         <div>
+                           <div className="relative">
+-                            <input
+-                              type="text"
+-                              value={leadForm.name}
++                            <input type="text" value={leadForm.name}
+                               onChange={(e) => { setLeadForm(prev => ({ ...prev, name: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.name; return n; }); }}
+                               className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.name ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+-                              placeholder="الاسم الكامل"
+-                            />
++                              placeholder="الاسم الكامل" />
+                             <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                           </div>
+                           {formErrors.name && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.name}</p>}
+@@ -1162,14 +833,10 @@ const Adventure: React.FC = () => {
+ 
+                         <div>
+                           <div className="relative">
+-                            <input
+-                              type="email"
+-                              value={leadForm.email}
++                            <input type="email" value={leadForm.email}
+                               onChange={(e) => { setLeadForm(prev => ({ ...prev, email: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.email; return n; }); }}
+                               className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.email ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+-                              placeholder="البريد الإلكتروني"
+-                              dir="ltr"
+-                            />
++                              placeholder="البريد الإلكتروني" dir="ltr" />
+                             <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                           </div>
+                           {formErrors.email && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.email}</p>}
+@@ -1177,40 +844,22 @@ const Adventure: React.FC = () => {
+ 
+                         <div>
+                           <div className="relative">
+-                            <input
+-                              type="tel"
+-                              value={leadForm.phone}
++                            <input type="tel" value={leadForm.phone}
+                               onChange={(e) => { setLeadForm(prev => ({ ...prev, phone: e.target.value })); setFormErrors(prev => { const n = { ...prev }; delete n.phone; return n; }); }}
+                               className={`w-full px-4 py-3 pr-10 rounded-xl border-2 bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-800 dark:text-white placeholder-gray-400 transition-all focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 focus:border-blue-400 outline-none ${formErrors.phone ? 'border-red-400' : 'border-gray-200 dark:border-slate-600'}`}
+-                              placeholder="رقم الهاتف / واتساب"
+-                              dir="ltr"
+-                            />
++                              placeholder="رقم الهاتف / واتساب" dir="ltr" />
+                             <Phone className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                           </div>
+                           {formErrors.phone && <p className="text-[11px] text-red-500 mt-1 font-medium">{formErrors.phone}</p>}
+                         </div>
+ 
+                         {submitError && (
+-                          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium">
+-                            {submitError}
+-                          </div>
++                          <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium">{submitError}</div>
+                         )}
+ 
+-                        <motion.button
+-                          whileHover={{ y: -2, scale: 1.01 }}
+-                          whileTap={{ scale: 0.98 }}
+-                          onClick={handleSubmit}
+-                          disabled={isSubmitting}
+-                          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+-                        >
+-                          {isSubmitting ? (
+-                            <Loader2 className="w-5 h-5 animate-spin" />
+-                          ) : (
+-                            <>
+-                              <Sparkles className="w-5 h-5" />
+-                              <span>اكشف نتيجتك</span>
+-                            </>
+-                          )}
++                        <motion.button whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }} onClick={handleSubmit} disabled={isSubmitting}
++                          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50">
++                          {isSubmitting ? (<Loader2 className="w-5 h-5 animate-spin" />) : (<><Sparkles className="w-5 h-5" /><span>اكشف نتيجتك</span></>)}
+                         </motion.button>
+                       </div>
+                     </div>
+diff --git a/src/pages/AdventureResults.tsx b/src/pages/AdventureResults.tsx
+index 0232085..1e58da4 100644
+--- a/src/pages/AdventureResults.tsx
++++ b/src/pages/AdventureResults.tsx
+@@ -25,6 +25,15 @@ interface AdventureResultData {
+     courseType: string;
+     individualPrice: number;
+   } | null;
++  adventure?: {
++    id: string;
++    slug: string;
++    titleAr: string;
++    heroTitleAr: string;
++    seoTitle?: string | null;
++    seoDescription?: string | null;
++    seoKeywords?: string[] | null;
++  } | null;
+   completedAt: string;
+ }
+ 
+@@ -47,14 +56,24 @@ const AdventureResults: React.FC = () => {
+ 
+   useEffect(() => {
+     const baseUrl = getBaseUrl();
++    const advTitle = data?.adventure?.heroTitleAr || data?.adventure?.titleAr;
++    const seoTitle = data?.adventure?.seoTitle
++      ? `نتيجة ${advTitle || 'المغامرة'} | عربي مع إنجليزي`
++      : 'نتيجة مغامرة تعلم الإنجليزي | عربي مع إنجليزي';
++    const seoDesc = data?.adventure?.seoDescription
++      ? `اكتشف نتيجتك في ${advTitle || 'المغامرة'} — تحليل نقاط القوة والضعف والدورة المناسبة لك`
++      : 'اكتشف نتيجتك في مغامرة تعلم الإنجليزي — تحليل نقاط القوة والضعف والدورة المناسبة لك';
++    const keywords = data?.adventure?.seoKeywords && data.adventure.seoKeywords.length > 0
++      ? data.adventure.seoKeywords
++      : ['نتيجة مغامرة', 'تحديد مستوى إنجليزي', 'دورة إنجليزي'];
+     setPageSEO({
+-      title: 'نتيجة مغامرة 72 ساعة في لندن | عربي مع إنجليزي',
+-      description: 'اكتشف نتيجتك في مغامرة 72 ساعة في لندن — تحليل نقاط القوة والضعف والدورة المناسبة لك',
++      title: seoTitle,
++      description: seoDesc,
+       canonical: `${baseUrl}/adventure/results/${id}`,
+-      keywords: ['نتيجة مغامرة', 'تحديد مستوى إنجليزي', 'دورة إنجليزي'],
++      keywords,
+     });
+     return () => cleanupSEO();
+-  }, [id]);
++  }, [id, data]);
+ 
+   useEffect(() => {
+     if (!id) return;
+@@ -77,11 +96,13 @@ const AdventureResults: React.FC = () => {
+   }, [id]);
+ 
+   const resultUrl = `${window.location.origin}/adventure/results/${id}`;
+-  const shareText = data ? `✈️ خضت مغامرة 72 ساعة في لندن!\n🏆 درجة النجاة: ${data.survivalScore}%\n✅ ${data.score}/${data.totalQuestions} إجابة صحيحة\n\nجرّب المغامرة أنت أيضاً 👇\n${window.location.origin}/adventure` : '';
++  const advLink = data?.adventure?.slug ? `${window.location.origin}/adventure/${data.adventure.slug}` : `${window.location.origin}/adventure`;
++  const advTitleForShare = data?.adventure?.heroTitleAr || data?.adventure?.titleAr || 'مغامرة تعلم الإنجليزي';
++  const shareText = data ? `✈️ خضت ${advTitleForShare}!\n🏆 درجة النجاة: ${data.survivalScore}%\n✅ ${data.score}/${data.totalQuestions} إجابة صحيحة\n\nجرّب المغامرة أنت أيضاً 👇\n${advLink}` : '';
+ 
+   const handleShare = async () => {
+     if (navigator.share) {
+-      try { await navigator.share({ title: 'نتيجة مغامرة 72 ساعة في لندن', text: shareText, url: resultUrl }); } catch {}
++      try { await navigator.share({ title: `نتيجة ${advTitleForShare}`, text: shareText, url: resultUrl }); } catch {}
+     } else {
+       await navigator.clipboard.writeText(shareText);
+       setCopied(true);
+diff --git a/src/pages/admin/pages/Adventure.tsx b/src/pages/admin/pages/Adventure.tsx
+index 9538fc3..cafc6bb 100644
+--- a/src/pages/admin/pages/Adventure.tsx
++++ b/src/pages/admin/pages/Adventure.tsx
+@@ -1,23 +1,13 @@
+ import React, { useState, useEffect } from 'react';
+ import {
+   Plane, BarChart3, Users, TrendingUp, Trophy, Edit, Trash2, Plus,
+-  Save, X, Eye, EyeOff, Loader2, RefreshCw,
+-  CheckCircle, AlertTriangle, UserPlus, Check, BookOpen
++  Save, X, Eye, EyeOff, Loader2, RefreshCw, Settings,
++  CheckCircle, AlertTriangle, UserPlus, BookOpen, ChevronRight,
++  Star, Image as ImageIcon, Globe, MessageSquare, ArrowRight
+ } from 'lucide-react';
+ 
+-interface OptionForm {
+-  textEn: string;
+-  textAr: string;
+-  isCorrect: boolean;
+-  feedbackEn: string;
+-  feedbackAr: string;
+-}
+-
+-interface PhraseForm {
+-  phraseEn: string;
+-  meaningAr: string;
+-  example: string;
+-}
++interface OptionForm { textEn: string; textAr: string; isCorrect: boolean; feedbackEn: string; feedbackAr: string; }
++interface PhraseForm { phraseEn: string; meaningAr: string; example: string; }
+ 
+ type SkillCategory = "grammar" | "vocabulary" | "conversation" | "politeness" | "negotiation" | "emergency";
+ 
+@@ -32,6 +22,7 @@ const SKILL_OPTIONS: { value: SkillCategory; label: string }[] = [
+ 
+ interface Scenario {
+   id: string;
++  adventureId: string;
+   titleAr: string;
+   titleEn: string;
+   descriptionAr: string;
+@@ -42,6 +33,48 @@ interface Scenario {
+   learnedPhrases: PhraseForm[];
+   sortOrder: number;
+   isActive: boolean;
++  imageUrl?: string;
++  timeLabel?: string;
++}
++
++interface AdventureItem {
++  id: string;
++  slug: string;
++  titleAr: string;
++  titleEn: string;
++  heroBadgeAr: string;
++  heroTitleAr: string;
++  heroSubtitleAr: string;
++  heroImage: string;
++  heroImageAlt: string;
++  fromCode: string;
++  fromCity: string;
++  toCode: string;
++  toCity: string;
++  stationsLabelAr: string;
++  stampLocationLabel: string;
++  passportTitleAr: string;
++  passportSubtitleAr: string;
++  ctaButtonAr: string;
++  loadingTextAr: string;
++  completionTitleAr: string;
++  guideName: string;
++  guideRoleAr: string;
++  guideAvatar: string;
++  introDialogue: string;
++  scenarioDialogues: string[];
++  correctReactions: string[];
++  wrongReactions: string[];
++  leadCaptureDialogue: string;
++  seoTitle: string;
++  seoDescription: string;
++  seoKeywords: string[];
++  durationMinutes: number;
++  crmTags: string[];
++  isActive: boolean;
++  isDefault: boolean;
++  sortOrder: number;
++  scenariosCount?: number;
+ }
+ 
+ interface Stats {
+@@ -55,146 +88,240 @@ interface Stats {
+   recentResults: { id: string; name: string; email: string; score: number; completedAt: string }[];
+ }
+ 
+-interface EditFormData {
+-  titleAr: string;
+-  titleEn: string;
+-  descriptionAr: string;
+-  descriptionEn: string;
+-  icon: string;
+-  skillCategories: SkillCategory[];
+-  options: OptionForm[];
+-  learnedPhrases: PhraseForm[];
+-  sortOrder: number;
++interface ScenarioEditForm {
++  titleAr: string; titleEn: string; descriptionAr: string; descriptionEn: string;
++  icon: string; skillCategories: SkillCategory[]; options: OptionForm[];
++  learnedPhrases: PhraseForm[]; sortOrder: number;
++  imageUrl: string; timeLabel: string;
+ }
+ 
+ const emptyOption = (): OptionForm => ({ textEn: '', textAr: '', isCorrect: false, feedbackEn: '', feedbackAr: '' });
+ const emptyPhrase = (): PhraseForm => ({ phraseEn: '', meaningAr: '', example: '' });
+ 
++const emptyAdventure = (): Partial<AdventureItem> => ({
++  slug: '', titleAr: '', titleEn: '',
++  heroBadgeAr: 'مغامرة تعلم تفاعلية',
++  heroTitleAr: '', heroSubtitleAr: '', heroImage: '', heroImageAlt: '',
++  fromCode: 'AMM', fromCity: 'عَمّان', toCode: '', toCity: '',
++  stationsLabelAr: 'محطات الرحلة',
++  stampLocationLabel: 'ADVENTURE',
++  passportTitleAr: 'جواز سفر المغامرة',
++  passportSubtitleAr: 'أختام رحلتك',
++  ctaButtonAr: 'ابدأ المغامرة الآن',
++  loadingTextAr: 'جارٍ تحميل رحلتك...',
++  completionTitleAr: 'أحسنت! أتممت المغامرة',
++  guideName: 'سارة', guideRoleAr: 'مرافقتك',
++  guideAvatar: '/images/adventure/guide-sarah.png',
++  introDialogue: '', scenarioDialogues: [],
++  correctReactions: [], wrongReactions: [],
++  leadCaptureDialogue: '', seoTitle: '', seoDescription: '',
++  seoKeywords: [], durationMinutes: 5, crmTags: [],
++  isActive: true, isDefault: false, sortOrder: 0,
++});
++
+ const Adventure: React.FC = () => {
+-  const [tab, setTab] = useState<'stats' | 'scenarios' | 'results'>('stats');
++  const [adventures, setAdventures] = useState<AdventureItem[]>([]);
++  const [selectedId, setSelectedId] = useState<string | null>(null);
++  const [tab, setTab] = useState<'overview' | 'scenarios' | 'stats' | 'results'>('overview');
+   const [scenarios, setScenarios] = useState<Scenario[]>([]);
+   const [stats, setStats] = useState<Stats | null>(null);
+   const [results, setResults] = useState<{ id: string; name: string; email: string; phone?: string; survivalScore: number; createdAt: string }[]>([]);
+   const [loading, setLoading] = useState(true);
+-  const [editingId, setEditingId] = useState<string | null>(null);
+-  const [editForm, setEditForm] = useState<EditFormData | null>(null);
+-  const [creatingNew, setCreatingNew] = useState(false);
++  const [editingScenarioId, setEditingScenarioId] = useState<string | null>(null);
++  const [editForm, setEditForm] = useState<ScenarioEditForm | null>(null);
++  const [creatingNewScenario, setCreatingNewScenario] = useState(false);
++  const [advForm, setAdvForm] = useState<Partial<AdventureItem> | null>(null);
++  const [advFormError, setAdvFormError] = useState<string>('');
++  const [advFormSaving, setAdvFormSaving] = useState(false);
++  const [creatingAdventure, setCreatingAdventure] = useState(false);
+ 
+-  const fetchData = async () => {
+-    setLoading(true);
++  const selected = adventures.find(a => a.id === selectedId) || null;
++
++  const fetchAdventures = async () => {
++    try {
++      const res = await fetch('/api/admin/adventures', { credentials: 'include' });
++      if (res.ok) setAdventures(await res.json());
++    } catch (e) { console.error(e); }
++  };
++
++  const fetchScopedData = async (advId: string) => {
+     try {
+       const [scenariosRes, statsRes, resultsRes] = await Promise.all([
+-        fetch('/api/admin/adventure/scenarios', { credentials: 'include' }),
+-        fetch('/api/admin/adventure/stats', { credentials: 'include' }),
+-        fetch('/api/admin/adventure/results', { credentials: 'include' }),
++        fetch(`/api/admin/adventure/scenarios?adventureId=${advId}`, { credentials: 'include' }),
++        fetch(`/api/admin/adventure/stats?adventureId=${advId}`, { credentials: 'include' }),
++        fetch(`/api/admin/adventure/results?adventureId=${advId}`, { credentials: 'include' }),
+       ]);
+       if (scenariosRes.ok) setScenarios(await scenariosRes.json());
+       if (statsRes.ok) setStats(await statsRes.json());
+       if (resultsRes.ok) setResults(await resultsRes.json());
+-    } catch (error) {
+-      console.error('Error fetching adventure data:', error);
+-    } finally {
++    } catch (e) { console.error(e); }
++  };
++
++  useEffect(() => {
++    (async () => {
++      setLoading(true);
++      await fetchAdventures();
+       setLoading(false);
++    })();
++  }, []);
++
++  useEffect(() => {
++    if (selectedId) {
++      fetchScopedData(selectedId);
++      const adv = adventures.find(a => a.id === selectedId);
++      if (adv) setAdvForm({ ...adv });
++    } else {
++      setScenarios([]); setStats(null); setResults([]);
++      setAdvForm(null); setEditingScenarioId(null); setEditForm(null);
++      setCreatingNewScenario(false);
++    }
++  }, [selectedId, adventures]);
++
++  const refreshAll = async () => {
++    setLoading(true);
++    await fetchAdventures();
++    if (selectedId) await fetchScopedData(selectedId);
++    setLoading(false);
++  };
++
++  const handleSelectAdventure = (id: string) => {
++    setSelectedId(id);
++    setTab('overview');
++  };
++
++  const handleBackToList = () => {
++    setSelectedId(null);
++    setCreatingAdventure(false);
++  };
++
++  const handleStartCreateAdventure = () => {
++    setCreatingAdventure(true);
++    setSelectedId(null);
++    setAdvForm(emptyAdventure());
++    setAdvFormError('');
++  };
++
++  const handleSaveAdventure = async () => {
++    if (!advForm) return;
++    setAdvFormError('');
++    setAdvFormSaving(true);
++    try {
++      const isNew = creatingAdventure;
++      const url = isNew ? '/api/admin/adventures' : `/api/admin/adventures/${selectedId}`;
++      const method = isNew ? 'POST' : 'PUT';
++      const res = await fetch(url, {
++        method, headers: { 'Content-Type': 'application/json' },
++        credentials: 'include',
++        body: JSON.stringify(advForm),
++      });
++      const data = await res.json();
++      if (!res.ok) {
++        setAdvFormError(data.message || 'حدث خطأ');
++        return;
++      }
++      await fetchAdventures();
++      if (isNew) {
++        setCreatingAdventure(false);
++        setSelectedId(data.id);
++      }
++    } catch (e) {
++      setAdvFormError('فشل الاتصال بالخادم');
++    } finally {
++      setAdvFormSaving(false);
+     }
+   };
+ 
+-  useEffect(() => { fetchData(); }, []);
++  const handleDeleteAdventure = async (id: string) => {
++    if (!confirm('هل أنت متأكد من حذف هذه المغامرة؟ سيتم حذف جميع السيناريوهات والنتائج المرتبطة.')) return;
++    try {
++      const res = await fetch(`/api/admin/adventures/${id}`, { method: 'DELETE', credentials: 'include' });
++      const data = await res.json();
++      if (!res.ok) {
++        alert(data.message || 'فشل الحذف');
++        return;
++      }
++      if (selectedId === id) setSelectedId(null);
++      await fetchAdventures();
++    } catch (e) { console.error(e); }
++  };
+ 
+-  const handleToggleActive = async (id: string, isActive: boolean) => {
++  const handleToggleScenarioActive = async (id: string, isActive: boolean) => {
+     try {
+       await fetch(`/api/admin/adventure/scenarios/${id}`, {
+-        method: 'PUT',
+-        headers: { 'Content-Type': 'application/json' },
++        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+         credentials: 'include',
+         body: JSON.stringify({ isActive: !isActive }),
+       });
+-      fetchData();
+-    } catch (error) {
+-      console.error('Error toggling scenario:', error);
+-    }
++      if (selectedId) fetchScopedData(selectedId);
++    } catch (e) { console.error(e); }
+   };
+ 
+-  const startEditing = (scenario: Scenario) => {
+-    setEditingId(scenario.id);
++  const startEditingScenario = (s: Scenario) => {
++    setEditingScenarioId(s.id);
++    setCreatingNewScenario(false);
+     setEditForm({
+-      titleAr: scenario.titleAr,
+-      titleEn: scenario.titleEn,
+-      descriptionAr: scenario.descriptionAr,
+-      descriptionEn: scenario.descriptionEn,
+-      icon: scenario.icon,
+-      skillCategories: scenario.skillCategories || ["grammar"],
+-      options: scenario.options.map(o => ({ ...o })),
+-      learnedPhrases: scenario.learnedPhrases.map(p => ({ phraseEn: p.phraseEn, meaningAr: p.meaningAr, example: p.example || '' })),
+-      sortOrder: scenario.sortOrder,
++      titleAr: s.titleAr, titleEn: s.titleEn,
++      descriptionAr: s.descriptionAr, descriptionEn: s.descriptionEn,
++      icon: s.icon,
++      skillCategories: s.skillCategories || ['grammar'],
++      options: s.options.map(o => ({ ...o })),
++      learnedPhrases: s.learnedPhrases.map(p => ({ phraseEn: p.phraseEn, meaningAr: p.meaningAr, example: p.example || '' })),
++      sortOrder: s.sortOrder,
++      imageUrl: s.imageUrl || '',
++      timeLabel: s.timeLabel || '',
+     });
+   };
+ 
+-  const cancelEditing = () => {
+-    setEditingId(null);
++  const cancelEditingScenario = () => {
++    setEditingScenarioId(null);
+     setEditForm(null);
+-    setCreatingNew(false);
++    setCreatingNewScenario(false);
+   };
+ 
+-  const handleSave = async (id: string) => {
++  const saveScenario = async (id: string) => {
+     if (!editForm) return;
+     try {
+       await fetch(`/api/admin/adventure/scenarios/${id}`, {
+-        method: 'PUT',
+-        headers: { 'Content-Type': 'application/json' },
+-        credentials: 'include',
+-        body: JSON.stringify(editForm),
++        method: 'PUT', headers: { 'Content-Type': 'application/json' },
++        credentials: 'include', body: JSON.stringify(editForm),
+       });
+-      cancelEditing();
+-      fetchData();
+-    } catch (error) {
+-      console.error('Error saving scenario:', error);
+-    }
++      cancelEditingScenario();
++      if (selectedId) fetchScopedData(selectedId);
++    } catch (e) { console.error(e); }
+   };
+ 
+-  const handleDelete = async (id: string) => {
++  const deleteScenario = async (id: string) => {
+     if (!confirm('هل أنت متأكد من حذف هذا السيناريو؟')) return;
+     try {
+-      await fetch(`/api/admin/adventure/scenarios/${id}`, {
+-        method: 'DELETE',
+-        credentials: 'include',
+-      });
+-      fetchData();
+-    } catch (error) {
+-      console.error('Error deleting scenario:', error);
+-    }
++      await fetch(`/api/admin/adventure/scenarios/${id}`, { method: 'DELETE', credentials: 'include' });
++      if (selectedId) fetchScopedData(selectedId);
++    } catch (e) { console.error(e); }
+   };
+ 
+-  const startCreating = () => {
+-    setCreatingNew(true);
+-    setEditingId(null);
++  const startCreatingScenario = () => {
++    setCreatingNewScenario(true);
++    setEditingScenarioId(null);
+     setEditForm({
+-      titleAr: '',
+-      titleEn: '',
+-      descriptionAr: '',
+-      descriptionEn: '',
+-      icon: 'MapPin',
+-      skillCategories: ['grammar'],
++      titleAr: '', titleEn: '', descriptionAr: '', descriptionEn: '',
++      icon: 'MapPin', skillCategories: ['grammar'],
+       options: [emptyOption(), emptyOption(), emptyOption()],
+       learnedPhrases: [emptyPhrase()],
+       sortOrder: scenarios.length + 1,
++      imageUrl: '', timeLabel: '',
+     });
+   };
+ 
+-  const handleCreateSave = async () => {
+-    if (!editForm) return;
++  const handleCreateScenarioSave = async () => {
++    if (!editForm || !selectedId) return;
+     try {
+       await fetch('/api/admin/adventure/scenarios', {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
++        method: 'POST', headers: { 'Content-Type': 'application/json' },
+         credentials: 'include',
+-        body: JSON.stringify(editForm),
++        body: JSON.stringify({ ...editForm, adventureId: selectedId }),
+       });
+-      setCreatingNew(false);
+-      cancelEditing();
+-      fetchData();
+-    } catch (error) {
+-      console.error('Error creating scenario:', error);
+-    }
++      cancelEditingScenario();
++      if (selectedId) fetchScopedData(selectedId);
++    } catch (e) { console.error(e); }
+   };
+ 
+   const updateOption = (idx: number, field: keyof OptionForm, value: string | boolean) => {
+@@ -208,77 +335,163 @@ const Adventure: React.FC = () => {
+     setEditForm({ ...editForm, options: newOptions });
+   };
+ 
+-  const addOption = () => {
+-    if (!editForm) return;
+-    setEditForm({ ...editForm, options: [...editForm.options, emptyOption()] });
+-  };
+-
+-  const removeOption = (idx: number) => {
+-    if (!editForm || editForm.options.length <= 2) return;
+-    setEditForm({ ...editForm, options: editForm.options.filter((_, i) => i !== idx) });
+-  };
+-
++  const addOption = () => { if (editForm) setEditForm({ ...editForm, options: [...editForm.options, emptyOption()] }); };
++  const removeOption = (idx: number) => { if (editForm && editForm.options.length > 2) setEditForm({ ...editForm, options: editForm.options.filter((_, i) => i !== idx) }); };
+   const updatePhrase = (idx: number, field: keyof PhraseForm, value: string) => {
+     if (!editForm) return;
+     const newPhrases = [...editForm.learnedPhrases];
+     newPhrases[idx][field] = value;
+     setEditForm({ ...editForm, learnedPhrases: newPhrases });
+   };
++  const addPhrase = () => { if (editForm) setEditForm({ ...editForm, learnedPhrases: [...editForm.learnedPhrases, emptyPhrase()] }); };
++  const removePhrase = (idx: number) => { if (editForm && editForm.learnedPhrases.length > 1) setEditForm({ ...editForm, learnedPhrases: editForm.learnedPhrases.filter((_, i) => i !== idx) }); };
+ 
+-  const addPhrase = () => {
+-    if (!editForm) return;
+-    setEditForm({ ...editForm, learnedPhrases: [...editForm.learnedPhrases, emptyPhrase()] });
++  const updateAdvField = <K extends keyof AdventureItem>(field: K, value: AdventureItem[K]) => {
++    if (!advForm) return;
++    setAdvForm({ ...advForm, [field]: value });
+   };
+ 
+-  const removePhrase = (idx: number) => {
+-    if (!editForm || editForm.learnedPhrases.length <= 1) return;
+-    setEditForm({ ...editForm, learnedPhrases: editForm.learnedPhrases.filter((_, i) => i !== idx) });
++  const updateAdvArrayField = (field: 'scenarioDialogues' | 'correctReactions' | 'wrongReactions' | 'seoKeywords' | 'crmTags', value: string) => {
++    if (!advForm) return;
++    const arr = value.split('\n').map(s => s.trim()).filter(Boolean);
++    setAdvForm({ ...advForm, [field]: arr });
+   };
+ 
+-  if (loading) {
++  if (loading && !selected && !creatingAdventure) {
++    return (<div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary-500" /></div>);
++  }
++
++  if (!selected && !creatingAdventure) {
+     return (
+-      <div className="flex items-center justify-center py-20">
+-        <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
++      <div className="space-y-6" dir="rtl">
++        <div className="flex items-center justify-between">
++          <div>
++            <h1 className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white flex items-center gap-2">
++              <Plane className="w-6 h-6 text-primary-500" />
++              المغامرات التفاعلية
++            </h1>
++            <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">إدارة جميع المغامرات: المحتوى، السيناريوهات، الإحصائيات</p>
++          </div>
++          <div className="flex gap-2">
++            <button onClick={refreshAll} className="sketch-border-sm p-2 hover:bg-gray-50 dark:hover:bg-dark-700 rounded-lg" title="تحديث">
++              <RefreshCw className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
++            </button>
++            <button onClick={handleStartCreateAdventure} className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600">
++              <Plus className="w-4 h-4" />
++              مغامرة جديدة
++            </button>
++          </div>
++        </div>
++
++        {adventures.length === 0 ? (
++          <div className="sketch-card p-10 text-center">
++            <Plane className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
++            <p className="text-sketch-pencil dark:text-gray-400 mb-4">لا توجد مغامرات بعد</p>
++            <button onClick={handleStartCreateAdventure} className="px-5 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600">إنشاء أول مغامرة</button>
++          </div>
++        ) : (
++          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
++            {adventures.map(adv => (
++              <div key={adv.id} className={`sketch-card overflow-hidden transition-all hover:shadow-lg ${!adv.isActive ? 'opacity-60' : ''}`}>
++                <div className="relative h-32 bg-gray-100 dark:bg-dark-700 overflow-hidden">
++                  {adv.heroImage ? (
++                    <img src={adv.heroImage} alt={adv.titleAr} className="w-full h-full object-cover" />
++                  ) : (<div className="w-full h-full flex items-center justify-center text-gray-300"><ImageIcon className="w-10 h-10" /></div>)}
++                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
++                  <div className="absolute bottom-2 right-2 left-2 flex items-center justify-between">
++                    <h3 className="text-white font-bold text-base drop-shadow-md">{adv.titleAr}</h3>
++                    <div className="flex gap-1">
++                      {adv.isDefault && (<span className="px-2 py-0.5 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center gap-1"><Star className="w-2.5 h-2.5" />افتراضية</span>)}
++                      {!adv.isActive && (<span className="px-2 py-0.5 bg-gray-500 text-white text-[10px] font-bold rounded-full">معطلة</span>)}
++                    </div>
++                  </div>
++                </div>
++                <div className="p-4">
++                  <div className="flex items-center gap-3 text-xs text-sketch-pencil dark:text-gray-400 mb-3">
++                    <span className="flex items-center gap-1"><Globe className="w-3 h-3" />{adv.slug}</span>
++                    <span className="flex items-center gap-1"><BookOpen className="w-3 h-3" />{adv.scenariosCount || 0} سيناريو</span>
++                    <span className="flex items-center gap-1">{adv.fromCode} ← {adv.toCode}</span>
++                  </div>
++                  <div className="flex items-center gap-2">
++                    <button onClick={() => handleSelectAdventure(adv.id)} className="flex-1 px-3 py-2 bg-primary-500 text-white rounded-lg text-xs font-bold hover:bg-primary-600 flex items-center justify-center gap-1">
++                      <Settings className="w-3.5 h-3.5" />إدارة
++                      <ChevronRight className="w-3 h-3 rtl:rotate-180" />
++                    </button>
++                    <a href={adv.isDefault ? '/adventure' : `/adventure/${adv.slug}`} target="_blank" rel="noreferrer" className="px-3 py-2 bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 rounded-lg text-xs font-bold hover:bg-gray-200 dark:hover:bg-dark-600">
++                      <Eye className="w-3.5 h-3.5" />
++                    </a>
++                    {!adv.isDefault && (
++                      <button onClick={() => handleDeleteAdventure(adv.id)} className="px-3 py-2 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-lg text-xs font-bold hover:bg-red-100 dark:hover:bg-red-900/40">
++                        <Trash2 className="w-3.5 h-3.5" />
++                      </button>
++                    )}
++                  </div>
++                </div>
++              </div>
++            ))}
++          </div>
++        )}
++      </div>
++    );
++  }
++
++  if (creatingAdventure && advForm) {
++    return (
++      <div className="space-y-6" dir="rtl">
++        <div className="flex items-center justify-between">
++          <div className="flex items-center gap-3">
++            <button onClick={handleBackToList} className="p-2 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg">
++              <ArrowRight className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
++            </button>
++            <div>
++              <h1 className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white">مغامرة جديدة</h1>
++              <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">أدخل تفاصيل المغامرة الجديدة</p>
++            </div>
++          </div>
++        </div>
++        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew />
+       </div>
+     );
+   }
+ 
+   return (
+     <div className="space-y-6" dir="rtl">
+-      <div className="flex items-center justify-between">
+-        <div>
+-          <h1 className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white flex items-center gap-2">
+-            <Plane className="w-6 h-6 text-primary-500" />
+-            مغامرة 72 ساعة في لندن
+-          </h1>
+-          <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">إدارة سيناريوهات المغامرة والإحصائيات</p>
++      <div className="flex items-center justify-between flex-wrap gap-3">
++        <div className="flex items-center gap-3">
++          <button onClick={handleBackToList} className="p-2 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title="رجوع">
++            <ArrowRight className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
++          </button>
++          <div>
++            <h1 className="text-2xl font-bold font-cairo text-sketch-ink dark:text-white flex items-center gap-2">
++              <Plane className="w-6 h-6 text-primary-500" />
++              {selected!.titleAr}
++              {selected!.isDefault && (<span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-600 text-[10px] font-bold rounded-full flex items-center gap-1"><Star className="w-2.5 h-2.5" />افتراضية</span>)}
++            </h1>
++            <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">/{selected!.slug}</p>
++          </div>
+         </div>
+-        <button onClick={fetchData} className="sketch-border-sm p-2 hover:bg-gray-50 dark:hover:bg-dark-700 rounded-lg">
++        <button onClick={refreshAll} className="sketch-border-sm p-2 hover:bg-gray-50 dark:hover:bg-dark-700 rounded-lg" title="تحديث">
+           <RefreshCw className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+         </button>
+       </div>
+ 
+-      <div className="flex gap-2">
++      <div className="flex gap-2 flex-wrap">
+         {[
+-          { id: 'stats' as const, label: 'إحصائيات', icon: BarChart3 },
+-          { id: 'scenarios' as const, label: 'السيناريوهات', icon: Plane },
++          { id: 'overview' as const, label: 'المحتوى والإعدادات', icon: Settings },
++          { id: 'scenarios' as const, label: `السيناريوهات (${scenarios.length})`, icon: BookOpen },
++          { id: 'stats' as const, label: 'الإحصائيات', icon: BarChart3 },
+           { id: 'results' as const, label: 'النتائج', icon: Users },
+         ].map(t => (
+-          <button
+-            key={t.id}
+-            onClick={() => setTab(t.id)}
+-            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg transition-colors ${
+-              tab === t.id
+-                ? 'bg-primary-500 text-white'
+-                : 'bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-dark-600'
+-            }`}
+-          >
+-            <t.icon className="w-4 h-4" />
+-            {t.label}
++          <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg transition-colors ${tab === t.id ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-dark-600'}`}>
++            <t.icon className="w-4 h-4" />{t.label}
+           </button>
+         ))}
+       </div>
+ 
++      {tab === 'overview' && advForm && (
++        <AdventureFormCard form={advForm} updateField={updateAdvField} updateArrayField={updateAdvArrayField} onSave={handleSaveAdventure} saving={advFormSaving} error={advFormError} isNew={false} />
++      )}
++
+       {tab === 'stats' && stats && (
+         <div className="space-y-6">
+           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+@@ -289,22 +502,21 @@ const Adventure: React.FC = () => {
+               { label: 'متوسط الدرجة', value: `${stats.avgScore}%`, icon: Trophy, color: 'text-purple-500' },
+               { label: 'سجّلوا بالكورس', value: stats.registrationConversions, icon: UserPlus, color: 'text-emerald-500' },
+               { label: 'نسبة التحويل', value: `${stats.conversionRate}%`, icon: TrendingUp, color: 'text-blue-500' },
+-            ].map((stat, i) => (
++            ].map((s, i) => (
+               <div key={i} className="sketch-card p-4">
+                 <div className="flex items-center gap-2 mb-2">
+-                  <stat.icon className={`w-5 h-5 ${stat.color}`} />
+-                  <span className="text-xs text-sketch-pencil dark:text-gray-400">{stat.label}</span>
++                  <s.icon className={`w-5 h-5 ${s.color}`} />
++                  <span className="text-xs text-sketch-pencil dark:text-gray-400">{s.label}</span>
+                 </div>
+-                <p className="text-2xl font-bold text-sketch-ink dark:text-white">{stat.value}</p>
++                <p className="text-2xl font-bold text-sketch-ink dark:text-white">{s.value}</p>
+               </div>
+             ))}
+           </div>
+ 
+-          {stats.scenarioErrors.length > 0 && (
++          {stats.scenarioErrors.filter(s => s.errors > 0).length > 0 && (
+             <div className="sketch-card p-5">
+               <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+-                أكثر المواقف التي يخطئ فيها المشاركون
++                <AlertTriangle className="w-5 h-5 text-amber-500" />أكثر المواقف التي يخطئ فيها المشاركون
+               </h3>
+               <div className="space-y-3">
+                 {stats.scenarioErrors.filter(s => s.errors > 0).map((s, i) => (
+@@ -316,326 +528,40 @@ const Adventure: React.FC = () => {
+               </div>
+             </div>
+           )}
+-
+-          {stats.recentResults.length > 0 && (
+-            <div className="sketch-card p-5">
+-              <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+-                <Users className="w-5 h-5 text-primary-500" />
+-                آخر المشاركين
+-              </h3>
+-              <div className="overflow-x-auto">
+-                <table className="w-full text-sm">
+-                  <thead>
+-                    <tr className="border-b-2 border-dashed border-gray-200 dark:border-dark-600">
+-                      <th className="text-right py-2 text-sketch-pencil dark:text-gray-400 font-medium">الاسم</th>
+-                      <th className="text-right py-2 text-sketch-pencil dark:text-gray-400 font-medium">البريد</th>
+-                      <th className="text-right py-2 text-sketch-pencil dark:text-gray-400 font-medium">الدرجة</th>
+-                      <th className="text-right py-2 text-sketch-pencil dark:text-gray-400 font-medium">التاريخ</th>
+-                    </tr>
+-                  </thead>
+-                  <tbody>
+-                    {stats.recentResults.map(r => (
+-                      <tr key={r.id} className="border-b border-dashed border-gray-100 dark:border-dark-700">
+-                        <td className="py-2 text-sketch-ink dark:text-white">{r.name}</td>
+-                        <td className="py-2 text-sketch-pencil dark:text-gray-400">{r.email}</td>
+-                        <td className="py-2">
+-                          <span className={`font-bold ${r.score >= 70 ? 'text-green-500' : r.score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+-                            {r.score}%
+-                          </span>
+-                        </td>
+-                        <td className="py-2 text-sketch-pencil dark:text-gray-400 text-xs">
+-                          {r.completedAt ? new Date(r.completedAt).toLocaleDateString('ar') : '-'}
+-                        </td>
+-                      </tr>
+-                    ))}
+-                  </tbody>
+-                </table>
+-              </div>
+-            </div>
+-          )}
+         </div>
+       )}
+ 
+       {tab === 'scenarios' && (
+         <div className="space-y-4">
+           <div className="flex justify-end">
+-            <button
+-              onClick={startCreating}
+-              disabled={creatingNew}
+-              className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
+-            >
+-              <Plus className="w-4 h-4" />
+-              إضافة سيناريو جديد
++            <button onClick={startCreatingScenario} disabled={creatingNewScenario} className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 disabled:opacity-50">
++              <Plus className="w-4 h-4" />إضافة سيناريو جديد
+             </button>
+           </div>
+ 
+-          {creatingNew && editForm && (
+-            <div className="sketch-card p-5 border-2 border-primary-300 dark:border-primary-600">
+-              <div className="space-y-4">
+-                <div className="flex items-center justify-between mb-2">
+-                  <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+-                    <Plus className="w-4 h-4 text-primary-500" />
+-                    سيناريو جديد
+-                  </h3>
+-                  <div className="flex gap-2">
+-                    <button onClick={handleCreateSave} className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-bold">
+-                      <Save className="w-3.5 h-3.5" />
+-                      حفظ
+-                    </button>
+-                    <button onClick={cancelEditing} className="flex items-center gap-1 px-3 py-1.5 bg-gray-200 dark:bg-dark-600 text-sketch-ink dark:text-white rounded-lg text-xs font-bold">
+-                      <X className="w-3.5 h-3.5" />
+-                      إلغاء
+-                    </button>
+-                  </div>
+-                </div>
+-
+-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">العنوان بالعربي</label>
+-                    <input value={editForm.titleAr} onChange={e => setEditForm({ ...editForm, titleAr: e.target.value })} className="sketch-input w-full text-sm" dir="rtl" />
+-                  </div>
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">Title (English)</label>
+-                    <input value={editForm.titleEn} onChange={e => setEditForm({ ...editForm, titleEn: e.target.value })} className="sketch-input w-full text-sm" />
+-                  </div>
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">الوصف بالعربي</label>
+-                    <textarea value={editForm.descriptionAr} onChange={e => setEditForm({ ...editForm, descriptionAr: e.target.value })} className="sketch-input w-full text-sm" rows={2} dir="rtl" />
+-                  </div>
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">Description (English)</label>
+-                    <textarea value={editForm.descriptionEn} onChange={e => setEditForm({ ...editForm, descriptionEn: e.target.value })} className="sketch-input w-full text-sm" rows={2} />
+-                  </div>
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">الأيقونة</label>
+-                    <input value={editForm.icon} onChange={e => setEditForm({ ...editForm, icon: e.target.value })} className="sketch-input w-full text-sm" />
+-                  </div>
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">الترتيب</label>
+-                    <input type="number" value={editForm.sortOrder} onChange={e => setEditForm({ ...editForm, sortOrder: parseInt(e.target.value) || 0 })} className="sketch-input w-full text-sm" />
+-                  </div>
+-                </div>
+-
+-                <div>
+-                  <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-2 block">التصنيفات المهارية</label>
+-                  <div className="flex flex-wrap gap-2">
+-                    {(['grammar', 'vocabulary', 'conversation', 'politeness', 'negotiation', 'emergency'] as SkillCategory[]).map(cat => (
+-                      <button
+-                        key={cat}
+-                        onClick={() => {
+-                          const has = editForm.skillCategories.includes(cat);
+-                          setEditForm({ ...editForm, skillCategories: has ? editForm.skillCategories.filter(c => c !== cat) : [...editForm.skillCategories, cat] });
+-                        }}
+-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${editForm.skillCategories.includes(cat) ? 'bg-primary-100 dark:bg-primary-900/30 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300' : 'border-gray-200 dark:border-dark-600 text-sketch-pencil dark:text-gray-400'}`}
+-                      >
+-                        {cat}
+-                      </button>
+-                    ))}
+-                  </div>
+-                </div>
+-
+-                <div>
+-                  <div className="flex items-center justify-between mb-2">
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400">الخيارات</label>
+-                    <button onClick={addOption} className="text-[10px] text-primary-500 font-bold flex items-center gap-1">
+-                      <Plus className="w-3 h-3" /> إضافة خيار
+-                    </button>
+-                  </div>
+-                  {editForm.options.map((opt, idx) => (
+-                    <div key={idx} className="p-3 rounded-lg bg-gray-50 dark:bg-dark-700 mb-2 space-y-2">
+-                      <div className="flex items-center justify-between">
+-                        <span className="text-[10px] font-bold text-sketch-pencil">خيار {idx + 1}</span>
+-                        <div className="flex items-center gap-2">
+-                          <label className="flex items-center gap-1 text-[10px]">
+-                            <input type="checkbox" checked={opt.isCorrect} onChange={() => updateOption(idx, 'isCorrect', true)} className="rounded" />
+-                            <span className="text-green-600 font-bold">صحيح</span>
+-                          </label>
+-                          {editForm.options.length > 2 && (
+-                            <button onClick={() => removeOption(idx)} className="text-red-400 hover:text-red-600"><Trash2 className="w-3 h-3" /></button>
+-                          )}
+-                        </div>
+-                      </div>
+-                      <div className="grid grid-cols-2 gap-2">
+-                        <input placeholder="English text" value={opt.textEn} onChange={e => updateOption(idx, 'textEn', e.target.value)} className="sketch-input text-[11px] w-full" />
+-                        <input placeholder="النص بالعربي" value={opt.textAr} onChange={e => updateOption(idx, 'textAr', e.target.value)} className="sketch-input text-[11px] w-full" dir="rtl" />
+-                        <input placeholder="Feedback (EN)" value={opt.feedbackEn} onChange={e => updateOption(idx, 'feedbackEn', e.target.value)} className="sketch-input text-[11px] w-full" />
+-                        <input placeholder="التعليق (عربي)" value={opt.feedbackAr} onChange={e => updateOption(idx, 'feedbackAr', e.target.value)} className="sketch-input text-[11px] w-full" dir="rtl" />
+-                      </div>
+-                    </div>
+-                  ))}
+-                </div>
+-
+-                <div>
+-                  <div className="flex items-center justify-between mb-2">
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400">العبارات المكتسبة</label>
+-                    <button onClick={addPhrase} className="text-[10px] text-primary-500 font-bold flex items-center gap-1">
+-                      <Plus className="w-3 h-3" /> إضافة عبارة
+-                    </button>
+-                  </div>
+-                  {editForm.learnedPhrases.map((phrase, idx) => (
+-                    <div key={idx} className="p-3 rounded-lg bg-gray-50 dark:bg-dark-700 mb-2">
+-                      <div className="flex items-center justify-between mb-2">
+-                        <span className="text-[10px] font-bold text-sketch-pencil">عبارة {idx + 1}</span>
+-                        {editForm.learnedPhrases.length > 1 && (
+-                          <button onClick={() => removePhrase(idx)} className="text-red-400 hover:text-red-600"><Trash2 className="w-3 h-3" /></button>
+-                        )}
+-                      </div>
+-                      <div className="grid grid-cols-3 gap-2">
+-                        <input placeholder="Phrase (EN)" value={phrase.phraseEn} onChange={e => updatePhrase(idx, 'phraseEn', e.target.value)} className="sketch-input text-[11px] w-full" />
+-                        <input placeholder="المعنى (عربي)" value={phrase.meaningAr} onChange={e => updatePhrase(idx, 'meaningAr', e.target.value)} className="sketch-input text-[11px] w-full" dir="rtl" />
+-                        <input placeholder="Example" value={phrase.example} onChange={e => updatePhrase(idx, 'example', e.target.value)} className="sketch-input text-[11px] w-full" />
+-                      </div>
+-                    </div>
+-                  ))}
+-                </div>
+-              </div>
+-            </div>
++          {creatingNewScenario && editForm && (
++            <ScenarioFormCard
++              form={editForm} setForm={setEditForm} onSave={handleCreateScenarioSave} onCancel={cancelEditingScenario}
++              isNew updateOption={updateOption} addOption={addOption} removeOption={removeOption}
++              updatePhrase={updatePhrase} addPhrase={addPhrase} removePhrase={removePhrase}
++            />
+           )}
+ 
+           {scenarios.map(scenario => (
+             <div key={scenario.id} className={`sketch-card p-5 ${!scenario.isActive ? 'opacity-60' : ''}`}>
+-              {editingId === scenario.id && editForm ? (
+-                <div className="space-y-4">
+-                  <div className="flex items-center justify-between mb-2">
+-                    <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+-                      <Edit className="w-4 h-4 text-primary-500" />
+-                      تعديل السيناريو
+-                    </h3>
+-                    <div className="flex gap-2">
+-                      <button onClick={() => handleSave(scenario.id)} className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-bold">
+-                        <Save className="w-3.5 h-3.5" />
+-                        حفظ
+-                      </button>
+-                      <button onClick={cancelEditing} className="flex items-center gap-1 px-3 py-1.5 bg-gray-200 dark:bg-dark-600 text-sketch-ink dark:text-white rounded-lg text-xs font-bold">
+-                        <X className="w-3.5 h-3.5" />
+-                        إلغاء
+-                      </button>
+-                    </div>
+-                  </div>
+-
+-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+-                    <div>
+-                      <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">العنوان بالعربي</label>
+-                      <input type="text" value={editForm.titleAr} onChange={e => setEditForm({ ...editForm, titleAr: e.target.value })} className="sketch-input w-full text-sm" />
+-                    </div>
+-                    <div>
+-                      <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">Title in English</label>
+-                      <input type="text" value={editForm.titleEn} onChange={e => setEditForm({ ...editForm, titleEn: e.target.value })} className="sketch-input w-full text-sm" dir="ltr" />
+-                    </div>
+-                  </div>
+-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+-                    <div>
+-                      <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">الوصف بالعربي</label>
+-                      <textarea value={editForm.descriptionAr} onChange={e => setEditForm({ ...editForm, descriptionAr: e.target.value })} className="sketch-input w-full text-sm" rows={2} />
+-                    </div>
+-                    <div>
+-                      <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">Description in English</label>
+-                      <textarea value={editForm.descriptionEn} onChange={e => setEditForm({ ...editForm, descriptionEn: e.target.value })} className="sketch-input w-full text-sm" rows={2} dir="ltr" />
+-                    </div>
+-                  </div>
+-
+-                  <div>
+-                    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1.5 block">المهارات المستهدفة</label>
+-                    <div className="flex flex-wrap gap-2">
+-                      {SKILL_OPTIONS.map(skill => {
+-                        const isSelected = editForm.skillCategories.includes(skill.value);
+-                        return (
+-                          <button
+-                            key={skill.value}
+-                            type="button"
+-                            onClick={() => {
+-                              const updated = isSelected
+-                                ? editForm.skillCategories.filter(s => s !== skill.value)
+-                                : [...editForm.skillCategories, skill.value];
+-                              if (updated.length > 0) setEditForm({ ...editForm, skillCategories: updated });
+-                            }}
+-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isSelected ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-dark-600 text-sketch-pencil dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-dark-500'}`}
+-                          >
+-                            {skill.label}
+-                          </button>
+-                        );
+-                      })}
+-                    </div>
+-                  </div>
+-
+-                  <div>
+-                    <div className="flex items-center justify-between mb-2">
+-                      <label className="text-sm font-bold text-sketch-ink dark:text-white flex items-center gap-1.5">
+-                        <CheckCircle className="w-4 h-4 text-primary-500" />
+-                        الخيارات ({editForm.options.length})
+-                      </label>
+-                      <button onClick={addOption} className="flex items-center gap-1 text-[11px] text-primary-500 font-bold hover:text-primary-600">
+-                        <Plus className="w-3.5 h-3.5" />
+-                        إضافة خيار
+-                      </button>
+-                    </div>
+-                    <div className="space-y-3">
+-                      {editForm.options.map((opt, i) => (
+-                        <div key={i} className={`p-3 rounded-lg border-2 ${opt.isCorrect ? 'border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-900/10' : 'border-gray-200 dark:border-dark-600 bg-gray-50/50 dark:bg-dark-800/50'}`}>
+-                          <div className="flex items-center justify-between mb-2">
+-                            <div className="flex items-center gap-2">
+-                              <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">خيار {String.fromCharCode(65 + i)}</span>
+-                              <label className="flex items-center gap-1 cursor-pointer">
+-                                <input type="radio" name={`correct-${scenario.id}`} checked={opt.isCorrect} onChange={() => updateOption(i, 'isCorrect', true)} className="accent-green-500" />
+-                                <span className="text-[10px] text-green-600 dark:text-green-400 font-bold">صحيح</span>
+-                              </label>
+-                            </div>
+-                            {editForm.options.length > 2 && (
+-                              <button onClick={() => removeOption(i)} className="text-red-400 hover:text-red-500">
+-                                <Trash2 className="w-3.5 h-3.5" />
+-                              </button>
+-                            )}
+-                          </div>
+-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+-                            <input type="text" value={opt.textEn} onChange={e => updateOption(i, 'textEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Option text (English)" dir="ltr" />
+-                            <input type="text" value={opt.textAr} onChange={e => updateOption(i, 'textAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="نص الخيار (عربي)" />
+-                          </div>
+-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+-                            <input type="text" value={opt.feedbackEn} onChange={e => updateOption(i, 'feedbackEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Feedback (English)" dir="ltr" />
+-                            <input type="text" value={opt.feedbackAr} onChange={e => updateOption(i, 'feedbackAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="التغذية الراجعة (عربي)" />
+-                          </div>
+-                        </div>
+-                      ))}
+-                    </div>
+-                  </div>
+-
+-                  <div>
+-                    <div className="flex items-center justify-between mb-2">
+-                      <label className="text-sm font-bold text-sketch-ink dark:text-white flex items-center gap-1.5">
+-                        <BookOpen className="w-4 h-4 text-primary-500" />
+-                        العبارات المستفادة ({editForm.learnedPhrases.length})
+-                      </label>
+-                      <button onClick={addPhrase} className="flex items-center gap-1 text-[11px] text-primary-500 font-bold hover:text-primary-600">
+-                        <Plus className="w-3.5 h-3.5" />
+-                        إضافة عبارة
+-                      </button>
+-                    </div>
+-                    <div className="space-y-2">
+-                      {editForm.learnedPhrases.map((phrase, i) => (
+-                        <div key={i} className="p-3 rounded-lg border border-gray-200 dark:border-dark-600 bg-gray-50/50 dark:bg-dark-800/50">
+-                          <div className="flex items-center justify-between mb-2">
+-                            <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">عبارة {i + 1}</span>
+-                            {editForm.learnedPhrases.length > 1 && (
+-                              <button onClick={() => removePhrase(i)} className="text-red-400 hover:text-red-500">
+-                                <Trash2 className="w-3.5 h-3.5" />
+-                              </button>
+-                            )}
+-                          </div>
+-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+-                            <input type="text" value={phrase.phraseEn} onChange={e => updatePhrase(i, 'phraseEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Phrase (English)" dir="ltr" />
+-                            <input type="text" value={phrase.meaningAr} onChange={e => updatePhrase(i, 'meaningAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="المعنى (عربي)" />
+-                            <input type="text" value={phrase.example} onChange={e => updatePhrase(i, 'example', e.target.value)} className="sketch-input text-xs w-full" placeholder="Example sentence" dir="ltr" />
+-                          </div>
+-                        </div>
+-                      ))}
+-                    </div>
+-                  </div>
+-                </div>
++              {editingScenarioId === scenario.id && editForm ? (
++                <ScenarioFormCard
++                  form={editForm} setForm={setEditForm} onSave={() => saveScenario(scenario.id)} onCancel={cancelEditingScenario}
++                  isNew={false} updateOption={updateOption} addOption={addOption} removeOption={removeOption}
++                  updatePhrase={updatePhrase} addPhrase={addPhrase} removePhrase={removePhrase}
++                />
+               ) : (
+                 <div className="flex items-start justify-between">
+                   <div className="flex items-start gap-3 flex-1 min-w-0">
+-                    <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+-                      <Plane className="w-5 h-5 text-primary-600 dark:text-primary-400" />
++                    <div className="w-12 h-12 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0 overflow-hidden">
++                      {scenario.imageUrl ? (
++                        <img src={scenario.imageUrl} alt={scenario.titleAr} className="w-full h-full object-cover" />
++                      ) : (<Plane className="w-5 h-5 text-primary-600 dark:text-primary-400" />)}
+                     </div>
+                     <div className="min-w-0">
+                       <h3 className="font-bold text-sketch-ink dark:text-white">{scenario.titleAr}</h3>
+@@ -645,17 +571,18 @@ const Adventure: React.FC = () => {
+                         <span>{scenario.options.length} خيارات</span>
+                         <span>{scenario.learnedPhrases.length} عبارات</span>
+                         <span>ترتيب: {scenario.sortOrder}</span>
++                        {scenario.timeLabel && <span>⏰ {scenario.timeLabel}</span>}
+                       </div>
+                     </div>
+                   </div>
+                   <div className="flex items-center gap-1 shrink-0 mr-2">
+-                    <button onClick={() => handleToggleActive(scenario.id, scenario.isActive)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title={scenario.isActive ? 'إخفاء' : 'إظهار'}>
++                    <button onClick={() => handleToggleScenarioActive(scenario.id, scenario.isActive)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title={scenario.isActive ? 'إخفاء' : 'إظهار'}>
+                       {scenario.isActive ? <Eye className="w-4 h-4 text-green-500" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
+                     </button>
+-                    <button onClick={() => startEditing(scenario)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title="تعديل">
++                    <button onClick={() => startEditingScenario(scenario)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title="تعديل">
+                       <Edit className="w-4 h-4 text-primary-500" />
+                     </button>
+-                    <button onClick={() => handleDelete(scenario.id)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title="حذف">
++                    <button onClick={() => deleteScenario(scenario.id)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-dark-700 rounded-lg" title="حذف">
+                       <Trash2 className="w-4 h-4 text-red-500" />
+                     </button>
+                   </div>
+@@ -663,6 +590,13 @@ const Adventure: React.FC = () => {
+               )}
+             </div>
+           ))}
++
++          {scenarios.length === 0 && !creatingNewScenario && (
++            <div className="sketch-card p-10 text-center">
++              <BookOpen className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
++              <p className="text-sketch-pencil dark:text-gray-400">لا توجد سيناريوهات بعد</p>
++            </div>
++          )}
+         </div>
+       )}
+ 
+@@ -711,4 +645,265 @@ const Adventure: React.FC = () => {
+   );
+ };
+ 
++const TextField: React.FC<{ label: string; value: string; onChange: (v: string) => void; ltr?: boolean; placeholder?: string; rows?: number; helper?: string }> = ({ label, value, onChange, ltr, placeholder, rows, helper }) => (
++  <div>
++    <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1 block">{label}</label>
++    {rows ? (
++      <textarea value={value} onChange={e => onChange(e.target.value)} className="sketch-input w-full text-sm" rows={rows} placeholder={placeholder} dir={ltr ? 'ltr' : undefined} />
++    ) : (
++      <input type="text" value={value} onChange={e => onChange(e.target.value)} className="sketch-input w-full text-sm" placeholder={placeholder} dir={ltr ? 'ltr' : undefined} />
++    )}
++    {helper && <p className="text-[10px] text-gray-400 mt-1">{helper}</p>}
++  </div>
++);
++
++const AdventureFormCard: React.FC<{
++  form: Partial<AdventureItem>;
++  updateField: <K extends keyof AdventureItem>(f: K, v: AdventureItem[K]) => void;
++  updateArrayField: (f: 'scenarioDialogues' | 'correctReactions' | 'wrongReactions' | 'seoKeywords' | 'crmTags', v: string) => void;
++  onSave: () => void; saving: boolean; error: string; isNew: boolean;
++}> = ({ form, updateField, updateArrayField, onSave, saving, error, isNew }) => {
++  return (
++    <div className="space-y-6">
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <Settings className="w-5 h-5 text-primary-500" />الإعدادات الأساسية
++        </h3>
++        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
++          <TextField label="Slug (رابط فريد)" value={form.slug || ''} onChange={v => updateField('slug', v as any)} ltr placeholder="london-72h" helper="حروف صغيرة، أرقام وشرطات فقط" />
++          <TextField label="مدة المغامرة (دقيقة)" value={String(form.durationMinutes || 5)} onChange={v => updateField('durationMinutes', (parseInt(v) || 5) as any)} />
++          <TextField label="العنوان بالعربي" value={form.titleAr || ''} onChange={v => updateField('titleAr', v as any)} placeholder="72 ساعة في لندن" />
++          <TextField label="Title (English)" value={form.titleEn || ''} onChange={v => updateField('titleEn', v as any)} ltr placeholder="72 Hours in London" />
++        </div>
++        <div className="flex items-center gap-6 mt-4">
++          <label className="flex items-center gap-2 text-sm cursor-pointer">
++            <input type="checkbox" checked={form.isActive !== false} onChange={e => updateField('isActive', e.target.checked as any)} className="rounded" />
++            <span className="text-sketch-ink dark:text-white">نشطة</span>
++          </label>
++          <label className="flex items-center gap-2 text-sm cursor-pointer">
++            <input type="checkbox" checked={form.isDefault === true} onChange={e => updateField('isDefault', e.target.checked as any)} className="rounded" />
++            <span className="text-sketch-ink dark:text-white">المغامرة الافتراضية</span>
++            <span className="text-[10px] text-gray-400">(تظهر على /adventure)</span>
++          </label>
++          <div>
++            <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400">الترتيب</label>
++            <input type="number" value={form.sortOrder || 0} onChange={e => updateField('sortOrder', (parseInt(e.target.value) || 0) as any)} className="sketch-input w-20 text-sm mr-2" />
++          </div>
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <ImageIcon className="w-5 h-5 text-primary-500" />صورة الـ Hero والشارة
++        </h3>
++        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
++          <TextField label="نص الشارة" value={form.heroBadgeAr || ''} onChange={v => updateField('heroBadgeAr', v as any)} placeholder="مغامرة تعلم تفاعلية" />
++          <TextField label="رابط صورة الـ Hero" value={form.heroImage || ''} onChange={v => updateField('heroImage', v as any)} ltr placeholder="/images/adventure/london-hero.png" />
++          <TextField label="عنوان الـ Hero بالعربي" value={form.heroTitleAr || ''} onChange={v => updateField('heroTitleAr', v as any)} placeholder="72 ساعة في لندن" />
++          <TextField label="نص بديل للصورة" value={form.heroImageAlt || ''} onChange={v => updateField('heroImageAlt', v as any)} ltr placeholder="London skyline" />
++          <div className="sm:col-span-2">
++            <TextField label="العنوان الفرعي بالعربي" value={form.heroSubtitleAr || ''} onChange={v => updateField('heroSubtitleAr', v as any)} placeholder="هل يمكنك النجاة بلغتك الإنجليزية؟" />
++          </div>
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <Plane className="w-5 h-5 text-primary-500" />بطاقة الصعود (Boarding Pass)
++        </h3>
++        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
++          <TextField label="رمز المنشأ" value={form.fromCode || ''} onChange={v => updateField('fromCode', v as any)} ltr placeholder="AMM" />
++          <TextField label="مدينة المنشأ" value={form.fromCity || ''} onChange={v => updateField('fromCity', v as any)} placeholder="عَمّان" />
++          <TextField label="رمز الوجهة" value={form.toCode || ''} onChange={v => updateField('toCode', v as any)} ltr placeholder="LHR" />
++          <TextField label="مدينة الوجهة" value={form.toCity || ''} onChange={v => updateField('toCity', v as any)} placeholder="لندن" />
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <Users className="w-5 h-5 text-primary-500" />المرشد/المرافق
++        </h3>
++        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
++          <TextField label="اسم المرشد" value={form.guideName || ''} onChange={v => updateField('guideName', v as any)} placeholder="سارة" />
++          <TextField label="الوصف بالعربي" value={form.guideRoleAr || ''} onChange={v => updateField('guideRoleAr', v as any)} placeholder="مرافقتك" />
++          <TextField label="رابط صورة المرشد" value={form.guideAvatar || ''} onChange={v => updateField('guideAvatar', v as any)} ltr placeholder="/images/adventure/guide-sarah.png" />
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <MessageSquare className="w-5 h-5 text-primary-500" />الحوارات
++        </h3>
++        <div className="space-y-4">
++          <TextField label="حوار المقدمة" value={form.introDialogue || ''} onChange={v => updateField('introDialogue', v as any)} rows={3} placeholder="أهلاً! أنا سارة، مرافقتك في رحلة لندن..." />
++          <TextField label="حوار التقاط البيانات (نهاية المغامرة)" value={form.leadCaptureDialogue || ''} onChange={v => updateField('leadCaptureDialogue', v as any)} rows={2} placeholder="أتممت الرحلة! أدخل بياناتك..." />
++          <TextField label={`حوارات السيناريوهات (سطر لكل حوار — حالياً ${(form.scenarioDialogues || []).length} حوار)`} value={(form.scenarioDialogues || []).join('\n')} onChange={v => updateArrayField('scenarioDialogues', v)} rows={6} placeholder="حوار للسيناريو الأول&#10;حوار للسيناريو الثاني&#10;..." helper="ترتيب الحوارات يطابق ترتيب السيناريوهات" />
++          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
++            <TextField label={`ردود الإجابة الصحيحة (${(form.correctReactions || []).length})`} value={(form.correctReactions || []).join('\n')} onChange={v => updateArrayField('correctReactions', v)} rows={4} placeholder="ممتاز!&#10;أحسنت!" helper="يتم اختيار رد عشوائي من القائمة" />
++            <TextField label={`ردود الإجابة الخاطئة (${(form.wrongReactions || []).length})`} value={(form.wrongReactions || []).join('\n')} onChange={v => updateArrayField('wrongReactions', v)} rows={4} placeholder="لا بأس...&#10;لا تقلق..." helper="يتم اختيار رد عشوائي من القائمة" />
++          </div>
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <BookOpen className="w-5 h-5 text-primary-500" />نصوص الواجهة
++        </h3>
++        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
++          <TextField label="عنوان قسم المحطات" value={form.stationsLabelAr || ''} onChange={v => updateField('stationsLabelAr', v as any)} />
++          <TextField label="ملصق ختم الموقع" value={form.stampLocationLabel || ''} onChange={v => updateField('stampLocationLabel', v as any)} ltr placeholder="LONDON 2024" />
++          <TextField label="عنوان جواز السفر" value={form.passportTitleAr || ''} onChange={v => updateField('passportTitleAr', v as any)} />
++          <TextField label="العنوان الفرعي لجواز السفر" value={form.passportSubtitleAr || ''} onChange={v => updateField('passportSubtitleAr', v as any)} />
++          <TextField label="نص زر بدء المغامرة" value={form.ctaButtonAr || ''} onChange={v => updateField('ctaButtonAr', v as any)} />
++          <TextField label="نص شاشة التحميل" value={form.loadingTextAr || ''} onChange={v => updateField('loadingTextAr', v as any)} />
++          <TextField label="عنوان شاشة الإكمال" value={form.completionTitleAr || ''} onChange={v => updateField('completionTitleAr', v as any)} />
++        </div>
++      </div>
++
++      <div className="sketch-card p-5">
++        <h3 className="font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
++          <Globe className="w-5 h-5 text-primary-500" />SEO و CRM
++        </h3>
++        <div className="space-y-4">
++          <TextField label="SEO Title" value={form.seoTitle || ''} onChange={v => updateField('seoTitle', v as any)} placeholder="72 ساعة في لندن — مغامرة تعلم..." />
++          <TextField label="SEO Description" value={form.seoDescription || ''} onChange={v => updateField('seoDescription', v as any)} rows={2} />
++          <TextField label={`SEO Keywords (${(form.seoKeywords || []).length})`} value={(form.seoKeywords || []).join('\n')} onChange={v => updateArrayField('seoKeywords', v)} rows={3} placeholder="كلمة في كل سطر" helper="كلمة في كل سطر" />
++          <TextField label={`CRM Tags (${(form.crmTags || []).length})`} value={(form.crmTags || []).join('\n')} onChange={v => updateArrayField('crmTags', v)} rows={3} placeholder="tag في كل سطر" helper="يتم إضافة 'adventure' و slug تلقائياً" />
++        </div>
++      </div>
++
++      {error && (<div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 text-sm">{error}</div>)}
++
++      <div className="sticky bottom-4 flex justify-end">
++        <button onClick={onSave} disabled={saving} className="flex items-center gap-2 px-6 py-3 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 disabled:opacity-50 shadow-lg">
++          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
++          {isNew ? 'إنشاء المغامرة' : 'حفظ التغييرات'}
++        </button>
++      </div>
++    </div>
++  );
++};
++
++const ScenarioFormCard: React.FC<{
++  form: ScenarioEditForm;
++  setForm: (f: ScenarioEditForm) => void;
++  onSave: () => void; onCancel: () => void; isNew: boolean;
++  updateOption: (idx: number, field: keyof OptionForm, value: string | boolean) => void;
++  addOption: () => void; removeOption: (idx: number) => void;
++  updatePhrase: (idx: number, field: keyof PhraseForm, value: string) => void;
++  addPhrase: () => void; removePhrase: (idx: number) => void;
++}> = ({ form, setForm, onSave, onCancel, isNew, updateOption, addOption, removeOption, updatePhrase, addPhrase, removePhrase }) => (
++  <div className="space-y-4">
++    <div className="flex items-center justify-between mb-2">
++      <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
++        {isNew ? <Plus className="w-4 h-4 text-primary-500" /> : <Edit className="w-4 h-4 text-primary-500" />}
++        {isNew ? 'سيناريو جديد' : 'تعديل السيناريو'}
++      </h3>
++      <div className="flex gap-2">
++        <button onClick={onSave} className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white rounded-lg text-xs font-bold">
++          <Save className="w-3.5 h-3.5" />حفظ
++        </button>
++        <button onClick={onCancel} className="flex items-center gap-1 px-3 py-1.5 bg-gray-200 dark:bg-dark-600 text-sketch-ink dark:text-white rounded-lg text-xs font-bold">
++          <X className="w-3.5 h-3.5" />إلغاء
++        </button>
++      </div>
++    </div>
++
++    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
++      <TextField label="العنوان بالعربي" value={form.titleAr} onChange={v => setForm({ ...form, titleAr: v })} />
++      <TextField label="Title (English)" value={form.titleEn} onChange={v => setForm({ ...form, titleEn: v })} ltr />
++    </div>
++    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
++      <TextField label="الوصف بالعربي" value={form.descriptionAr} onChange={v => setForm({ ...form, descriptionAr: v })} rows={2} />
++      <TextField label="Description (English)" value={form.descriptionEn} onChange={v => setForm({ ...form, descriptionEn: v })} rows={2} ltr />
++    </div>
++    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
++      <TextField label="الأيقونة" value={form.icon} onChange={v => setForm({ ...form, icon: v })} ltr placeholder="Plane" helper="Plane / Hotel / Coffee ..." />
++      <TextField label="الترتيب" value={String(form.sortOrder)} onChange={v => setForm({ ...form, sortOrder: parseInt(v) || 0 })} />
++      <TextField label="الوقت" value={form.timeLabel} onChange={v => setForm({ ...form, timeLabel: v })} placeholder="الساعة 08:00" />
++      <TextField label="رابط الصورة" value={form.imageUrl} onChange={v => setForm({ ...form, imageUrl: v })} ltr placeholder="/images/..." />
++    </div>
++
++    <div>
++      <label className="text-[11px] font-bold text-sketch-pencil dark:text-gray-400 mb-1.5 block">المهارات المستهدفة</label>
++      <div className="flex flex-wrap gap-2">
++        {SKILL_OPTIONS.map(skill => {
++          const isSelected = form.skillCategories.includes(skill.value);
++          return (
++            <button key={skill.value} type="button"
++              onClick={() => {
++                const updated = isSelected ? form.skillCategories.filter(s => s !== skill.value) : [...form.skillCategories, skill.value];
++                if (updated.length > 0) setForm({ ...form, skillCategories: updated });
++              }}
++              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isSelected ? 'bg-primary-500 text-white' : 'bg-gray-100 dark:bg-dark-600 text-sketch-pencil dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-dark-500'}`}>
++              {skill.label}
++            </button>
++          );
++        })}
++      </div>
++    </div>
++
++    <div>
++      <div className="flex items-center justify-between mb-2">
++        <label className="text-sm font-bold text-sketch-ink dark:text-white flex items-center gap-1.5">
++          <CheckCircle className="w-4 h-4 text-primary-500" />الخيارات ({form.options.length})
++        </label>
++        <button onClick={addOption} className="flex items-center gap-1 text-[11px] text-primary-500 font-bold hover:text-primary-600">
++          <Plus className="w-3.5 h-3.5" />إضافة خيار
++        </button>
++      </div>
++      <div className="space-y-3">
++        {form.options.map((opt, i) => (
++          <div key={i} className={`p-3 rounded-lg border-2 ${opt.isCorrect ? 'border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-900/10' : 'border-gray-200 dark:border-dark-600 bg-gray-50/50 dark:bg-dark-800/50'}`}>
++            <div className="flex items-center justify-between mb-2">
++              <div className="flex items-center gap-2">
++                <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">خيار {String.fromCharCode(65 + i)}</span>
++                <label className="flex items-center gap-1 cursor-pointer">
++                  <input type="radio" name={`correct-${i}-${form.titleAr}`} checked={opt.isCorrect} onChange={() => updateOption(i, 'isCorrect', true)} className="accent-green-500" />
++                  <span className="text-[10px] text-green-600 dark:text-green-400 font-bold">صحيح</span>
++                </label>
++              </div>
++              {form.options.length > 2 && (<button onClick={() => removeOption(i)} className="text-red-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>)}
++            </div>
++            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
++              <input type="text" value={opt.textEn} onChange={e => updateOption(i, 'textEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Option text (English)" dir="ltr" />
++              <input type="text" value={opt.textAr} onChange={e => updateOption(i, 'textAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="نص الخيار (عربي)" />
++            </div>
++            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
++              <input type="text" value={opt.feedbackEn} onChange={e => updateOption(i, 'feedbackEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Feedback (English)" dir="ltr" />
++              <input type="text" value={opt.feedbackAr} onChange={e => updateOption(i, 'feedbackAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="التغذية الراجعة (عربي)" />
++            </div>
++          </div>
++        ))}
++      </div>
++    </div>
++
++    <div>
++      <div className="flex items-center justify-between mb-2">
++        <label className="text-sm font-bold text-sketch-ink dark:text-white flex items-center gap-1.5">
++          <BookOpen className="w-4 h-4 text-primary-500" />العبارات المستفادة ({form.learnedPhrases.length})
++        </label>
++        <button onClick={addPhrase} className="flex items-center gap-1 text-[11px] text-primary-500 font-bold hover:text-primary-600">
++          <Plus className="w-3.5 h-3.5" />إضافة عبارة
++        </button>
++      </div>
++      <div className="space-y-2">
++        {form.learnedPhrases.map((phrase, i) => (
++          <div key={i} className="p-3 rounded-lg border border-gray-200 dark:border-dark-600 bg-gray-50/50 dark:bg-dark-800/50">
++            <div className="flex items-center justify-between mb-2">
++              <span className="text-xs font-bold text-sketch-pencil dark:text-gray-400">عبارة {i + 1}</span>
++              {form.learnedPhrases.length > 1 && (<button onClick={() => removePhrase(i)} className="text-red-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>)}
++            </div>
++            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
++              <input type="text" value={phrase.phraseEn} onChange={e => updatePhrase(i, 'phraseEn', e.target.value)} className="sketch-input text-xs w-full" placeholder="Phrase (English)" dir="ltr" />
++              <input type="text" value={phrase.meaningAr} onChange={e => updatePhrase(i, 'meaningAr', e.target.value)} className="sketch-input text-xs w-full" placeholder="المعنى (عربي)" />
++              <input type="text" value={phrase.example} onChange={e => updatePhrase(i, 'example', e.target.value)} className="sketch-input text-xs w-full" placeholder="Example sentence" dir="ltr" />
++            </div>
++          </div>
++        ))}
++      </div>
++    </div>
++  </div>
++);
++
+ export default Adventure;

@@ -82,6 +82,23 @@ Optimizations include gzip compression, WebP image optimization with fallbacks, 
 ### Security
 Security measures include `helmet` for security headers, `compression`, `express-rate-limit`, `requireAdminAuth` middleware, and robust form validation. Admin dashboard authentication verifies sessions server-side.
 
+# Multi-Adventure CMS
+
+The platform supports a dynamic multi-adventure system. Adventures are stored in the `adventures` table and rendered both publicly and via admin CRUD.
+
+- **Public routes**: `/adventure` (default adventure) and `/adventure/:slug` (specific adventure).
+- **Default adventure**: "London 72h" (slug `london-72h`) is auto-seeded with all hero text, dialogues, scenarios, images, and SEO.
+- **Admin route**: `/admin/adventure` — list view with cards, "create new", and a detail view with 4 tabs:
+  - **المحتوى والإعدادات**: full form to edit hero, boarding pass codes, guide, all dialogues (intro, per-scenario, correct/wrong reactions, lead-capture), UI texts, SEO, CRM tags.
+  - **السيناريوهات**: scenarios scoped to the selected adventure with full CRUD (image, time label, options, learned phrases, skills).
+  - **الإحصائيات**: per-adventure analytics (started/completed/conversion).
+  - **النتائج**: per-adventure leads & scores.
+- **API**:
+  - Public: `GET /api/adventure/config[/:slug]` returns adventure + scenarios.
+  - Public: `POST /api/adventure/start|check|submit` accept `adventureId`/`slug`.
+  - Admin: `/api/admin/adventures` (CRUD) + `/api/admin/adventure/scenarios|stats|results?adventureId=`.
+- **Database**: `adventures` table + `adventureId` FK on `adventure_scenarios`, `adventure_starts`, `adventure_results`. Scenarios also store `imageUrl` and `timeLabel`.
+
 # External Dependencies
 
 ## Core Technologies

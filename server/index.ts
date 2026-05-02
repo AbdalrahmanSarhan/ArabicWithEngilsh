@@ -334,6 +334,48 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_coupon_events_type ON coupon_events(event_type);
     `);
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS adventures (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        slug VARCHAR(100) NOT NULL UNIQUE,
+        title_ar VARCHAR(255) NOT NULL,
+        title_en VARCHAR(255) NOT NULL,
+        hero_badge_ar VARCHAR(100) NOT NULL DEFAULT 'مغامرة تعلم تفاعلية',
+        hero_title_ar VARCHAR(255) NOT NULL,
+        hero_subtitle_ar TEXT NOT NULL,
+        hero_image VARCHAR(500) NOT NULL,
+        hero_image_alt VARCHAR(255) NOT NULL DEFAULT 'Adventure hero',
+        from_code VARCHAR(10) NOT NULL DEFAULT 'AMM',
+        from_city VARCHAR(100) NOT NULL DEFAULT 'عَمّان',
+        to_code VARCHAR(10) NOT NULL DEFAULT 'LHR',
+        to_city VARCHAR(100) NOT NULL DEFAULT 'لندن',
+        stations_label_ar VARCHAR(100) NOT NULL DEFAULT 'محطات الرحلة',
+        stamp_location_label VARCHAR(100) NOT NULL DEFAULT 'LONDON 2024',
+        passport_title_ar VARCHAR(200) NOT NULL DEFAULT 'جواز سفر المغامرة',
+        passport_subtitle_ar VARCHAR(200) NOT NULL DEFAULT 'أختام رحلتك في لندن',
+        cta_button_ar VARCHAR(100) NOT NULL DEFAULT 'ابدأ المغامرة الآن',
+        loading_text_ar VARCHAR(200) NOT NULL DEFAULT 'جارٍ تحميل رحلتك...',
+        completion_title_ar VARCHAR(200) NOT NULL DEFAULT 'أحسنت! أتممت المغامرة',
+        guide_name VARCHAR(100) NOT NULL DEFAULT 'سارة',
+        guide_role_ar VARCHAR(100) NOT NULL DEFAULT 'مرافقتك',
+        guide_avatar VARCHAR(500) NOT NULL DEFAULT '/images/adventure/guide-sarah.png',
+        intro_dialogue TEXT NOT NULL,
+        scenario_dialogues JSONB DEFAULT '[]',
+        correct_reactions JSONB DEFAULT '[]',
+        wrong_reactions JSONB DEFAULT '[]',
+        lead_capture_dialogue TEXT NOT NULL,
+        seo_title VARCHAR(255) NOT NULL,
+        seo_description TEXT NOT NULL,
+        seo_keywords JSONB DEFAULT '[]',
+        duration_minutes INTEGER NOT NULL DEFAULT 5,
+        crm_tags JSONB DEFAULT '[]',
+        is_active BOOLEAN DEFAULT true,
+        is_default BOOLEAN DEFAULT false,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS adventure_scenarios (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         title_ar VARCHAR(255) NOT NULL,
@@ -353,12 +395,24 @@ async function runDatabaseMigrations() {
       ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS skill_categories JSONB DEFAULT '["grammar"]';
     `).catch(() => {});
     await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS adventure_id VARCHAR;
+    `).catch(() => {});
+    await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS image_url VARCHAR(500) DEFAULT '';
+    `).catch(() => {});
+    await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS time_label VARCHAR(50) DEFAULT '';
+    `).catch(() => {});
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS adventure_starts (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         session_id VARCHAR(255) NOT NULL,
         created_at TIMESTAMP DEFAULT NOW()
       );
     `);
+    await pool.query(`
+      ALTER TABLE adventure_starts ADD COLUMN IF NOT EXISTS adventure_id VARCHAR;
+    `).catch(() => {});
     await pool.query(`
       CREATE TABLE IF NOT EXISTS adventure_results (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -375,6 +429,9 @@ async function runDatabaseMigrations() {
         created_at TIMESTAMP DEFAULT NOW()
       );
     `);
+    await pool.query(`
+      ALTER TABLE adventure_results ADD COLUMN IF NOT EXISTS adventure_id VARCHAR;
+    `).catch(() => {});
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

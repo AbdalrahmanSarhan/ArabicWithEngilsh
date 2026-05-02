@@ -124,7 +124,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'ai-assistant', path: '/admin/ai-assistant', label: 'المساعد الذكي', icon: Sparkles, permission: 'dashboard' as keyof AdminPermissions },
     { id: 'feedback', path: '/admin/feedback', label: 'تقييمات الطلاب', icon: ClipboardCheck, permission: 'dashboard' as keyof AdminPermissions },
     { id: 'discovery', path: '/admin/discovery', label: 'اكتشف مسارك', icon: Compass, permission: 'dashboard' as keyof AdminPermissions },
-    { id: 'adventure', path: '/admin/adventure', label: 'مغامرة لندن', icon: Rocket, permission: 'dashboard' as keyof AdminPermissions },
+    { id: 'adventure', path: '/admin/adventure', label: 'المغامرات', icon: Rocket, permission: 'dashboard' as keyof AdminPermissions },
     { id: 'messaging', path: '/admin/messaging', label: 'الرسائل التلقائية', icon: MessageSquare, permission: 'messaging' as keyof AdminPermissions },
     { id: 'landing-pages', path: '/admin/landing-pages', label: 'صفحات الهبوط', icon: Rocket, permission: 'marketing' as keyof AdminPermissions },
     { id: 'exchange-rates', path: '/admin/exchange-rates', label: 'أسعار العملات', icon: DollarSign, permission: 'settings' as keyof AdminPermissions },

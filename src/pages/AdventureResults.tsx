@@ -25,6 +25,15 @@ interface AdventureResultData {
     courseType: string;
     individualPrice: number;
   } | null;
+  adventure?: {
+    id: string;
+    slug: string;
+    titleAr: string;
+    heroTitleAr: string;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    seoKeywords?: string[] | null;
+  } | null;
   completedAt: string;
 }
 
@@ -47,14 +56,24 @@ const AdventureResults: React.FC = () => {
 
   useEffect(() => {
     const baseUrl = getBaseUrl();
+    const advTitle = data?.adventure?.heroTitleAr || data?.adventure?.titleAr;
+    const seoTitle = data?.adventure?.seoTitle
+      ? `نتيجة ${advTitle || 'المغامرة'} | عربي مع إنجليزي`
+      : 'نتيجة مغامرة تعلم الإنجليزي | عربي مع إنجليزي';
+    const seoDesc = data?.adventure?.seoDescription
+      ? `اكتشف نتيجتك في ${advTitle || 'المغامرة'} — تحليل نقاط القوة والضعف والدورة المناسبة لك`
+      : 'اكتشف نتيجتك في مغامرة تعلم الإنجليزي — تحليل نقاط القوة والضعف والدورة المناسبة لك';
+    const keywords = data?.adventure?.seoKeywords && data.adventure.seoKeywords.length > 0
+      ? data.adventure.seoKeywords
+      : ['نتيجة مغامرة', 'تحديد مستوى إنجليزي', 'دورة إنجليزي'];
     setPageSEO({
-      title: 'نتيجة مغامرة 72 ساعة في لندن | عربي مع إنجليزي',
-      description: 'اكتشف نتيجتك في مغامرة 72 ساعة في لندن — تحليل نقاط القوة والضعف والدورة المناسبة لك',
+      title: seoTitle,
+      description: seoDesc,
       canonical: `${baseUrl}/adventure/results/${id}`,
-      keywords: ['نتيجة مغامرة', 'تحديد مستوى إنجليزي', 'دورة إنجليزي'],
+      keywords,
     });
     return () => cleanupSEO();
-  }, [id]);
+  }, [id, data]);
 
   useEffect(() => {
     if (!id) return;
@@ -77,11 +96,13 @@ const AdventureResults: React.FC = () => {
   }, [id]);
 
   const resultUrl = `${window.location.origin}/adventure/results/${id}`;
-  const shareText = data ? `✈️ خضت مغامرة 72 ساعة في لندن!\n🏆 درجة النجاة: ${data.survivalScore}%\n✅ ${data.score}/${data.totalQuestions} إجابة صحيحة\n\nجرّب المغامرة أنت أيضاً 👇\n${window.location.origin}/adventure` : '';
+  const advLink = data?.adventure?.slug ? `${window.location.origin}/adventure/${data.adventure.slug}` : `${window.location.origin}/adventure`;
+  const advTitleForShare = data?.adventure?.heroTitleAr || data?.adventure?.titleAr || 'مغامرة تعلم الإنجليزي';
+  const shareText = data ? `✈️ خضت ${advTitleForShare}!\n🏆 درجة النجاة: ${data.survivalScore}%\n✅ ${data.score}/${data.totalQuestions} إجابة صحيحة\n\nجرّب المغامرة أنت أيضاً 👇\n${advLink}` : '';
 
   const handleShare = async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: 'نتيجة مغامرة 72 ساعة في لندن', text: shareText, url: resultUrl }); } catch {}
+      try { await navigator.share({ title: `نتيجة ${advTitleForShare}`, text: shareText, url: resultUrl }); } catch {}
     } else {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);

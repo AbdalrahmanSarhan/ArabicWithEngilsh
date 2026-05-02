@@ -1,7 +1,7 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates, adventureScenarios } from "@shared/schema";
+import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates, adventureScenarios, adventures } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
-import { sql, eq } from "drizzle-orm";
+import { sql, eq, isNull } from "drizzle-orm";
 import { seedArticlesData } from "./seedArticles";
 
 const courseTypeToSlug: Record<string, string> = {
@@ -1186,10 +1186,89 @@ export async function seedAllData() {
       console.log(`Found ${existingRates.length} exchange rate(s)`);
     }
 
-    const existingAdventure = await db.select().from(adventureScenarios);
-    if (existingAdventure.length === 0) {
+    const existingAdventures = await db.select().from(adventures);
+    let defaultAdventureId: string | null = null;
+    const londonAdventureData = {
+      slug: "london-72h",
+      titleAr: "مغامرة 72 ساعة في لندن",
+      titleEn: "72 Hours in London",
+      heroBadgeAr: "مغامرة تعلم تفاعلية",
+      heroTitleAr: "72 ساعة في لندن",
+      heroSubtitleAr: "هل يمكنك النجاة بلغتك الإنجليزية؟",
+      heroImage: "/images/adventure/london-hero.png",
+      heroImageAlt: "London skyline",
+      fromCode: "AMM",
+      fromCity: "عَمّان",
+      toCode: "LHR",
+      toCity: "لندن",
+      stationsLabelAr: "محطات الرحلة",
+      stampLocationLabel: "LONDON 2024",
+      passportTitleAr: "جواز سفر المغامرة",
+      passportSubtitleAr: "أختام رحلتك في لندن",
+      ctaButtonAr: "ابدأ المغامرة الآن",
+      loadingTextAr: "جارٍ تحميل رحلتك إلى لندن...",
+      completionTitleAr: "أحسنت! أتممت المغامرة",
+      guideName: "سارة",
+      guideRoleAr: "مرافقتك",
+      guideAvatar: "/images/adventure/guide-sarah.png",
+      introDialogue: "أهلاً! أنا سارة، مرافقتك في رحلة لندن. سنمر معاً على سبعة مواقف حقيقية — من المطار إلى الطوارئ. سأكون بجانبك في كل خطوة. يلّا نبدأ!",
+      scenarioDialogues: [
+        "وصلنا مطار هيثرو! هذا أول موقف لك — الجوازات والجمارك. تذكّر، الهدوء والوضوح هما مفتاح التعامل في المطارات البريطانية.",
+        "أحسنت في المطار! الآن وصلنا الفندق. موظف الاستقبال ينتظرك — الانطباع الأول مهم، فاختر عباراتك بعناية.",
+        "استقررنا في الفندق، والآن وقت استراحة في مقهى لندني. المقاهي هنا لها ثقافة خاصة في الطلب — دعني أرى كيف ستتصرف.",
+        "ثلاثة مواقف أنجزتها بنجاح! الآن حان وقت التسوق في شارع أكسفورد. هل تعرف كيف تسأل عن المقاسات والأسعار بالإنجليزية؟",
+        "نصف الرحلة خلفنا! المطعم الآن — العشاء في لندن تجربة مميزة. سأراقب كيف تطلب طعامك وتتعامل مع النادل.",
+        "خمسة مواقف من سبعة! الآن نركب التاكسي الأسود الشهير. السائقون البريطانيون يتكلمون بسرعة... استعد جيداً.",
+        "هذا الموقف الأخير — والأهم! حالات الطوارئ تحتاج كلمات دقيقة. الكلمة الصحيحة هنا قد تنقذ حياتك فعلاً. ركّز معي.",
+      ],
+      correctReactions: [
+        "ممتاز! هذا بالضبط ما كنت سأقوله. أنت تتقدم بشكل رائع.",
+        "أحسنت! أنت تتعامل كأنك عشت في لندن سنوات.",
+        "رائع! لغتك الإنجليزية أفضل مما تظن. استمر بهذا المستوى.",
+        "برافو! هذا هو الخيار الأمثل. أنا فخورة بك.",
+        "إجابة مثالية! واضح أنك تفهم السياق جيداً.",
+      ],
+      wrongReactions: [
+        "لا بأس، هذا موقف صعب. الأهم أنك تعلمت الإجابة الصحيحة الآن — ستتذكرها في المرة القادمة.",
+        "لا تقلق، كثيرون يخطئون في هذا الموقف. المهم أنك تعرف الصواب الآن وتمضي قدماً.",
+        "حسناً، هذا خطأ شائع جداً. تعلّم منه — هذه هي فائدة المغامرة.",
+        "هذا الموقف فيه خدعة. الآن عرفت الفرق — وهذا ما يهم.",
+      ],
+      leadCaptureDialogue: "أتممت رحلتنا في لندن معاً! سبعة مواقف حقيقية تعلمت منها الكثير. أدخل بياناتك وسأرسل لك تحليلاً كاملاً لمستواك مع نصائح مخصصة.",
+      seoTitle: "72 ساعة في لندن — مغامرة تعلم تفاعلية | عربي مع إنجليزي",
+      seoDescription: "عش تجربة 72 ساعة في لندن — 7 مواقف واقعية تختبر لغتك الإنجليزية وتعلّمك عبارات حقيقية تحتاجها في السفر والحياة اليومية",
+      seoKeywords: ["تعلم إنجليزي", "مغامرة تعلم", "72 ساعة في لندن", "مواقف واقعية", "عبارات سفر"],
+      durationMinutes: 5,
+      crmTags: ["adventure", "london-72h"],
+      isActive: true,
+      isDefault: true,
+      sortOrder: 1,
+    };
+
+    if (existingAdventures.length === 0) {
+      console.log("Seeding default London adventure...");
+      const [created] = await db.insert(adventures).values(londonAdventureData).returning();
+      defaultAdventureId = created.id;
+      console.log("Default London adventure seeded");
+    } else {
+      const defaultAdv = existingAdventures.find(a => a.isDefault) || existingAdventures.find(a => a.slug === "london-72h") || existingAdventures[0];
+      defaultAdventureId = defaultAdv.id;
+    }
+
+    const scenarioImageMap: Record<string, { imageUrl: string; timeLabel: string }> = {
+      "الجوازات في المطار": { imageUrl: "/images/adventure/airport.png", timeLabel: "الساعة 08:00" },
+      "تسجيل الدخول في الفندق": { imageUrl: "/images/adventure/hotel.png", timeLabel: "الساعة 11:00" },
+      "محادثة ودية في مقهى": { imageUrl: "/images/adventure/cafe.png", timeLabel: "الساعة 13:00" },
+      "التسوّق والتفاوض": { imageUrl: "/images/adventure/shopping.png", timeLabel: "الساعة 16:00" },
+      "الطلب في المطعم": { imageUrl: "/images/adventure/restaurant.png", timeLabel: "الساعة 19:00" },
+      "استقلال سيارة أجرة": { imageUrl: "/images/adventure/taxi.png", timeLabel: "الساعة 22:00" },
+      "فقدان جواز السفر — حالة طوارئ!": { imageUrl: "/images/adventure/emergency.png", timeLabel: "الساعة 23:30" },
+    };
+
+    const existingAdventureScenarios = await db.select().from(adventureScenarios);
+    if (existingAdventureScenarios.length === 0) {
       console.log("Seeding adventure scenarios...");
-      await db.insert(adventureScenarios).values([
+      const seedScenarios: any[] = [
         {
           titleAr: "الجوازات في المطار",
           titleEn: "Passport Control at the Airport",
@@ -1339,8 +1418,31 @@ export async function seedAllData() {
             { phraseEn: "Nice to meet you!", meaningAr: "سعيد بمعرفتك!", example: "Nice to meet you! I'm Ahmad." }
           ],
         },
-      ]);
+      ];
+      const enrichedScenarios = seedScenarios.map(s => ({
+        ...s,
+        adventureId: defaultAdventureId,
+        imageUrl: scenarioImageMap[s.titleAr]?.imageUrl || "",
+        timeLabel: scenarioImageMap[s.titleAr]?.timeLabel || "",
+      }));
+      await db.insert(adventureScenarios).values(enrichedScenarios);
       console.log("Adventure scenarios seeded successfully");
+    } else if (defaultAdventureId) {
+      const orphans = existingAdventureScenarios.filter(s => !s.adventureId);
+      if (orphans.length > 0) {
+        console.log(`Backfilling ${orphans.length} adventure scenario(s) with default adventure id...`);
+        await db.update(adventureScenarios)
+          .set({ adventureId: defaultAdventureId })
+          .where(isNull(adventureScenarios.adventureId));
+      }
+      for (const s of existingAdventureScenarios) {
+        const meta = scenarioImageMap[s.titleAr];
+        if (meta && (!s.imageUrl || !s.timeLabel)) {
+          await db.update(adventureScenarios)
+            .set({ imageUrl: meta.imageUrl, timeLabel: meta.timeLabel })
+            .where(eq(adventureScenarios.id, s.id));
+        }
+      }
     }
 
     console.log("Data seeding complete!");

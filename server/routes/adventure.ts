@@ -1,8 +1,8 @@
 import type { Express, RequestHandler } from "express";
 import { db } from "../db";
-import { adventureScenarios, adventureResults, adventureStarts, courses } from "@shared/schema";
+import { adventures, adventureScenarios, adventureResults, adventureStarts, courses } from "@shared/schema";
 import type { AdventureOption } from "@shared/schema";
-import { desc, eq, asc, sql, count } from "drizzle-orm";
+import { desc, eq, asc, sql, count, and, isNull } from "drizzle-orm";
 import { requireAdminAuth } from "./adminAuth";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { pool } from "../db";
@@ -18,11 +18,51 @@ interface SubmittedAnswer {
   category?: string;
 }
 
+async function resolveAdventure(slug?: string) {
+  if (slug && slug.trim()) {
+    const [adv] = await db.select().from(adventures).where(eq(adventures.slug, slug.trim()));
+    if (adv) return adv;
+  }
+  const [defaultAdv] = await db.select().from(adventures).where(eq(adventures.isDefault, true)).limit(1);
+  if (defaultAdv) return defaultAdv;
+  const [first] = await db.select().from(adventures).where(eq(adventures.isActive, true)).orderBy(asc(adventures.sortOrder)).limit(1);
+  return first || null;
+}
+
 export function registerAdventureRoutes(app: Express): void {
-  app.get("/api/adventure/scenarios", async (_req, res) => {
+
+  const handleConfig: RequestHandler = async (req, res) => {
     try {
+      const adv = await resolveAdventure(req.params.slug);
+      if (!adv) {
+        return res.status(404).json({ message: "Adventure not found" });
+      }
       const scenarios = await db.select().from(adventureScenarios)
-        .where(eq(adventureScenarios.isActive, true))
+        .where(and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adv.id)))
+        .orderBy(asc(adventureScenarios.sortOrder));
+
+      const sanitized = scenarios.map(s => ({
+        ...s,
+        options: (s.options as AdventureOption[]).map(({ isCorrect, ...opt }) => opt),
+      }));
+      res.json({ adventure: adv, scenarios: sanitized });
+    } catch (error) {
+      console.error("Error fetching adventure config:", error);
+      res.status(500).json({ message: "Failed to fetch adventure" });
+    }
+  };
+  app.get("/api/adventure/config", handleConfig);
+  app.get("/api/adventure/config/:slug", handleConfig);
+
+  app.get("/api/adventure/scenarios", async (req, res) => {
+    try {
+      const slug = typeof req.query.slug === "string" ? req.query.slug : undefined;
+      const adv = await resolveAdventure(slug);
+      const where = adv
+        ? and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adv.id))
+        : eq(adventureScenarios.isActive, true);
+      const scenarios = await db.select().from(adventureScenarios)
+        .where(where)
         .orderBy(asc(adventureScenarios.sortOrder));
 
       const sanitized = scenarios.map(s => ({
@@ -69,11 +109,18 @@ export function registerAdventureRoutes(app: Express): void {
 
   app.post("/api/adventure/start", async (req, res) => {
     try {
-      const { sessionId } = req.body;
+      const { sessionId, adventureId, slug } = req.body;
       if (!sessionId || typeof sessionId !== "string" || sessionId.length > 100) {
         return res.status(400).json({ message: "Invalid session" });
       }
-      await db.insert(adventureStarts).values({ sessionId: sessionId.trim() });
+      let resolvedAdventureId: string | null = null;
+      if (adventureId && typeof adventureId === "string") {
+        resolvedAdventureId = adventureId;
+      } else {
+        const adv = await resolveAdventure(typeof slug === "string" ? slug : undefined);
+        resolvedAdventureId = adv?.id || null;
+      }
+      await db.insert(adventureStarts).values({ sessionId: sessionId.trim(), adventureId: resolvedAdventureId });
       res.json({ success: true });
     } catch (error) {
       console.error("Error tracking adventure start:", error);
@@ -83,12 +130,11 @@ export function registerAdventureRoutes(app: Express): void {
 
   app.post("/api/adventure/submit", async (req, res) => {
     try {
-      const { name, email, phone, answers } = req.body;
+      const { name, email, phone, answers, adventureId, slug } = req.body;
 
       if (!name || !email || !phone || !Array.isArray(answers) || answers.length === 0) {
         return res.status(400).json({ message: "Missing required fields" });
       }
-
       if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
         return res.status(400).json({ message: "Invalid name" });
       }
@@ -98,12 +144,24 @@ export function registerAdventureRoutes(app: Express): void {
       if (typeof phone !== "string" || phone.trim().length < 5 || phone.trim().length > 20) {
         return res.status(400).json({ message: "Invalid phone" });
       }
-      if (answers.length > 20) {
+      if (answers.length > 50) {
         return res.status(400).json({ message: "Too many answers" });
       }
 
+      let adventure = null;
+      if (adventureId && typeof adventureId === "string") {
+        const [a] = await db.select().from(adventures).where(eq(adventures.id, adventureId));
+        adventure = a || null;
+      }
+      if (!adventure) {
+        adventure = await resolveAdventure(typeof slug === "string" ? slug : undefined);
+      }
+      if (!adventure) {
+        return res.status(400).json({ message: "Adventure not found" });
+      }
+
       const activeScenarios = await db.select().from(adventureScenarios)
-        .where(eq(adventureScenarios.isActive, true))
+        .where(and(eq(adventureScenarios.isActive, true), eq(adventureScenarios.adventureId, adventure.id)))
         .orderBy(asc(adventureScenarios.sortOrder));
 
       const scenarioMap = new Map(activeScenarios.map(s => [s.id, s]));
@@ -192,6 +250,7 @@ export function registerAdventureRoutes(app: Express): void {
       const matchedCourse = coursesList.find(c => c.courseType === recommendedCourse);
 
       const [result] = await db.insert(adventureResults).values({
+        adventureId: adventure.id,
         name: name.trim(),
         email: email.toLowerCase().trim(),
         phone: phone ? phone.trim() : null,
@@ -203,13 +262,17 @@ export function registerAdventureRoutes(app: Express): void {
         recommendedCourse: matchedCourse?.id || recommendedCourse,
       }).returning();
 
+      const crmTagBase = ["adventure", adventure.slug];
+      const customTags = (adventure.crmTags as string[] | null) || [];
+      const finalTags = Array.from(new Set([...crmTagBase, ...customTags]));
+
       autoAddToCrm({
         name: name.trim(),
         email: email.toLowerCase().trim(),
         phone: phone || null,
         source: "adventure",
-        tags: ["adventure", "london-72h"],
-        notes: `مغامرة 72 ساعة في لندن — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})`,
+        tags: finalTags,
+        notes: `${adventure.titleAr} — النتيجة: ${survivalScore}% (${computedScore}/${totalQuestions})`,
       }).catch(() => {});
 
       res.json({
@@ -247,6 +310,22 @@ export function registerAdventureRoutes(app: Express): void {
         courseInfo = coursesList.find(c => c.id === result.recommendedCourse || c.courseType === result.recommendedCourse) || null;
       }
 
+      let adventureInfo = null;
+      if (result.adventureId) {
+        const [adv] = await db.select().from(adventures).where(eq(adventures.id, result.adventureId));
+        if (adv) {
+          adventureInfo = {
+            id: adv.id,
+            slug: adv.slug,
+            titleAr: adv.titleAr,
+            heroTitleAr: adv.heroTitleAr,
+            seoTitle: adv.seoTitle,
+            seoDescription: adv.seoDescription,
+            seoKeywords: adv.seoKeywords,
+          };
+        }
+      }
+
       const survivalScore = result.totalQuestions > 0
         ? Math.round((result.score / result.totalQuestions) * 100) : 0;
 
@@ -261,6 +340,7 @@ export function registerAdventureRoutes(app: Express): void {
           strengths: result.strengths,
           weaknesses: result.weaknesses,
           completedAt: result.completedAt,
+          adventure: adventureInfo,
           courseInfo: courseInfo ? {
             id: courseInfo.id,
             slug: courseInfo.slug,
@@ -278,9 +358,155 @@ export function registerAdventureRoutes(app: Express): void {
 
   const auth: RequestHandler[] = [requireAdminAuth as RequestHandler];
 
-  app.get("/api/admin/adventure/scenarios", ...auth, async (_req, res) => {
+  app.get("/api/admin/adventures", ...auth, async (_req, res) => {
     try {
-      const scenarios = await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
+      const list = await db.select().from(adventures).orderBy(asc(adventures.sortOrder), asc(adventures.createdAt));
+      const counts = await db.select({
+        adventureId: adventureScenarios.adventureId,
+        count: count(),
+      }).from(adventureScenarios).groupBy(adventureScenarios.adventureId);
+      const countMap = new Map(counts.map(c => [c.adventureId, Number(c.count)]));
+      res.json(list.map(a => ({ ...a, scenariosCount: countMap.get(a.id) || 0 })));
+    } catch (error) {
+      console.error("Error fetching adventures:", error);
+      res.status(500).json({ message: "Failed to fetch adventures" });
+    }
+  });
+
+  app.get("/api/admin/adventures/:id", ...auth, async (req, res) => {
+    try {
+      const [adv] = await db.select().from(adventures).where(eq(adventures.id, req.params.id));
+      if (!adv) return res.status(404).json({ message: "Not found" });
+      res.json(adv);
+    } catch (error) {
+      console.error("Error fetching adventure:", error);
+      res.status(500).json({ message: "Failed to fetch adventure" });
+    }
+  });
+
+  app.post("/api/admin/adventures", ...auth, async (req, res) => {
+    try {
+      const data = req.body || {};
+      const required = ["slug", "titleAr", "titleEn", "heroTitleAr", "heroSubtitleAr", "heroImage", "introDialogue", "leadCaptureDialogue", "seoTitle", "seoDescription"];
+      for (const f of required) {
+        if (!data[f] || typeof data[f] !== "string" || !data[f].trim()) {
+          return res.status(400).json({ message: `الحقل '${f}' مطلوب` });
+        }
+      }
+      const slugSafe = String(data.slug).trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (!slugSafe) return res.status(400).json({ message: "Slug غير صالح" });
+
+      const existing = await db.select().from(adventures).where(eq(adventures.slug, slugSafe));
+      if (existing.length > 0) return res.status(400).json({ message: "هذا الـ slug مستخدم مسبقاً" });
+
+      const insertData: any = {
+        slug: slugSafe,
+        titleAr: data.titleAr,
+        titleEn: data.titleEn,
+        heroBadgeAr: data.heroBadgeAr || "مغامرة تعلم تفاعلية",
+        heroTitleAr: data.heroTitleAr,
+        heroSubtitleAr: data.heroSubtitleAr,
+        heroImage: data.heroImage,
+        heroImageAlt: data.heroImageAlt || data.titleEn,
+        fromCode: data.fromCode || "AMM",
+        fromCity: data.fromCity || "عَمّان",
+        toCode: data.toCode || "LHR",
+        toCity: data.toCity || "لندن",
+        stationsLabelAr: data.stationsLabelAr || "محطات الرحلة",
+        stampLocationLabel: data.stampLocationLabel || "ADVENTURE",
+        passportTitleAr: data.passportTitleAr || "جواز سفر المغامرة",
+        passportSubtitleAr: data.passportSubtitleAr || "أختام رحلتك",
+        ctaButtonAr: data.ctaButtonAr || "ابدأ المغامرة الآن",
+        loadingTextAr: data.loadingTextAr || "جارٍ تحميل رحلتك...",
+        completionTitleAr: data.completionTitleAr || "أحسنت! أتممت المغامرة",
+        guideName: data.guideName || "سارة",
+        guideRoleAr: data.guideRoleAr || "مرافقتك",
+        guideAvatar: data.guideAvatar || "/images/adventure/guide-sarah.png",
+        introDialogue: data.introDialogue,
+        scenarioDialogues: Array.isArray(data.scenarioDialogues) ? data.scenarioDialogues : [],
+        correctReactions: Array.isArray(data.correctReactions) ? data.correctReactions : [],
+        wrongReactions: Array.isArray(data.wrongReactions) ? data.wrongReactions : [],
+        leadCaptureDialogue: data.leadCaptureDialogue,
+        seoTitle: data.seoTitle,
+        seoDescription: data.seoDescription,
+        seoKeywords: Array.isArray(data.seoKeywords) ? data.seoKeywords : [],
+        durationMinutes: typeof data.durationMinutes === "number" ? data.durationMinutes : 5,
+        crmTags: Array.isArray(data.crmTags) ? data.crmTags : [],
+        isActive: data.isActive !== false,
+        isDefault: data.isDefault === true,
+        sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 0,
+      };
+
+      if (insertData.isDefault) {
+        await db.update(adventures).set({ isDefault: false }).where(eq(adventures.isDefault, true));
+      }
+
+      const [created] = await db.insert(adventures).values(insertData).returning();
+      res.json(created);
+    } catch (error) {
+      console.error("Error creating adventure:", error);
+      res.status(500).json({ message: "Failed to create adventure" });
+    }
+  });
+
+  app.put("/api/admin/adventures/:id", ...auth, async (req, res) => {
+    try {
+      const data = req.body || {};
+      const updates: any = {};
+      const stringFields = ["titleAr", "titleEn", "heroBadgeAr", "heroTitleAr", "heroSubtitleAr", "heroImage", "heroImageAlt", "fromCode", "fromCity", "toCode", "toCity", "stationsLabelAr", "stampLocationLabel", "passportTitleAr", "passportSubtitleAr", "ctaButtonAr", "loadingTextAr", "completionTitleAr", "guideName", "guideRoleAr", "guideAvatar", "introDialogue", "leadCaptureDialogue", "seoTitle", "seoDescription"];
+      for (const f of stringFields) {
+        if (data[f] !== undefined) updates[f] = data[f];
+      }
+      const arrayFields = ["scenarioDialogues", "correctReactions", "wrongReactions", "seoKeywords", "crmTags"];
+      for (const f of arrayFields) {
+        if (Array.isArray(data[f])) updates[f] = data[f];
+      }
+      if (typeof data.durationMinutes === "number") updates.durationMinutes = data.durationMinutes;
+      if (typeof data.sortOrder === "number") updates.sortOrder = data.sortOrder;
+      if (typeof data.isActive === "boolean") updates.isActive = data.isActive;
+      if (typeof data.isDefault === "boolean") {
+        if (data.isDefault) {
+          await db.update(adventures).set({ isDefault: false }).where(eq(adventures.isDefault, true));
+        }
+        updates.isDefault = data.isDefault;
+      }
+      if (typeof data.slug === "string" && data.slug.trim()) {
+        const slugSafe = data.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+        const existing = await db.select().from(adventures).where(and(eq(adventures.slug, slugSafe), sql`${adventures.id} != ${req.params.id}`));
+        if (existing.length > 0) return res.status(400).json({ message: "هذا الـ slug مستخدم مسبقاً" });
+        updates.slug = slugSafe;
+      }
+      updates.updatedAt = new Date();
+
+      const [updated] = await db.update(adventures).set(updates).where(eq(adventures.id, req.params.id)).returning();
+      if (!updated) return res.status(404).json({ message: "Not found" });
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating adventure:", error);
+      res.status(500).json({ message: "Failed to update adventure" });
+    }
+  });
+
+  app.delete("/api/admin/adventures/:id", ...auth, async (req, res) => {
+    try {
+      const [adv] = await db.select().from(adventures).where(eq(adventures.id, req.params.id));
+      if (!adv) return res.status(404).json({ message: "Not found" });
+      if (adv.isDefault) return res.status(400).json({ message: "لا يمكن حذف المغامرة الافتراضية" });
+      await db.delete(adventures).where(eq(adventures.id, req.params.id));
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting adventure:", error);
+      res.status(500).json({ message: "Failed to delete adventure" });
+    }
+  });
+
+  app.get("/api/admin/adventure/scenarios", ...auth, async (req, res) => {
+    try {
+      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
+      const where = adventureId ? eq(adventureScenarios.adventureId, adventureId) : undefined;
+      const scenarios = where
+        ? await db.select().from(adventureScenarios).where(where).orderBy(asc(adventureScenarios.sortOrder))
+        : await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
       res.json(scenarios);
     } catch (error) {
       console.error("Error fetching admin adventure scenarios:", error);
@@ -291,7 +517,7 @@ export function registerAdventureRoutes(app: Express): void {
   app.put("/api/admin/adventure/scenarios/:id", ...auth, async (req, res) => {
     try {
       const { id } = req.params;
-      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, isActive } = req.body;
+      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, isActive, imageUrl, timeLabel, adventureId } = req.body;
       const [updated] = await db.update(adventureScenarios)
         .set({
           ...(titleAr !== undefined && { titleAr }),
@@ -304,6 +530,9 @@ export function registerAdventureRoutes(app: Express): void {
           ...(learnedPhrases !== undefined && { learnedPhrases }),
           ...(sortOrder !== undefined && { sortOrder }),
           ...(isActive !== undefined && { isActive }),
+          ...(imageUrl !== undefined && { imageUrl }),
+          ...(timeLabel !== undefined && { timeLabel }),
+          ...(adventureId !== undefined && { adventureId }),
           updatedAt: new Date(),
         })
         .where(eq(adventureScenarios.id, id))
@@ -320,17 +549,28 @@ export function registerAdventureRoutes(app: Express): void {
 
   app.post("/api/admin/adventure/scenarios", ...auth, async (req, res) => {
     try {
-      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder } = req.body;
+      const { titleAr, titleEn, descriptionAr, descriptionEn, icon, skillCategories, options, learnedPhrases, sortOrder, imageUrl, timeLabel, adventureId } = req.body;
       if (!titleAr || !titleEn || !descriptionAr || !descriptionEn || !options || !learnedPhrases) {
         return res.status(400).json({ message: "Missing required fields" });
       }
+      let resolvedAdventureId = adventureId;
+      if (!resolvedAdventureId) {
+        const adv = await resolveAdventure();
+        resolvedAdventureId = adv?.id || null;
+      }
+      if (!resolvedAdventureId) {
+        return res.status(400).json({ message: "لم يتم العثور على مغامرة لربط السيناريو بها" });
+      }
       const [created] = await db.insert(adventureScenarios).values({
+        adventureId: resolvedAdventureId,
         titleAr, titleEn, descriptionAr, descriptionEn,
         icon: icon || "MapPin",
         skillCategories: skillCategories || ["grammar"],
         options,
         learnedPhrases,
         sortOrder: sortOrder || 0,
+        imageUrl: imageUrl || "",
+        timeLabel: timeLabel || "",
       }).returning();
       res.json(created);
     } catch (error) {
@@ -350,10 +590,19 @@ export function registerAdventureRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/admin/adventure/stats", ...auth, async (_req, res) => {
+  app.get("/api/admin/adventure/stats", ...auth, async (req, res) => {
     try {
-      const [startsCount] = await db.select({ count: count() }).from(adventureStarts);
-      const results = await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
+      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
+
+      const startsCountQuery = adventureId
+        ? db.select({ count: count() }).from(adventureStarts).where(eq(adventureStarts.adventureId, adventureId))
+        : db.select({ count: count() }).from(adventureStarts);
+      const [startsCount] = await startsCountQuery;
+
+      const resultsQuery = adventureId
+        ? db.select().from(adventureResults).where(eq(adventureResults.adventureId, adventureId)).orderBy(desc(adventureResults.createdAt))
+        : db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
+      const results = await resultsQuery;
 
       const totalStarted = startsCount?.count || 0;
       const totalCompleted = results.length;
@@ -383,7 +632,10 @@ export function registerAdventureRoutes(app: Express): void {
         }
       });
 
-      const scenarios = await db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
+      const scenariosQuery = adventureId
+        ? db.select().from(adventureScenarios).where(eq(adventureScenarios.adventureId, adventureId)).orderBy(asc(adventureScenarios.sortOrder))
+        : db.select().from(adventureScenarios).orderBy(asc(adventureScenarios.sortOrder));
+      const scenarios = await scenariosQuery;
       const scenarioErrorList = scenarios.map(s => ({
         id: s.id,
         title: s.titleAr,
@@ -412,9 +664,12 @@ export function registerAdventureRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/admin/adventure/results", ...auth, async (_req, res) => {
+  app.get("/api/admin/adventure/results", ...auth, async (req, res) => {
     try {
-      const results = await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
+      const adventureId = typeof req.query.adventureId === "string" ? req.query.adventureId : undefined;
+      const results = adventureId
+        ? await db.select().from(adventureResults).where(eq(adventureResults.adventureId, adventureId)).orderBy(desc(adventureResults.createdAt))
+        : await db.select().from(adventureResults).orderBy(desc(adventureResults.createdAt));
       res.json(results.map(r => ({
         ...r,
         survivalScore: Math.round((r.score / r.totalQuestions) * 100),

@@ -180,6 +180,7 @@ const AppContent: React.FC = () => {
             <Route path="/discover/results/:id" element={<DiscoveryResults />} />
             <Route path="/adventure" element={<AdventurePage />} />
             <Route path="/adventure/results/:id" element={<AdventureResultsPage />} />
+            <Route path="/adventure/:slug" element={<AdventurePage />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/design-system/marketing" element={<DesignSystemMarketingPage />} />
             <Route path="/guide" element={<GuidePage />} />
