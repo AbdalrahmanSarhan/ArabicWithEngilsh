@@ -136,31 +136,50 @@ const StudentPassport: React.FC = () => {
                 <motion.div
                   key={s.id}
                   whileHover={{ scale: 1.02 }}
-                  className={`${card} p-4`}
+                  className={`${card} overflow-hidden`}
                   data-testid={`stamp-${s.id}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="text-3xl">🛂</div>
-                    <div className={`text-[10px] font-bold px-2 py-0.5 ${isSketch ? 'border-[1.5px] border-emerald-300 rounded bg-emerald-50 dark:bg-emerald-900/30' : 'rounded-md bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/60'} text-emerald-700 dark:text-emerald-300`}>
-                      مكتمل
+                  <div className={`relative w-full h-32 ${isSketch ? 'border-b-[2.5px] border-gray-300 dark:border-dark-600' : ''} bg-gradient-to-br from-indigo-100 to-blue-100 dark:from-indigo-900/40 dark:to-blue-900/40`}>
+                    {s.heroImage ? (
+                      <img
+                        src={s.heroImage}
+                        alt={s.location}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        loading="lazy"
+                        data-testid={`stamp-image-${s.id}`}
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center text-5xl">🛂</div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    <div className="absolute top-2 right-2">
+                      <div className={`text-[10px] font-bold px-2 py-0.5 ${isSketch ? 'border-[1.5px] border-emerald-300 rounded bg-emerald-50 dark:bg-emerald-900/80' : 'rounded-md bg-emerald-50/90 dark:bg-emerald-900/80 border border-emerald-200/60'} text-emerald-700 dark:text-emerald-300`}>
+                        مكتمل
+                      </div>
+                    </div>
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+                      <div className="text-xs font-extrabold text-white drop-shadow" dir="ltr">{s.location}</div>
+                      <div className="text-2xl drop-shadow">🛂</div>
                     </div>
                   </div>
-                  <div className="text-base font-extrabold text-indigo-800 dark:text-indigo-300 mt-2" dir="ltr">{s.location}</div>
-                  <div className="text-sm font-bold text-sketch-ink dark:text-white mt-1">{s.title}</div>
-                  <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">
-                    النتيجة: <span className="font-mono font-bold text-sketch-ink dark:text-white">{s.score}/{s.total}</span>
-                  </div>
-                  {s.date && (
-                    <div className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-1 font-mono" dir="ltr">
-                      {new Date(s.date).toISOString().slice(0, 10)}
+                  <div className="p-4">
+                    <div className="text-sm font-bold text-sketch-ink dark:text-white">{s.title}</div>
+                    <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">
+                      النتيجة: <span className="font-mono font-bold text-sketch-ink dark:text-white">{s.score}/{s.total}</span>
                     </div>
-                  )}
-                  <Link
-                    to={replayHref}
-                    className={`mt-3 w-full py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 ${isSketch ? 'border-[2px] border-primary-300 dark:border-primary-700 rounded text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20' : 'border border-primary-200 dark:border-primary-800 rounded-lg text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
-                  >
-                    <RefreshCw className="w-3 h-3" /> العب مرة أخرى
-                  </Link>
+                    {s.date && (
+                      <div className="text-[10px] text-sketch-pencil dark:text-gray-500 mt-1 font-mono" dir="ltr">
+                        {new Date(s.date).toISOString().slice(0, 10)}
+                      </div>
+                    )}
+                    <Link
+                      to={replayHref}
+                      className={`mt-3 w-full py-1.5 text-[11px] font-bold flex items-center justify-center gap-1 ${isSketch ? 'border-[2px] border-primary-300 dark:border-primary-700 rounded text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20' : 'border border-primary-200 dark:border-primary-800 rounded-lg text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'}`}
+                      data-testid={`button-replay-${s.id}`}
+                    >
+                      <RefreshCw className="w-3 h-3" /> العب مرة أخرى
+                    </Link>
+                  </div>
                 </motion.div>
               );
             })}
@@ -170,20 +189,38 @@ const StudentPassport: React.FC = () => {
         <h2 className="text-lg font-bold text-sketch-ink dark:text-white font-cairo mt-8 mb-3">مغامرات تنتظرك</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="grid-locked-adventures">
           {lockedAdventures.map((a) => (
-            <div key={a.id} className={`${card} p-4 opacity-90`} data-testid={`locked-adventure-${a.slug}`}>
-              <div className="flex items-center justify-between">
-                <div className="text-3xl">🛂</div>
-                <Lock className="w-4 h-4 text-gray-400" />
+            <div key={a.id} className={`${card} overflow-hidden opacity-95`} data-testid={`locked-adventure-${a.slug}`}>
+              <div className={`relative w-full h-32 ${isSketch ? 'border-b-[2.5px] border-gray-300 dark:border-dark-600' : ''} bg-gradient-to-br from-gray-100 to-gray-200 dark:from-dark-700 dark:to-dark-800`}>
+                {a.heroImage ? (
+                  <img
+                    src={a.heroImage}
+                    alt={a.location}
+                    className="absolute inset-0 w-full h-full object-cover grayscale opacity-70"
+                    loading="lazy"
+                    data-testid={`locked-image-${a.slug}`}
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-50">🛂</div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                <div className="absolute top-2 right-2">
+                  <Lock className="w-5 h-5 text-white drop-shadow" />
+                </div>
+                <div className="absolute bottom-2 left-2 right-2">
+                  <div className="text-xs font-extrabold text-white drop-shadow" dir="ltr">{a.location}</div>
+                </div>
               </div>
-              <div className="text-[11px] font-bold text-indigo-700/80 dark:text-indigo-300/80 mt-2" dir="ltr">{a.location}</div>
-              <div className="text-sm font-bold text-sketch-ink dark:text-white mt-1">{a.title}</div>
-              <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">أكمل هذه المغامرة لتحصل على ختمها</div>
-              <Link
-                to={`/adventure/${a.slug}`}
-                className={`mt-3 inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white ${isSketch ? 'bg-primary-500 border-[2px] border-primary-700 rounded' : 'bg-gradient-to-br from-primary-500 to-blue-600 rounded-lg'}`}
-              >
-                <Plane className="w-3 h-3" /> ابدأ الآن
-              </Link>
+              <div className="p-4">
+                <div className="text-sm font-bold text-sketch-ink dark:text-white">{a.title}</div>
+                <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">أكمل هذه المغامرة لتحصل على ختمها</div>
+                <Link
+                  to={`/adventure/${a.slug}`}
+                  className={`mt-3 inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white ${isSketch ? 'bg-primary-500 border-[2px] border-primary-700 rounded' : 'bg-gradient-to-br from-primary-500 to-blue-600 rounded-lg'}`}
+                  data-testid={`button-start-${a.slug}`}
+                >
+                  <Plane className="w-3 h-3" /> ابدأ الآن
+                </Link>
+              </div>
             </div>
           ))}
           {lockedAdventures.length === 0 && (

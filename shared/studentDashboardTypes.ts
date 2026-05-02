@@ -117,6 +117,7 @@ export interface StudentPassportStamp {
   score: number;
   total: number;
   date: string | null;
+  heroImage?: string | null;
 }
 
 export interface StudentLockedAdventure {
@@ -125,6 +126,7 @@ export interface StudentLockedAdventure {
   title: string;
   cityName: string;
   location: string;
+  heroImage?: string | null;
 }
 
 export interface StudentPassportPayload {

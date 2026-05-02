@@ -213,6 +213,7 @@ interface AdventureCatalogRow {
   titleAr: string;
   toCity: string;
   stampLocationLabel: string;
+  heroImage: string | null;
   sortOrder: number;
 }
 
@@ -271,6 +272,7 @@ async function loadSources(email: string): Promise<AggregatedSources> {
       titleAr: adventures.titleAr,
       toCity: adventures.toCity,
       stampLocationLabel: adventures.stampLocationLabel,
+      heroImage: adventures.heroImage,
       sortOrder: adventures.sortOrder,
     }).from(adventures).where(eq(adventures.isActive, true)).orderBy(asc(adventures.sortOrder)).catch((): AdventureCatalogRow[] => []),
   ]);
@@ -629,6 +631,7 @@ export function registerStudentDashboardRoutes(app: Express): void {
               score: a.score || 0,
               total: a.totalQuestions || 0,
               date: a.completedAt || a.createdAt,
+              heroImage: cat?.heroImage || null,
             };
           });
           const lockedAdventures = src.adventureCatalog
@@ -639,6 +642,7 @@ export function registerStudentDashboardRoutes(app: Express): void {
               title: c.titleAr,
               cityName: c.toCity,
               location: c.stampLocationLabel,
+              heroImage: c.heroImage || null,
             }));
           return { name: profile.displayName, stamps, lockedAdventures };
         })(),
