@@ -7,7 +7,8 @@ import {
   Loader2, BookOpen, Trophy, Star, Sparkles, User, Mail, Phone,
   Globe, Check, X, Clock, Zap, Navigation, Volume2, VolumeX, Stamp,
   Award, MessageCircle, Footprints, Train, CloudDrizzle,
-  Wind, Sun, Building2, Mic, Users, Banknote, Code, Bus, Ticket, Ruler
+  Wind, Sun, Building2, Mic, Users, Banknote, Code, Bus, Ticket, Ruler,
+  Headphones, PencilLine, FileText, ListChecks, Send
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useTrackContent } from '../hooks/useTrackContent';
@@ -27,6 +28,8 @@ interface DisplayOption { textEn: string; textAr: string; }
 interface RevealedFeedback { feedbackEn: string; feedbackAr: string; isCorrect: boolean; }
 interface LearnedPhrase { phraseEn: string; meaningAr: string; example?: string; }
 
+type QuestionType = 'mcq' | 'listening' | 'reading' | 'writing' | 'speaking';
+
 interface Scenario {
   id: string;
   titleAr: string;
@@ -39,6 +42,10 @@ interface Scenario {
   sortOrder: number;
   imageUrl?: string;
   timeLabel?: string;
+  questionType?: QuestionType;
+  passageEn?: string;
+  passageAr?: string;
+  listenPromptEn?: string;
 }
 
 interface AdventureConfig {
@@ -239,6 +246,12 @@ const Adventure: React.FC = () => {
   const [travelingTo, setTravelingTo] = useState<{ to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
   const [guideReaction, setGuideReaction] = useState<string | null>(null);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [typedAnswer, setTypedAnswer] = useState('');
+  const [correctAnswerText, setCorrectAnswerText] = useState<string | null>(null);
+  const [listeningPlayed, setListeningPlayed] = useState(false);
+  const [speechTranscript, setSpeechTranscript] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const handleSpeakOption = useCallback((text: string, idx: number) => {
     if (!text) return;
@@ -256,14 +269,23 @@ const Adventure: React.FC = () => {
       canonical: `${baseUrl}/adventure${slug ? `/${slug}` : ''}`,
       keywords: adventure.seoKeywords || [],
     });
-    return () => { cleanupSEO(); stopAmbient(); stopGuideVoice(); };
+    return () => {
+      cleanupSEO(); stopAmbient(); stopGuideVoice();
+      try { recognitionRef.current?.stop?.(); } catch {}
+    };
   }, [adventure, slug]);
 
   // Hard-stop all adventure audio when this page unmounts (back button, route
   // change, navbar link, etc.). Without this, the guide TTS clip keeps
   // playing in the background after the user leaves the adventure.
   useEffect(() => {
-    return () => { stopGuideVoice(); stopAmbient(); };
+    return () => {
+      stopGuideVoice();
+      stopAmbient();
+      try { recognitionRef.current?.stop?.(); } catch {}
+      try { recognitionRef.current?.abort?.(); } catch {}
+      recognitionRef.current = null;
+    };
   }, []);
 
   // Track this adventure for the student's "continue from where you left off" card.
@@ -347,6 +369,95 @@ const Adventure: React.FC = () => {
     finally { setChecking(false); }
   };
 
+  const submitAnswer = async (
+    payload: { selectedOption?: number; typedAnswer?: string; selfAttest?: boolean },
+    chosenIdx: number
+  ) => {
+    if (!currentScenario || !adventure) return;
+    setChecking(true);
+    try {
+      const res = await fetch('/api/adventure/check', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenarioId: currentScenario.id, ...payload }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setRevealedFeedbacks(data.feedbacks);
+        setCorrectIndex(data.correctIndex);
+        if (data.correctAnswer) setCorrectAnswerText(data.correctAnswer);
+        setRevealed(true);
+        setAnswers(prev => [...prev, {
+          scenarioId: currentScenario.id, selectedOption: chosenIdx,
+          isCorrect: data.isCorrect, category: currentScenario.titleEn,
+        }]);
+        if (audioEnabled) { if (data.isCorrect) playCorrectSound(); else playWrongSound(); }
+        const reactions = data.isCorrect ? (adventure.correctReactions || []) : (adventure.wrongReactions || []);
+        if (reactions.length > 0) {
+          setGuideReaction(reactions[Math.floor(Math.random() * reactions.length)]);
+        }
+      }
+    } catch { /* keep state for retry */ }
+    finally { setChecking(false); }
+  };
+
+  const handleSubmitWriting = async () => {
+    if (revealed || checking || !typedAnswer.trim()) return;
+    if (audioEnabled) playClickSound();
+    setSelectedOption(0);
+    await submitAnswer({ typedAnswer: typedAnswer.trim() }, 0);
+  };
+
+  const norm = (s: string) =>
+    String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+  const handleStartRecording = () => {
+    if (revealed || isRecording) return;
+    const SR: any =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return; // No browser support — fall back to self-attest button
+    try {
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e: any) => {
+        const t = e.results?.[0]?.[0]?.transcript || '';
+        setSpeechTranscript(t);
+        const target = currentScenario?.listenPromptEn || '';
+        if (target && norm(t) && (norm(t) === norm(target) || norm(target).includes(norm(t)) || norm(t).includes(norm(target)))) {
+          submitAnswer({ selfAttest: true, typedAnswer: t }, 0);
+        }
+      };
+      rec.onend = () => setIsRecording(false);
+      rec.onerror = () => setIsRecording(false);
+      recognitionRef.current = rec;
+      setSpeechTranscript('');
+      setIsRecording(true);
+      rec.start();
+    } catch {
+      setIsRecording(false);
+    }
+  };
+
+  const handleStopRecording = () => {
+    try { recognitionRef.current?.stop?.(); } catch {}
+    setIsRecording(false);
+  };
+
+  const handleSelfAttestSpeaking = async () => {
+    if (revealed || checking) return;
+    if (audioEnabled) playClickSound();
+    setSelectedOption(0);
+    await submitAnswer({ selfAttest: true, typedAnswer: speechTranscript }, 0);
+  };
+
+  const handlePlayListenPrompt = () => {
+    const text = currentScenario?.listenPromptEn;
+    if (!text) return;
+    setListeningPlayed(true);
+    playGuideVoice(text);
+  };
+
   const handleNext = () => {
     stopGuideVoice();
     if (currentIdx < totalScenarios - 1) {
@@ -379,6 +490,12 @@ const Adventure: React.FC = () => {
     setRevealedFeedbacks(null);
     setCorrectIndex(null);
     setGuideReaction(null);
+    setTypedAnswer('');
+    setCorrectAnswerText(null);
+    setListeningPlayed(false);
+    setSpeechTranscript('');
+    setIsRecording(false);
+    try { recognitionRef.current?.stop?.(); } catch {}
     setTravelingTo(null);
   }, [travelingTo]);
 
@@ -807,10 +924,153 @@ const Adventure: React.FC = () => {
                         <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed italic" dir="ltr">{currentScenario.descriptionEn}</p>
                       </div>
 
-                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5" />اختر إجابتك:
-                      </p>
+                      {(() => {
+                        const qType: QuestionType = (currentScenario.questionType || 'mcq') as QuestionType;
+                        const skillMeta: Record<QuestionType, { ar: string; icon: React.ElementType; color: string; prompt: string }> = {
+                          mcq:       { ar: 'اختيار',   icon: ListChecks, color: 'from-indigo-500 to-purple-500',  prompt: 'اختر الإجابة الصحيحة:' },
+                          listening: { ar: 'استماع',    icon: Headphones, color: 'from-blue-500 to-cyan-500',     prompt: 'استمع ثم اختر ما سمعت:' },
+                          reading:   { ar: 'قراءة',    icon: FileText,   color: 'from-amber-500 to-orange-500',  prompt: 'اقرأ الفقرة ثم أجب:' },
+                          writing:   { ar: 'كتابة',    icon: PencilLine, color: 'from-emerald-500 to-teal-500',  prompt: 'اكتب جوابك بالإنجليزية:' },
+                          speaking:  { ar: 'تحدّث',    icon: Mic,        color: 'from-rose-500 to-pink-500',     prompt: 'انطق العبارة بالإنجليزية:' },
+                        };
+                        const meta = skillMeta[qType];
+                        const SkillIcon = meta.icon;
+                        return (
+                          <div className="mb-3 flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-gradient-to-r ${meta.color} shadow-sm`}>
+                              <SkillIcon className="w-3 h-3" />
+                              مهارة {meta.ar}
+                            </span>
+                            <p className="text-xs font-bold text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
+                              <Zap className="w-3.5 h-3.5" />{meta.prompt}
+                            </p>
+                          </div>
+                        );
+                      })()}
 
+                      {/* Reading passage */}
+                      {currentScenario.questionType === 'reading' && (currentScenario.passageEn || currentScenario.passageAr) && (
+                        <div className="mb-4 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50">
+                          {currentScenario.passageEn && (
+                            <p className="text-sm text-gray-800 dark:text-gray-100 leading-relaxed mb-2" dir="ltr">{currentScenario.passageEn}</p>
+                          )}
+                          {currentScenario.passageAr && (
+                            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed italic">{currentScenario.passageAr}</p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Listening play button */}
+                      {currentScenario.questionType === 'listening' && currentScenario.listenPromptEn && (
+                        <div className="mb-4 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={handlePlayListenPrompt}
+                            className="shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform"
+                            aria-label="استمع للعبارة"
+                          >
+                            <Volume2 className="w-5 h-5" />
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-blue-700 dark:text-blue-300">اضغط للاستماع</p>
+                            <p className="text-[11px] text-blue-600/80 dark:text-blue-400/80">يمكنك الاستماع أكثر من مرة قبل الاختيار</p>
+                            {revealed && (
+                              <p className="text-xs text-blue-700 dark:text-blue-200 mt-1 font-medium" dir="ltr">{currentScenario.listenPromptEn}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Speaking phrase + recorder */}
+                      {currentScenario.questionType === 'speaking' && (
+                        <div className="mb-4 p-4 rounded-xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50">
+                          <p className="text-[11px] font-bold text-rose-700 dark:text-rose-300 mb-2">انطق هذه العبارة:</p>
+                          <div className="flex items-center gap-2 mb-3">
+                            <p className="flex-1 text-base font-semibold text-gray-800 dark:text-white" dir="ltr">
+                              {currentScenario.listenPromptEn || currentScenario.options[0]?.textEn}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleSpeakOption(currentScenario.listenPromptEn || currentScenario.options[0]?.textEn || '', -1)}
+                              className="shrink-0 w-9 h-9 rounded-lg bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
+                              aria-label="استمع للنطق الصحيح"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                          {!revealed && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {!isRecording ? (
+                                <button
+                                  type="button"
+                                  onClick={handleStartRecording}
+                                  disabled={checking}
+                                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white text-sm font-bold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60"
+                                >
+                                  <Mic className="w-4 h-4" />سجّل صوتي
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={handleStopRecording}
+                                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-bold shadow-md animate-pulse"
+                                >
+                                  <Mic className="w-4 h-4" />يستمع... اضغط للإيقاف
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={handleSelfAttestSpeaking}
+                                disabled={checking}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-300 text-sm font-bold border-2 border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-slate-600 transition-colors disabled:opacity-60"
+                              >
+                                <Check className="w-4 h-4" />قلتها
+                              </button>
+                            </div>
+                          )}
+                          {speechTranscript && (
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mt-2" dir="ltr">
+                              <span className="font-bold">سُمع:</span> {speechTranscript}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Writing input */}
+                      {currentScenario.questionType === 'writing' && (
+                        <div className="mb-5 space-y-2">
+                          <textarea
+                            value={typedAnswer}
+                            onChange={(e) => setTypedAnswer(e.target.value)}
+                            disabled={revealed || checking}
+                            placeholder="Type your answer in English..."
+                            dir="ltr"
+                            rows={2}
+                            className="w-full p-3 rounded-xl border-2 border-emerald-200 dark:border-emerald-800/50 bg-white dark:bg-slate-700 text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent disabled:opacity-70 resize-none"
+                          />
+                          {!revealed && (
+                            <button
+                              type="button"
+                              onClick={handleSubmitWriting}
+                              disabled={checking || !typedAnswer.trim()}
+                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-bold shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-95 transition-all disabled:opacity-50"
+                            >
+                              {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                              تحقق من إجابتي
+                            </button>
+                          )}
+                          {revealed && correctAnswerText && (
+                            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50">
+                              <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">الإجابة المرجعية:</p>
+                              <p className="text-sm text-gray-800 dark:text-white" dir="ltr">{correctAnswerText}</p>
+                              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1" dir="ltr">إجابتك: {typedAnswer}</p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* MCQ-style options grid — used by mcq, listening, reading. Hidden for writing/speaking. */}
+                      {currentScenario.questionType !== 'writing' && currentScenario.questionType !== 'speaking' && (
                       <div className="space-y-2.5 mb-5">
                         {currentScenario.options.map((opt, i) => {
                           const isSelected = selectedOption === i;
@@ -878,6 +1138,7 @@ const Adventure: React.FC = () => {
                           );
                         })}
                       </div>
+                      )}
 
                       {revealed && (
                         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>

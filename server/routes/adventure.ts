@@ -79,8 +79,8 @@ export function registerAdventureRoutes(app: Express): void {
 
   app.post("/api/adventure/check", async (req, res) => {
     try {
-      const { scenarioId, selectedOption } = req.body;
-      if (!scenarioId || typeof selectedOption !== "number") {
+      const { scenarioId, selectedOption, typedAnswer, selfAttest } = req.body;
+      if (!scenarioId) {
         return res.status(400).json({ message: "Missing fields" });
       }
       const [scenario] = await db.select().from(adventureScenarios).where(eq(adventureScenarios.id, scenarioId));
@@ -88,10 +88,69 @@ export function registerAdventureRoutes(app: Express): void {
         return res.status(404).json({ message: "Scenario not found" });
       }
       const opts = scenario.options as AdventureOption[];
+      const qType = (scenario.questionType || "mcq") as string;
+      const correctIndex = opts.findIndex(o => o.isCorrect);
+      const correctOpt = opts[correctIndex];
+
+      const norm = (s: string) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s]/gu, "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      if (qType === "writing") {
+        const expected = norm(scenario.expectedAnswerEn || correctOpt?.textEn || "");
+        const got = norm(String(typedAnswer || ""));
+        if (!got) return res.status(400).json({ message: "Missing answer" });
+        // Require either exact match OR very-close match: same word count and
+        // ≥80% shared word overlap — prevents trivially short answers like "I"
+        // from passing via substring fallback.
+        let isCorrect = expected.length > 0 && got === expected;
+        if (!isCorrect && expected.length > 0) {
+          const expWords = expected.split(" ").filter(Boolean);
+          const gotWords = got.split(" ").filter(Boolean);
+          if (gotWords.length >= Math.max(2, Math.floor(expWords.length * 0.7))
+              && gotWords.length <= expWords.length + 2) {
+            const expSet = new Set(expWords);
+            const overlap = gotWords.filter(w => expSet.has(w)).length;
+            if (overlap / expWords.length >= 0.8) isCorrect = true;
+          }
+        }
+        return res.json({
+          isCorrect,
+          correctIndex,
+          correctAnswer: correctOpt?.textEn || scenario.expectedAnswerEn || "",
+          feedbacks: opts.map(o => ({
+            feedbackEn: o.feedbackEn,
+            feedbackAr: o.feedbackAr,
+            isCorrect: o.isCorrect,
+          })),
+        });
+      }
+
+      if (qType === "speaking") {
+        const isCorrect = selfAttest === true || (typeof typedAnswer === "string" && norm(typedAnswer).length > 0
+          && norm(typedAnswer) === norm(scenario.listenPromptEn || correctOpt?.textEn || ""));
+        return res.json({
+          isCorrect,
+          correctIndex,
+          correctAnswer: scenario.listenPromptEn || correctOpt?.textEn || "",
+          feedbacks: opts.map(o => ({
+            feedbackEn: o.feedbackEn,
+            feedbackAr: o.feedbackAr,
+            isCorrect: o.isCorrect,
+          })),
+        });
+      }
+
+      // mcq, listening, reading — all use selectedOption
+      if (typeof selectedOption !== "number") {
+        return res.status(400).json({ message: "Missing fields" });
+      }
       if (selectedOption < 0 || selectedOption >= opts.length) {
         return res.status(400).json({ message: "Invalid option" });
       }
-      const correctIndex = opts.findIndex(o => o.isCorrect);
       const isCorrect = opts[selectedOption]?.isCorrect === true;
       res.json({
         isCorrect,
