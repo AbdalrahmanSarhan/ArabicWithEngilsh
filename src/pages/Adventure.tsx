@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Plane, Car, Hotel, UtensilsCrossed, AlertTriangle, ShoppingBag, Coffee,
@@ -178,9 +178,18 @@ function getTimeOfDayMeta(timeLabel: string | undefined) {
 }
 
 const TravelTransition: React.FC<{ to: string; icon: React.ElementType; toImage: string; transportIcon: React.ElementType; transportLabelAr: string; transportMinutes: number; onComplete: () => void }> = ({ to, icon: DestIcon, toImage, transportIcon: TransportIcon, transportLabelAr, transportMinutes, onComplete }) => {
-  useEffect(() => { playTransitionSound(); const t = setTimeout(onComplete, 2800); return () => clearTimeout(t); }, [onComplete]);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => { playTransitionSound(); const t = setTimeout(onComplete, reducedMotion ? 600 : 2800); return () => clearTimeout(t); }, [onComplete, reducedMotion]);
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
+    <motion.div role="status" aria-live="polite" aria-label={`جارٍ الانتقال إلى ${to}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95">
+      <button
+        type="button"
+        onClick={onComplete}
+        className="absolute top-6 left-6 z-20 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        aria-label="تخطّي الانتقال"
+      >
+        تخطّي ←
+      </button>
       {toImage && <img src={toImage} alt={to} className="absolute inset-0 w-full h-full object-cover opacity-25 blur-md" />}
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80" />
       <div className="relative z-10 w-full max-w-lg mx-auto px-6 text-center">
@@ -246,6 +255,7 @@ const Adventure: React.FC = () => {
   const [listenPromptPlayed, setListenPromptPlayed] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const [promptSpeaking, setPromptSpeaking] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const handleSpeakOption = useCallback((text: string, idx: number) => {
     if (!text) return;
@@ -495,12 +505,12 @@ const Adventure: React.FC = () => {
               {currentImage ? (
                 <motion.div
                   key={`bg-${currentIdx}`}
-                  initial={{ opacity: 0, scale: 1.08 }}
-                  animate={{ opacity: 1, scale: 1.18 }}
-                  transition={{ opacity: { duration: 1.0 }, scale: { duration: 28, ease: 'linear' } }}
+                  initial={{ opacity: 0, scale: reducedMotion ? 1 : 1.08 }}
+                  animate={{ opacity: 1, scale: reducedMotion ? 1 : 1.18 }}
+                  transition={reducedMotion ? { opacity: { duration: 0.4 } } : { opacity: { duration: 1.0 }, scale: { duration: 28, ease: 'linear' } }}
                   className="fixed inset-0 -z-10"
                 >
-                  <img src={currentImage} alt="" className="w-full h-full object-cover" />
+                  <img src={currentImage} alt="" aria-hidden="true" className="w-full h-full object-cover" />
                 </motion.div>
               ) : (
                 <motion.div
@@ -518,7 +528,7 @@ const Adventure: React.FC = () => {
                 </motion.div>
               )}
               <div className={`fixed inset-0 -z-10 bg-gradient-to-b ${tod.overlay} transition-all duration-700`} />
-              <div className="fixed inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/40 dark:from-black/85 dark:via-black/50 dark:to-black/55" />
+              <div className="fixed inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/20 to-black/30 dark:from-black/75 dark:via-black/40 dark:to-black/45" />
             </>
           );
         })()}
@@ -837,16 +847,16 @@ const Adventure: React.FC = () => {
                                     <Volume2 className="w-2.5 h-2.5" />سؤال استماع
                                   </span>
                                 </div>
-                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
                                 <div className="flex items-center gap-3 flex-wrap">
                                   <button
                                     type="button"
                                     onClick={playPrompt}
                                     disabled={promptSpeaking}
-                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-br ${advTheme.primaryGradient} shadow-lg hover:shadow-xl active:scale-95 transition-all disabled:opacity-70`}
-                                    aria-label="استمع للسؤال"
+                                    className={`min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-base text-white bg-gradient-to-br ${advTheme.primaryGradient} shadow-lg hover:shadow-xl active:scale-95 transition-all disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900`}
+                                    aria-label={listenPromptPlayed ? 'استمع للسؤال مرة أخرى' : 'استمع للسؤال'}
                                   >
-                                    <Volume2 className={`w-4 h-4 ${promptSpeaking ? 'animate-pulse' : ''}`} />
+                                    <Volume2 aria-hidden="true" className={`w-5 h-5 ${promptSpeaking ? 'animate-pulse' : ''}`} />
                                     {listenPromptPlayed ? 'استمع مرة أخرى' : 'اضغط واستمع'}
                                   </button>
                                   {listenPromptPlayed && (
@@ -854,7 +864,7 @@ const Adventure: React.FC = () => {
                                       type="button"
                                       onClick={() => setShowTranscript(s => !s)}
                                       aria-expanded={showTranscript}
-                                      className="text-xs font-semibold text-gray-600 dark:text-gray-300 underline decoration-dashed underline-offset-4 hover:text-gray-900 dark:hover:text-white"
+                                      className="min-h-[44px] px-2 text-sm font-semibold text-gray-700 dark:text-gray-200 underline decoration-dashed underline-offset-4 hover:text-gray-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
                                     >
                                       {showTranscript ? 'إخفاء النص' : 'إظهار النص الإنجليزي'}
                                     </button>
@@ -864,20 +874,20 @@ const Adventure: React.FC = () => {
                                   <motion.p
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
-                                    className="mt-3 text-xs text-gray-500 dark:text-gray-400 italic leading-relaxed"
+                                    className="mt-3 text-sm text-gray-700 dark:text-gray-200 leading-relaxed bg-white/70 dark:bg-slate-800/40 rounded-lg p-3 border border-blue-100 dark:border-blue-800/40"
                                     dir="ltr"
                                   >
                                     {audioText}
                                   </motion.p>
                                 )}
                                 {!listenPromptPlayed && (
-                                  <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                                  <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
                                     استمع جيداً ثم اختر الإجابة الأنسب من الخيارات بالأسفل.
                                   </p>
                                 )}
                               </div>
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" />اختر الرد المناسب لما سمعت:
+                              <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap aria-hidden="true" className="w-4 h-4" />اختر الرد المناسب لما سمعت:
                               </p>
                             </div>
                           );
@@ -893,8 +903,8 @@ const Adventure: React.FC = () => {
                                     <BookOpen className="w-2.5 h-2.5" />أكمل الفراغ
                                   </span>
                                 </div>
-                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
-                                <p className="text-base font-semibold text-gray-800 dark:text-white leading-loose" dir="ltr">
+                                <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-lg font-semibold text-gray-800 dark:text-white leading-loose" dir="ltr">
                                   {parts.length > 1 ? (
                                     parts.map((part, i) => (
                                       <React.Fragment key={i}>
@@ -911,8 +921,8 @@ const Adventure: React.FC = () => {
                                   )}
                                 </p>
                               </div>
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" />اختر ما يكمل الجملة:
+                              <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap aria-hidden="true" className="w-4 h-4" />اختر ما يكمل الجملة:
                               </p>
                             </div>
                           );
@@ -927,18 +937,18 @@ const Adventure: React.FC = () => {
                                     <BookOpen className="w-2.5 h-2.5" />سؤال قراءة
                                   </span>
                                 </div>
-                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
-                                <div className="p-3 rounded-lg bg-white dark:bg-slate-800/60 border border-emerald-100 dark:border-emerald-800/40" dir="ltr">
-                                  <p className="text-base text-gray-800 dark:text-white leading-loose font-serif">
+                                <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <div className="p-4 rounded-lg bg-white dark:bg-slate-800/60 border border-emerald-100 dark:border-emerald-800/40" dir="ltr">
+                                  <p className="text-lg text-gray-800 dark:text-white leading-loose font-serif">
                                     {currentScenario.descriptionEn}
                                   </p>
                                 </div>
-                                <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
                                   اقرأ بتمعّن ثم اختر الإجابة الأنسب.
                                 </p>
                               </div>
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" />اختر إجابتك بناءً على ما قرأت:
+                              <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap aria-hidden="true" className="w-4 h-4" />اختر إجابتك بناءً على ما قرأت:
                               </p>
                             </div>
                           );
@@ -953,17 +963,17 @@ const Adventure: React.FC = () => {
                                     <Code className="w-2.5 h-2.5" />سؤال كتابة
                                   </span>
                                 </div>
-                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed italic mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
+                                <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
                                 <div className="p-3 rounded-lg bg-white/70 dark:bg-slate-800/40 border border-purple-100 dark:border-purple-800/40">
-                                  <p className="text-[11px] text-purple-700 dark:text-purple-300 font-bold mb-1.5">✍️ جرّب أولاً</p>
-                                  <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                                  <p className="text-sm text-purple-700 dark:text-purple-300 font-bold mb-1.5">✍️ جرّب أولاً</p>
+                                  <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                                     اكتب إجابتك بالإنجليزية في ذهنك (أو على ورقة) ثم قارنها بالخيارات بالأسفل واختر الأقرب لما كتبت.
                                   </p>
                                 </div>
                               </div>
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" />اختر الإجابة الأقرب لما كتبت:
+                              <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap aria-hidden="true" className="w-4 h-4" />اختر الإجابة الأقرب لما كتبت:
                               </p>
                             </div>
                           );
@@ -978,22 +988,22 @@ const Adventure: React.FC = () => {
                                     <Mic className="w-2.5 h-2.5" />سؤال محادثة
                                   </span>
                                 </div>
-                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed italic mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
+                                <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
                                 <div className="p-3 rounded-lg bg-white/70 dark:bg-slate-800/40 border border-rose-100 dark:border-rose-800/40 flex items-start gap-3">
-                                  <div className="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                                    <Mic className="w-4 h-4" />
+                                  <div aria-hidden="true" className="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <Mic className="w-5 h-5" />
                                   </div>
                                   <div>
-                                    <p className="text-[11px] text-rose-700 dark:text-rose-300 font-bold mb-1">🎤 قُلها بصوت عالٍ</p>
-                                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                                    <p className="text-sm text-rose-700 dark:text-rose-300 font-bold mb-1">🎤 قُلها بصوت عالٍ</p>
+                                    <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                                       انطق إجابتك بصوت عالٍ كما لو كنت في الموقف الحقيقي، ثم استمع لكل خيار من الخيارات بالأسفل واختر ما يشبه ردّك.
                                     </p>
                                   </div>
                                 </div>
                               </div>
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
-                                <Zap className="w-3.5 h-3.5" />اختر الرد الأقرب لما قلت:
+                              <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap aria-hidden="true" className="w-4 h-4" />اختر الرد الأقرب لما قلت:
                               </p>
                             </div>
                           );
@@ -1007,11 +1017,11 @@ const Adventure: React.FC = () => {
                                   <Navigation className="w-2.5 h-2.5" />الموقف
                                 </span>
                               </div>
-                              <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
-                              <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed italic" dir="ltr">{currentScenario.descriptionEn}</p>
+                              <p className="text-base text-gray-800 dark:text-gray-100 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed" dir="ltr">{currentScenario.descriptionEn}</p>
                             </div>
-                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
-                              <Zap className="w-3.5 h-3.5" />اختر إجابتك:
+                            <p className="text-sm font-bold text-gray-600 dark:text-gray-300 mb-3 flex items-center gap-1.5">
+                              <Zap aria-hidden="true" className="w-4 h-4" />اختر إجابتك:
                             </p>
                           </>
                         );
@@ -1029,58 +1039,61 @@ const Adventure: React.FC = () => {
                             else cardStyle = 'bg-gray-50 dark:bg-slate-700/30 border-gray-200 dark:border-slate-600 opacity-60';
                           }
                           return (
-                            <motion.button key={i} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}
-                              whileHover={!revealed && !checking ? { scale: 1.01, x: -4 } : {}} whileTap={!revealed && !checking ? { scale: 0.98 } : {}}
-                              onClick={() => handleSelectOption(i)} disabled={revealed || checking}
-                              className={`w-full text-right p-4 rounded-xl border-2 transition-all duration-200 ${cardStyle} ${!revealed && !checking ? 'cursor-pointer' : ''}`}>
-                              <div className="flex items-start gap-3">
-                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition-all ${
-                                  revealed && isCorrectOpt ? 'bg-green-500 text-white shadow-sm' :
-                                  revealed && isSelected && !isCorrectOpt ? 'bg-red-500 text-white shadow-sm' :
-                                  isSelected ? `bg-gradient-to-br ${advTheme.primaryGradient} text-white shadow-sm` :
-                                  'bg-gray-100 dark:bg-slate-600 text-gray-500 dark:text-gray-300'
-                                }`}>
-                                  {revealed && isCorrectOpt ? <Check className="w-4 h-4" /> :
-                                   revealed && isSelected && !isCorrectOpt ? <X className="w-4 h-4" /> :
-                                   checking && isSelected ? <Loader2 className="w-4 h-4 animate-spin" /> :
-                                   String.fromCharCode(65 + i)}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-start gap-2" dir="ltr">
-                                    <p className="text-sm font-semibold text-gray-800 dark:text-white flex-1">{opt.textEn}</p>
-                                    <span
-                                      role="button"
-                                      tabIndex={0}
-                                      aria-label="استمع للنطق"
-                                      title="استمع للنطق"
-                                      onClick={(e) => { e.stopPropagation(); handleSpeakOption(opt.textEn, i); }}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                          e.preventDefault();
-                                          e.stopPropagation();
-                                          handleSpeakOption(opt.textEn, i);
-                                        }
-                                      }}
-                                      className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                                        speakingIdx === i
-                                          ? 'bg-blue-500 text-white shadow-sm animate-pulse'
-                                          : 'bg-blue-50 dark:bg-slate-600 text-blue-500 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-slate-500'
-                                      }`}
-                                    >
-                                      <Volume2 className="w-3.5 h-3.5" />
-                                    </span>
+                            <motion.div key={i}
+                              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 20 }}
+                              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+                              transition={{ delay: reducedMotion ? 0 : i * 0.08 }}
+                              className="relative"
+                            >
+                              <motion.button
+                                whileHover={!revealed && !checking && !reducedMotion ? { scale: 1.01, x: -4 } : {}}
+                                whileTap={!revealed && !checking && !reducedMotion ? { scale: 0.98 } : {}}
+                                onClick={() => handleSelectOption(i)} disabled={revealed || checking}
+                                aria-label={`الخيار ${String.fromCharCode(65 + i)}: ${opt.textEn}. الترجمة: ${opt.textAr}`}
+                                className={`w-full text-right p-4 rounded-xl border-2 transition-all duration-200 ${cardStyle} ${!revealed && !checking ? 'cursor-pointer' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900`}>
+                                <div className="flex items-start gap-3">
+                                  <div aria-hidden="true" className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold transition-all ${
+                                    revealed && isCorrectOpt ? 'bg-green-500 text-white shadow-sm' :
+                                    revealed && isSelected && !isCorrectOpt ? 'bg-red-500 text-white shadow-sm' :
+                                    isSelected ? `bg-gradient-to-br ${advTheme.primaryGradient} text-white shadow-sm` :
+                                    'bg-gray-100 dark:bg-slate-600 text-gray-600 dark:text-gray-200'
+                                  }`}>
+                                    {revealed && isCorrectOpt ? <Check className="w-4 h-4" /> :
+                                     revealed && isSelected && !isCorrectOpt ? <X className="w-4 h-4" /> :
+                                     checking && isSelected ? <Loader2 className="w-4 h-4 animate-spin" /> :
+                                     String.fromCharCode(65 + i)}
                                   </div>
-                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{opt.textAr}</p>
-                                  {revealed && feedback && (isSelected || isCorrectOpt) && (
-                                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600">
-                                      <p className={`text-xs leading-relaxed font-medium ${isCorrectOpt ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                                        {feedback.feedbackAr}
-                                      </p>
-                                    </motion.div>
-                                  )}
+                                  <div className="flex-1 min-w-0 pl-12">
+                                    <p className="text-base font-semibold text-gray-800 dark:text-white" dir="ltr">{opt.textEn}</p>
+                                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{opt.textAr}</p>
+                                    {revealed && feedback && (isSelected || isCorrectOpt) && (
+                                      <motion.div
+                                        initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                                        role="status" aria-live="polite"
+                                        className="mt-2 pt-2 border-t border-dashed border-gray-200 dark:border-gray-600"
+                                      >
+                                        <p className={`text-sm leading-relaxed font-medium ${isCorrectOpt ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+                                          {feedback.feedbackAr}
+                                        </p>
+                                      </motion.div>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                            </motion.button>
+                              </motion.button>
+                              <button
+                                type="button"
+                                aria-label={`استمع لنطق الخيار: ${opt.textEn}`}
+                                title="استمع للنطق"
+                                onClick={(e) => { e.stopPropagation(); handleSpeakOption(opt.textEn, i); }}
+                                className={`absolute top-3 left-3 w-11 h-11 rounded-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 ${
+                                  speakingIdx === i
+                                    ? 'bg-blue-500 text-white shadow-sm animate-pulse'
+                                    : 'bg-blue-50 dark:bg-slate-600 text-blue-600 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-slate-500'
+                                }`}
+                              >
+                                <Volume2 aria-hidden="true" className="w-4 h-4" />
+                              </button>
+                            </motion.div>
                           );
                         })}
                       </div>
