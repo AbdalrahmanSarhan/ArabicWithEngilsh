@@ -256,8 +256,15 @@ const Adventure: React.FC = () => {
       canonical: `${baseUrl}/adventure${slug ? `/${slug}` : ''}`,
       keywords: adventure.seoKeywords || [],
     });
-    return () => { cleanupSEO(); stopAmbient(); };
+    return () => { cleanupSEO(); stopAmbient(); stopGuideVoice(); };
   }, [adventure, slug]);
+
+  // Hard-stop all adventure audio when this page unmounts (back button, route
+  // change, navbar link, etc.). Without this, the guide TTS clip keeps
+  // playing in the background after the user leaves the adventure.
+  useEffect(() => {
+    return () => { stopGuideVoice(); stopAmbient(); };
+  }, []);
 
   // Track this adventure for the student's "continue from where you left off" card.
   useTrackContent(
@@ -291,7 +298,10 @@ const Adventure: React.FC = () => {
 
   useEffect(() => {
     if (phase === 'scenario' && audioEnabled) startAmbient(currentIdx);
-    if (phase === 'lead-capture') stopAmbient();
+    if (phase === 'lead-capture' || phase === 'finished' || phase === 'intro') {
+      stopAmbient();
+      stopGuideVoice();
+    }
     return () => {};
   }, [phase, currentIdx, audioEnabled]);
 
@@ -464,10 +474,11 @@ const Adventure: React.FC = () => {
         {phase === 'intro' && (<div className={`fixed inset-0 -z-10 ${advTheme.introBgClass}`} />)}
         {(phase === 'scenario' || phase === 'traveling') && (() => {
           const tod = getTimeOfDayMeta(currentTimeLabel);
+          const SceneIcon = currentIcon;
           return (
             <>
               <div className="fixed inset-0 -z-10 bg-slate-900 transition-colors duration-700" style={{ backgroundColor: tod.sky }} />
-              {currentImage && (
+              {currentImage ? (
                 <motion.div
                   key={`bg-${currentIdx}`}
                   initial={{ opacity: 0, scale: 1.08 }}
@@ -476,6 +487,20 @@ const Adventure: React.FC = () => {
                   className="fixed inset-0 -z-10"
                 >
                   <img src={currentImage} alt="" className="w-full h-full object-cover" />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`bg-fallback-${currentIdx}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8 }}
+                  className={`fixed inset-0 -z-10 bg-gradient-to-br ${currentVariant.gradient}`}
+                >
+                  <div className="absolute inset-0 flex items-center justify-center opacity-[0.07]">
+                    {React.createElement(SceneIcon, { className: 'w-[60vmin] h-[60vmin] text-white' })}
+                  </div>
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.18),transparent_55%)]" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_85%,rgba(0,0,0,0.35),transparent_60%)]" />
                 </motion.div>
               )}
               <div className={`fixed inset-0 -z-10 bg-gradient-to-b ${tod.overlay} transition-all duration-700`} />
