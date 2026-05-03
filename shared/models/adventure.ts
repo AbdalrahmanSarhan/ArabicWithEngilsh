@@ -3,6 +3,15 @@ import { pgTable, varchar, timestamp, text, boolean, jsonb, integer } from "driz
 
 export type SkillCategory = "grammar" | "vocabulary" | "conversation" | "politeness" | "negotiation" | "emergency";
 
+// Question presentation type. Drives how the scenario card is rendered:
+//   - "multiple-choice": classic Arabic prompt + 4 English option cards (default)
+//   - "listening":       prompt is hidden until the student plays the audio at
+//                        least once; trains ear comprehension.
+//   - "fill-blank":      English sentence with a "____" gap; options are the
+//                        word(s) that fill the gap. Trains reading + grammar.
+// All three reuse the same AdventureOption[] shape and check endpoint.
+export type QuestionType = "multiple-choice" | "listening" | "fill-blank";
+
 export const adventures = pgTable("adventures", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   slug: varchar("slug", { length: 100 }).notNull().unique(),
@@ -72,6 +81,8 @@ export const adventureScenarios = pgTable("adventure_scenarios", {
   imageUrl: varchar("image_url", { length: 500 }).default(""),
   timeLabel: varchar("time_label", { length: 50 }).default(""),
   skillCategories: jsonb("skill_categories").$type<SkillCategory[]>().default(["grammar"]),
+  questionType: varchar("question_type", { length: 32 }).notNull().default("multiple-choice").$type<QuestionType>(),
+  audioPromptEn: text("audio_prompt_en").default(""),
   options: jsonb("options").$type<AdventureOption[]>().notNull(),
   learnedPhrases: jsonb("learned_phrases").$type<LearnedPhrase[]>().notNull(),
   sortOrder: integer("sort_order").notNull().default(0),

@@ -27,6 +27,8 @@ interface DisplayOption { textEn: string; textAr: string; }
 interface RevealedFeedback { feedbackEn: string; feedbackAr: string; isCorrect: boolean; }
 interface LearnedPhrase { phraseEn: string; meaningAr: string; example?: string; }
 
+type QuestionType = 'multiple-choice' | 'mcq' | 'listening' | 'reading' | 'writing' | 'speaking' | 'fill-blank';
+
 interface Scenario {
   id: string;
   titleAr: string;
@@ -39,6 +41,8 @@ interface Scenario {
   sortOrder: number;
   imageUrl?: string;
   timeLabel?: string;
+  questionType?: QuestionType;
+  audioPromptEn?: string;
 }
 
 interface AdventureConfig {
@@ -239,9 +243,16 @@ const Adventure: React.FC = () => {
   const [travelingTo, setTravelingTo] = useState<{ to: string; toIconIdx: number; toImage: string; nextIdx: number } | null>(null);
   const [guideReaction, setGuideReaction] = useState<string | null>(null);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [listenPromptPlayed, setListenPromptPlayed] = useState(false);
+  const [showTranscript, setShowTranscript] = useState(false);
+  const [promptSpeaking, setPromptSpeaking] = useState(false);
 
   const handleSpeakOption = useCallback((text: string, idx: number) => {
     if (!text) return;
+    // stopGuideVoice() drops the previous end-callback without firing it, so
+    // also clear any in-flight "prompt is speaking" flag from a listening
+    // scenario to avoid leaving its play button stuck disabled.
+    setPromptSpeaking(false);
     stopGuideVoice();
     setSpeakingIdx(idx);
     playGuideVoice(text, () => setSpeakingIdx(null)).catch(() => setSpeakingIdx(null));
@@ -380,6 +391,9 @@ const Adventure: React.FC = () => {
     setCorrectIndex(null);
     setGuideReaction(null);
     setTravelingTo(null);
+    setListenPromptPlayed(false);
+    setShowTranscript(false);
+    setPromptSpeaking(false);
   }, [travelingTo]);
 
   const validateForm = () => {
@@ -797,19 +811,211 @@ const Adventure: React.FC = () => {
                     </div>
 
                     <div className="px-5 py-5 md:px-7 md:py-6">
-                      <div className="relative p-4 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 mb-5">
-                        <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
-                          <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                            <Navigation className="w-2.5 h-2.5" />الموقف
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed italic" dir="ltr">{currentScenario.descriptionEn}</p>
-                      </div>
+                      {(() => {
+                        const rawType = (currentScenario.questionType as QuestionType) || 'multiple-choice';
+                        const qType: QuestionType = rawType === 'mcq' ? 'multiple-choice' : rawType;
+                        const audioText = currentScenario.audioPromptEn || currentScenario.descriptionEn;
+                        const playPrompt = () => {
+                          if (!audioText) return;
+                          // stopGuideVoice() clears the end-callback without firing it,
+                          // so we manually reset promptSpeaking before kicking off a new
+                          // playback to avoid getting stuck in the "speaking" state.
+                          setPromptSpeaking(false);
+                          stopGuideVoice();
+                          setPromptSpeaking(true);
+                          playGuideVoice(audioText, () => setPromptSpeaking(false))
+                            .catch(() => setPromptSpeaking(false));
+                          setListenPromptPlayed(true);
+                        };
 
-                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5" />اختر إجابتك:
-                      </p>
+                        if (qType === 'listening') {
+                          return (
+                            <div className="mb-5">
+                              <div className="relative p-5 rounded-xl border-2 border-dashed border-blue-200 dark:border-blue-700/60 bg-blue-50/60 dark:bg-blue-900/20">
+                                <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                    <Volume2 className="w-2.5 h-2.5" />سؤال استماع
+                                  </span>
+                                </div>
+                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <div className="flex items-center gap-3 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={playPrompt}
+                                    disabled={promptSpeaking}
+                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-br ${advTheme.primaryGradient} shadow-lg hover:shadow-xl active:scale-95 transition-all disabled:opacity-70`}
+                                    aria-label="استمع للسؤال"
+                                  >
+                                    <Volume2 className={`w-4 h-4 ${promptSpeaking ? 'animate-pulse' : ''}`} />
+                                    {listenPromptPlayed ? 'استمع مرة أخرى' : 'اضغط واستمع'}
+                                  </button>
+                                  {listenPromptPlayed && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setShowTranscript(s => !s)}
+                                      aria-expanded={showTranscript}
+                                      className="text-xs font-semibold text-gray-600 dark:text-gray-300 underline decoration-dashed underline-offset-4 hover:text-gray-900 dark:hover:text-white"
+                                    >
+                                      {showTranscript ? 'إخفاء النص' : 'إظهار النص الإنجليزي'}
+                                    </button>
+                                  )}
+                                </div>
+                                {listenPromptPlayed && showTranscript && (
+                                  <motion.p
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    className="mt-3 text-xs text-gray-500 dark:text-gray-400 italic leading-relaxed"
+                                    dir="ltr"
+                                  >
+                                    {audioText}
+                                  </motion.p>
+                                )}
+                                {!listenPromptPlayed && (
+                                  <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                                    استمع جيداً ثم اختر الإجابة الأنسب من الخيارات بالأسفل.
+                                  </p>
+                                )}
+                              </div>
+                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap className="w-3.5 h-3.5" />اختر الرد المناسب لما سمعت:
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        if (qType === 'fill-blank') {
+                          const parts = currentScenario.descriptionEn.split(/_{2,}/);
+                          return (
+                            <div className="mb-5">
+                              <div className="relative p-4 rounded-xl border-2 border-dashed border-amber-200 dark:border-amber-700/60 bg-amber-50/60 dark:bg-amber-900/20">
+                                <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                    <BookOpen className="w-2.5 h-2.5" />أكمل الفراغ
+                                  </span>
+                                </div>
+                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-base font-semibold text-gray-800 dark:text-white leading-loose" dir="ltr">
+                                  {parts.length > 1 ? (
+                                    parts.map((part, i) => (
+                                      <React.Fragment key={i}>
+                                        {part}
+                                        {i < parts.length - 1 && (
+                                          <span className={`inline-block mx-1 px-3 py-0.5 rounded-md font-bold text-white bg-gradient-to-br ${advTheme.primaryGradient} align-middle`}>
+                                            ___
+                                          </span>
+                                        )}
+                                      </React.Fragment>
+                                    ))
+                                  ) : (
+                                    <span className="italic text-gray-500">{currentScenario.descriptionEn}</span>
+                                  )}
+                                </p>
+                              </div>
+                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap className="w-3.5 h-3.5" />اختر ما يكمل الجملة:
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        if (qType === 'reading') {
+                          return (
+                            <div className="mb-5">
+                              <div className="relative p-5 rounded-xl border-2 border-dashed border-emerald-200 dark:border-emerald-700/60 bg-emerald-50/60 dark:bg-emerald-900/20">
+                                <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                    <BookOpen className="w-2.5 h-2.5" />سؤال قراءة
+                                  </span>
+                                </div>
+                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-3 pt-1">{currentScenario.descriptionAr}</p>
+                                <div className="p-3 rounded-lg bg-white dark:bg-slate-800/60 border border-emerald-100 dark:border-emerald-800/40" dir="ltr">
+                                  <p className="text-base text-gray-800 dark:text-white leading-loose font-serif">
+                                    {currentScenario.descriptionEn}
+                                  </p>
+                                </div>
+                                <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400">
+                                  اقرأ بتمعّن ثم اختر الإجابة الأنسب.
+                                </p>
+                              </div>
+                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap className="w-3.5 h-3.5" />اختر إجابتك بناءً على ما قرأت:
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        if (qType === 'writing') {
+                          return (
+                            <div className="mb-5">
+                              <div className="relative p-5 rounded-xl border-2 border-dashed border-purple-200 dark:border-purple-700/60 bg-purple-50/60 dark:bg-purple-900/20">
+                                <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                    <Code className="w-2.5 h-2.5" />سؤال كتابة
+                                  </span>
+                                </div>
+                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed italic mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
+                                <div className="p-3 rounded-lg bg-white/70 dark:bg-slate-800/40 border border-purple-100 dark:border-purple-800/40">
+                                  <p className="text-[11px] text-purple-700 dark:text-purple-300 font-bold mb-1.5">✍️ جرّب أولاً</p>
+                                  <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                                    اكتب إجابتك بالإنجليزية في ذهنك (أو على ورقة) ثم قارنها بالخيارات بالأسفل واختر الأقرب لما كتبت.
+                                  </p>
+                                </div>
+                              </div>
+                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap className="w-3.5 h-3.5" />اختر الإجابة الأقرب لما كتبت:
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        if (qType === 'speaking') {
+                          return (
+                            <div className="mb-5">
+                              <div className="relative p-5 rounded-xl border-2 border-dashed border-rose-200 dark:border-rose-700/60 bg-rose-50/60 dark:bg-rose-900/20">
+                                <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                    <Mic className="w-2.5 h-2.5" />سؤال محادثة
+                                  </span>
+                                </div>
+                                <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed italic mb-3" dir="ltr">{currentScenario.descriptionEn}</p>
+                                <div className="p-3 rounded-lg bg-white/70 dark:bg-slate-800/40 border border-rose-100 dark:border-rose-800/40 flex items-start gap-3">
+                                  <div className="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <Mic className="w-4 h-4" />
+                                  </div>
+                                  <div>
+                                    <p className="text-[11px] text-rose-700 dark:text-rose-300 font-bold mb-1">🎤 قُلها بصوت عالٍ</p>
+                                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                                      انطق إجابتك بصوت عالٍ كما لو كنت في الموقف الحقيقي، ثم استمع لكل خيار من الخيارات بالأسفل واختر ما يشبه ردّك.
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-5 mb-3 flex items-center gap-1.5">
+                                <Zap className="w-3.5 h-3.5" />اختر الرد الأقرب لما قلت:
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <>
+                            <div className="relative p-4 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-100 dark:border-slate-600 mb-5">
+                              <div className="absolute -top-2.5 right-4 bg-white dark:bg-slate-700 px-2 py-0.5 rounded-md border border-gray-100 dark:border-slate-600">
+                                <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                                  <Navigation className="w-2.5 h-2.5" />الموقف
+                                </span>
+                              </div>
+                              <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed mb-2 pt-1">{currentScenario.descriptionAr}</p>
+                              <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed italic" dir="ltr">{currentScenario.descriptionEn}</p>
+                            </div>
+                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
+                              <Zap className="w-3.5 h-3.5" />اختر إجابتك:
+                            </p>
+                          </>
+                        );
+                      })()}
 
                       <div className="space-y-2.5 mb-5">
                         {currentScenario.options.map((opt, i) => {

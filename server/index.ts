@@ -408,6 +408,12 @@ async function runDatabaseMigrations() {
       ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS time_label VARCHAR(50) DEFAULT '';
     `).catch(() => {});
     await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS question_type VARCHAR(32) NOT NULL DEFAULT 'multiple-choice';
+    `).catch(() => {});
+    await pool.query(`
+      ALTER TABLE adventure_scenarios ADD COLUMN IF NOT EXISTS audio_prompt_en TEXT DEFAULT '';
+    `).catch(() => {});
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS adventure_starts (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         session_id VARCHAR(255) NOT NULL,
