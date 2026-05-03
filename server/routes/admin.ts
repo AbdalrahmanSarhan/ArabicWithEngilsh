@@ -104,6 +104,24 @@ export function registerAdminRoutes(app: Express): void {
         db.select({ s: sum(registrations.couponDiscount) }).from(registrations),
       ]);
 
+      const [
+        [draftArticlesCount],
+        [zeroViewsCount],
+        articlesByCategory,
+        [expiredCoupons],
+        [unusedCoupons],
+        [pendingRegsCount],
+        [staleArticlesCount],
+      ] = await Promise.all([
+        db.select({ c: count() }).from(articles).where(eq(articles.status, "draft")),
+        db.select({ c: count() }).from(articles).where(and(eq(articles.status, "published"), eq(articles.views, 0))),
+        db.select({ categoryId: articles.categoryId, c: count() }).from(articles).where(eq(articles.status, "published")).groupBy(articles.categoryId),
+        db.select({ c: count() }).from(coupons).where(eq(coupons.isActive, false)),
+        db.select({ c: count() }).from(coupons).where(and(eq(coupons.isActive, true), eq(coupons.currentUsage, 0))),
+        db.select({ c: count() }).from(registrations).where(eq(registrations.status, "pending")),
+        db.select({ c: count() }).from(articles).where(and(eq(articles.status, "published"), lt(articles.publishedAt, new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000)))),
+      ]);
+
       const pct = (curr: number, prev: number): number => {
         if (!prev) return curr > 0 ? 100 : 0;
         return Math.round(((curr - prev) / prev) * 100);
@@ -148,6 +166,18 @@ export function registerAdminRoutes(app: Express): void {
         },
         marketing: {
           activeCoupons: Number(activeCoupons?.c || 0),
+          inactiveCoupons: Number(expiredCoupons?.c || 0),
+          unusedActiveCoupons: Number(unusedCoupons?.c || 0),
+        },
+        suggestions: {
+          draftArticles: Number(draftArticlesCount?.c || 0),
+          zeroViewArticles: Number(zeroViewsCount?.c || 0),
+          staleArticles: Number(staleArticlesCount?.c || 0),
+          pendingRegistrations: Number(pendingRegsCount?.c || 0),
+          articlesByCategory: articlesByCategory.map(r => ({
+            categoryId: r.categoryId,
+            c: Number(r.c),
+          })),
         },
       });
     } catch (error) {

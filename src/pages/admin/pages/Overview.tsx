@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Users, DollarSign, Tag, Clock, TrendingUp, TrendingDown, Calendar, CheckCircle, AlertTriangle, Eye, FileText, Target, BookOpen, RefreshCw } from 'lucide-react';
+import { Users, DollarSign, Tag, Clock, TrendingUp, TrendingDown, Calendar, CheckCircle, AlertTriangle, Eye, FileText, Target, BookOpen, RefreshCw, Plus, Megaphone, Mail, Sparkles, Lightbulb, Trophy, MessageCircle, Headphones, Zap, Globe, Award, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge, colorClasses } from '../utils';
@@ -23,8 +23,48 @@ interface Kpis {
     totalArticles: number; publishedArticles: number; totalViews: number;
     topArticles: { id: string; titleAr: string; slug: string; views: number }[];
   };
-  marketing: { activeCoupons: number };
+  marketing: { activeCoupons: number; inactiveCoupons: number; unusedActiveCoupons: number };
+  suggestions: {
+    draftArticles: number;
+    zeroViewArticles: number;
+    staleArticles: number;
+    pendingRegistrations: number;
+    articlesByCategory: { categoryId: string | null; c: number }[];
+  };
 }
+
+interface ActivityIdea {
+  title: string;
+  description: string;
+  icon: typeof Lightbulb;
+  color: 'primary' | 'success' | 'gold' | 'accent';
+  link?: string;
+  linkLabel?: string;
+}
+
+const ACTIVITY_IDEAS: ActivityIdea[] = [
+  { title: 'تحدي الكلمة اليومية', description: 'انشر كلمة إنجليزية جديدة كل يوم مع مثال وتمارين قصيرة في صفحة المغامرة.', icon: Zap, color: 'gold', link: '/admin/adventure', linkLabel: 'إدارة المغامرة' },
+  { title: 'أسبوع موضوعي', description: 'خصص أسبوعًا كاملًا لموضوع واحد (السفر، الأعمال، المطاعم) مع مقالات ودروس متسلسلة.', icon: Calendar, color: 'primary', link: '/admin/articles', linkLabel: 'إنشاء سلسلة' },
+  { title: 'تحدي المحادثة الأسبوعي', description: 'أطلق سؤالًا أسبوعيًا للطلاب يجيبون عليه باللغة الإنجليزية في مجموعة واتساب.', icon: MessageCircle, color: 'success', link: '/admin/messaging', linkLabel: 'إرسال رسالة' },
+  { title: 'مسابقة شهرية بجوائز', description: 'سابقة شهرية مع كوبون خصم أو ساعة مجانية للفائزين، تشجع التفاعل والتسجيلات.', icon: Trophy, color: 'gold', link: '/admin/coupons', linkLabel: 'إنشاء كوبون جائزة' },
+  { title: 'بودكاست أسبوعي قصير', description: 'مقطع صوتي 5 دقائق يشرح تعبيرًا شائعًا أو فرقًا بين كلمات متشابهة.', icon: Headphones, color: 'accent' },
+  { title: 'قصة طالب مميز', description: 'سلّط الضوء كل أسبوع على قصة نجاح طالب لتحفيز البقية وزيادة المصداقية.', icon: Award, color: 'success', link: '/admin/feedback', linkLabel: 'مراجعة التقييمات' },
+  { title: 'دليل ثقافي للمدن', description: 'سلسلة مقالات قصيرة تربط تعلم اللغة بثقافة مدن مثل لندن ودبي ونيويورك.', icon: Globe, color: 'primary', link: '/admin/articles', linkLabel: 'إضافة مقال' },
+  { title: 'اختبار تحديد المستوى المجاني', description: 'حملة مدفوعة لاختبار مستوى مجاني، تجمع leads وتحوّلهم لطلاب لاحقًا.', icon: GraduationCap, color: 'accent', link: '/admin/marketing', linkLabel: 'فتح الخطة التسويقية' },
+  { title: 'مكتبة كتب تفاعلية موسمية', description: 'أصدر كتابًا تفاعليًا كل موسم (صيف، رمضان، عودة المدارس) كهدية لقائمة البريد.', icon: BookOpen, color: 'gold', link: '/admin/ebooks', linkLabel: 'إدارة الكتب' },
+  { title: 'حملة بريدية بسلسلة دروس', description: 'سلسلة 7 رسائل خلال أسبوع تُعلّم مهارة محددة مع دعوة للتسجيل في النهاية.', icon: Mail, color: 'success', link: '/admin/emails', linkLabel: 'إنشاء قالب' },
+];
+
+const QUICK_ACTIONS = [
+  { label: 'مقال جديد', icon: FileText, link: '/admin/articles', color: 'primary' as const },
+  { label: 'دورة جديدة', icon: BookOpen, link: '/admin/courses', color: 'success' as const },
+  { label: 'كوبون خصم', icon: Tag, link: '/admin/coupons', color: 'gold' as const },
+  { label: 'حملة بريدية', icon: Mail, link: '/admin/emails', color: 'accent' as const },
+  { label: 'كتاب تفاعلي', icon: BookOpen, link: '/admin/ebooks', color: 'primary' as const },
+  { label: 'مقتطف تفاعلي', icon: Sparkles, link: '/admin/previews', color: 'gold' as const },
+  { label: 'حملة تسويقية', icon: Megaphone, link: '/admin/marketing', color: 'accent' as const },
+  { label: 'مغامرة جديدة', icon: Zap, link: '/admin/adventure', color: 'success' as const },
+];
 
 const courseTypeLabels: Record<string, string> = {
   conversation: 'محادثة', foundation: 'تأسيس', ielts: 'IELTS', kids: 'أطفال', embassy: 'سفارة',
@@ -229,6 +269,138 @@ const Overview: React.FC = () => {
                   <span className="text-sketch-pencil dark:text-gray-400">إجمالي الخصومات الممنوحة</span>
                   <span className="font-bold text-gold-600">${kpis.revenue.totalDiscountGiven.toLocaleString()}</span>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mt-2">
+            <h3 className="text-lg font-bold text-sketch-ink dark:text-white">الأنشطة التعليمية والأفكار</h3>
+            <span className="text-xs text-sketch-pencil dark:text-gray-400">إجراءات سريعة، أفكار جاهزة، واقتراحات ذكية</span>
+          </div>
+
+          <div className="sketch-card p-4">
+            <h4 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2 mb-3">
+              <Plus className="w-5 h-5 text-primary-500" />
+              إجراءات سريعة
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+              {QUICK_ACTIONS.map(a => (
+                <Link
+                  key={a.label}
+                  to={a.link}
+                  className={`flex flex-col items-center justify-center gap-2 p-3 sketch-border-sm ${colorClasses[a.color].bg} ${colorClasses[a.color].border} hover:opacity-80 transition-opacity`}
+                >
+                  <a.icon className={`w-6 h-6 ${colorClasses[a.color].icon}`} />
+                  <span className={`text-xs font-medium text-center ${colorClasses[a.color].text}`}>{a.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            <div className="sketch-card p-4 lg:col-span-2">
+              <h4 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2 mb-3">
+                <Lightbulb className="w-5 h-5 text-gold-500" />
+                أفكار أنشطة تعليمية جاهزة للتنفيذ
+              </h4>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {ACTIVITY_IDEAS.map((idea, i) => (
+                  <motion.div
+                    key={idea.title}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.03 }}
+                    className={`p-3 sketch-border-sm ${colorClasses[idea.color].bg} ${colorClasses[idea.color].border}`}
+                  >
+                    <div className="flex items-start gap-2 mb-2">
+                      <div className={`w-8 h-8 sketch-border-sm flex items-center justify-center shrink-0 ${colorClasses[idea.color].bg}`}>
+                        <idea.icon className={`w-4 h-4 ${colorClasses[idea.color].icon}`} />
+                      </div>
+                      <h5 className={`font-bold text-sm ${colorClasses[idea.color].text}`}>{idea.title}</h5>
+                    </div>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 leading-relaxed mb-2">{idea.description}</p>
+                    {idea.link && (
+                      <Link to={idea.link} className="text-xs font-medium text-primary-500 hover:underline">
+                        ← {idea.linkLabel}
+                      </Link>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <div className="sketch-card p-4">
+              <h4 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2 mb-3">
+                <Sparkles className="w-5 h-5 text-accent-500" />
+                اقتراحات ذكية
+              </h4>
+              <div className="space-y-2">
+                {kpis.suggestions.draftArticles > 0 && (
+                  <Link to="/admin/articles" className="block p-3 sketch-border-sm bg-gold-50 dark:bg-gold-900/20 border-gold-300 hover:bg-gold-100 dark:hover:bg-gold-900/30">
+                    <div className="flex items-start gap-2">
+                      <FileText className="w-4 h-4 text-gold-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-bold text-gold-700 dark:text-gold-400">لديك {kpis.suggestions.draftArticles} مقال كمسودة</div>
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400">انشرها لزيادة المحتوى المتاح للطلاب.</div>
+                      </div>
+                    </div>
+                  </Link>
+                )}
+                {kpis.suggestions.zeroViewArticles > 0 && (
+                  <Link to="/admin/articles" className="block p-3 sketch-border-sm bg-accent-50 dark:bg-accent-900/20 border-accent-300 hover:bg-accent-100 dark:hover:bg-accent-900/30">
+                    <div className="flex items-start gap-2">
+                      <Eye className="w-4 h-4 text-accent-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-bold text-accent-700 dark:text-accent-400">{kpis.suggestions.zeroViewArticles} مقال منشور بدون مشاهدات</div>
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400">حسّن العنوان والوصف أو شاركها على وسائل التواصل.</div>
+                      </div>
+                    </div>
+                  </Link>
+                )}
+                {kpis.suggestions.staleArticles > 0 && (
+                  <Link to="/admin/articles" className="block p-3 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 border-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/30">
+                    <div className="flex items-start gap-2">
+                      <Clock className="w-4 h-4 text-primary-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-bold text-primary-700 dark:text-primary-400">{kpis.suggestions.staleArticles} مقال أقدم من 90 يومًا</div>
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400">حدّثها بمعلومات جديدة لتحسين ترتيبها في البحث.</div>
+                      </div>
+                    </div>
+                  </Link>
+                )}
+                {kpis.suggestions.pendingRegistrations > 0 && (
+                  <Link to="/admin/registrations" className="block p-3 sketch-border-sm bg-success-50 dark:bg-success-900/20 border-success-300 hover:bg-success-100 dark:hover:bg-success-900/30">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-success-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-bold text-success-700 dark:text-success-400">{kpis.suggestions.pendingRegistrations} تسجيل بانتظار المراجعة</div>
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400">راجعها سريعًا قبل أن يفقد الطالب اهتمامه.</div>
+                      </div>
+                    </div>
+                  </Link>
+                )}
+                {kpis.marketing.unusedActiveCoupons > 0 && (
+                  <Link to="/admin/coupons" className="block p-3 sketch-border-sm bg-gold-50 dark:bg-gold-900/20 border-gold-300 hover:bg-gold-100 dark:hover:bg-gold-900/30">
+                    <div className="flex items-start gap-2">
+                      <Tag className="w-4 h-4 text-gold-600 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-sm font-bold text-gold-700 dark:text-gold-400">{kpis.marketing.unusedActiveCoupons} كوبون نشط بدون استخدام</div>
+                        <div className="text-xs text-sketch-pencil dark:text-gray-400">روّج لها عبر البريد أو واتساب لزيادة التحويلات.</div>
+                      </div>
+                    </div>
+                  </Link>
+                )}
+                {kpis.suggestions.draftArticles === 0 &&
+                 kpis.suggestions.zeroViewArticles === 0 &&
+                 kpis.suggestions.staleArticles === 0 &&
+                 kpis.suggestions.pendingRegistrations === 0 &&
+                 kpis.marketing.unusedActiveCoupons === 0 && (
+                  <div className="p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700 text-center">
+                    <CheckCircle className="w-8 h-8 text-success-500 mx-auto mb-2" />
+                    <p className="text-sm text-sketch-ink dark:text-white font-medium">كل شيء على ما يرام!</p>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">لا توجد اقتراحات عاجلة الآن.</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
