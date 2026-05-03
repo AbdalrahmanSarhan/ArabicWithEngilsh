@@ -1445,51 +1445,6 @@ export async function seedAllData() {
       }
     }
 
-    // Backfill question types so each adventure mixes listening / reading /
-    // writing / speaking with its mcqs. Only updates rows still on the
-    // 'mcq' default — never overwrites admin edits.
-    try {
-      const allScenarios = await db.select().from(adventureScenarios);
-      const byAdv = new Map<string, typeof allScenarios>();
-      for (const s of allScenarios) {
-        const key = s.adventureId || "_orphan";
-        if (!byAdv.has(key)) byAdv.set(key, [] as any);
-        byAdv.get(key)!.push(s);
-      }
-      const rotation = ["mcq", "listening", "mcq", "writing", "reading", "mcq", "speaking"];
-      let backfilled = 0;
-      for (const list of byAdv.values()) {
-        const sorted = [...list].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-        for (let i = 0; i < sorted.length; i++) {
-          const s = sorted[i];
-          if ((s.questionType || "mcq") !== "mcq") continue;
-          const desired = rotation[i % rotation.length];
-          if (desired === "mcq") continue;
-          const opts = (s.options as AdventureOption[]) || [];
-          const correct = opts.find(o => o.isCorrect);
-          const update: any = { questionType: desired };
-          if (desired === "listening" && !s.listenPromptEn && correct) {
-            update.listenPromptEn = correct.textEn;
-          }
-          if (desired === "writing" && !s.expectedAnswerEn && correct) {
-            update.expectedAnswerEn = correct.textEn;
-          }
-          if (desired === "reading" && !s.passageEn) {
-            update.passageEn = s.descriptionEn;
-            update.passageAr = s.descriptionAr;
-          }
-          if (desired === "speaking" && !s.listenPromptEn && correct) {
-            update.listenPromptEn = correct.textEn;
-          }
-          await db.update(adventureScenarios).set(update).where(eq(adventureScenarios.id, s.id));
-          backfilled += 1;
-        }
-      }
-      if (backfilled > 0) console.log(`Backfilled ${backfilled} scenario(s) with mixed question types`);
-    } catch (err) {
-      console.error("Question-type backfill error:", err);
-    }
-
     console.log("Data seeding complete!");
   } catch (error) {
     console.error("Error seeding data:", error);

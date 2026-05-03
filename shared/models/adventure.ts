@@ -3,8 +3,6 @@ import { pgTable, varchar, timestamp, text, boolean, jsonb, integer } from "driz
 
 export type SkillCategory = "grammar" | "vocabulary" | "conversation" | "politeness" | "negotiation" | "emergency";
 
-export type AdventureQuestionType = "mcq" | "listening" | "reading" | "writing" | "speaking";
-
 export const adventures = pgTable("adventures", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   slug: varchar("slug", { length: 100 }).notNull().unique(),
@@ -74,11 +72,6 @@ export const adventureScenarios = pgTable("adventure_scenarios", {
   imageUrl: varchar("image_url", { length: 500 }).default(""),
   timeLabel: varchar("time_label", { length: 50 }).default(""),
   skillCategories: jsonb("skill_categories").$type<SkillCategory[]>().default(["grammar"]),
-  questionType: varchar("question_type", { length: 20 }).notNull().default("mcq"),
-  passageEn: text("passage_en").default(""),
-  passageAr: text("passage_ar").default(""),
-  expectedAnswerEn: varchar("expected_answer_en", { length: 255 }).default(""),
-  listenPromptEn: varchar("listen_prompt_en", { length: 255 }).default(""),
   options: jsonb("options").$type<AdventureOption[]>().notNull(),
   learnedPhrases: jsonb("learned_phrases").$type<LearnedPhrase[]>().notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -133,8 +126,6 @@ export interface AdventureAnswer {
   selectedOption: number;
   isCorrect: boolean;
   category: string;
-  questionType?: AdventureQuestionType;
-  typedAnswer?: string;
 }
 
 export type Adventure = typeof adventures.$inferSelect;
