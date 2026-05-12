@@ -211,38 +211,74 @@ export function registerUploadRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/upload/marketing", requireAdminAuth as any, requirePermission('marketing') as any, uploadMarketing.array("files", 10), async (req, res) => {
-    try {
-      const files = req.files as Express.Multer.File[];
-      if (!files || files.length === 0) {
-        return res.status(400).json({ message: "No files uploaded" });
-      }
-
-      const uploadedFiles = await Promise.all(
-        files.map(async (file) => {
-          const url = await uploadToObjectStorage(
-            file.buffer,
-            file.originalname,
-            file.mimetype,
-            "mkt"
-          );
-          return {
-            url,
-            fileName: file.originalname,
-            originalName: file.originalname,
-            size: file.size,
-            mimeType: file.mimetype,
-          };
-        })
-      );
-
-      res.json({
-        success: true,
-        files: uploadedFiles,
+  const marketingMulter = uploadMarketing.array("files", 10);
+  app.post(
+    "/api/upload/marketing",
+    requireAdminAuth as any,
+    requirePermission('marketing') as any,
+    (req, res, next) => {
+      marketingMulter(req, res, (err: any) => {
+        if (err) {
+          const code = err?.code || "";
+          let message = "فشل رفع الملفات";
+          if (code === "LIMIT_FILE_SIZE") message = "حجم الملف كبير جداً (الحد الأقصى 10 ميغابايت لكل ملف)";
+          else if (code === "LIMIT_FILE_COUNT") message = "تجاوزت الحد الأقصى لعدد الملفات (10)";
+          else if (err?.message) message = err.message;
+          return res.status(400).json({ success: false, message });
+        }
+        next();
       });
-    } catch (error) {
-      console.error("Error uploading marketing files:", error);
-      res.status(500).json({ message: "Failed to upload marketing files" });
+    },
+    async (req, res) => {
+      try {
+        const files = req.files as Express.Multer.File[];
+        if (!files || files.length === 0) {
+          return res.status(400).json({ success: false, message: "لم يتم اختيار أي ملف" });
+        }
+
+        const uploaded: Array<any> = [];
+        const errors: Array<{ fileName: string; message: string }> = [];
+
+        await Promise.all(
+          files.map(async (file) => {
+            try {
+              const url = await uploadToObjectStorage(
+                file.buffer,
+                file.originalname,
+                file.mimetype,
+                "mkt"
+              );
+              uploaded.push({
+                url,
+                fileName: file.originalname,
+                originalName: file.originalname,
+                size: file.size,
+                mimeType: file.mimetype,
+              });
+            } catch (e: any) {
+              console.error(`Failed to upload marketing file ${file.originalname}:`, e);
+              errors.push({ fileName: file.originalname, message: e?.message || "خطأ غير معروف" });
+            }
+          })
+        );
+
+        if (uploaded.length === 0) {
+          return res.status(500).json({
+            success: false,
+            message: "فشل رفع جميع الملفات",
+            errors,
+          });
+        }
+
+        res.json({
+          success: true,
+          files: uploaded,
+          errors: errors.length ? errors : undefined,
+        });
+      } catch (error: any) {
+        console.error("Error uploading marketing files:", error);
+        res.status(500).json({ success: false, message: error?.message || "فشل رفع الملفات" });
+      }
     }
-  });
+  );
 }

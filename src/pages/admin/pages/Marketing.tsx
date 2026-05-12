@@ -139,17 +139,37 @@ export default function MarketingAdmin() {
   const [filterAssignee, setFilterAssignee] = useState('all');
 
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadInfo, setUploadInfo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setUploadError(null);
+    setUploadInfo(null);
+  }, [editingItem?.id, showForm]);
 
   const parseFileUrls = (val: string | null | undefined): string[] => {
     if (!val) return [];
-    try { return JSON.parse(val); } catch { return []; }
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === 'string') : [];
+    } catch {
+      return typeof val === 'string' && val.startsWith('/') ? [val] : [];
+    }
   };
 
-  const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
+  const getAllItemFiles = (item: any): string[] => {
+    const fromArray = parseFileUrls(item?.fileUrls);
+    const legacy = typeof item?.fileUrl === 'string' && item.fileUrl ? [item.fileUrl] : [];
+    return Array.from(new Set([...legacy, ...fromArray]));
+  };
+
+  const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(url);
 
   const handleFileUpload = async (files: FileList) => {
     setUploading(true);
+    setUploadError(null);
+    setUploadInfo(null);
     try {
       const formData = new FormData();
       Array.from(files).forEach(f => formData.append('files', f));
@@ -158,28 +178,42 @@ export default function MarketingAdmin() {
         credentials: 'include',
         body: formData,
       });
-      if (res.ok) {
-        const data = await res.json();
-        const newUrls = data.files.map((f: any) => f.url);
-        const existing = parseFileUrls(editingItem?.fileUrls);
-        const combined = [...existing, ...newUrls];
-        setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(combined) }));
+      let data: any = null;
+      try { data = await res.json(); } catch {}
+
+      if (!res.ok || !data?.success) {
+        const msg = data?.message || `فشل الرفع (${res.status})`;
+        setUploadError(msg);
+        return;
       }
-    } catch (err) {
+
+      const newUrls: string[] = (data.files || []).map((f: any) => f.url).filter(Boolean);
+      const existing = getAllItemFiles(editingItem);
+      const combined = Array.from(new Set([...existing, ...newUrls]));
+      setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(combined), fileUrl: '' }));
+
+      if (data.errors?.length) {
+        setUploadInfo(`تم رفع ${newUrls.length} ملف، فشل ${data.errors.length}: ${data.errors.map((e: any) => e.fileName).join('، ')}`);
+      } else {
+        setUploadInfo(`تم رفع ${newUrls.length} ملف بنجاح`);
+        setTimeout(() => setUploadInfo(null), 3000);
+      }
+    } catch (err: any) {
       console.error('Upload error:', err);
+      setUploadError(err?.message || 'تعذر الاتصال بالخادم أثناء الرفع');
     } finally {
       setUploading(false);
     }
   };
 
   const removeFileUrl = (urlToRemove: string) => {
-    const existing = parseFileUrls(editingItem?.fileUrls);
+    const existing = getAllItemFiles(editingItem);
     const updated = existing.filter(u => u !== urlToRemove);
-    setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(updated) }));
+    setEditingItem((prev: any) => ({ ...prev, fileUrls: JSON.stringify(updated), fileUrl: '' }));
   };
 
   const renderFileUploader = () => {
-    const currentFiles = parseFileUrls(editingItem?.fileUrls);
+    const currentFiles = getAllItemFiles(editingItem);
     return (
       <div className="sm:col-span-2">
         <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">الملفات والصور</label>
@@ -211,6 +245,18 @@ export default function MarketingAdmin() {
             </div>
           )}
         </div>
+        {uploadError && (
+          <div className="mt-2 flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-900/20 px-3 py-2">
+            <X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+            <span className="text-xs text-red-700 dark:text-red-300 font-bold flex-1">{uploadError}</span>
+            <button type="button" onClick={() => setUploadError(null)} className="text-red-500 hover:text-red-700 text-xs">×</button>
+          </div>
+        )}
+        {uploadInfo && !uploadError && (
+          <div className="mt-2 rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2">
+            <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">{uploadInfo}</span>
+          </div>
+        )}
         {currentFiles.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
             {currentFiles.map((url, i) => (
@@ -798,7 +844,7 @@ export default function MarketingAdmin() {
       }
     };
 
-    const itemFiles = parseFileUrls(item.fileUrls);
+    const itemFiles = getAllItemFiles(item);
 
     return (
       <motion.div key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -1001,7 +1047,7 @@ export default function MarketingAdmin() {
                   </div>
                 </div>
                 {(() => {
-                  const taskFiles = parseFileUrls(task.fileUrls);
+                  const taskFiles = getAllItemFiles(task);
                   if (taskFiles.length === 0) return null;
                   return (
                     <div className="flex items-center gap-2 pt-1 border-t border-gray-100 dark:border-gray-800 mt-2">
