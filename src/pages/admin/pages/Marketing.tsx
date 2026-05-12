@@ -241,7 +241,7 @@ export default function MarketingAdmin() {
             <div className="flex flex-col items-center gap-1.5 py-2">
               <Upload className="w-6 h-6 text-gray-400 dark:text-gray-500" />
               <span className="text-xs text-gray-500 dark:text-gray-400">اسحب الملفات هنا أو اضغط للاختيار</span>
-              <span className="text-[10px] text-gray-400 dark:text-gray-500">صور (JPG, PNG, GIF, WebP, SVG) أو PDF — حتى 10 ملفات، 10MB لكل ملف</span>
+              <span className="text-[10px] text-gray-400 dark:text-gray-500">صور (JPG, PNG, GIF, WebP, SVG) أو PDF — حتى 10 ملفات، 50MB لكل ملف</span>
             </div>
           )}
         </div>

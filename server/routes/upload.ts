@@ -102,9 +102,10 @@ const uploadEbookPdf = multer({
   fileFilter: pdfFilter,
 });
 
+const MARKETING_MAX_FILE_MB = 50;
 const uploadMarketing = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: MARKETING_MAX_FILE_MB * 1024 * 1024 },
   fileFilter: marketingFilter,
 });
 
@@ -221,7 +222,7 @@ export function registerUploadRoutes(app: Express): void {
         if (err) {
           const code = err?.code || "";
           let message = "فشل رفع الملفات";
-          if (code === "LIMIT_FILE_SIZE") message = "حجم الملف كبير جداً (الحد الأقصى 10 ميغابايت لكل ملف)";
+          if (code === "LIMIT_FILE_SIZE") message = `حجم الملف كبير جداً (الحد الأقصى ${MARKETING_MAX_FILE_MB} ميغابايت لكل ملف)`;
           else if (code === "LIMIT_FILE_COUNT") message = "تجاوزت الحد الأقصى لعدد الملفات (10)";
           else if (err?.message) message = err.message;
           return res.status(400).json({ success: false, message });
