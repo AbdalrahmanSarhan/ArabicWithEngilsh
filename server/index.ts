@@ -72,8 +72,14 @@ app.use(cors({
 }));
 app.use(express.json());
 
-app.use(async (_req, res, next) => {
-  res.setHeader("X-Robots-Tag", "noai, noimageai");
+app.use(async (req, res, next) => {
+  // Only block indexing on admin and API surfaces; public pages must be crawlable.
+  // AI-bot opt-out is handled in /public/robots.txt via per-bot Disallow rules.
+  if (req.path.startsWith("/admin") || req.path.startsWith("/api")) {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  } else {
+    res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large, max-snippet:-1");
+  }
   res.setHeader("Permissions-Policy", "interest-cohort=()");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-XSS-Protection", "1; mode=block");
