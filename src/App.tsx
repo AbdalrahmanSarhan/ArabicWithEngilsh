@@ -77,6 +77,7 @@ const AdminMessaging = React.lazy(() => import('./pages/admin/pages/Messaging'))
 const AdminLandingPages = React.lazy(() => import('./pages/admin/pages/LandingPages'));
 const AdminExchangeRates = React.lazy(() => import('./pages/admin/pages/ExchangeRates'));
 const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const MarketingContentShare = React.lazy(() => import('./pages/MarketingContentShare'));
 
 captureUtmParams();
 
@@ -195,6 +196,7 @@ const AppContent: React.FC = () => {
             <Route path="/guide/category/:slug" element={<GuideCategoryPage />} />
             <Route path="/guide/:slug" element={<GuideArticlePage />} />
             <Route path="/l/:slug" element={<LandingPage />} />
+            <Route path="/m/c/:id" element={<Suspense fallback={<PageLoader />}><MarketingContentShare /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

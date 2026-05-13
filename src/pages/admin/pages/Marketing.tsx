@@ -178,17 +178,20 @@ export default function MarketingAdmin() {
     return url;
   };
 
+  const buildShareUrl = (item: any): string => {
+    if (!item?.id) return '';
+    if (typeof window === 'undefined') return `/m/c/${item.id}`;
+    return `${window.location.origin}/m/c/${item.id}`;
+  };
+
   const buildShareText = (item: any): string => {
     const lines: string[] = [];
     if (item?.title) lines.push(`📌 ${item.title}`);
     if (item?.contentType) lines.push(`النوع: ${getContentTypeLabel(item.contentType)}`);
     if (item?.platform) lines.push(`المنصة: ${getPlatformLabel(item.platform)}`);
     if (item?.body) lines.push('', item.body);
-    const files = getAllItemFiles(item);
-    if (files.length) {
-      lines.push('', '📎 المرفقات:');
-      files.forEach((u) => lines.push(absoluteUrl(u)));
-    }
+    const url = buildShareUrl(item);
+    if (url) lines.push('', `🔗 ${url}`);
     return lines.filter((l) => l !== undefined).join('\n');
   };
 
@@ -210,14 +213,12 @@ export default function MarketingAdmin() {
   };
 
   const handleNativeShare = async (item: any) => {
-    const text = buildShareText(item);
-    const files = getAllItemFiles(item);
-    const url = files[0] ? absoluteUrl(files[0]) : undefined;
+    const url = buildShareUrl(item);
     try {
       if (typeof navigator !== 'undefined' && (navigator as any).share) {
         await (navigator as any).share({
           title: item?.title || 'محتوى تسويقي',
-          text,
+          text: item?.body?.slice(0, 200) || '',
           url,
         });
         return true;
@@ -968,21 +969,27 @@ export default function MarketingAdmin() {
                       <div className="fixed inset-0 z-30" onClick={() => setShareItemId(null)} />
                       <div className="absolute z-40 top-full mt-1 left-0 sm:left-auto sm:right-0 w-56 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg p-1.5">
                         <button
+                          onClick={() => copyToClipboard(buildShareUrl(item), `link-${item.id}`)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          {copiedToken === `link-${item.id}` ? <Check className="w-4 h-4 text-green-500" /> : <ExternalLink className="w-4 h-4 text-emerald-500" />}
+                          <span>{copiedToken === `link-${item.id}` ? 'تم نسخ الرابط' : 'نسخ رابط المشاركة'}</span>
+                        </button>
+                        <button
                           onClick={() => copyToClipboard(buildShareText(item), `text-${item.id}`)}
                           className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
                         >
                           {copiedToken === `text-${item.id}` ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-gray-500" />}
-                          <span>{copiedToken === `text-${item.id}` ? 'تم النسخ' : 'نسخ النص'}</span>
+                          <span>{copiedToken === `text-${item.id}` ? 'تم النسخ' : 'نسخ النص + الرابط'}</span>
                         </button>
-                        {getAllItemFiles(item)[0] && (
-                          <button
-                            onClick={() => copyToClipboard(absoluteUrl(getAllItemFiles(item)[0]), `link-${item.id}`)}
-                            className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
-                          >
-                            {copiedToken === `link-${item.id}` ? <Check className="w-4 h-4 text-green-500" /> : <ExternalLink className="w-4 h-4 text-gray-500" />}
-                            <span>{copiedToken === `link-${item.id}` ? 'تم نسخ الرابط' : 'نسخ رابط المرفق'}</span>
-                          </button>
-                        )}
+                        <a
+                          href={buildShareUrl(item)} target="_blank" rel="noopener noreferrer"
+                          onClick={() => setShareItemId(null)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          <Eye className="w-4 h-4 text-blue-500" />
+                          <span>فتح صفحة المشاركة</span>
+                        </a>
                         <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
                         <a
                           href={`https://wa.me/?text=${encodeURIComponent(buildShareText(item))}`}
@@ -1132,13 +1139,31 @@ export default function MarketingAdmin() {
               )}
             </div>
 
+            <div className="px-5 pb-3">
+              <div className="text-[10px] font-bold text-gray-400 mb-1.5">رابط المشاركة العام</div>
+              <div className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2">
+                <code className="flex-1 text-[11px] text-gray-700 dark:text-gray-300 truncate" dir="ltr">{buildShareUrl(previewItem)}</code>
+                <button
+                  onClick={() => copyToClipboard(buildShareUrl(previewItem), `preview-link-${previewItem.id}`)}
+                  className="px-2 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 flex items-center gap-1 shrink-0"
+                >
+                  {copiedToken === `preview-link-${previewItem.id}` ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedToken === `preview-link-${previewItem.id}` ? 'تم' : 'نسخ'}</span>
+                </button>
+                <a href={buildShareUrl(previewItem)} target="_blank" rel="noopener noreferrer"
+                  className="px-2 py-1 text-[11px] font-bold rounded-lg bg-blue-500 text-white hover:bg-blue-600 flex items-center gap-1 shrink-0">
+                  <ExternalLink className="w-3 h-3" /><span>فتح</span>
+                </a>
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
               <button
                 onClick={() => copyToClipboard(buildShareText(previewItem), `preview-text-${previewItem.id}`)}
                 className="px-3 py-2 text-xs font-bold rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
               >
                 {copiedToken === `preview-text-${previewItem.id}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
-                <span>{copiedToken === `preview-text-${previewItem.id}` ? 'تم النسخ' : 'نسخ النص الكامل'}</span>
+                <span>{copiedToken === `preview-text-${previewItem.id}` ? 'تم النسخ' : 'نسخ النص + الرابط'}</span>
               </button>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(buildShareText(previewItem))}`}
@@ -1149,12 +1174,20 @@ export default function MarketingAdmin() {
                 <span>مشاركة على واتساب</span>
               </a>
               <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(absoluteUrl(files[0] || (typeof window !== 'undefined' ? window.location.href : '')))}&text=${encodeURIComponent(buildShareText(previewItem))}`}
+                href={`https://t.me/share/url?url=${encodeURIComponent(buildShareUrl(previewItem))}&text=${encodeURIComponent(previewItem.title || '')}`}
                 target="_blank" rel="noopener noreferrer"
                 className="px-3 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 flex items-center gap-2"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>تيليغرام</span>
+              </a>
+              <a
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(previewItem.title || '')}&url=${encodeURIComponent(buildShareUrl(previewItem))}`}
+                target="_blank" rel="noopener noreferrer"
+                className="px-3 py-2 text-xs font-bold rounded-lg bg-gray-900 text-white hover:bg-black flex items-center gap-2"
+              >
+                <Twitter className="w-3.5 h-3.5" />
+                <span>X</span>
               </a>
               <button
                 onClick={() => { setPreviewItem(null); setEditingItem({...previewItem}); setShowForm(true); }}

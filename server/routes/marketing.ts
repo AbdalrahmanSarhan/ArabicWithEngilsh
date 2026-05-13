@@ -181,6 +181,23 @@ export function registerMarketingRoutes(app: Express): void {
     }
   });
 
+  // Public single-item share endpoint for marketing content (active only)
+  app.get("/api/marketing/share/content/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [item] = await db.select().from(marketingContent)
+        .where(eq(marketingContent.id, id))
+        .limit(1);
+      if (!item || !item.isActive) {
+        return res.status(404).json({ message: "غير موجود" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching shared content:", error);
+      res.status(500).json({ message: "Failed to fetch content" });
+    }
+  });
+
   app.get("/api/marketing/designs", async (_req, res) => {
     try {
       const data = await db.select().from(marketingDesigns)
