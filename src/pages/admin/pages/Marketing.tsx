@@ -5,7 +5,8 @@ import {
   Calendar, Share2, Moon, Flame, DollarSign, Target, Lightbulb,
   ToggleLeft, ToggleRight, RefreshCw,
   FileText, Palette, ClipboardCheck, Filter,
-  Upload, Image as ImageIcon, File, ExternalLink
+  Upload, Image as ImageIcon, File, ExternalLink,
+  Eye, Copy, MessageCircle, Send, Twitter, Check
 } from 'lucide-react';
 
 type TabKey = 'campaigns' | 'platforms' | 'islamic-events' | 'viral-ideas' | 'budgets' | 'kpis' | 'tips' | 'content' | 'designs' | 'deliveries';
@@ -143,6 +144,10 @@ export default function MarketingAdmin() {
   const [uploadInfo, setUploadInfo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [previewItem, setPreviewItem] = useState<any | null>(null);
+  const [shareItemId, setShareItemId] = useState<string | null>(null);
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+
   useEffect(() => {
     setUploadError(null);
     setUploadInfo(null);
@@ -165,6 +170,61 @@ export default function MarketingAdmin() {
   };
 
   const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(url);
+
+  const absoluteUrl = (url: string): string => {
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return url;
+    if (typeof window !== 'undefined') return `${window.location.origin}${url.startsWith('/') ? '' : '/'}${url}`;
+    return url;
+  };
+
+  const buildShareText = (item: any): string => {
+    const lines: string[] = [];
+    if (item?.title) lines.push(`📌 ${item.title}`);
+    if (item?.contentType) lines.push(`النوع: ${getContentTypeLabel(item.contentType)}`);
+    if (item?.platform) lines.push(`المنصة: ${getPlatformLabel(item.platform)}`);
+    if (item?.body) lines.push('', item.body);
+    const files = getAllItemFiles(item);
+    if (files.length) {
+      lines.push('', '📎 المرفقات:');
+      files.forEach((u) => lines.push(absoluteUrl(u)));
+    }
+    return lines.filter((l) => l !== undefined).join('\n');
+  };
+
+  const copyToClipboard = async (text: string, token: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+    }
+    setCopiedToken(token);
+    setTimeout(() => setCopiedToken((c) => (c === token ? null : c)), 2000);
+  };
+
+  const handleNativeShare = async (item: any) => {
+    const text = buildShareText(item);
+    const files = getAllItemFiles(item);
+    const url = files[0] ? absoluteUrl(files[0]) : undefined;
+    try {
+      if (typeof navigator !== 'undefined' && (navigator as any).share) {
+        await (navigator as any).share({
+          title: item?.title || 'محتوى تسويقي',
+          text,
+          url,
+        });
+        return true;
+      }
+    } catch {}
+    return false;
+  };
 
   const handleFileUpload = async (files: FileList) => {
     setUploading(true);
@@ -887,6 +947,76 @@ export default function MarketingAdmin() {
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            {activeTab === 'content' && (
+              <>
+                <button onClick={() => setPreviewItem(item)} className="p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/20" title="معاينة">
+                  <Eye className="w-4 h-4 text-blue-500" />
+                </button>
+                <div className="relative">
+                  <button
+                    onClick={async () => {
+                      const handled = await handleNativeShare(item);
+                      if (!handled) setShareItemId((id) => (id === item.id ? null : item.id));
+                    }}
+                    className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                    title="مشاركة"
+                  >
+                    <Share2 className="w-4 h-4 text-emerald-500" />
+                  </button>
+                  {shareItemId === item.id && (
+                    <>
+                      <div className="fixed inset-0 z-30" onClick={() => setShareItemId(null)} />
+                      <div className="absolute z-40 top-full mt-1 left-0 sm:left-auto sm:right-0 w-56 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg p-1.5">
+                        <button
+                          onClick={() => copyToClipboard(buildShareText(item), `text-${item.id}`)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          {copiedToken === `text-${item.id}` ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-gray-500" />}
+                          <span>{copiedToken === `text-${item.id}` ? 'تم النسخ' : 'نسخ النص'}</span>
+                        </button>
+                        {getAllItemFiles(item)[0] && (
+                          <button
+                            onClick={() => copyToClipboard(absoluteUrl(getAllItemFiles(item)[0]), `link-${item.id}`)}
+                            className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                          >
+                            {copiedToken === `link-${item.id}` ? <Check className="w-4 h-4 text-green-500" /> : <ExternalLink className="w-4 h-4 text-gray-500" />}
+                            <span>{copiedToken === `link-${item.id}` ? 'تم نسخ الرابط' : 'نسخ رابط المرفق'}</span>
+                          </button>
+                        )}
+                        <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(buildShareText(item))}`}
+                          target="_blank" rel="noopener noreferrer"
+                          onClick={() => setShareItemId(null)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          <MessageCircle className="w-4 h-4 text-green-500" />
+                          <span>واتساب</span>
+                        </a>
+                        <a
+                          href={`https://t.me/share/url?url=${encodeURIComponent(absoluteUrl(getAllItemFiles(item)[0] || (typeof window !== 'undefined' ? window.location.href : '')))}&text=${encodeURIComponent(buildShareText(item))}`}
+                          target="_blank" rel="noopener noreferrer"
+                          onClick={() => setShareItemId(null)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          <Send className="w-4 h-4 text-sky-500" />
+                          <span>تيليغرام</span>
+                        </a>
+                        <a
+                          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(buildShareText(item))}`}
+                          target="_blank" rel="noopener noreferrer"
+                          onClick={() => setShareItemId(null)}
+                          className="w-full flex items-center gap-2 px-2 py-2 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+                        >
+                          <Twitter className="w-4 h-4 text-gray-700 dark:text-gray-300" />
+                          <span>X / تويتر</span>
+                        </a>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
             <button onClick={() => handleToggle(item.id)} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title={item.isActive ? 'تعطيل' : 'تفعيل'}>
               {item.isActive ? <ToggleRight className="w-5 h-5 text-green-500" /> : <ToggleLeft className="w-5 h-5 text-gray-400" />}
             </button>
@@ -899,6 +1029,144 @@ export default function MarketingAdmin() {
           </div>
         </div>
       </motion.div>
+    );
+  };
+
+  const renderPreviewModal = () => {
+    if (!previewItem) return null;
+    const files = getAllItemFiles(previewItem);
+    const platformLabel = getPlatformLabel(previewItem.platform);
+    return (
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewItem(null)}
+        >
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 p-5 border-b border-gray-200 dark:border-gray-800">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1">
+                  <Eye className="w-3 h-3" />
+                  <span>معاينة المحتوى</span>
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">{previewItem.title || 'بدون عنوان'}</h3>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">
+                    {getContentTypeLabel(previewItem.contentType)}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                    {platformLabel}
+                  </span>
+                  {previewItem.status && (
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClass(previewItem.status)}`}>
+                      {getStatusLabel(previewItem.status)}
+                    </span>
+                  )}
+                  {previewItem.priority && (
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${getPriorityBadgeClass(previewItem.priority)}`}>
+                      {getPriorityLabel(previewItem.priority)}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button onClick={() => setPreviewItem(null)} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 shrink-0">
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {previewItem.assignee && (
+                  <div><span className="font-bold text-gray-400">المسؤول:</span> <span className="text-gray-700 dark:text-gray-300">{previewItem.assignee}</span></div>
+                )}
+                {previewItem.dueDate && (
+                  <div><span className="font-bold text-gray-400">تاريخ التسليم:</span> <span className="text-gray-700 dark:text-gray-300">{previewItem.dueDate}</span></div>
+                )}
+                {previewItem.month && (
+                  <div><span className="font-bold text-gray-400">الشهر:</span> <span className="text-gray-700 dark:text-gray-300">{previewItem.month}</span></div>
+                )}
+              </div>
+
+              {previewItem.body && (
+                <div>
+                  <div className="text-[10px] font-bold text-gray-400 mb-1.5">نص المحتوى</div>
+                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800/50 p-4 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
+                    {previewItem.body}
+                  </div>
+                </div>
+              )}
+
+              {previewItem.notes && (
+                <div>
+                  <div className="text-[10px] font-bold text-gray-400 mb-1.5">ملاحظات</div>
+                  <div className="rounded-xl bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 p-3 text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                    {previewItem.notes}
+                  </div>
+                </div>
+              )}
+
+              {files.length > 0 && (
+                <div>
+                  <div className="text-[10px] font-bold text-gray-400 mb-1.5">المرفقات ({files.length})</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {files.map((url, i) => (
+                      isImageUrl(url) ? (
+                        <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="block rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:opacity-90 transition-opacity">
+                          <img src={url} alt={`مرفق ${i+1}`} loading="lazy" className="w-full h-32 object-cover" />
+                        </a>
+                      ) : (
+                        <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center gap-1 h-32 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                          <File className="w-8 h-8 text-red-500" />
+                          <span className="text-[10px] font-bold text-gray-500">PDF</span>
+                          <span className="text-[9px] text-gray-400 truncate max-w-[90%]">{url.split('/').pop()}</span>
+                        </a>
+                      )
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50">
+              <button
+                onClick={() => copyToClipboard(buildShareText(previewItem), `preview-text-${previewItem.id}`)}
+                className="px-3 py-2 text-xs font-bold rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+              >
+                {copiedToken === `preview-text-${previewItem.id}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
+                <span>{copiedToken === `preview-text-${previewItem.id}` ? 'تم النسخ' : 'نسخ النص الكامل'}</span>
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(buildShareText(previewItem))}`}
+                target="_blank" rel="noopener noreferrer"
+                className="px-3 py-2 text-xs font-bold rounded-lg bg-green-500 text-white hover:bg-green-600 flex items-center gap-2"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>مشاركة على واتساب</span>
+              </a>
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(absoluteUrl(files[0] || (typeof window !== 'undefined' ? window.location.href : '')))}&text=${encodeURIComponent(buildShareText(previewItem))}`}
+                target="_blank" rel="noopener noreferrer"
+                className="px-3 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 flex items-center gap-2"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>تيليغرام</span>
+              </a>
+              <button
+                onClick={() => { setPreviewItem(null); setEditingItem({...previewItem}); setShowForm(true); }}
+                className="ms-auto px-3 py-2 text-xs font-bold rounded-lg bg-primary-500 text-white hover:bg-primary-600 flex items-center gap-2"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                <span>تعديل</span>
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
     );
   };
 
@@ -1181,6 +1449,7 @@ export default function MarketingAdmin() {
           </div>
         </>
       )}
+      {renderPreviewModal()}
     </motion.div>
   );
 }
