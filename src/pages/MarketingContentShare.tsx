@@ -101,7 +101,7 @@ const MarketingContentShare: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
       <PublicNavbar />
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8 sm:py-12" dir="rtl">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-16 pb-8 sm:pt-20 sm:pb-12" dir="rtl">
         {loading && (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
