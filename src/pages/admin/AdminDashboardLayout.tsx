@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck, Compass, MessageSquare, Rocket, DollarSign
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck, Compass, MessageSquare, Rocket, DollarSign, Menu, X
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -49,6 +49,9 @@ const AdminDashboardLayout: React.FC = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => { setMobileNavOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     checkAuth();
@@ -159,14 +162,21 @@ const AdminDashboardLayout: React.FC = () => {
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen doodle-bg" dir="rtl">
         <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
-          <div className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <button
+                onClick={() => setMobileNavOpen(true)}
+                className="lg:hidden w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors shrink-0"
+                aria-label="القائمة"
+              >
+                <Menu className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+              </button>
               <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1 sm:p-1.5 shrink-0">
                 <Logo size="md" className="w-full h-full" />
               </div>
-              <div className="min-w-0">
-                <span className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo block truncate">لوحة التحكم</span>
-                <span className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 block truncate">{adminUser.name}</span>
+              <div className="min-w-0 hidden xs:block">
+                <span className="font-bold text-sm sm:text-lg text-sketch-ink dark:text-white font-cairo block truncate leading-tight">لوحة التحكم</span>
+                <span className="text-[10px] sm:text-xs text-sketch-pencil dark:text-gray-400 hidden sm:block truncate">{adminUser.name}</span>
               </div>
             </div>
 
@@ -174,7 +184,7 @@ const AdminDashboardLayout: React.FC = () => {
               <Link to="/" className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
                 <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" />
               </Link>
-              <button onClick={() => window.location.reload()} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors hidden xs:flex">
+              <button onClick={() => window.location.reload()} className="w-8 h-8 sm:w-9 sm:h-9 sketch-border-sm hidden sm:flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors">
                 <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sketch-pencil dark:text-gray-400" />
               </button>
               <div className="relative">
@@ -216,20 +226,32 @@ const AdminDashboardLayout: React.FC = () => {
 
         <main className="pt-16 sm:pt-20 pb-8 px-2 sm:px-4">
           <div className="max-w-7xl mx-auto">
-            <nav className="flex gap-1 xs:gap-1.5 sm:gap-2 mb-4 sm:mb-6 p-1.5 sm:p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-x-auto scrollbar-hide">
+            <div className="lg:hidden mb-4 flex items-center gap-2 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch">
+              <button
+                onClick={() => setMobileNavOpen(true)}
+                className="flex-1 flex items-center gap-2 px-3 py-2 sketch-border-sm bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors"
+              >
+                <Menu className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                <span className="text-sm font-bold text-primary-700 dark:text-primary-300 truncate">
+                  {tabs.find(t => isActive(t.path))?.label || 'القائمة'}
+                </span>
+              </button>
+            </div>
+
+            <nav className="hidden lg:flex gap-2 mb-6 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch overflow-x-auto scrollbar-hide">
               {tabs.map(tab => (
                 <Link
                   key={tab.id}
                   to={tab.path}
                   title={tab.label}
-                  className={`flex items-center justify-center xs:justify-start gap-1 sm:gap-2 w-8 h-8 xs:w-auto xs:h-auto xs:px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all sketch-border-sm shrink-0 ${
+                  className={`flex items-center gap-2 px-3 md:px-4 py-2 text-xs sm:text-sm font-medium transition-all sketch-border-sm shrink-0 whitespace-nowrap ${
                     isActive(tab.path)
                       ? 'bg-primary-500 text-white border-primary-600'
                       : 'bg-gray-50 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-dark-600'
                   }`}
                 >
-                  <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  <span className="hidden xs:inline text-[10px] sm:text-xs md:text-sm">{tab.label}</span>
+                  <tab.icon className="w-4 h-4 shrink-0" />
+                  <span>{tab.label}</span>
                 </Link>
               ))}
             </nav>
@@ -237,6 +259,69 @@ const AdminDashboardLayout: React.FC = () => {
             <Outlet />
           </div>
         </main>
+
+        <AnimatePresence>
+          {mobileNavOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] lg:hidden"
+                onClick={() => setMobileNavOpen(false)}
+              />
+              <motion.aside
+                initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                transition={{ type: 'tween', duration: 0.25 }}
+                className="fixed top-0 right-0 bottom-0 z-[70] w-[85vw] max-w-sm bg-sketch-paper dark:bg-dark-900 shadow-2xl flex flex-col lg:hidden"
+                dir="rtl"
+              >
+                <div className="flex items-center justify-between gap-3 p-4 border-b-2 border-sketch-border dark:border-dark-700">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-9 h-9 bg-white dark:bg-dark-800 sketch-border flex items-center justify-center shadow-sketch p-1 shrink-0">
+                      <Logo size="md" className="w-full h-full" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-bold text-sm text-sketch-ink dark:text-white block truncate">لوحة التحكم</span>
+                      <span className="text-[11px] text-sketch-pencil dark:text-gray-400 block truncate">{adminUser.name}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setMobileNavOpen(false)}
+                    className="w-9 h-9 sketch-border-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors shrink-0"
+                    aria-label="إغلاق"
+                  >
+                    <X className="w-4 h-4 text-sketch-pencil dark:text-gray-400" />
+                  </button>
+                </div>
+                <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+                  {tabs.map(tab => (
+                    <Link
+                      key={tab.id}
+                      to={tab.path}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all sketch-border-sm ${
+                        isActive(tab.path)
+                          ? 'bg-primary-500 text-white border-primary-600'
+                          : 'bg-gray-50 dark:bg-dark-700 text-sketch-ink dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-dark-600'
+                      }`}
+                    >
+                      <tab.icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{tab.label}</span>
+                    </Link>
+                  ))}
+                </nav>
+                <div className="p-3 border-t-2 border-sketch-border dark:border-dark-700">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2.5 sketch-border-sm bg-accent-50 dark:bg-accent-900/20 hover:bg-accent-100 dark:hover:bg-accent-900/30 text-accent-600 dark:text-accent-400 text-sm font-bold"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>تسجيل الخروج</span>
+                  </button>
+                </div>
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
 
         {location.pathname !== '/admin/ai-assistant' && (
           <Link
