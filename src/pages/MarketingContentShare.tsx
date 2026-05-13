@@ -4,7 +4,7 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import {
   Loader2, AlertCircle, FileText, File as FileIcon,
-  MessageCircle, Send, Twitter, Copy, Check, Share2,
+  MessageCircle, Send, Twitter, Copy, Check, Share2, Download,
 } from 'lucide-react';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -148,24 +148,51 @@ const MarketingContentShare: React.FC = () => {
             )}
 
             {files.length > 0 && (
-              <section className="px-6 sm:px-8 pb-6 sm:pb-8">
-                <div className="text-xs font-bold text-gray-400 mb-3">المرفقات ({files.length})</div>
+              <section className="px-4 sm:px-8 pb-6 sm:pb-8">
+                <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                  <div className="text-xs font-bold text-gray-400">المرفقات ({files.length})</div>
+                  {files.length > 1 && (
+                    <a
+                      href={files[0]}
+                      download
+                      className="text-[11px] font-bold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>تحميل الأول</span>
+                    </a>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {files.map((url, i) => (
-                    isImageUrl(url) ? (
-                      <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                        className="block rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:opacity-90 transition-opacity">
-                        <img src={url} alt={`مرفق ${i+1}`} loading="lazy" className="w-full h-40 object-cover" />
-                      </a>
-                    ) : (
-                      <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                        className="flex flex-col items-center justify-center gap-1 h-40 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 p-3">
-                        <FileIcon className="w-10 h-10 text-red-500" />
-                        <span className="text-[11px] font-bold text-gray-500">ملف</span>
-                        <span className="text-[10px] text-gray-400 truncate max-w-full">{url.split('/').pop()}</span>
-                      </a>
-                    )
-                  ))}
+                  {files.map((url, i) => {
+                    const fileName = url.split('/').pop() || `مرفق-${i+1}`;
+                    return (
+                      <div key={i} className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+                        {isImageUrl(url) ? (
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+                            <img src={url} alt={`مرفق ${i+1}`} loading="lazy" className="w-full h-32 sm:h-40 object-cover hover:opacity-90 transition-opacity" />
+                          </a>
+                        ) : (
+                          <a href={url} target="_blank" rel="noopener noreferrer"
+                            className="flex flex-col items-center justify-center gap-1 h-32 sm:h-40 hover:bg-gray-50 dark:hover:bg-gray-700/50 p-3">
+                            <FileIcon className="w-10 h-10 text-red-500" />
+                            <span className="text-[11px] font-bold text-gray-500">ملف</span>
+                            <span className="text-[10px] text-gray-400 truncate max-w-full px-2">{fileName}</span>
+                          </a>
+                        )}
+                        <a
+                          href={url}
+                          download={fileName}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold hover:bg-black opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                          title="تحميل"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>تحميل</span>
+                        </a>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             )}
