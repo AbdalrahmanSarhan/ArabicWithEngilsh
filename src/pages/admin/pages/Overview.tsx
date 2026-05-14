@@ -111,40 +111,41 @@ const Overview: React.FC = () => {
   const recentRegistrations = [...registrations].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 4);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-sketch-ink dark:text-white">نظرة عامة</h2>
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 sm:space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg sm:text-xl font-bold text-sketch-ink dark:text-white">نظرة عامة</h2>
         <button
           onClick={loadKpis}
           disabled={kpiLoading}
-          className="flex items-center gap-2 px-3 py-1.5 sketch-border-sm bg-white dark:bg-dark-700 hover:bg-gray-50 dark:hover:bg-dark-600 text-sm text-sketch-ink dark:text-white disabled:opacity-50"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 sketch-border-sm bg-white dark:bg-dark-700 hover:bg-gray-50 dark:hover:bg-dark-600 text-xs sm:text-sm text-sketch-ink dark:text-white disabled:opacity-50 shrink-0"
         >
-          <RefreshCw className={`w-4 h-4 ${kpiLoading ? 'animate-spin' : ''}`} />
-          تحديث المؤشرات
+          <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${kpiLoading ? 'animate-spin' : ''}`} />
+          <span className="hidden xs:inline">تحديث المؤشرات</span>
+          <span className="xs:hidden">تحديث</span>
         </button>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.title}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className={`sketch-card p-4 ${colorClasses[stat.color].bg} ${colorClasses[stat.color].border}`}
+            className={`sketch-card p-3 sm:p-4 ${colorClasses[stat.color].bg} ${colorClasses[stat.color].border}`}
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <div className={`text-3xl font-bold ${colorClasses[stat.color].text}`}>{stat.value}</div>
-                <div className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">{stat.title}</div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className={`text-xl sm:text-3xl font-bold leading-tight ${colorClasses[stat.color].text} truncate`}>{stat.value}</div>
+                <div className="text-[11px] sm:text-sm text-sketch-pencil dark:text-gray-400 mt-1 leading-tight">{stat.title}</div>
               </div>
-              <div className={`w-12 h-12 sketch-border-sm flex items-center justify-center ${colorClasses[stat.color].bg}`}>
-                <stat.icon className={`w-6 h-6 ${colorClasses[stat.color].icon}`} />
+              <div className={`w-9 h-9 sm:w-11 sm:h-11 sketch-border-sm flex items-center justify-center shrink-0 ${colorClasses[stat.color].bg}`}>
+                <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${colorClasses[stat.color].icon}`} />
               </div>
             </div>
             {stat.change !== 0 && (
-              <div className={`flex items-center gap-1 mt-2 text-xs ${stat.change > 0 ? 'text-success-600' : 'text-accent-600'}`}>
+              <div className={`flex items-center gap-1 mt-2 text-[10px] sm:text-xs ${stat.change > 0 ? 'text-success-600' : 'text-accent-600'}`}>
                 {stat.change > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                <span>{Math.abs(stat.change)}% {stat.changeLabel}</span>
+                <span className="truncate">{Math.abs(stat.change)}% {stat.changeLabel}</span>
               </div>
             )}
           </motion.div>
@@ -153,33 +154,33 @@ const Overview: React.FC = () => {
 
       {kpis && (
         <>
-          <div className="flex items-center gap-2 mt-2">
-            <h3 className="text-lg font-bold text-sketch-ink dark:text-white">مؤشرات الأداء الرئيسية (KPIs)</h3>
-            <span className="text-xs text-sketch-pencil dark:text-gray-400">بيانات حية من قاعدة البيانات</span>
+          <div className="flex flex-col xs:flex-row xs:items-center gap-1 xs:gap-2 mt-2">
+            <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white">مؤشرات الأداء الرئيسية (KPIs)</h3>
+            <span className="text-[11px] text-sketch-pencil dark:text-gray-400">بيانات حية من قاعدة البيانات</span>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
             {kpiCards.map((k, i) => (
               <motion.div
                 key={k.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className={`sketch-card p-4 ${colorClasses[k.color].bg} ${colorClasses[k.color].border}`}
+                className={`sketch-card p-3 sm:p-4 ${colorClasses[k.color].bg} ${colorClasses[k.color].border}`}
               >
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <div className={`text-2xl font-bold ${colorClasses[k.color].text} truncate`}>{k.value}</div>
-                    <div className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">{k.title}</div>
-                    <div className="text-xs text-sketch-pencil/70 dark:text-gray-500 mt-0.5">{k.sub}</div>
+                <div className="flex items-start justify-between gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div className={`text-lg sm:text-2xl font-bold leading-tight ${colorClasses[k.color].text} truncate`}>{k.value}</div>
+                    <div className="text-[11px] sm:text-sm text-sketch-pencil dark:text-gray-400 mt-1 leading-tight">{k.title}</div>
+                    <div className="text-[10px] sm:text-xs text-sketch-pencil/70 dark:text-gray-500 mt-0.5 truncate">{k.sub}</div>
                   </div>
-                  <div className={`w-10 h-10 sketch-border-sm flex items-center justify-center ${colorClasses[k.color].bg} shrink-0`}>
-                    <k.icon className={`w-5 h-5 ${colorClasses[k.color].icon}`} />
+                  <div className={`w-8 h-8 sm:w-10 sm:h-10 sketch-border-sm flex items-center justify-center ${colorClasses[k.color].bg} shrink-0`}>
+                    <k.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${colorClasses[k.color].icon}`} />
                   </div>
                 </div>
                 {k.change !== 0 && (
-                  <div className={`flex items-center gap-1 mt-2 text-xs ${k.change > 0 ? 'text-success-600' : 'text-accent-600'}`}>
+                  <div className={`flex items-center gap-1 mt-1.5 text-[10px] sm:text-xs ${k.change > 0 ? 'text-success-600' : 'text-accent-600'}`}>
                     {k.change > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                    <span>{Math.abs(k.change)}% مقارنة بالفترة السابقة</span>
+                    <span className="truncate">{Math.abs(k.change)}% مقارنة بالفترة السابقة</span>
                   </div>
                 )}
               </motion.div>
@@ -273,25 +274,25 @@ const Overview: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-2">
-            <h3 className="text-lg font-bold text-sketch-ink dark:text-white">الأنشطة التعليمية والأفكار</h3>
-            <span className="text-xs text-sketch-pencil dark:text-gray-400">إجراءات سريعة، أفكار جاهزة، واقتراحات ذكية</span>
+          <div className="flex flex-col xs:flex-row xs:items-center gap-1 xs:gap-2 mt-2">
+            <h3 className="text-base sm:text-lg font-bold text-sketch-ink dark:text-white">الأنشطة التعليمية والأفكار</h3>
+            <span className="text-[11px] text-sketch-pencil dark:text-gray-400">إجراءات سريعة، أفكار جاهزة، واقتراحات ذكية</span>
           </div>
 
-          <div className="sketch-card p-4">
+          <div className="sketch-card p-3 sm:p-4">
             <h4 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2 mb-3">
-              <Plus className="w-5 h-5 text-primary-500" />
-              إجراءات سريعة
+              <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />
+              <span className="text-sm sm:text-base">إجراءات سريعة</span>
             </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
               {QUICK_ACTIONS.map(a => (
                 <Link
                   key={a.label}
                   to={a.link}
-                  className={`flex flex-col items-center justify-center gap-2 p-3 sketch-border-sm ${colorClasses[a.color].bg} ${colorClasses[a.color].border} hover:opacity-80 transition-opacity`}
+                  className={`flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 sm:p-3 sketch-border-sm ${colorClasses[a.color].bg} ${colorClasses[a.color].border} hover:opacity-80 transition-opacity`}
                 >
-                  <a.icon className={`w-6 h-6 ${colorClasses[a.color].icon}`} />
-                  <span className={`text-xs font-medium text-center ${colorClasses[a.color].text}`}>{a.label}</span>
+                  <a.icon className={`w-4 h-4 sm:w-6 sm:h-6 ${colorClasses[a.color].icon}`} />
+                  <span className={`text-[10px] sm:text-xs font-medium text-center leading-tight ${colorClasses[a.color].text}`}>{a.label}</span>
                 </Link>
               ))}
             </div>
