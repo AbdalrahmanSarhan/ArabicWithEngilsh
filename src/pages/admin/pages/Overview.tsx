@@ -419,12 +419,12 @@ const Overview: React.FC = () => {
           </div>
           <div className="space-y-3">
             {recentRegistrations.map(reg => (
-              <div key={reg.id} className="flex items-center justify-between p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <div>
-                  <div className="font-medium text-sketch-ink dark:text-white">{reg.name}</div>
-                  <div className="text-xs text-sketch-pencil dark:text-gray-400">{reg.course}</div>
+              <div key={reg.id} className="flex items-center justify-between gap-2 p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-sketch-ink dark:text-white truncate">{reg.name}</div>
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400 truncate">{reg.course}</div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 shrink-0">
                   <span className="text-sm font-bold text-success-600">${reg.amount}</span>
                   {getStatusBadge(reg.status)}
                 </div>
@@ -443,17 +443,17 @@ const Overview: React.FC = () => {
           <div className="space-y-3">
             {activityLogs.slice(0, 4).map(log => (
               <div key={log.id} className="flex items-start gap-3 p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <div className={`w-2 h-2 rounded-full mt-2 ${
+                <div className={`w-2 h-2 rounded-full mt-2 shrink-0 ${
                   log.type === 'registration' ? 'bg-primary-500' :
                   log.type === 'payment' ? 'bg-success-500' :
                   log.type === 'coupon' ? 'bg-gold-500' :
                   log.type === 'user' ? 'bg-accent-500' : 'bg-gray-500'
                 }`} />
-                <div className="flex-1">
-                  <div className="text-sm text-sketch-ink dark:text-white">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm text-sketch-ink dark:text-white break-words">
                     {log.action}: {log.target}
                   </div>
-                  <div className="text-xs text-sketch-pencil dark:text-gray-400">
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400 truncate">
                     {log.user} • {log.date}
                   </div>
                 </div>
@@ -499,12 +499,12 @@ const Overview: React.FC = () => {
           </div>
           <div className="space-y-3">
             {payments.slice(0, 3).map(payment => (
-              <div key={payment.id} className="flex items-center justify-between p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
-                <div>
-                  <div className="font-medium text-sketch-ink dark:text-white">{payment.studentName}</div>
-                  <div className="text-xs text-sketch-pencil dark:text-gray-400">{payment.date}</div>
+              <div key={payment.id} className="flex items-center justify-between gap-2 p-3 sketch-border-sm bg-gray-50 dark:bg-dark-700">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium text-sketch-ink dark:text-white truncate">{payment.studentName}</div>
+                  <div className="text-xs text-sketch-pencil dark:text-gray-400 truncate">{payment.date}</div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 shrink-0">
                   <span className="font-bold text-success-600">${payment.amount}</span>
                   {getStatusBadge(payment.status)}
                 </div>

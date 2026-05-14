@@ -160,7 +160,7 @@ const AdminDashboardLayout: React.FC = () => {
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
-      <div className="min-h-screen doodle-bg" dir="rtl">
+      <div className="min-h-screen doodle-bg overflow-x-hidden" dir="rtl">
         <header className="fixed top-0 left-0 right-0 z-50 bg-sketch-paper/95 dark:bg-dark-900/95 backdrop-blur-sm border-b-2 border-sketch-border dark:border-dark-700">
           <div className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
@@ -224,8 +224,8 @@ const AdminDashboardLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="pt-16 sm:pt-20 pb-8 px-2 sm:px-4">
-          <div className="max-w-7xl mx-auto">
+        <main className="pt-16 sm:pt-20 pb-8 px-2 sm:px-4 overflow-x-hidden">
+          <div className="max-w-7xl mx-auto w-full min-w-0">
             <div className="lg:hidden mb-4 flex items-center gap-2 p-2 bg-white dark:bg-dark-800 sketch-border shadow-sketch">
               <button
                 onClick={() => setMobileNavOpen(true)}
