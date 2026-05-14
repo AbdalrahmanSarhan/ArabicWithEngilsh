@@ -543,7 +543,16 @@ const Emails: React.FC = () => {
         ...(hasVars ? { variables: composeVariables } : {}),
       }, { withCredentials: true });
       setComposeResult(res.data);
-      showToast({ type: 'success', title: `تم إرسال ${res.data.sent} رسالة بنجاح` });
+      const sent = res.data.sent || 0;
+      const failed = res.data.failed || 0;
+      const firstError = (res.data.results || []).find((r: { success: boolean; error?: string }) => !r.success)?.error;
+      if (sent > 0 && failed === 0) {
+        showToast({ type: 'success', title: `تم إرسال ${sent} رسالة بنجاح` });
+      } else if (sent > 0 && failed > 0) {
+        showToast({ type: 'warning', title: `تم إرسال ${sent}، فشل ${failed}`, message: firstError });
+      } else {
+        showToast({ type: 'error', title: `فشل إرسال ${failed} رسالة`, message: firstError || 'تحقق من إعدادات المرسل' });
+      }
       if (res.data.sent > 0 && res.data.failed === 0) {
         setComposeEmails([]);
         setComposeSubject('');
@@ -818,20 +827,46 @@ const Emails: React.FC = () => {
               />
             </div>
 
-            {composeResult && (
-              <div className={`p-3 rounded-lg ${composeResult.failed > 0 ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800' : 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'}`}>
-                <div className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span className="text-green-700 dark:text-green-300">تم إرسال {composeResult.sent} رسالة</span>
-                  {composeResult.failed > 0 && (
-                    <>
-                      <AlertCircle className="w-4 h-4 text-red-500 mr-2" />
-                      <span className="text-red-700 dark:text-red-300">فشل {composeResult.failed} رسالة</span>
-                    </>
+            {composeResult && (() => {
+              const allFailed = composeResult.sent === 0 && composeResult.failed > 0;
+              const someFailed = composeResult.sent > 0 && composeResult.failed > 0;
+              const allOk = composeResult.failed === 0 && composeResult.sent > 0;
+              const failedItems = (composeResult.results || []).filter((r: { success: boolean; error?: string; email: string }) => !r.success);
+              return (
+                <div className={`p-3 rounded-lg ${allFailed ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800' : someFailed ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800' : 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'}`}>
+                  <div className="flex items-center gap-2 text-sm flex-wrap">
+                    {composeResult.sent > 0 && (
+                      <>
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <span className="text-green-700 dark:text-green-300">تم إرسال {composeResult.sent} رسالة</span>
+                      </>
+                    )}
+                    {composeResult.failed > 0 && (
+                      <>
+                        <AlertCircle className={`w-4 h-4 text-red-500 ${composeResult.sent > 0 ? 'mr-2' : ''}`} />
+                        <span className="text-red-700 dark:text-red-300">فشل {composeResult.failed} رسالة</span>
+                      </>
+                    )}
+                    {allOk && composeResult.failed === 0 && composeResult.sent === 0 && (
+                      <span className="text-gray-700 dark:text-gray-300">لم يتم إرسال أي رسالة</span>
+                    )}
+                  </div>
+                  {failedItems.length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-red-200 dark:border-red-800/50 space-y-1">
+                      <div className="text-xs font-bold text-red-700 dark:text-red-300">تفاصيل الفشل:</div>
+                      {failedItems.slice(0, 5).map((r: { email: string; error?: string }, i: number) => (
+                        <div key={i} className="text-xs text-red-600 dark:text-red-400 break-words">
+                          <span className="font-mono">{r.email}</span>: {r.error || 'سبب غير معروف'}
+                        </div>
+                      ))}
+                      {failedItems.length > 5 && (
+                        <div className="text-xs text-red-600 dark:text-red-400">و{failedItems.length - 5} أخرى...</div>
+                      )}
+                    </div>
                   )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             <button
               onClick={handleComposeSend}

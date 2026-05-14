@@ -427,6 +427,10 @@ router.post('/compose-send', async (req, res) => {
         sentAt: new Date()
       });
 
+      if (!result.success) {
+        console.error(`[compose-send] Failed to send to ${recipientEmail}:`, result.error, '| sender:', selectedSender?.email || '(default)');
+      }
+
       results.push({ email: recipientEmail, success: result.success, error: result.error });
     }
 
