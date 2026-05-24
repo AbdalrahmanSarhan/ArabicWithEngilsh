@@ -993,17 +993,17 @@ const Services: React.FC = () => {
                 <div className="text-center relative z-10">
                   <div className="inline-flex items-center gap-2 bg-gold-100 dark:bg-gold-900/30 text-gold-700 dark:text-gold-400 sketch-border-sm border-gold-400 px-4 py-1.5 text-sm font-bold mb-4">
                     <Award className="w-4 h-4" />
-                    عرض حصري
+                    عرض الإطلاق
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl font-bold text-sketch-ink dark:text-white mb-3 font-cairo flex items-center justify-center gap-3">
-                    خصم 40% للمسجلين المبكرين!
+                    عرض الإطلاق: خصم 40% على جميع الدورات!
                     <Target className="w-7 h-7 text-accent-500" />
                   </h2>
 
                   <p className="text-sketch-pencil dark:text-gray-400 mb-6 text-sm sm:text-base max-w-xl mx-auto">
-                    احصل على خصم 40% على جميع الدورات عند التسجيل المبكر. الكود
-                    مطبق تلقائياً!
+                    احتفالاً بانطلاق المنصة، احصل على خصم 40% على جميع الدورات.
+                    الكود مطبق تلقائياً!
                   </p>
 
                   <div className="inline-block bg-white dark:bg-dark-700 sketch-border-sm border-gold-400 px-4 sm:px-6 py-2 mb-6">

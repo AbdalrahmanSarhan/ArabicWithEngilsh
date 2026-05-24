@@ -1,5 +1,5 @@
 # Overview
-عربي مع إنجليزي (Arabic with English) is a pre-launch SaaS educational platform focused on teaching English to Arabic speakers. It provides a public website for course access and an administrative dashboard for platform management. The project aims to deliver a comprehensive, engaging learning experience through interactive content, gamification, community features, and robust content, marketing, and user management tools, with the ambition of becoming a leading educational platform for Arabic speakers learning English.
+عربي مع إنجليزي (Arabic with English) is a live SaaS educational platform focused on teaching English to Arabic speakers. It provides a public website for course access and an administrative dashboard for platform management. The project aims to deliver a comprehensive, engaging learning experience through interactive content, gamification, community features, and robust content, marketing, and user management tools, with the ambition of becoming a leading educational platform for Arabic speakers learning English.
 
 # User Preferences
 Preferred communication style: Simple, everyday language.
