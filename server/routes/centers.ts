@@ -24,6 +24,11 @@ function buildCenterData(body: any): { data: Partial<InsertCenter>; errors: stri
     tagline: sanitizeString(body.tagline) || null,
     logoUrl: body.logoUrl || null,
     coverUrl: body.coverUrl || null,
+    brandColor:
+      typeof body.brandColor === "string" && /^#[0-9a-fA-F]{3,8}$/.test(body.brandColor.trim())
+        ? body.brandColor.trim()
+        : null,
+    rating: Math.min(Math.max(Number(body.rating) || 0, 0), 5),
     country: sanitizeString(body.country) || null,
     city: sanitizeString(body.city) || null,
     address: sanitizeString(body.address) || null,
@@ -69,7 +74,7 @@ function priceRangeFor(centerCourses: any[]): { min: number; max: number } | nul
 
 export function registerCenterRoutes(app: Express): void {
   // ---------- Public ----------
-  app.get("/api/centers", async (_req, res) => {
+  app.get("/api/centers", async (req, res) => {
     try {
       const allCenters = await db
         .select()
@@ -83,7 +88,7 @@ export function registerCenterRoutes(app: Express): void {
         .from(trainerApplications)
         .where(eq(trainerApplications.status, "approved"));
 
-      const result = allCenters.map((center) => {
+      let result = allCenters.map((center) => {
         const centerCourses = allCourses.filter((c) => c.centerId === center.id);
         const trainerCount = allTrainers.filter((t) => t.centerId === center.id).length;
         return {
@@ -93,6 +98,65 @@ export function registerCenterRoutes(app: Express): void {
           priceRange: priceRangeFor(centerCourses),
         };
       });
+
+      // ----- Filtering -----
+      const city = typeof req.query.city === "string" ? req.query.city.trim().toLowerCase() : "";
+      const specialty =
+        typeof req.query.specialty === "string" ? req.query.specialty.trim().toLowerCase() : "";
+      const moneyModel =
+        typeof req.query.moneyModel === "string" ? req.query.moneyModel.trim() : "";
+      const priceMin = Number(req.query.priceMin);
+      const priceMax = Number(req.query.priceMax);
+
+      if (city) {
+        result = result.filter((c) => (c.city || "").toLowerCase() === city);
+      }
+      if (specialty) {
+        result = result.filter((c) =>
+          (c.specialties || []).some((s) => s.toLowerCase() === specialty),
+        );
+      }
+      if (moneyModel && VALID_MONEY_MODELS.includes(moneyModel)) {
+        result = result.filter((c) => c.moneyModel === moneyModel);
+      }
+      if (!Number.isNaN(priceMin)) {
+        result = result.filter((c) => c.priceRange != null && c.priceRange.max >= priceMin);
+      }
+      if (!Number.isNaN(priceMax)) {
+        result = result.filter((c) => c.priceRange != null && c.priceRange.min <= priceMax);
+      }
+
+      // ----- Sorting -----
+      const sort = typeof req.query.sort === "string" ? req.query.sort : "featured";
+      const minPrice = (c: any) => (c.priceRange ? c.priceRange.min : Number.POSITIVE_INFINITY);
+      switch (sort) {
+        case "price-asc":
+          result.sort((a, b) => minPrice(a) - minPrice(b));
+          break;
+        case "price-desc":
+          result.sort((a, b) => (b.priceRange?.min || 0) - (a.priceRange?.min || 0));
+          break;
+        case "rating":
+          result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+          break;
+        case "courses":
+          result.sort((a, b) => (b.courseCount || 0) - (a.courseCount || 0));
+          break;
+        case "newest":
+          result.sort(
+            (a, b) =>
+              new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
+          );
+          break;
+        case "featured":
+        default:
+          result.sort(
+            (a, b) =>
+              (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) ||
+              (a.sortOrder || 0) - (b.sortOrder || 0),
+          );
+          break;
+      }
 
       res.json(result);
     } catch (error) {

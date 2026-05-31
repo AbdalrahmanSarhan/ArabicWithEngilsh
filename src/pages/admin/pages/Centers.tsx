@@ -15,6 +15,8 @@ interface Center {
   tagline?: string | null;
   logoUrl?: string | null;
   coverUrl?: string | null;
+  brandColor?: string | null;
+  rating?: number | null;
   country?: string | null;
   city?: string | null;
   address?: string | null;
@@ -38,7 +40,7 @@ interface Center {
 
 const emptyCenter: Partial<Center> = {
   nameAr: '', nameEn: '', descriptionAr: '', descriptionEn: '', tagline: '',
-  logoUrl: '', coverUrl: '', country: '', city: '', address: '',
+  logoUrl: '', coverUrl: '', brandColor: '', rating: 0, country: '', city: '', address: '',
   phone: '', whatsapp: '', email: '', website: '', specialties: [],
   moneyModel: 'commission', commissionPercent: 15,
   leadWhatsapp: '', leadPhone: '', leadEmail: '',
@@ -305,6 +307,19 @@ const Centers: React.FC = () => {
                   <div><label className={labelClass}>الرابط (slug)</label><input className={inputClass} value={form.slug || ''} onChange={e => set('slug', e.target.value)} dir="ltr" placeholder="my-center" /></div>
                 </div>
                 <div><label className={labelClass}>العنوان</label><input className={inputClass} value={form.address || ''} onChange={e => set('address', e.target.value)} /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>التقييم (0 - 5)</label>
+                    <input type="number" min={0} max={5} step={0.1} className={inputClass} value={form.rating ?? 0} onChange={e => set('rating', Number(e.target.value))} dir="ltr" />
+                  </div>
+                  <div>
+                    <label className={labelClass}>لون الهوية</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" className="h-10 w-12 rounded-lg border border-gray-200 dark:border-dark-600 bg-transparent cursor-pointer" value={form.brandColor || '#2563eb'} onChange={e => set('brandColor', e.target.value)} />
+                      <input className={inputClass} value={form.brandColor || ''} onChange={e => set('brandColor', e.target.value)} dir="ltr" placeholder="#2563eb" />
+                    </div>
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div><label className={labelClass}>الهاتف</label><input className={inputClass} value={form.phone || ''} onChange={e => set('phone', e.target.value)} dir="ltr" /></div>
                   <div><label className={labelClass}>واتساب</label><input className={inputClass} value={form.whatsapp || ''} onChange={e => set('whatsapp', e.target.value)} dir="ltr" /></div>

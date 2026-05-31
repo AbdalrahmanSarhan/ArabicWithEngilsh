@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, varchar, timestamp, text, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, varchar, timestamp, text, integer, boolean, jsonb, real } from "drizzle-orm/pg-core";
 
 export interface CenterSocialLinks {
   facebook?: string;
@@ -23,6 +23,12 @@ export const centers = pgTable("centers", {
 
   logoUrl: varchar("logo_url", { length: 500 }),
   coverUrl: varchar("cover_url", { length: 500 }),
+
+  // Brand accent color (hex) used on the public profile/cards
+  brandColor: varchar("brand_color", { length: 20 }),
+
+  // Editorial rating shown on the marketplace (0.0 - 5.0)
+  rating: real("rating").default(0),
 
   // Location
   country: varchar("country", { length: 100 }),

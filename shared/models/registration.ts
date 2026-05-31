@@ -17,6 +17,8 @@ export const registrations = pgTable("registrations", {
   // Marketplace attribution
   centerId: varchar("center_id"),
   centerName: varchar("center_name", { length: 255 }),
+  // Platform commission collected for commission-model centers (computed server-side)
+  commissionAmount: integer("commission_amount").default(0),
   
   // Level & preferences
   level: varchar("level", { length: 50 }), // beginner, elementary, intermediate, advanced

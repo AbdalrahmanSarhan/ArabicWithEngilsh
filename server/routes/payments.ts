@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { payments, type InsertPayment } from "@shared/schema";
+import { payments, registrations, centers, type InsertPayment } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { validatePayment, isValidUUID } from "../utils/validation";
 import { requireAdminAuth } from "./adminAuth";
@@ -55,6 +55,29 @@ export function registerPaymentRoutes(app: Express): void {
         return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
       }
       const data = validation.sanitizedData as InsertPayment;
+
+      // Money-model enforcement: marketing-only centers collect payment themselves.
+      // The platform must never create a payment record for a registration owned by
+      // a marketing-only center (lead-only flow). Center is derived authoritatively
+      // from the registration, never trusted from the payment payload.
+      if (data.registrationId) {
+        const [reg] = await db
+          .select({ centerId: registrations.centerId })
+          .from(registrations)
+          .where(eq(registrations.id, data.registrationId));
+        if (reg?.centerId) {
+          const [center] = await db
+            .select({ moneyModel: centers.moneyModel })
+            .from(centers)
+            .where(eq(centers.id, reg.centerId));
+          if (center?.moneyModel === "marketing-only") {
+            return res.status(403).json({
+              message: "هذا المركز يعتمد على التسويق فقط، ويتم الدفع مباشرةً لدى المركز. لا يمكن إنشاء عملية دفع عبر المنصّة.",
+            });
+          }
+        }
+      }
+
       const [newPayment] = await db.insert(payments).values(data).returning();
 
       notifyAdmin('payment', newPayment);

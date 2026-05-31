@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { registrations, type InsertRegistration } from "@shared/schema";
+import { registrations, centers, courses, type InsertRegistration } from "@shared/schema";
 import { syncStudentProfileBackground } from "../services/studentProfileSync";
 import { eq, desc } from "drizzle-orm";
 import { validateRegistration, isValidUUID } from "../utils/validation";
@@ -8,6 +8,50 @@ import { sendWelcomeEmail } from "../utils/emailService";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { notifyAdmin } from "../utils/adminNotifications";
 import { requireAdminAuth } from "./adminAuth";
+
+// Authoritatively resolve the owning center from the chosen course (never trust
+// client-supplied centerId for money decisions). Returns attribution + computed
+// commission so the money model is enforced server-side.
+async function resolveCenterAttribution(body: any): Promise<{
+  centerId: string | null;
+  centerName: string | null;
+  commissionAmount: number;
+  moneyModel: string | null;
+}> {
+  const none = { centerId: null, centerName: null, commissionAmount: 0, moneyModel: null };
+
+  const courseRef = typeof body.courseType === "string" ? body.courseType.trim() : "";
+  if (!courseRef) return none;
+
+  let course: any = null;
+  if (isValidUUID(courseRef)) {
+    [course] = await db.select().from(courses).where(eq(courses.id, courseRef));
+  }
+  if (!course) {
+    [course] = await db.select().from(courses).where(eq(courses.courseType, courseRef));
+  }
+  if (!course) {
+    [course] = await db.select().from(courses).where(eq(courses.slug, courseRef));
+  }
+  if (!course || !course.centerId) return none;
+
+  const [center] = await db.select().from(centers).where(eq(centers.id, course.centerId));
+  if (!center) return none;
+
+  let commissionAmount = 0;
+  if (center.moneyModel === "commission") {
+    const finalPrice = Math.max(Number(body.finalPrice) || 0, 0);
+    const pct = Math.min(Math.max(Number(center.commissionPercent) || 0, 0), 100);
+    commissionAmount = Math.round((finalPrice * pct) / 100);
+  }
+
+  return {
+    centerId: center.id,
+    centerName: center.nameAr,
+    commissionAmount,
+    moneyModel: center.moneyModel,
+  };
+}
 
 export function registerRegistrationRoutes(app: Express): void {
   // Get all registrations (admin only)
@@ -43,6 +87,19 @@ export function registerRegistrationRoutes(app: Express): void {
         return res.status(400).json({ message: validation.errors.join(', '), errors: validation.errors });
       }
       const data = validation.sanitizedData as InsertRegistration;
+
+      // Enforce center money model server-side (do not trust client centerId / amounts).
+      const attribution = await resolveCenterAttribution(req.body);
+      data.centerId = attribution.centerId;
+      data.centerName = attribution.centerName;
+      data.commissionAmount = attribution.commissionAmount;
+      if (attribution.moneyModel === "marketing-only") {
+        // Marketing-only centers collect payment themselves — the platform only
+        // records the lead. Never mark such a registration as paid here.
+        data.paymentStatus = "pending";
+        data.commissionAmount = 0;
+      }
+
       const [newRegistration] = await db.insert(registrations).values(data).returning();
 
       // Keep student dashboard XP/badges in sync if a profile exists.

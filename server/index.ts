@@ -523,6 +523,8 @@ async function runDatabaseMigrations() {
         tagline VARCHAR(300),
         logo_url VARCHAR(500),
         cover_url VARCHAR(500),
+        brand_color VARCHAR(20),
+        rating REAL DEFAULT 0,
         country VARCHAR(100),
         city VARCHAR(100),
         address TEXT,
@@ -547,13 +549,17 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_centers_slug ON centers(slug);
     `);
     await pool.query(`
+      ALTER TABLE IF EXISTS centers
+        ADD COLUMN IF NOT EXISTS brand_color VARCHAR(20),
+        ADD COLUMN IF NOT EXISTS rating REAL DEFAULT 0;
       ALTER TABLE IF EXISTS courses
         ADD COLUMN IF NOT EXISTS center_id VARCHAR;
       ALTER TABLE IF EXISTS trainer_applications
         ADD COLUMN IF NOT EXISTS center_id VARCHAR;
       ALTER TABLE IF EXISTS registrations
         ADD COLUMN IF NOT EXISTS center_id VARCHAR,
-        ADD COLUMN IF NOT EXISTS center_name VARCHAR(255);
+        ADD COLUMN IF NOT EXISTS center_name VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS commission_amount INTEGER DEFAULT 0;
     `).catch(() => {});
     console.log("Database migrations validated successfully");
   } catch (error) {

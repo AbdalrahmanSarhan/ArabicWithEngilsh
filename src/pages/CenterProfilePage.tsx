@@ -43,6 +43,8 @@ interface CenterDetail {
   tagline?: string | null;
   logoUrl?: string | null;
   coverUrl?: string | null;
+  brandColor?: string | null;
+  rating?: number | null;
   city?: string | null;
   country?: string | null;
   address?: string | null;
@@ -135,7 +137,10 @@ const CenterProfilePage: React.FC = () => {
 
       {/* Hero */}
       <section className="relative pt-20">
-        <div className="h-48 sm:h-60 bg-gradient-to-br from-primary-200 to-blue-200 dark:from-dark-700 dark:to-dark-800 relative overflow-hidden">
+        <div
+          className="h-48 sm:h-60 bg-gradient-to-br from-primary-200 to-blue-200 dark:from-dark-700 dark:to-dark-800 relative overflow-hidden"
+          style={center.brandColor ? { backgroundImage: `linear-gradient(to bottom right, ${center.brandColor}55, ${center.brandColor}aa)` } : undefined}
+        >
           {center.coverUrl && <img src={center.coverUrl} alt="" className="w-full h-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         </div>
@@ -152,6 +157,9 @@ const CenterProfilePage: React.FC = () => {
                   <span className="inline-flex items-center gap-1 text-[11px] bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-full"><Handshake className="w-3 h-3" />شريك تسويقي</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-full"><Sparkles className="w-3 h-3" />حجز مباشر</span>
+                )}
+                {!!center.rating && center.rating > 0 && (
+                  <span className="inline-flex items-center gap-1 text-[11px] bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-2.5 py-1 rounded-full"><Star className="w-3 h-3 fill-current" />{center.rating.toFixed(1)}</span>
                 )}
               </div>
               {center.tagline && <p className="text-sketch-pencil dark:text-gray-400 mt-1">{center.tagline}</p>}
