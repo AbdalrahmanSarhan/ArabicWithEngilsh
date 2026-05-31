@@ -13,7 +13,10 @@ export const courses = pgTable("courses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   
   slug: varchar("slug", { length: 255 }).unique(),
-  
+
+  // Owning center (marketplace). null = platform-owned course.
+  centerId: varchar("center_id"),
+
   nameAr: varchar("name_ar", { length: 255 }).notNull(),
   nameEn: varchar("name_en", { length: 255 }).notNull(),
   descriptionAr: text("description_ar"),

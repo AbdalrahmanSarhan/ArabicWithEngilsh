@@ -1,7 +1,25 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { globalDiscounts, courses, services } from "@shared/schema";
+import { globalDiscounts, courses, services, centers } from "@shared/schema";
 import { eq, desc, asc } from "drizzle-orm";
+
+function pickCenterSummary(center: any) {
+  if (!center) return null;
+  return {
+    id: center.id,
+    slug: center.slug,
+    nameAr: center.nameAr,
+    nameEn: center.nameEn,
+    logoUrl: center.logoUrl,
+    city: center.city,
+    country: center.country,
+    moneyModel: center.moneyModel,
+    isVerified: center.isVerified,
+    leadWhatsapp: center.leadWhatsapp,
+    leadPhone: center.leadPhone,
+    leadEmail: center.leadEmail,
+  };
+}
 import { requireAdminAuth, requirePermission } from "./adminAuth";
 
 function applyAdjustment(price: number, percent: number, type: string): number {
@@ -198,7 +216,13 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       const activeDiscounts = getActiveDiscounts(allDiscounts);
       const result = applyStackedAdjustmentsToCourse(course, activeDiscounts);
 
-      res.json(result);
+      let center = null;
+      if (course.centerId) {
+        const [c] = await db.select().from(centers).where(eq(centers.id, course.centerId));
+        center = pickCenterSummary(c);
+      }
+
+      res.json({ ...result, center });
     } catch (error) {
       console.error("Error fetching course with discounts:", error);
       res.status(500).json({ message: "Failed to fetch course" });
@@ -216,9 +240,13 @@ export function registerGlobalDiscountRoutes(app: Express): void {
 
       const activeDiscounts = getActiveDiscounts(allDiscounts);
 
-      const coursesWithDiscounts = allCourses.map(course =>
-        applyStackedAdjustmentsToCourse(course, activeDiscounts)
-      );
+      const allCenters = await db.select().from(centers);
+      const centerMap = new Map(allCenters.map((c) => [c.id, c]));
+
+      const coursesWithDiscounts = allCourses.map(course => ({
+        ...applyStackedAdjustmentsToCourse(course, activeDiscounts),
+        center: course.centerId ? pickCenterSummary(centerMap.get(course.centerId)) : null,
+      }));
 
       res.json(coursesWithDiscounts);
     } catch (error) {

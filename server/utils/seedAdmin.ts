@@ -29,7 +29,7 @@ export async function seedDefaultAdmin() {
         const currentPermissions = admin.permissions as any || {};
         const newPerms: Record<string, boolean> = {};
         
-        const autoAddPerms = ['services', 'previews', 'discounts', 'ebooks', 'designSystem', 'messaging'];
+        const autoAddPerms = ['services', 'previews', 'discounts', 'ebooks', 'designSystem', 'messaging', 'centers'];
         for (const perm of autoAddPerms) {
           if (currentPermissions[perm] === undefined) {
             newPerms[perm] = admin.role === 'super_admin' || admin.role === 'admin';

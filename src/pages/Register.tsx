@@ -71,6 +71,22 @@ interface CourseFromDB {
   tags: string[];
   allowedPlans?: string[];
   valueBreakdown?: string[];
+  center?: CenterSummary | null;
+}
+
+interface CenterSummary {
+  id: string;
+  slug?: string | null;
+  nameAr: string;
+  nameEn?: string;
+  logoUrl?: string | null;
+  city?: string | null;
+  country?: string | null;
+  moneyModel: string;
+  isVerified?: boolean;
+  leadWhatsapp?: string | null;
+  leadPhone?: string | null;
+  leadEmail?: string | null;
 }
 
 interface Friend {
@@ -637,6 +653,7 @@ const Register: React.FC = () => {
         pricingType: c.pricingType || "duration-based",
         sessionsPerMonth: c.sessionsPerMonth || null,
         slug: c.slug || "",
+        center: c.center || null,
       }));
     }
     return [
@@ -757,6 +774,12 @@ const Register: React.FC = () => {
   }, [courseTypes, formData.courseType]);
 
   const isOneTimeCourse = selectedCourseData?.pricingType === "one-time";
+
+  const selectedCenter = (selectedCourseData as any)?.center || null;
+  const isMarketingOnlyCenter = selectedCenter?.moneyModel === "marketing-only";
+  const centerLeadWhatsapp = selectedCenter?.leadWhatsapp || selectedCenter?.whatsapp || null;
+  const centerLeadPhone = selectedCenter?.leadPhone || selectedCenter?.phone || null;
+  const centerLeadEmail = selectedCenter?.leadEmail || selectedCenter?.email || null;
 
   React.useEffect(() => {
     if (isOneTimeCourse && formData.packageDuration !== "1") {
@@ -1191,6 +1214,8 @@ const Register: React.FC = () => {
         finalPrice: 0,
         couponCode: formData.couponApplied ? formData.couponCode : null,
         wantsAssessment: formData.wantsAssessment,
+        centerId: selectedCenter?.id || null,
+        centerName: selectedCenter?.nameAr || null,
       };
 
       const response = await fetch("/api/registrations", {
@@ -1250,6 +1275,8 @@ const Register: React.FC = () => {
         finalPrice: pricing.finalTotal,
         couponCode: formData.couponApplied ? formData.couponCode : null,
         wantsAssessment: formData.wantsAssessment,
+        centerId: selectedCenter?.id || null,
+        centerName: selectedCenter?.nameAr || null,
       };
 
       const response = await fetch("/api/registrations", {
@@ -3729,6 +3756,73 @@ const Register: React.FC = () => {
                       exit="exit"
                       transition={{ duration: 0.25 }}
                     >
+                      {isMarketingOnlyCenter ? (
+                        <div className="space-y-5">
+                          <div className="sketch-card p-5 sm:p-6 text-center">
+                            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                              {selectedCenter?.logoUrl ? (
+                                <img src={selectedCenter.logoUrl} alt="" className="w-full h-full object-cover rounded-2xl" />
+                              ) : (
+                                <Building className="w-8 h-8 text-blue-500" />
+                              )}
+                            </div>
+                            <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-2">
+                              التسجيل يتم مباشرة مع {selectedCenter?.nameAr || "المركز"}
+                            </h2>
+                            <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-5 leading-relaxed max-w-md mx-auto">
+                              هذه الدورة يقدّمها مركز شريك يتولّى التسجيل والدفع بنفسه. تواصل معهم الآن لإتمام حجزك والاستفسار عن المواعيد والأسعار.
+                            </p>
+                            <div className="space-y-2.5 max-w-sm mx-auto text-right">
+                              {centerLeadWhatsapp && (
+                                <a
+                                  href={`https://wa.me/${String(centerLeadWhatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`مرحباً، أرغب بالتسجيل في دورة ${selectedCourseData?.label || ""}`)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-xl font-bold transition-colors"
+                                >
+                                  <MessageCircle className="w-5 h-5" /> تواصل عبر واتساب
+                                </a>
+                              )}
+                              {centerLeadPhone && (
+                                <a
+                                  href={`tel:${centerLeadPhone}`}
+                                  className="flex items-center justify-center gap-2 w-full bg-primary-500 hover:bg-primary-600 text-white py-3 rounded-xl font-bold transition-colors"
+                                >
+                                  <Phone className="w-5 h-5" /> اتصل بالمركز
+                                </a>
+                              )}
+                              {centerLeadEmail && (
+                                <a
+                                  href={`mailto:${centerLeadEmail}?subject=${encodeURIComponent(`استفسار عن دورة ${selectedCourseData?.label || ""}`)}`}
+                                  className="flex items-center justify-center gap-2 w-full sketch-button-secondary py-3 font-bold"
+                                >
+                                  <Mail className="w-5 h-5" /> راسل المركز بالبريد
+                                </a>
+                              )}
+                              {!centerLeadWhatsapp && !centerLeadPhone && !centerLeadEmail && (
+                                <p className="text-sm text-sketch-pencil dark:text-gray-400 py-2">
+                                  لا تتوفر بيانات تواصل للمركز حالياً.
+                                </p>
+                              )}
+                            </div>
+                            {selectedCenter?.slug && (
+                              <Link
+                                to={`/centers/${selectedCenter.slug}`}
+                                className="inline-flex items-center gap-1.5 mt-5 text-sm text-primary-600 dark:text-primary-400 hover:underline"
+                              >
+                                صفحة المركز الكاملة <ChevronLeft className="w-4 h-4" />
+                              </Link>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={prevStep}
+                            className="sketch-button-secondary py-3 px-5 flex items-center justify-center gap-2 text-sm w-full sm:w-auto"
+                          >
+                            <ChevronRight className="w-4 h-4" /> العودة لاختيار دورة أخرى
+                          </button>
+                        </div>
+                      ) : (
                       <form onSubmit={handleFullSubmit} className="space-y-5">
                         {formData.couponApplied ? (
                           <div className="flex items-center justify-between bg-success-100 sketch-border-sm border-success-400 p-3">
@@ -4541,6 +4635,7 @@ const Register: React.FC = () => {
                           )}
                         </div>
                       </form>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

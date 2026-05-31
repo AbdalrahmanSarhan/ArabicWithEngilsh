@@ -26,6 +26,8 @@ const Services = React.lazy(() => import('./pages/Services'));
 const ServicePage = React.lazy(() => import('./pages/ServicePage'));
 const EbookPage = React.lazy(() => import('./pages/EbookPage'));
 const CoursePage = React.lazy(() => import('./pages/CoursePage'));
+const CentersPage = React.lazy(() => import('./pages/CentersPage'));
+const CenterProfilePage = React.lazy(() => import('./pages/CenterProfilePage'));
 const DesignSystemPage = React.lazy(() => import('./pages/DesignSystemPage'));
 const DesignSystemMarketingPage = React.lazy(() => import('./pages/DesignSystemMarketingPage'));
 const GuidePage = React.lazy(() => import('./pages/GuidePage'));
@@ -48,6 +50,7 @@ const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboa
 const Overview = React.lazy(() => import('./pages/admin/pages/Overview'));
 const Registrations = React.lazy(() => import('./pages/admin/pages/Registrations'));
 const AdminCourses = React.lazy(() => import('./pages/admin/pages/Courses'));
+const AdminCenters = React.lazy(() => import('./pages/admin/pages/Centers'));
 const AdminPayments = React.lazy(() => import('./pages/admin/pages/Payments'));
 const Coupons = React.lazy(() => import('./pages/admin/pages/Coupons'));
 const Users = React.lazy(() => import('./pages/admin/pages/Users'));
@@ -125,6 +128,7 @@ const AppContent: React.FC = () => {
                 <Route path="dashboard" element={<Suspense fallback={<PageLoader />}><Overview /></Suspense>} />
                 <Route path="registrations" element={<Suspense fallback={<PageLoader />}><Registrations /></Suspense>} />
                 <Route path="courses" element={<Suspense fallback={<PageLoader />}><AdminCourses /></Suspense>} />
+                <Route path="centers" element={<Suspense fallback={<PageLoader />}><AdminCenters /></Suspense>} />
                 <Route path="payments" element={<Suspense fallback={<PageLoader />}><AdminPayments /></Suspense>} />
                 <Route path="coupons" element={<Suspense fallback={<PageLoader />}><Coupons /></Suspense>} />
                 <Route path="users" element={<Suspense fallback={<PageLoader />}><Users /></Suspense>} />
@@ -178,6 +182,8 @@ const AppContent: React.FC = () => {
             <Route path="/services/:slug" element={<ServicePage />} />
             <Route path="/ebooks/:slug" element={<EbookPage />} />
             <Route path="/courses/:slug" element={<CoursePage />} />
+            <Route path="/centers" element={<CentersPage />} />
+            <Route path="/centers/:slug" element={<CenterProfilePage />} />
             <Route path="/trainers" element={<TrainerRegistration />} />
             <Route path="/business-model" element={<BusinessModel />} />
             <Route path="/marketing-plan" element={<MarketingPlan />} />

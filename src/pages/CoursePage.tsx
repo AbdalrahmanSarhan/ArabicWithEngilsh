@@ -9,7 +9,7 @@ import {
   Compass, Baby, GraduationCap, Zap, Gift,
   DollarSign, Rocket, Crown, Calendar,
   Award, TrendingUp,
-  Shield, Headphones, Video
+  Shield, Headphones, Video, BadgeCheck
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -56,6 +56,17 @@ interface CourseData {
   discountPercent?: number;
   pricingType?: string;
   sessionsPerMonth?: number | null;
+  center?: {
+    id: string;
+    slug?: string | null;
+    nameAr: string;
+    nameEn?: string;
+    logoUrl?: string | null;
+    city?: string | null;
+    country?: string | null;
+    moneyModel?: string;
+    isVerified?: boolean;
+  } | null;
 }
 
 const iconMap: Record<string, any> = {
@@ -380,6 +391,17 @@ const CoursePage: React.FC = () => {
                       <p className="text-white/80 text-sm sm:text-[15px] leading-[1.8] max-w-xl">
                         {course.descriptionAr}
                       </p>
+                    )}
+                    {course.center?.slug && (
+                      <Link to={`/centers/${course.center.slug}`} className="inline-flex items-center gap-2 mt-5 bg-white/15 hover:bg-white/25 backdrop-blur-sm rounded-full pl-4 pr-2 py-1.5 border border-white/20 transition-colors w-fit">
+                        {course.center.logoUrl ? (
+                          <img src={course.center.logoUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
+                        ) : (
+                          <Building className="w-4 h-4 text-white" />
+                        )}
+                        <span className="text-xs text-white/90 font-medium">{course.center.nameAr}</span>
+                        {course.center.isVerified && <BadgeCheck className="w-4 h-4 text-blue-200" />}
+                      </Link>
                     )}
                   </div>
 

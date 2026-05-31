@@ -1,0 +1,1 @@
+- [Nullable slugs](nullable-slugs.md) — courses.slug and centers.slug can be null; always guard `to={/x/${slug}}` links with a slug check.

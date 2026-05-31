@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star, ArrowUp, ArrowDown } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
@@ -22,6 +22,13 @@ interface ExtendedCourse extends Partial<Course> {
   useAdminPrice?: boolean;
   pricingType?: string;
   sessionsPerMonth?: number | null;
+  centerId?: string | null;
+}
+
+interface CenterOption {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
 }
 
 const ONE_TIME_CATEGORIES = ['embassy', 'assessment'];
@@ -66,6 +73,14 @@ const Courses: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [previewCourse, setPreviewCourse] = useState<Course | null>(null);
+  const [centersList, setCentersList] = useState<CenterOption[]>([]);
+
+  useEffect(() => {
+    fetch('/api/admin/centers', { credentials: 'include' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(t => { if (t) setCentersList(JSON.parse(t)); })
+      .catch(() => {});
+  }, []);
   const pdfInputRef = useRef<HTMLInputElement>(null);
 
   const validation = useMemo(() => {
@@ -146,6 +161,7 @@ const Courses: React.FC = () => {
       if ((newCourse as any).iconColor) courseData.iconColor = (newCourse as any).iconColor;
       if ((newCourse as any).pricingPackages) courseData.pricingPackages = (newCourse as any).pricingPackages;
       if ((newCourse as any).sortOrder !== undefined) courseData.sortOrder = (newCourse as any).sortOrder;
+      courseData.centerId = (newCourse as any).centerId || null;
 
       if (editingCourse && editingCourse.dbId) {
         const res = await fetch(`/api/courses/${editingCourse.dbId}`, {
@@ -212,6 +228,7 @@ const Courses: React.FC = () => {
       iconColor: course.iconColor || '#3498db',
       pricingPackages: course.pricingPackages || [],
       sortOrder: course.sortOrder || 0,
+      centerId: (course as any).centerId || '',
     } as any);
     setShowCourseModal(true);
   };
@@ -919,6 +936,16 @@ const Courses: React.FC = () => {
                   <div>
                     <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">نوع الدورة</label>
                     <input type="text" value={newCourse.courseCategory || ''} onChange={e => setNewCourse({...newCourse, courseCategory: e.target.value})} placeholder="مثال: مكثفة، عادية، VIP..." className="sketch-input w-full py-2" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-white mb-1">المركز التعليمي</label>
+                    <select value={(newCourse as any).centerId || ''} onChange={e => setNewCourse({...newCourse, centerId: e.target.value || null} as any)} className="sketch-input w-full py-2">
+                      <option value="">بدون مركز (المنصة مباشرة)</option>
+                      {centersList.map(c => (
+                        <option key={c.id} value={c.id}>{c.nameAr}</option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">اربط الدورة بمركز تعليمي ليظهر شعاره وبيانات المركز.</p>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-gold-50 dark:bg-gold-900/20 sketch-border-sm border-gold-300 rounded-lg">
                     <div className="flex items-center gap-2">

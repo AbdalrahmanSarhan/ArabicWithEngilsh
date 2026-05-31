@@ -6,6 +6,7 @@ import rateLimit from "express-rate-limit";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
+import { registerCenterRoutes } from "./routes/centers";
 import { registerCouponRoutes } from "./routes/coupons";
 import { registerPaymentRoutes } from "./routes/payments";
 import { registerAdminRoutes } from "./routes/admin";
@@ -168,6 +169,7 @@ async function setupRoutes() {
   registerRegistrationRoutes(app);
   registerGlobalDiscountRoutes(app);
   registerCourseRoutes(app);
+  registerCenterRoutes(app);
   registerCouponRoutes(app);
   registerPaymentRoutes(app);
   registerAdminRoutes(app);
@@ -510,6 +512,49 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_student_sessions_email ON student_sessions(email);
       CREATE INDEX IF NOT EXISTS idx_student_sessions_expires_at ON student_sessions(expires_at);
     `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS centers (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        slug VARCHAR(255) UNIQUE,
+        name_ar VARCHAR(255) NOT NULL,
+        name_en VARCHAR(255) NOT NULL,
+        description_ar TEXT,
+        description_en TEXT,
+        tagline VARCHAR(300),
+        logo_url VARCHAR(500),
+        cover_url VARCHAR(500),
+        country VARCHAR(100),
+        city VARCHAR(100),
+        address TEXT,
+        phone VARCHAR(50),
+        whatsapp VARCHAR(50),
+        email VARCHAR(255),
+        website VARCHAR(500),
+        social_links JSONB,
+        specialties JSONB,
+        money_model VARCHAR(30) NOT NULL DEFAULT 'commission',
+        commission_percent INTEGER DEFAULT 0,
+        lead_whatsapp VARCHAR(50),
+        lead_phone VARCHAR(50),
+        lead_email VARCHAR(255),
+        is_active BOOLEAN DEFAULT TRUE,
+        is_featured BOOLEAN DEFAULT FALSE,
+        is_verified BOOLEAN DEFAULT FALSE,
+        sort_order INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_centers_slug ON centers(slug);
+    `);
+    await pool.query(`
+      ALTER TABLE IF EXISTS courses
+        ADD COLUMN IF NOT EXISTS center_id VARCHAR;
+      ALTER TABLE IF EXISTS trainer_applications
+        ADD COLUMN IF NOT EXISTS center_id VARCHAR;
+      ALTER TABLE IF EXISTS registrations
+        ADD COLUMN IF NOT EXISTS center_id VARCHAR,
+        ADD COLUMN IF NOT EXISTS center_name VARCHAR(255);
+    `).catch(() => {});
     console.log("Database migrations validated successfully");
   } catch (error) {
     console.error("Migration check error (non-fatal):", error);

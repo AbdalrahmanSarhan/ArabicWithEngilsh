@@ -139,11 +139,12 @@ export function registerTrainerApplicationRoutes(app: Express): void {
 
   app.put("/api/admin/trainer-applications/:id", requirePermission("trainers"), async (req, res) => {
     try {
-      const { status, adminNotes } = req.body;
+      const { status, adminNotes, centerId } = req.body;
 
       const updateData: Record<string, any> = { updatedAt: new Date() };
       if (status) updateData.status = status;
       if (adminNotes !== undefined) updateData.adminNotes = adminNotes;
+      if (centerId !== undefined) updateData.centerId = centerId || null;
 
       const [updated] = await db.update(trainerApplications)
         .set(updateData)

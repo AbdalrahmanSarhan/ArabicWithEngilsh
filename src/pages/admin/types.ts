@@ -121,4 +121,5 @@ export interface Course {
   isFeatured?: boolean;
   pricingType?: string;
   sessionsPerMonth?: number | null;
+  centerId?: string | null;
 }

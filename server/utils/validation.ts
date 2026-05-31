@@ -135,6 +135,9 @@ export function validateCourse(data: any): ValidationResult {
   if (data.sortOrder !== undefined) {
     sanitizedData.sortOrder = Math.abs(Number(data.sortOrder)) || 0;
   }
+  if (data.centerId !== undefined) {
+    sanitizedData.centerId = data.centerId ? String(data.centerId) : null;
+  }
 
   return { isValid: errors.length === 0, errors, sanitizedData };
 }
@@ -186,6 +189,8 @@ export function validateRegistration(data: any): ValidationResult {
     finalPrice: Math.abs(Number(data.finalPrice)) || 0,
     couponCode: sanitizeString(data.couponCode) || null,
     wantsAssessment: Boolean(data.wantsAssessment),
+    centerId: data.centerId ? String(data.centerId) : null,
+    centerName: sanitizeString(data.centerName) || null,
   };
 
   return { isValid: errors.length === 0, errors, sanitizedData };

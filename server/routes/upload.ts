@@ -212,6 +212,29 @@ export function registerUploadRoutes(app: Express): void {
     }
   });
 
+  app.post(
+    "/api/upload/center-image",
+    requireAdminAuth as any,
+    uploadMarketing.single("file"),
+    async (req, res) => {
+      try {
+        if (!req.file) {
+          return res.status(400).json({ message: "No file uploaded" });
+        }
+        const fileUrl = await uploadToObjectStorage(
+          req.file.buffer,
+          req.file.originalname,
+          req.file.mimetype,
+          "center"
+        );
+        res.json({ success: true, url: fileUrl, fileName: req.file.originalname });
+      } catch (error) {
+        console.error("Error uploading center image:", error);
+        res.status(500).json({ message: "Failed to upload image" });
+      }
+    }
+  );
+
   const marketingMulter = uploadMarketing.array("files", 10);
   app.post(
     "/api/upload/marketing",

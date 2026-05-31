@@ -4,6 +4,9 @@ import { pgTable, varchar, timestamp, text, jsonb } from "drizzle-orm/pg-core";
 export const trainerApplications = pgTable("trainer_applications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
 
+  // Owning center (marketplace). null = independent trainer.
+  centerId: varchar("center_id"),
+
   fullName: varchar("full_name", { length: 255 }).notNull(),
   email: varchar("email", { length: 255 }).notNull(),
   phone: varchar("phone", { length: 50 }).notNull(),

@@ -22,6 +22,8 @@ import {
   ChevronUp,
   Rocket,
   Building,
+  Building2,
+  BadgeCheck,
   ArrowLeft,
   Briefcase,
   Trophy,
@@ -773,6 +775,18 @@ const Welcome: React.FC = () => {
                               </div>
 
                               <p className="text-sketch-pencil dark:text-gray-400 text-sm mb-4 line-clamp-1">{service.descriptionAr}</p>
+
+                              {s.center?.slug && (
+                                <Link to={`/centers/${s.center.slug}`} className="inline-flex items-center gap-1.5 mb-3 -mt-1 group/center w-fit">
+                                  {s.center.logoUrl ? (
+                                    <img src={s.center.logoUrl} alt="" className="w-5 h-5 rounded-md object-cover border border-gray-200 dark:border-dark-600" />
+                                  ) : (
+                                    <Building2 className="w-4 h-4 text-primary-400" />
+                                  )}
+                                  <span className="text-[11px] font-medium text-sketch-pencil dark:text-gray-400 group-hover/center:text-primary-600 dark:group-hover/center:text-primary-400 transition-colors">{s.center.nameAr}</span>
+                                  {s.center.isVerified && <BadgeCheck className="w-3.5 h-3.5 text-blue-500" />}
+                                </Link>
+                              )}
 
                               <div className="flex items-center gap-3 mb-4 text-xs text-sketch-pencil dark:text-gray-400">
                                 <div className="flex items-center gap-1.5">

@@ -34,8 +34,14 @@ interface TrainerApp {
   motivation?: string;
   status: string;
   adminNotes?: string;
+  centerId?: string | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+interface CenterOption {
+  id: string;
+  nameAr: string;
 }
 
 interface Stats {
@@ -128,6 +134,8 @@ export default function TrainerApplications() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedApp, setSelectedApp] = useState<TrainerApp | null>(null);
   const [adminNotes, setAdminNotes] = useState('');
+  const [centersList, setCentersList] = useState<CenterOption[]>([]);
+  const [selectedCenterId, setSelectedCenterId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -167,6 +175,13 @@ export default function TrainerApplications() {
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
+
+  useEffect(() => {
+    fetch('/api/admin/centers', { credentials: 'include' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(t => { if (t) setCentersList(JSON.parse(t)); })
+      .catch(() => {});
+  }, []);
 
   const handleStatusChange = async (app: TrainerApp, newStatus: 'approved' | 'rejected') => {
     setIsUpdating(true);
@@ -235,6 +250,26 @@ export default function TrainerApplications() {
   const openDetail = (app: TrainerApp) => {
     setSelectedApp(app);
     setAdminNotes(app.adminNotes || '');
+    setSelectedCenterId(app.centerId || '');
+  };
+
+  const handleSaveCenter = async (app: TrainerApp, centerId: string) => {
+    setSelectedCenterId(centerId);
+    try {
+      const res = await fetch(`/api/admin/trainer-applications/${app.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ centerId: centerId || null }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setSelectedApp(updated);
+        await fetchApplications();
+      }
+    } catch (error) {
+      console.error('Error saving center:', error);
+    }
   };
 
   if (isLoading) {
@@ -480,6 +515,21 @@ export default function TrainerApplications() {
                 </div>
 
                 <div className="border-t-2 border-dashed border-sketch-border dark:border-dark-600 pt-4">
+                  <h4 className="font-bold text-sm text-sketch-ink dark:text-white mb-2 flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-primary-500" />
+                    المركز التعليمي
+                  </h4>
+                  <select
+                    value={selectedCenterId}
+                    onChange={e => handleSaveCenter(selectedApp, e.target.value)}
+                    className="sketch-input w-full py-2 mb-4"
+                  >
+                    <option value="">مدرب مستقل (بدون مركز)</option>
+                    {centersList.map(c => (
+                      <option key={c.id} value={c.id}>{c.nameAr}</option>
+                    ))}
+                  </select>
+
                   <h4 className="font-bold text-sm text-sketch-ink dark:text-white mb-2 flex items-center gap-2">
                     <FileText className="w-4 h-4 text-primary-500" />
                     ملاحظات الإدارة

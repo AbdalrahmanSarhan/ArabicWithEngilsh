@@ -4,6 +4,9 @@ export * from "./models/auth";
 // Registration models
 export * from "./models/registration";
 
+// Center models (marketplace)
+export * from "./models/center";
+
 // Course models
 export * from "./models/course";
 

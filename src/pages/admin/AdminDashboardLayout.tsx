@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { 
   BarChart3, UserPlus, CreditCard, Tag, Users, BookOpen, 
-  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck, Compass, MessageSquare, Rocket, DollarSign, Menu, X
+  PieChart, Settings, Bell, Moon, Sun, Home, RefreshCw, Shield, LogOut, Mail, Layers, Sparkles, Percent, FileText, Palette, GraduationCap, Megaphone, Contact, Target, Newspaper, FolderOpen, LayoutDashboard, ClipboardCheck, Compass, MessageSquare, Rocket, DollarSign, Menu, X, Building2
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import Logo from '../../components/ui/Logo';
@@ -31,6 +31,7 @@ interface AdminPermissions {
   marketing: boolean;
   crm: boolean;
   articles: boolean;
+  centers: boolean;
 }
 
 interface AdminUser {
@@ -106,6 +107,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'coupons', path: '/admin/coupons', label: 'الكوبونات', icon: Tag, permission: 'coupons' as keyof AdminPermissions },
     { id: 'users', path: '/admin/users', label: 'المستخدمين', icon: Users, permission: 'users' as keyof AdminPermissions },
     { id: 'courses', path: '/admin/courses', label: 'الدورات', icon: BookOpen, permission: 'courses' as keyof AdminPermissions },
+    { id: 'centers', path: '/admin/centers', label: 'المراكز التعليمية', icon: Building2, permission: 'centers' as keyof AdminPermissions },
     { id: 'reports', path: '/admin/reports', label: 'التقارير', icon: PieChart, permission: 'reports' as keyof AdminPermissions },
     { id: 'settings', path: '/admin/settings', label: 'الإعدادات', icon: Settings, permission: 'settings' as keyof AdminPermissions },
     { id: 'admin-users', path: '/admin/admin-users', label: 'المستخدمين الإداريين', icon: Shield, permission: 'adminUsers' as keyof AdminPermissions },

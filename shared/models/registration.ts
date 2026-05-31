@@ -13,6 +13,10 @@ export const registrations = pgTable("registrations", {
   
   // Registration path: 'now' or 'wait'
   registrationPath: varchar("registration_path", { length: 20 }).notNull().default("now"),
+
+  // Marketplace attribution
+  centerId: varchar("center_id"),
+  centerName: varchar("center_name", { length: 255 }),
   
   // Level & preferences
   level: varchar("level", { length: 50 }), // beginner, elementary, intermediate, advanced
