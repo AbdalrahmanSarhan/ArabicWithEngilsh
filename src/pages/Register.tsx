@@ -1123,6 +1123,58 @@ const Register: React.FC = () => {
     } catch {}
   };
 
+  const marketingLeadSavedRef = useRef(false);
+
+  const saveMarketingLead = async () => {
+    if (marketingLeadSavedRef.current) return;
+    marketingLeadSavedRef.current = true;
+    try {
+      const pricing = getOrderPricing();
+      await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: sanitizeInput(formData.name),
+          email: formData.email.toLowerCase().trim(),
+          phone:
+            `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim(),
+          registrationPath: "now",
+          level: formData.level || null,
+          courseType: formData.courseType || null,
+          studyTimes: formData.studyTime ? [formData.studyTime] : [],
+          goals: formData.dream,
+          packageType: formData.selectedPlan || "individual",
+          durationMonths: parseInt(formData.packageDuration) || 1,
+          friends: formData.friends,
+          paymentMethod: "cliq",
+          basePrice: pricing.courseBasePrice,
+          durationDiscount: pricing.durationDiscountAmount,
+          couponDiscount: pricing.couponDiscountAmount,
+          finalPrice: pricing.finalTotal,
+          couponCode: formData.couponApplied ? formData.couponCode : null,
+          wantsAssessment: formData.wantsAssessment,
+          centerId: selectedCenter?.id || null,
+          centerName: selectedCenter?.nameAr || null,
+          utmSource: getUtmSource() || "marketing-center-lead",
+        }),
+      });
+    } catch {
+      marketingLeadSavedRef.current = false;
+    }
+  };
+
+  const isPaymentStep =
+    (currentStep === 5 && !condensedMode && !assessmentDirectMode) ||
+    (currentStep === 4 && condensedMode) ||
+    (currentStep === 2 && assessmentDirectMode);
+
+  useEffect(() => {
+    if (isPaymentStep && isMarketingOnlyCenter && formData.name && formData.email && formData.phone) {
+      saveMarketingLead();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPaymentStep, isMarketingOnlyCenter]);
+
   const nextStep = () => {
     setStepErrors({});
     if (currentStep === 1) {

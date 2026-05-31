@@ -312,8 +312,8 @@ const CenterProfilePage: React.FC = () => {
                     <div className="text-2xl font-black text-primary-600 dark:text-primary-400">{formatPrice(center.priceRange.min)}</div>
                   </div>
                 )}
-                <Link to="/courses" className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white py-3 rounded-xl font-bold transition-all">
-                  <Star className="w-4 h-4" /> تصفّح الدورات
+                <Link to="/register" className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white py-3 rounded-xl font-bold transition-all">
+                  <Star className="w-4 h-4" /> ابدأ التسجيل
                 </Link>
               </>
             )}

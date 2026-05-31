@@ -41,6 +41,8 @@ const CentersPage: React.FC = () => {
   const [city, setCity] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [sort, setSort] = useState('featured');
+  const [priceMin, setPriceMin] = useState('');
+  const [priceMax, setPriceMax] = useState('');
 
   useEffect(() => {
     setPageSEO({
@@ -64,13 +66,18 @@ const CentersPage: React.FC = () => {
     if (city) params.set('city', city);
     if (specialty) params.set('specialty', specialty);
     if (sort) params.set('sort', sort);
+    if (priceMin) params.set('priceMin', priceMin);
+    if (priceMax) params.set('priceMax', priceMax);
     setLoading(true);
-    fetch(`/api/centers?${params.toString()}`)
-      .then(r => (r.ok ? r.json() : []))
-      .then(d => setCenters(Array.isArray(d) ? d : []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [city, specialty, sort]);
+    const handle = setTimeout(() => {
+      fetch(`/api/centers?${params.toString()}`)
+        .then(r => (r.ok ? r.json() : []))
+        .then(d => setCenters(Array.isArray(d) ? d : []))
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    }, priceMin || priceMax ? 350 : 0);
+    return () => clearTimeout(handle);
+  }, [city, specialty, sort, priceMin, priceMax]);
 
   const cityOptions = useMemo(
     () => Array.from(new Set(allCenters.map(c => c.city).filter(Boolean))) as string[],
@@ -93,8 +100,8 @@ const CentersPage: React.FC = () => {
       (c.specialties || []).some(s => s.toLowerCase().includes(q)));
   }, [centers, query]);
 
-  const hasActiveFilters = !!(city || specialty || query || sort !== 'featured');
-  const clearFilters = () => { setCity(''); setSpecialty(''); setQuery(''); setSort('featured'); };
+  const hasActiveFilters = !!(city || specialty || query || priceMin || priceMax || sort !== 'featured');
+  const clearFilters = () => { setCity(''); setSpecialty(''); setQuery(''); setSort('featured'); setPriceMin(''); setPriceMax(''); };
 
   return (
     <div className="min-h-screen bg-sketch-paper dark:bg-dark-900">
@@ -144,6 +151,27 @@ const CentersPage: React.FC = () => {
               <option value="">كل التخصصات</option>
               {specialtyOptions.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
+            <div className={`flex items-center gap-1.5 py-1 px-2 bg-white dark:bg-dark-800 ${isSketch ? 'sketch-border' : 'rounded-xl border border-gray-200 dark:border-dark-600 shadow-sm'}`}>
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={priceMin}
+                onChange={e => setPriceMin(e.target.value)}
+                placeholder="السعر من"
+                className="w-20 py-1.5 px-1 text-sm text-center text-sketch-ink dark:text-white bg-transparent focus:outline-none"
+              />
+              <span className="text-sketch-pencil dark:text-gray-500">—</span>
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={priceMax}
+                onChange={e => setPriceMax(e.target.value)}
+                placeholder="إلى"
+                className="w-16 py-1.5 px-1 text-sm text-center text-sketch-ink dark:text-white bg-transparent focus:outline-none"
+              />
+            </div>
             <select
               value={sort}
               onChange={e => setSort(e.target.value)}
