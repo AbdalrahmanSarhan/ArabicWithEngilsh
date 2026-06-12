@@ -58,6 +58,10 @@ import PublicFooter from "../components/layout/PublicFooter";
 import { useToast } from "../components/ui/ToastContainer";
 import { useSiteSettings } from "../hooks/useSiteSettings";
 import { getSavedCoupon, removeSavedCoupon, trackCouponEvent } from "../utils/couponStorage";
+import {
+  getCheckoutMode,
+  buildCenterRegistrationFields,
+} from "../utils/checkoutRouting";
 
 interface CourseFromDB {
   id: string;
@@ -776,7 +780,7 @@ const Register: React.FC = () => {
   const isOneTimeCourse = selectedCourseData?.pricingType === "one-time";
 
   const selectedCenter = (selectedCourseData as any)?.center || null;
-  const isMarketingOnlyCenter = selectedCenter?.moneyModel === "marketing-only";
+  const isMarketingOnlyCenter = getCheckoutMode(selectedCenter) === "lead";
   const centerLeadWhatsapp = selectedCenter?.leadWhatsapp || selectedCenter?.whatsapp || null;
   const centerLeadPhone = selectedCenter?.leadPhone || selectedCenter?.phone || null;
   const centerLeadEmail = selectedCenter?.leadEmail || selectedCenter?.email || null;
@@ -1153,8 +1157,7 @@ const Register: React.FC = () => {
           finalPrice: pricing.finalTotal,
           couponCode: formData.couponApplied ? formData.couponCode : null,
           wantsAssessment: formData.wantsAssessment,
-          centerId: selectedCenter?.id || null,
-          centerName: selectedCenter?.nameAr || null,
+          ...buildCenterRegistrationFields(selectedCenter),
           utmSource: getUtmSource() || "marketing-center-lead",
         }),
       });
@@ -1266,8 +1269,7 @@ const Register: React.FC = () => {
         finalPrice: 0,
         couponCode: formData.couponApplied ? formData.couponCode : null,
         wantsAssessment: formData.wantsAssessment,
-        centerId: selectedCenter?.id || null,
-        centerName: selectedCenter?.nameAr || null,
+        ...buildCenterRegistrationFields(selectedCenter),
       };
 
       const response = await fetch("/api/registrations", {
@@ -1327,8 +1329,7 @@ const Register: React.FC = () => {
         finalPrice: pricing.finalTotal,
         couponCode: formData.couponApplied ? formData.couponCode : null,
         wantsAssessment: formData.wantsAssessment,
-        centerId: selectedCenter?.id || null,
-        centerName: selectedCenter?.nameAr || null,
+        ...buildCenterRegistrationFields(selectedCenter),
       };
 
       const response = await fetch("/api/registrations", {
