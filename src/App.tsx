@@ -66,6 +66,7 @@ const AdminEbooks = React.lazy(() => import('./pages/admin/pages/Ebooks'));
 const AdminDesignSystem = React.lazy(() => import('./pages/admin/pages/DesignSystem'));
 const AdminContentProtection = React.lazy(() => import('./pages/admin/pages/ContentProtection'));
 const AdminTrainers = React.lazy(() => import('./pages/admin/pages/TrainerApplications'));
+const AdminTrainerProfiles = React.lazy(() => import('./pages/admin/pages/Trainers'));
 const AdminMarketing = React.lazy(() => import('./pages/admin/pages/Marketing'));
 const AdminCRM = React.lazy(() => import('./pages/admin/pages/CRM'));
 const AdminUTM = React.lazy(() => import('./pages/admin/pages/UTMAnalytics'));
@@ -164,6 +165,7 @@ const AppContent: React.FC = () => {
                 <Route path="design-system" element={<Suspense fallback={<PageLoader />}><AdminDesignSystem /></Suspense>} />
                 <Route path="content-protection" element={<Suspense fallback={<PageLoader />}><AdminContentProtection /></Suspense>} />
                 <Route path="trainers" element={<Suspense fallback={<PageLoader />}><AdminTrainers /></Suspense>} />
+                <Route path="trainer-profiles" element={<Suspense fallback={<PageLoader />}><AdminTrainerProfiles /></Suspense>} />
                 <Route path="marketing" element={<Suspense fallback={<PageLoader />}><AdminMarketing /></Suspense>} />
                 <Route path="crm" element={<Suspense fallback={<PageLoader />}><AdminCRM /></Suspense>} />
                 <Route path="utm" element={<Suspense fallback={<PageLoader />}><AdminUTM /></Suspense>} />

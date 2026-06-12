@@ -49,6 +49,9 @@ export * from "./models/contentProtection";
 // Trainer Application models
 export * from "./models/trainerApplication";
 
+// Trainer marketplace models (profiles, offerings, availability)
+export * from "./models/trainer";
+
 // Marketing Plan models
 export * from "./models/marketingPlan";
 

@@ -119,6 +119,7 @@ const AdminDashboardLayout: React.FC = () => {
     { id: 'design-system', path: '/admin/design-system', label: 'الهوية البصرية', icon: Palette, permission: 'designSystem' as keyof AdminPermissions },
     { id: 'content-protection', path: '/admin/content-protection', label: 'حماية الملكية', icon: Shield, permission: 'contentProtection' as keyof AdminPermissions },
     { id: 'trainers', path: '/admin/trainers', label: 'طلبات المدربين', icon: GraduationCap, permission: 'trainers' as keyof AdminPermissions },
+    { id: 'trainer-profiles', path: '/admin/trainer-profiles', label: 'المدربون', icon: Users, permission: 'trainers' as keyof AdminPermissions },
     { id: 'marketing', path: '/admin/marketing', label: 'الخطة التسويقية', icon: Megaphone, permission: 'marketing' as keyof AdminPermissions },
     { id: 'crm', path: '/admin/crm', label: 'إدارة العملاء', icon: Contact, permission: 'crm' as keyof AdminPermissions },
     { id: 'utm', path: '/admin/utm', label: 'تحليلات المصادر', icon: Target, permission: 'crm' as keyof AdminPermissions },

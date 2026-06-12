@@ -24,6 +24,7 @@ import { registerDesignSystemRoutes } from "./routes/designSystem";
 import { registerContentProtectionRoutes } from "./routes/contentProtection";
 import { registerContactRoutes } from "./routes/contact";
 import { registerTrainerApplicationRoutes } from "./routes/trainerApplications";
+import { registerTrainerRoutes } from "./routes/trainers";
 import { registerMarketingRoutes } from "./routes/marketing";
 import { registerCrmRoutes } from "./routes/crm";
 import { registerArticleRoutes } from "./routes/articles";
@@ -188,6 +189,7 @@ async function setupRoutes() {
   registerContentProtectionRoutes(app);
   registerContactRoutes(app);
   registerTrainerApplicationRoutes(app);
+  registerTrainerRoutes(app);
   registerMarketingRoutes(app);
   registerCrmRoutes(app);
   registerArticleRoutes(app);
@@ -569,6 +571,92 @@ async function runDatabaseMigrations() {
       );
       CREATE INDEX IF NOT EXISTS idx_center_leads_center_id ON center_leads(center_id);
       CREATE INDEX IF NOT EXISTS idx_center_leads_created_at ON center_leads(created_at);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS trainers (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        slug VARCHAR(255) UNIQUE,
+        application_id VARCHAR,
+        center_id VARCHAR,
+        name_ar VARCHAR(255) NOT NULL,
+        name_en VARCHAR(255) NOT NULL,
+        headline VARCHAR(300),
+        bio TEXT,
+        avatar_url VARCHAR(500),
+        cover_url VARCHAR(500),
+        brand_color VARCHAR(20),
+        specializations JSONB,
+        languages JSONB,
+        teaching_levels JSONB,
+        certifications JSONB,
+        teaching_method VARCHAR(20) DEFAULT 'online',
+        years_experience VARCHAR(20),
+        country VARCHAR(100),
+        city VARCHAR(100),
+        rating REAL DEFAULT 0,
+        rating_count INTEGER DEFAULT 0,
+        commission_percent INTEGER DEFAULT 0,
+        is_active BOOLEAN DEFAULT TRUE,
+        is_published BOOLEAN DEFAULT FALSE,
+        is_featured BOOLEAN DEFAULT FALSE,
+        is_verified BOOLEAN DEFAULT FALSE,
+        sort_order INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_trainers_slug ON trainers(slug);
+      CREATE INDEX IF NOT EXISTS idx_trainers_center_id ON trainers(center_id);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS trainer_offerings (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        trainer_id VARCHAR NOT NULL,
+        category VARCHAR(50) NOT NULL,
+        title_ar VARCHAR(255),
+        title_en VARCHAR(255),
+        description TEXT,
+        format VARCHAR(20) NOT NULL DEFAULT 'individual',
+        delivery_mode VARCHAR(20) NOT NULL DEFAULT 'online',
+        session_duration_minutes INTEGER DEFAULT 60,
+        price INTEGER NOT NULL,
+        is_active BOOLEAN DEFAULT TRUE,
+        sort_order INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_trainer_offerings_trainer_id ON trainer_offerings(trainer_id);
+      CREATE INDEX IF NOT EXISTS idx_trainer_offerings_category ON trainer_offerings(category);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS trainer_availability (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        trainer_id VARCHAR NOT NULL,
+        day_of_week INTEGER NOT NULL,
+        start_time VARCHAR(5) NOT NULL,
+        end_time VARCHAR(5) NOT NULL,
+        slot_duration_minutes INTEGER DEFAULT 60,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_trainer_availability_trainer_id ON trainer_availability(trainer_id);
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS trainer_time_slots (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        trainer_id VARCHAR NOT NULL,
+        date VARCHAR(10) NOT NULL,
+        start_time VARCHAR(5) NOT NULL,
+        end_time VARCHAR(5) NOT NULL,
+        duration_minutes INTEGER DEFAULT 60,
+        status VARCHAR(20) NOT NULL DEFAULT 'free',
+        booking_id VARCHAR,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_trainer_time_slots_trainer_id ON trainer_time_slots(trainer_id);
+      CREATE INDEX IF NOT EXISTS idx_trainer_time_slots_date ON trainer_time_slots(date);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_trainer_time_slots_unique ON trainer_time_slots(trainer_id, date, start_time);
     `);
     await pool.query(`
       ALTER TABLE IF EXISTS centers
