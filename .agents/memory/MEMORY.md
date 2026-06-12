@@ -1,1 +1,2 @@
 - [Nullable slugs](nullable-slugs.md) — courses.slug and centers.slug can be null; always guard `to={/x/${slug}}` links with a slug check.
+- [Secure session cookies](secure-session-cookies.md) — shell auth tests need `-H 'X-Forwarded-Proto: https'` or login returns 200 with no Set-Cookie.

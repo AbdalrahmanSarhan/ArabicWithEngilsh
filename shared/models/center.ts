@@ -53,6 +53,12 @@ export const centers = pgTable("centers", {
   leadPhone: varchar("lead_phone", { length: 50 }),
   leadEmail: varchar("lead_email", { length: 255 }),
 
+  // Per-center self-service login (separate from platform admin accounts).
+  // Set by a platform admin; null = this center has no login yet.
+  loginEmail: varchar("login_email", { length: 255 }).unique(),
+  passwordHash: text("password_hash"),
+  lastLoginAt: timestamp("last_login_at"),
+
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
   isVerified: boolean("is_verified").default(false),

@@ -7,6 +7,7 @@ import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
 import { registerCenterRoutes } from "./routes/centers";
+import { registerCenterAuthRoutes } from "./routes/centerAuth";
 import { registerCouponRoutes } from "./routes/coupons";
 import { registerPaymentRoutes } from "./routes/payments";
 import { registerAdminRoutes } from "./routes/admin";
@@ -160,6 +161,7 @@ async function setupRoutes() {
   registerAuthRoutes(app);
 
   app.use('/api/admin/auth', authLimiter);
+  app.use('/api/center/auth/login', authLimiter);
   app.use('/api/contact', formLimiter);
   app.use('/api/feedback', formLimiter);
   app.use('/api/discovery', formLimiter);
@@ -170,6 +172,7 @@ async function setupRoutes() {
   registerGlobalDiscountRoutes(app);
   registerCourseRoutes(app);
   registerCenterRoutes(app);
+  registerCenterAuthRoutes(app);
   registerCouponRoutes(app);
   registerPaymentRoutes(app);
   registerAdminRoutes(app);
@@ -570,7 +573,11 @@ async function runDatabaseMigrations() {
     await pool.query(`
       ALTER TABLE IF EXISTS centers
         ADD COLUMN IF NOT EXISTS brand_color VARCHAR(20),
-        ADD COLUMN IF NOT EXISTS rating REAL DEFAULT 0;
+        ADD COLUMN IF NOT EXISTS rating REAL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS login_email VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS password_hash TEXT,
+        ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_centers_login_email ON centers(login_email) WHERE login_email IS NOT NULL;
       ALTER TABLE IF EXISTS courses
         ADD COLUMN IF NOT EXISTS center_id VARCHAR;
       ALTER TABLE IF EXISTS trainer_applications

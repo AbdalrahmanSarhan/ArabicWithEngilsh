@@ -5,6 +5,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { StudentAuthProvider } from './context/StudentAuthContext';
+import { CenterAuthProvider } from './context/CenterAuthContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -44,6 +45,8 @@ const AdventureResultsPage = React.lazy(() => import('./pages/AdventureResults')
 const StudentLogin = React.lazy(() => import('./pages/StudentLogin'));
 const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard'));
 const StudentPassport = React.lazy(() => import('./pages/StudentPassport'));
+const CenterLogin = React.lazy(() => import('./pages/center/CenterLogin'));
+const CenterDashboard = React.lazy(() => import('./pages/center/CenterDashboard'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -114,7 +117,25 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   
   const isAdminPage = location.pathname.startsWith('/admin');
+  const isCenterPage = location.pathname.startsWith('/center');
   const isStudentArea = location.pathname === '/dashboard' || location.pathname === '/passport' || location.pathname === '/login';
+
+  if (isCenterPage) {
+    return (
+      <div dir={dir} className="font-tajawal">
+        <CenterAuthProvider>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/center" element={<Navigate to="/center/login" replace />} />
+              <Route path="/center/login" element={<CenterLogin />} />
+              <Route path="/center/dashboard" element={<CenterDashboard />} />
+              <Route path="/center/*" element={<Navigate to="/center/login" replace />} />
+            </Routes>
+          </Suspense>
+        </CenterAuthProvider>
+      </div>
+    );
+  }
 
   if (isAdminPage) {
     return (

@@ -1,0 +1,236 @@
+import type { Express, Request, Response, NextFunction } from "express";
+import { db } from "../db";
+import {
+  centers,
+  courses,
+  trainerApplications,
+  registrations,
+  type Center,
+} from "@shared/schema";
+import { asc, desc, eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { sanitizeString } from "../utils/validation";
+
+declare module "express-session" {
+  interface SessionData {
+    centerAuthId?: string;
+  }
+}
+
+export interface CenterRequest extends Request {
+  center?: Center;
+}
+
+/**
+ * Gate every center-scoped route on a logged-in center session.
+ * Loads the center row fresh so a deactivated/deleted center is rejected
+ * immediately, and attaches it to req.center for downstream scoping.
+ */
+export async function requireCenterAuth(
+  req: CenterRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  if (!req.session?.centerAuthId) {
+    res.status(401).json({ message: "غير مصرح - يجب تسجيل دخول المركز" });
+    return;
+  }
+  try {
+    const [center] = await db
+      .select()
+      .from(centers)
+      .where(eq(centers.id, req.session.centerAuthId));
+    if (!center || !center.passwordHash) {
+      req.session.centerAuthId = undefined;
+      res.status(401).json({ message: "انتهت الجلسة، يرجى الدخول من جديد" });
+      return;
+    }
+    if (!center.isActive) {
+      res.status(403).json({ message: "الحساب معطل - تواصل مع إدارة المنصة" });
+      return;
+    }
+    req.center = center;
+    next();
+  } catch (e) {
+    console.error("[center-auth] requireCenterAuth error:", e);
+    res.status(500).json({ message: "حدث خطأ في التحقق من الجلسة" });
+  }
+}
+
+// Fields a center owner may edit about itself. Platform-controlled fields
+// (money model, commission, slug, verification, feature flag, active flag,
+// rating, sort order, credentials) are intentionally excluded so a center
+// can never change its own commercial terms or visibility.
+function buildSelfEditData(body: any): Partial<Center> {
+  const data: Partial<Center> = {
+    nameAr: sanitizeString(body.nameAr),
+    nameEn: sanitizeString(body.nameEn) || sanitizeString(body.nameAr),
+    descriptionAr: sanitizeString(body.descriptionAr) || null,
+    descriptionEn: sanitizeString(body.descriptionEn) || null,
+    tagline: sanitizeString(body.tagline) || null,
+    logoUrl: body.logoUrl || null,
+    coverUrl: body.coverUrl || null,
+    brandColor:
+      typeof body.brandColor === "string" && /^#[0-9a-fA-F]{3,8}$/.test(body.brandColor.trim())
+        ? body.brandColor.trim()
+        : null,
+    country: sanitizeString(body.country) || null,
+    city: sanitizeString(body.city) || null,
+    address: sanitizeString(body.address) || null,
+    phone: sanitizeString(body.phone) || null,
+    whatsapp: sanitizeString(body.whatsapp) || null,
+    email: sanitizeString(body.email) || null,
+    website: body.website || null,
+    socialLinks:
+      body.socialLinks && typeof body.socialLinks === "object" ? body.socialLinks : null,
+    specialties: Array.isArray(body.specialties)
+      ? body.specialties.map((s: any) => sanitizeString(String(s))).filter(Boolean).slice(0, 20)
+      : [],
+    leadWhatsapp: sanitizeString(body.leadWhatsapp) || null,
+    leadPhone: sanitizeString(body.leadPhone) || null,
+    leadEmail: sanitizeString(body.leadEmail) || null,
+  };
+  return data;
+}
+
+function publicCenter(center: Center) {
+  // Never leak the password hash to the client.
+  const { passwordHash, ...rest } = center;
+  return rest;
+}
+
+export function registerCenterAuthRoutes(app: Express): void {
+  // ---------- Auth ----------
+  app.post("/api/center/auth/login", async (req, res) => {
+    try {
+      const email = String(req.body?.email || "").toLowerCase().trim();
+      const password = String(req.body?.password || "");
+      if (!email || !password) {
+        return res.status(400).json({ message: "البريد الإلكتروني وكلمة المرور مطلوبان" });
+      }
+
+      const [center] = await db.select().from(centers).where(eq(centers.loginEmail, email));
+      if (!center || !center.passwordHash) {
+        return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
+      }
+      if (!center.isActive) {
+        return res.status(403).json({ message: "الحساب معطل - تواصل مع إدارة المنصة" });
+      }
+
+      const ok = await bcrypt.compare(password, center.passwordHash);
+      if (!ok) {
+        return res.status(401).json({ message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" });
+      }
+
+      req.session.centerAuthId = center.id;
+      req.session.save(async (err) => {
+        if (err) {
+          console.error("[center-auth] session save error:", err);
+          return res.status(500).json({ message: "حدث خطأ في إنشاء الجلسة" });
+        }
+        try {
+          await db.update(centers).set({ lastLoginAt: new Date() }).where(eq(centers.id, center.id));
+        } catch (e) {
+          console.error("[center-auth] last login update error:", e);
+        }
+        res.json({ center: publicCenter(center) });
+      });
+    } catch (e) {
+      console.error("[center-auth] login error:", e);
+      res.status(500).json({ message: "حدث خطأ أثناء تسجيل الدخول" });
+    }
+  });
+
+  app.post("/api/center/auth/logout", (req, res) => {
+    req.session.centerAuthId = undefined;
+    res.json({ message: "تم تسجيل الخروج بنجاح" });
+  });
+
+  app.get("/api/center/auth/me", requireCenterAuth, async (req: CenterRequest, res) => {
+    res.json({ center: publicCenter(req.center!) });
+  });
+
+  // ---------- Scoped profile ----------
+  app.get("/api/center/me/profile", requireCenterAuth, async (req: CenterRequest, res) => {
+    res.json(publicCenter(req.center!));
+  });
+
+  app.put("/api/center/me/profile", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const center = req.center!;
+      if (!req.body?.nameAr || String(req.body.nameAr).trim().length < 2) {
+        return res.status(400).json({ message: "اسم المركز مطلوب ويجب أن يكون أكثر من حرفين" });
+      }
+      const data = buildSelfEditData(req.body);
+      const [updated] = await db
+        .update(centers)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(centers.id, center.id))
+        .returning();
+      res.json(publicCenter(updated));
+    } catch (e) {
+      console.error("[center-auth] update profile error:", e);
+      res.status(500).json({ message: "فشل حفظ الملف الشخصي" });
+    }
+  });
+
+  // ---------- Scoped courses ----------
+  app.get("/api/center/me/courses", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const list = await db
+        .select()
+        .from(courses)
+        .where(eq(courses.centerId, req.center!.id))
+        .orderBy(asc(courses.sortOrder), desc(courses.createdAt));
+      res.json(list);
+    } catch (e) {
+      console.error("[center-auth] courses error:", e);
+      res.status(500).json({ message: "فشل جلب الدورات" });
+    }
+  });
+
+  // ---------- Scoped trainers ----------
+  app.get("/api/center/me/trainers", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const list = await db
+        .select()
+        .from(trainerApplications)
+        .where(eq(trainerApplications.centerId, req.center!.id))
+        .orderBy(desc(trainerApplications.createdAt));
+      res.json(list);
+    } catch (e) {
+      console.error("[center-auth] trainers error:", e);
+      res.status(500).json({ message: "فشل جلب المدربين" });
+    }
+  });
+
+  // ---------- Scoped leads (registrations attributed to this center) ----------
+  app.get("/api/center/me/leads", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const list = await db
+        .select({
+          id: registrations.id,
+          fullName: registrations.fullName,
+          email: registrations.email,
+          phone: registrations.phone,
+          whatsapp: registrations.whatsapp,
+          level: registrations.level,
+          courseType: registrations.courseType,
+          packageType: registrations.packageType,
+          goals: registrations.goals,
+          registrationPath: registrations.registrationPath,
+          status: registrations.status,
+          paymentStatus: registrations.paymentStatus,
+          finalPrice: registrations.finalPrice,
+          createdAt: registrations.createdAt,
+        })
+        .from(registrations)
+        .where(eq(registrations.centerId, req.center!.id))
+        .orderBy(desc(registrations.createdAt));
+      res.json(list);
+    } catch (e) {
+      console.error("[center-auth] leads error:", e);
+      res.status(500).json({ message: "فشل جلب العملاء المحتملين" });
+    }
+  });
+}

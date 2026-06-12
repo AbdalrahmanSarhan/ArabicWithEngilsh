@@ -9,8 +9,9 @@ import {
   type InsertCenterLead,
 } from "@shared/schema";
 import { eq, and, asc, desc, gte, lte } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
-import { sanitizeString, isValidUUID } from "../utils/validation";
+import { sanitizeString, isValidUUID, isValidEmail } from "../utils/validation";
 import { sendEmailWithSender, getSenderForCategory } from "../utils/emailService";
 
 const VALID_MONEY_MODELS = ["commission", "marketing-only"];
@@ -109,6 +110,22 @@ function buildCenterData(body: any): { data: Partial<InsertCenter>; errors: stri
   return { data, errors };
 }
 
+// Admin-facing: strip the password hash but keep credential metadata the admin
+// UI needs (loginEmail, lastLoginAt) plus a derived hasLogin flag.
+function sanitizeCenterAdmin<T extends { passwordHash?: string | null }>(center: T): Omit<T, "passwordHash"> & { hasLogin: boolean } {
+  const { passwordHash, ...rest } = center;
+  return { ...rest, hasLogin: !!passwordHash };
+}
+
+// Public-facing: drop every credential-related field so login identifiers and
+// account state never reach unauthenticated visitors, even as the schema grows.
+function sanitizeCenterPublic<T extends { passwordHash?: string | null; loginEmail?: string | null; lastLoginAt?: any }>(
+  center: T,
+): Omit<T, "passwordHash" | "loginEmail" | "lastLoginAt"> {
+  const { passwordHash, loginEmail, lastLoginAt, ...rest } = center;
+  return rest;
+}
+
 function priceRangeFor(centerCourses: any[]): { min: number; max: number } | null {
   const prices = centerCourses
     .map((c) => (c.adminPrice != null ? c.adminPrice : c.individualPrice))
@@ -137,7 +154,7 @@ export function registerCenterRoutes(app: Express): void {
         const centerCourses = allCourses.filter((c) => c.centerId === center.id);
         const trainerCount = allTrainers.filter((t) => t.centerId === center.id).length;
         return {
-          ...center,
+          ...sanitizeCenterPublic(center),
           courseCount: centerCourses.length,
           trainerCount,
           priceRange: priceRangeFor(centerCourses),
@@ -240,7 +257,7 @@ export function registerCenterRoutes(app: Express): void {
       }));
 
       res.json({
-        ...center,
+        ...sanitizeCenterPublic(center),
         courses: centerCourses,
         trainers: publicTrainers,
         priceRange: priceRangeFor(centerCourses),
@@ -471,7 +488,7 @@ export function registerCenterRoutes(app: Express): void {
       const allTrainers = await db.select().from(trainerApplications);
 
       const result = allCenters.map((center) => ({
-        ...center,
+        ...sanitizeCenterAdmin(center),
         courseCount: allCourses.filter((c) => c.centerId === center.id).length,
         trainerCount: allTrainers.filter((t) => t.centerId === center.id).length,
       }));
@@ -490,7 +507,7 @@ export function registerCenterRoutes(app: Express): void {
         return res.status(400).json({ message: errors.join(", "), errors });
       }
       const [created] = await db.insert(centers).values(data as InsertCenter).returning();
-      res.status(201).json(created);
+      res.status(201).json(sanitizeCenterAdmin(created));
     } catch (error: any) {
       console.error("Error creating center:", error);
       if (error?.code === "23505") {
@@ -517,7 +534,7 @@ export function registerCenterRoutes(app: Express): void {
       if (!updated) {
         return res.status(404).json({ message: "Center not found" });
       }
-      res.json(updated);
+      res.json(sanitizeCenterAdmin(updated));
     } catch (error: any) {
       console.error("Error updating center:", error);
       if (error?.code === "23505") {
@@ -549,4 +566,61 @@ export function registerCenterRoutes(app: Express): void {
       res.status(500).json({ message: "Failed to delete center" });
     }
   });
+
+  // ---------- Center login credentials (platform admin only) ----------
+  // Set / update a center's self-service login. Passing an empty password
+  // keeps the existing one (lets an admin change just the email). Passing
+  // `clear: true` removes the login entirely.
+  app.put(
+    "/api/admin/centers/:id/credentials",
+    requireAdminAuth,
+    requirePermission("centers"),
+    async (req, res) => {
+      try {
+        if (!isValidUUID(req.params.id)) {
+          return res.status(400).json({ message: "معرف المركز غير صالح" });
+        }
+
+        const [center] = await db.select().from(centers).where(eq(centers.id, req.params.id));
+        if (!center) {
+          return res.status(404).json({ message: "Center not found" });
+        }
+
+        if (req.body?.clear === true) {
+          await db
+            .update(centers)
+            .set({ loginEmail: null, passwordHash: null, updatedAt: new Date() })
+            .where(eq(centers.id, center.id));
+          return res.json({ message: "تم إلغاء حساب دخول المركز", hasLogin: false });
+        }
+
+        const email = String(req.body?.loginEmail || "").toLowerCase().trim();
+        const password = String(req.body?.password || "");
+
+        if (!email || !isValidEmail(email)) {
+          return res.status(400).json({ message: "البريد الإلكتروني غير صالح" });
+        }
+        if (!center.passwordHash && password.length < 6) {
+          return res.status(400).json({ message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+        }
+        if (password && password.length < 6) {
+          return res.status(400).json({ message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+        }
+
+        const update: Partial<InsertCenter> = { loginEmail: email, updatedAt: new Date() };
+        if (password) {
+          update.passwordHash = await bcrypt.hash(password, 12);
+        }
+
+        await db.update(centers).set(update).where(eq(centers.id, center.id));
+        res.json({ message: "تم حفظ بيانات الدخول", hasLogin: true, loginEmail: email });
+      } catch (error: any) {
+        console.error("Error setting center credentials:", error);
+        if (error?.code === "23505") {
+          return res.status(400).json({ message: "البريد الإلكتروني مستخدم بالفعل لمركز آخر" });
+        }
+        res.status(500).json({ message: "فشل حفظ بيانات الدخول" });
+      }
+    },
+  );
 }
