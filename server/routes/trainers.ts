@@ -511,6 +511,23 @@ export function registerTrainerRoutes(app: Express): void {
           .where(eq(trainerApplications.id, req.params.applicationId));
         if (!appRow) return res.status(404).json({ message: "Application not found" });
 
+        if (appRow.status !== "approved") {
+          return res.status(400).json({
+            message: "لا يمكن إنشاء ملف مدرب إلا من طلب مقبول (approved)",
+          });
+        }
+
+        const [existing] = await db
+          .select({ id: trainers.id })
+          .from(trainers)
+          .where(eq(trainers.applicationId, appRow.id));
+        if (existing) {
+          return res.status(409).json({
+            message: "يوجد ملف مدرب منشأ من هذا الطلب بالفعل",
+            trainerId: existing.id,
+          });
+        }
+
         const data: InsertTrainer = {
           applicationId: appRow.id,
           centerId: appRow.centerId || null,

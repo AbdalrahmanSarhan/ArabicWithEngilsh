@@ -442,7 +442,7 @@ const Trainers: React.FC = () => {
         fetch('/api/admin/trainer-applications', { credentials: 'include' }),
       ]);
       if (cRes.ok) { const c = await cRes.json(); setCenters((c || []).map((x: any) => ({ id: x.id, nameAr: x.nameAr }))); }
-      if (aRes.ok) { const a = await aRes.json(); setApplications((a || []).map((x: any) => ({ id: x.id, fullName: x.fullName, status: x.status }))); }
+      if (aRes.ok) { const a = await aRes.json(); setApplications((a || []).filter((x: any) => x.status === 'approved').map((x: any) => ({ id: x.id, fullName: x.fullName, status: x.status }))); }
     } catch (e) {
       console.error('Failed to fetch extras', e);
     }
@@ -551,9 +551,9 @@ const Trainers: React.FC = () => {
       {applications.length > 0 && (
         <div className="flex flex-wrap items-end gap-3 bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 p-4">
           <div className="flex-1 min-w-[220px]">
-            <label className={labelClass}><Sparkles className="w-3.5 h-3.5 inline text-amber-500" /> إنشاء ملف مدرب من طلب تقديم</label>
+            <label className={labelClass}><Sparkles className="w-3.5 h-3.5 inline text-amber-500" /> إنشاء ملف مدرب من طلب مقبول</label>
             <select className={inputClass} value={publishingApp} onChange={e => setPublishingApp(e.target.value)}>
-              <option value="">— اختر طلباً —</option>
+              <option value="">— اختر طلباً مقبولاً —</option>
               {applications.map(a => <option key={a.id} value={a.id}>{a.fullName} ({a.status})</option>)}
             </select>
           </div>
