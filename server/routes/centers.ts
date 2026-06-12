@@ -1,11 +1,56 @@
 import type { Express } from "express";
 import { db } from "../db";
-import { centers, courses, trainerApplications, type InsertCenter } from "@shared/schema";
-import { eq, and, asc, desc } from "drizzle-orm";
+import {
+  centers,
+  centerLeads,
+  courses,
+  trainerApplications,
+  type InsertCenter,
+  type InsertCenterLead,
+} from "@shared/schema";
+import { eq, and, asc, desc, gte, lte } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
 import { sanitizeString, isValidUUID } from "../utils/validation";
+import { sendEmailWithSender, getSenderForCategory } from "../utils/emailService";
 
 const VALID_MONEY_MODELS = ["commission", "marketing-only"];
+const VALID_LEAD_CHANNELS = ["whatsapp", "phone", "email"];
+const VALID_LEAD_STATUSES = ["new", "contacted", "converted", "lost"];
+
+async function notifyCenterOfLead(center: any, lead: InsertCenterLead): Promise<void> {
+  const to = center?.leadEmail || center?.email;
+  if (!to) return;
+  try {
+    const sender = await getSenderForCategory("notifications").catch(() => null);
+    const channelLabel =
+      lead.contactChannel === "whatsapp"
+        ? "واتساب"
+        : lead.contactChannel === "phone"
+        ? "هاتف"
+        : "بريد إلكتروني";
+    const html = `
+      <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.7; color: #1f2937;">
+        <h2 style="color:#2563eb;">عميل محتمل جديد عبر منصة عربي مع إنجليزي 🎓</h2>
+        <p>وصلك استفسار جديد عن إحدى دوراتكم:</p>
+        <ul style="padding-inline-start: 18px;">
+          <li><b>الدورة:</b> ${lead.courseName || "غير محدّدة"}</li>
+          <li><b>الاسم:</b> ${lead.contactName || "غير متوفر"}</li>
+          <li><b>قناة التواصل:</b> ${channelLabel}</li>
+          ${lead.contactPhone ? `<li><b>الهاتف:</b> ${lead.contactPhone}</li>` : ""}
+          ${lead.contactEmail ? `<li><b>البريد:</b> ${lead.contactEmail}</li>` : ""}
+        </ul>
+        <p style="color:#6b7280; font-size: 13px;">يُرجى التواصل مع العميل في أقرب وقت لإتمام التسجيل.</p>
+      </div>`;
+    await sendEmailWithSender(
+      sender,
+      to,
+      "عميل محتمل جديد من منصة عربي مع إنجليزي",
+      html,
+    );
+  } catch (err) {
+    console.error("Failed to notify center of new lead:", err);
+  }
+}
 
 function buildCenterData(body: any): { data: Partial<InsertCenter>; errors: string[] } {
   const errors: string[] = [];
@@ -206,7 +251,215 @@ export function registerCenterRoutes(app: Express): void {
     }
   });
 
+  // ---------- Lead capture (public) ----------
+  // Records that the platform drove a prospect to a marketing-only center
+  // via the WhatsApp / phone / email CTA on the registration page.
+  app.post("/api/centers/:id/leads", async (req, res) => {
+    try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف المركز غير صالح" });
+      }
+
+      const channel = String(req.body.contactChannel || "").trim();
+      if (!VALID_LEAD_CHANNELS.includes(channel)) {
+        return res.status(400).json({ message: "قناة تواصل غير صالحة" });
+      }
+
+      const [center] = await db.select().from(centers).where(eq(centers.id, req.params.id));
+      if (!center || !center.isActive) {
+        return res.status(404).json({ message: "Center not found" });
+      }
+      if (center.moneyModel !== "marketing-only") {
+        return res.status(400).json({ message: "هذا المركز لا يعمل بنموذج التسويق فقط" });
+      }
+
+      const courseId =
+        typeof req.body.courseId === "string" && isValidUUID(req.body.courseId)
+          ? req.body.courseId
+          : null;
+
+      const leadData: InsertCenterLead = {
+        centerId: center.id,
+        centerName: center.nameAr,
+        courseId,
+        courseName: sanitizeString(req.body.courseName) || null,
+        contactChannel: channel,
+        contactName: sanitizeString(req.body.contactName) || null,
+        contactEmail: sanitizeString(req.body.contactEmail) || null,
+        contactPhone: sanitizeString(req.body.contactPhone) || null,
+        utmSource: sanitizeString(req.body.utmSource) || null,
+        status: "new",
+      };
+
+      const [created] = await db.insert(centerLeads).values(leadData).returning();
+
+      // Optional: notify the center (best-effort, non-blocking)
+      notifyCenterOfLead(center, leadData).catch(() => {});
+
+      res.status(201).json({ id: created.id });
+    } catch (error) {
+      console.error("Error recording center lead:", error);
+      res.status(500).json({ message: "Failed to record lead" });
+    }
+  });
+
   // ---------- Admin ----------
+  // Leads report: per-center totals + a daily time series, filterable by date range.
+  app.get(
+    "/api/admin/centers/leads/report",
+    requireAdminAuth,
+    requirePermission("centers"),
+    async (req, res) => {
+      try {
+        const conditions = [];
+        const fromRaw = typeof req.query.from === "string" ? req.query.from : "";
+        const toRaw = typeof req.query.to === "string" ? req.query.to : "";
+        const from = fromRaw ? new Date(fromRaw) : null;
+        const to = toRaw ? new Date(toRaw) : null;
+        if (from && !Number.isNaN(from.getTime())) {
+          conditions.push(gte(centerLeads.createdAt, from));
+        }
+        if (to && !Number.isNaN(to.getTime())) {
+          // include the whole "to" day
+          to.setHours(23, 59, 59, 999);
+          conditions.push(lte(centerLeads.createdAt, to));
+        }
+        const whereClause = conditions.length ? and(...conditions) : undefined;
+
+        const leads = await db
+          .select()
+          .from(centerLeads)
+          .where(whereClause)
+          .orderBy(desc(centerLeads.createdAt));
+
+        const allCenters = await db.select().from(centers);
+        const centerById = new Map(allCenters.map((c) => [c.id, c]));
+
+        const byCenterMap = new Map<string, any>();
+        const dailyMap = new Map<string, number>();
+        const channelTotals: Record<string, number> = { whatsapp: 0, phone: 0, email: 0 };
+
+        for (const lead of leads) {
+          const key = lead.centerId;
+          if (!byCenterMap.has(key)) {
+            const center = centerById.get(key);
+            byCenterMap.set(key, {
+              centerId: key,
+              centerName: lead.centerName || center?.nameAr || "—",
+              slug: center?.slug || null,
+              total: 0,
+              new: 0,
+              contacted: 0,
+              converted: 0,
+              lost: 0,
+              whatsapp: 0,
+              phone: 0,
+              email: 0,
+              lastLeadAt: lead.createdAt,
+            });
+          }
+          const row = byCenterMap.get(key);
+          row.total += 1;
+          if (row[lead.status] !== undefined) row[lead.status] += 1;
+          if (row[lead.contactChannel] !== undefined) row[lead.contactChannel] += 1;
+
+          if (channelTotals[lead.contactChannel] !== undefined) {
+            channelTotals[lead.contactChannel] += 1;
+          }
+
+          const day = lead.createdAt
+            ? new Date(lead.createdAt).toISOString().slice(0, 10)
+            : "unknown";
+          dailyMap.set(day, (dailyMap.get(day) || 0) + 1);
+        }
+
+        const byCenter = Array.from(byCenterMap.values()).sort((a, b) => b.total - a.total);
+        const daily = Array.from(dailyMap.entries())
+          .map(([date, count]) => ({ date, count }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const totals = {
+          total: leads.length,
+          converted: leads.filter((l) => l.status === "converted").length,
+          centersWithLeads: byCenter.length,
+          channels: channelTotals,
+        };
+
+        res.json({ totals, byCenter, daily });
+      } catch (error) {
+        console.error("Error building leads report:", error);
+        res.status(500).json({ message: "Failed to build leads report" });
+      }
+    },
+  );
+
+  // Recent leads list (optionally filtered by center) for follow-up.
+  app.get(
+    "/api/admin/centers/leads",
+    requireAdminAuth,
+    requirePermission("centers"),
+    async (req, res) => {
+      try {
+        const conditions = [];
+        if (typeof req.query.centerId === "string" && isValidUUID(req.query.centerId)) {
+          conditions.push(eq(centerLeads.centerId, req.query.centerId));
+        }
+        const status = typeof req.query.status === "string" ? req.query.status : "";
+        if (status && VALID_LEAD_STATUSES.includes(status)) {
+          conditions.push(eq(centerLeads.status, status));
+        }
+        const whereClause = conditions.length ? and(...conditions) : undefined;
+        const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+
+        const leads = await db
+          .select()
+          .from(centerLeads)
+          .where(whereClause)
+          .orderBy(desc(centerLeads.createdAt))
+          .limit(limit);
+
+        res.json(leads);
+      } catch (error) {
+        console.error("Error fetching center leads:", error);
+        res.status(500).json({ message: "Failed to fetch leads" });
+      }
+    },
+  );
+
+  // Update a lead's status (e.g. mark converted) for conversion tracking.
+  app.patch(
+    "/api/admin/centers/leads/:leadId",
+    requireAdminAuth,
+    requirePermission("centers"),
+    async (req, res) => {
+      try {
+        if (!isValidUUID(req.params.leadId)) {
+          return res.status(400).json({ message: "معرف العميل غير صالح" });
+        }
+        const status = String(req.body.status || "").trim();
+        if (!VALID_LEAD_STATUSES.includes(status)) {
+          return res.status(400).json({ message: "حالة غير صالحة" });
+        }
+        const update: Partial<InsertCenterLead> = { status };
+        if (req.body.notes !== undefined) {
+          update.notes = sanitizeString(req.body.notes) || null;
+        }
+        const [updated] = await db
+          .update(centerLeads)
+          .set(update)
+          .where(eq(centerLeads.id, req.params.leadId))
+          .returning();
+        if (!updated) {
+          return res.status(404).json({ message: "Lead not found" });
+        }
+        res.json(updated);
+      } catch (error) {
+        console.error("Error updating lead:", error);
+        res.status(500).json({ message: "Failed to update lead" });
+      }
+    },
+  );
+
   app.get("/api/admin/centers", requireAdminAuth, requirePermission("centers"), async (_req, res) => {
     try {
       const allCenters = await db

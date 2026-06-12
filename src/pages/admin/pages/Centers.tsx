@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Building2, Plus, Edit2, Trash2, X, Save, Loader2, MapPin, Phone, Globe,
-  CheckCircle, XCircle, Star, BadgeCheck, Image as ImageIcon, Upload, Users, BookOpen, Percent, DollarSign, Handshake
+  CheckCircle, XCircle, Star, BadgeCheck, Image as ImageIcon, Upload, Users, BookOpen, Percent, DollarSign, Handshake,
+  TrendingUp, MessageCircle, Mail, Calendar, Target
 } from 'lucide-react';
 
 interface Center {
@@ -47,7 +48,246 @@ const emptyCenter: Partial<Center> = {
   isActive: true, isFeatured: false, isVerified: false, sortOrder: 0, slug: '',
 };
 
+interface LeadReportRow {
+  centerId: string;
+  centerName: string;
+  slug?: string | null;
+  total: number;
+  new: number;
+  contacted: number;
+  converted: number;
+  lost: number;
+  whatsapp: number;
+  phone: number;
+  email: number;
+  lastLeadAt?: string | null;
+}
+
+interface LeadReport {
+  totals: {
+    total: number;
+    converted: number;
+    centersWithLeads: number;
+    channels: { whatsapp: number; phone: number; email: number };
+  };
+  byCenter: LeadReportRow[];
+  daily: { date: string; count: number }[];
+}
+
+interface Lead {
+  id: string;
+  centerId: string;
+  centerName?: string | null;
+  courseName?: string | null;
+  contactChannel: string;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  status: string;
+  utmSource?: string | null;
+  createdAt?: string | null;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  new: 'جديد',
+  contacted: 'تم التواصل',
+  converted: 'تم التحويل',
+  lost: 'لم يكتمل',
+};
+const STATUS_OPTIONS = ['new', 'contacted', 'converted', 'lost'];
+const STATUS_COLORS: Record<string, string> = {
+  new: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
+  contacted: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400',
+  converted: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400',
+  lost: 'bg-gray-100 text-gray-600 dark:bg-dark-700 dark:text-gray-400',
+};
+
+const LeadsReport: React.FC = () => {
+  const [report, setReport] = useState<LeadReport | null>(null);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      const [rRes, lRes] = await Promise.all([
+        fetch(`/api/admin/centers/leads/report${qs}`, { credentials: 'include' }),
+        fetch('/api/admin/centers/leads?limit=100', { credentials: 'include' }),
+      ]);
+      if (rRes.ok) setReport(await rRes.json());
+      if (lRes.ok) setLeads(await lRes.json());
+    } catch (e) {
+      console.error('Failed to load leads report', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
+
+  const updateStatus = async (lead: Lead, status: string) => {
+    setLeads(prev => prev.map(l => (l.id === lead.id ? { ...l, status } : l)));
+    try {
+      await fetch(`/api/admin/centers/leads/${lead.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status }),
+      });
+      load();
+    } catch (e) {
+      console.error('Failed to update lead', e);
+    }
+  };
+
+  const conversionRate = report && report.totals.total > 0
+    ? Math.round((report.totals.converted / report.totals.total) * 100)
+    : 0;
+
+  const maxDaily = report ? Math.max(1, ...report.daily.map(d => d.count)) : 1;
+
+  const channelIcon = (ch: string) =>
+    ch === 'whatsapp' ? <MessageCircle className="w-3.5 h-3.5 text-green-500" />
+    : ch === 'phone' ? <Phone className="w-3.5 h-3.5 text-primary-500" />
+    : <Mail className="w-3.5 h-3.5 text-blue-500" />;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end gap-3 bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 p-4">
+        <div>
+          <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">من تاريخ</label>
+          <input type="date" value={from} onChange={e => setFrom(e.target.value)} className="px-3 py-2 rounded-lg border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sm text-sketch-ink dark:text-white" />
+        </div>
+        <div>
+          <label className="block text-xs text-sketch-pencil dark:text-gray-400 mb-1">إلى تاريخ</label>
+          <input type="date" value={to} onChange={e => setTo(e.target.value)} className="px-3 py-2 rounded-lg border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-sm text-sketch-ink dark:text-white" />
+        </div>
+        <button onClick={load} className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium">تطبيق</button>
+        {(from || to) && (
+          <button onClick={() => { setFrom(''); setTo(''); setTimeout(load, 0); }} className="text-sm text-sketch-pencil dark:text-gray-400 px-2 py-2 hover:text-sketch-ink dark:hover:text-white">مسح</button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 text-primary-500 animate-spin" /></div>
+      ) : !report ? (
+        <div className="text-center py-20 text-sketch-pencil dark:text-gray-400">تعذّر تحميل التقرير</div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'إجمالي العملاء المحتملين', value: report.totals.total, icon: Target, color: 'text-primary-500' },
+              { label: 'تم تحويلهم', value: report.totals.converted, icon: CheckCircle, color: 'text-emerald-500' },
+              { label: 'معدل التحويل', value: `${conversionRate}%`, icon: TrendingUp, color: 'text-amber-500' },
+              { label: 'مراكز مستفيدة', value: report.totals.centersWithLeads, icon: Building2, color: 'text-blue-500' },
+            ].map((s, i) => (
+              <div key={i} className="bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-sketch-pencil dark:text-gray-400">{s.label}</span>
+                  <s.icon className={`w-4 h-4 ${s.color}`} />
+                </div>
+                <div className="text-2xl font-bold text-sketch-ink dark:text-white mt-1">{s.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {report.daily.length > 0 && (
+            <div className="bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 p-4">
+              <h3 className="text-sm font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2"><Calendar className="w-4 h-4 text-primary-500" />العملاء المحتملون عبر الزمن</h3>
+              <div className="flex items-end gap-1.5 h-32 overflow-x-auto">
+                {report.daily.map(d => (
+                  <div key={d.date} className="flex flex-col items-center gap-1 min-w-[28px] flex-1">
+                    <span className="text-[10px] text-sketch-pencil dark:text-gray-400">{d.count}</span>
+                    <div className="w-full bg-primary-400 dark:bg-primary-500 rounded-t" style={{ height: `${(d.count / maxDaily) * 100}%`, minHeight: '4px' }} title={`${d.date}: ${d.count}`} />
+                    <span className="text-[9px] text-sketch-pencil dark:text-gray-400 whitespace-nowrap">{d.date.slice(5)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 overflow-hidden">
+            <h3 className="text-sm font-bold text-sketch-ink dark:text-white p-4 border-b border-gray-100 dark:border-dark-700">العملاء المحتملون حسب المركز</h3>
+            {report.byCenter.length === 0 ? (
+              <p className="text-center py-10 text-sketch-pencil dark:text-gray-400 text-sm">لا توجد عملاء محتملون بعد.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-sketch-pencil dark:text-gray-400 border-b border-gray-100 dark:border-dark-700">
+                      <th className="text-right font-medium px-4 py-2.5">المركز</th>
+                      <th className="text-center font-medium px-2 py-2.5">الإجمالي</th>
+                      <th className="text-center font-medium px-2 py-2.5">واتساب</th>
+                      <th className="text-center font-medium px-2 py-2.5">هاتف</th>
+                      <th className="text-center font-medium px-2 py-2.5">بريد</th>
+                      <th className="text-center font-medium px-2 py-2.5">تم التحويل</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.byCenter.map(r => (
+                      <tr key={r.centerId} className="border-b border-gray-50 dark:border-dark-700/50 last:border-0">
+                        <td className="px-4 py-2.5 font-medium text-sketch-ink dark:text-white">{r.centerName}</td>
+                        <td className="text-center px-2 py-2.5 font-bold text-primary-600 dark:text-primary-400">{r.total}</td>
+                        <td className="text-center px-2 py-2.5 text-sketch-ink dark:text-gray-300">{r.whatsapp}</td>
+                        <td className="text-center px-2 py-2.5 text-sketch-ink dark:text-gray-300">{r.phone}</td>
+                        <td className="text-center px-2 py-2.5 text-sketch-ink dark:text-gray-300">{r.email}</td>
+                        <td className="text-center px-2 py-2.5 text-emerald-600 dark:text-emerald-400 font-medium">{r.converted}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white dark:bg-dark-800 rounded-xl border border-gray-200 dark:border-dark-600 overflow-hidden">
+            <h3 className="text-sm font-bold text-sketch-ink dark:text-white p-4 border-b border-gray-100 dark:border-dark-700">آخر العملاء المحتملين</h3>
+            {leads.length === 0 ? (
+              <p className="text-center py-10 text-sketch-pencil dark:text-gray-400 text-sm">لا توجد سجلات.</p>
+            ) : (
+              <div className="divide-y divide-gray-50 dark:divide-dark-700/50">
+                {leads.map(l => (
+                  <div key={l.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <div className="flex items-center gap-2 shrink-0">{channelIcon(l.contactChannel)}</div>
+                    <div className="flex-1 min-w-[160px]">
+                      <div className="font-medium text-sm text-sketch-ink dark:text-white">{l.contactName || 'بدون اسم'}</div>
+                      <div className="text-xs text-sketch-pencil dark:text-gray-400">
+                        {l.centerName || '—'}{l.courseName ? ` · ${l.courseName}` : ''}
+                      </div>
+                    </div>
+                    <div className="text-xs text-sketch-pencil dark:text-gray-400 hidden md:block min-w-[120px]" dir="ltr">
+                      {l.contactPhone || l.contactEmail || ''}
+                    </div>
+                    <div className="text-xs text-sketch-pencil dark:text-gray-400 hidden sm:block">
+                      {l.createdAt ? new Date(l.createdAt).toLocaleDateString('ar') : ''}
+                    </div>
+                    <select
+                      value={l.status}
+                      onChange={e => updateStatus(l, e.target.value)}
+                      className={`text-xs font-medium px-2 py-1 rounded-full border-0 cursor-pointer focus:outline-none ${STATUS_COLORS[l.status] || ''}`}
+                    >
+                      {STATUS_OPTIONS.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 const Centers: React.FC = () => {
+  const [view, setView] = useState<'centers' | 'leads'>('centers');
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -162,11 +402,32 @@ const Centers: React.FC = () => {
           </h1>
           <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">إدارة جميع المراكز في السوق التعليمي</p>
         </div>
-        <button onClick={openNew} className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-colors">
-          <Plus className="w-4 h-4" /> إضافة مركز
+        {view === 'centers' && (
+          <button onClick={openNew} className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-colors">
+            <Plus className="w-4 h-4" /> إضافة مركز
+          </button>
+        )}
+      </div>
+
+      <div className="flex gap-1 bg-gray-100 dark:bg-dark-700 rounded-xl p-1 w-fit">
+        <button
+          onClick={() => setView('centers')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'centers' ? 'bg-white dark:bg-dark-800 text-sketch-ink dark:text-white shadow-sm' : 'text-sketch-pencil dark:text-gray-400'}`}
+        >
+          <Building2 className="w-4 h-4" /> المراكز
+        </button>
+        <button
+          onClick={() => setView('leads')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'leads' ? 'bg-white dark:bg-dark-800 text-sketch-ink dark:text-white shadow-sm' : 'text-sketch-pencil dark:text-gray-400'}`}
+        >
+          <TrendingUp className="w-4 h-4" /> تقرير العملاء المحتملين
         </button>
       </div>
 
+      {view === 'leads' ? (
+        <LeadsReport />
+      ) : (
+      <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'إجمالي المراكز', value: stats.total, icon: Building2, color: 'text-primary-500' },
@@ -396,6 +657,8 @@ const Centers: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      </>
+      )}
     </div>
   );
 };

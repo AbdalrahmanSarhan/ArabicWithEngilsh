@@ -549,6 +549,25 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_centers_slug ON centers(slug);
     `);
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS center_leads (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        center_id VARCHAR NOT NULL,
+        center_name VARCHAR(255),
+        course_id VARCHAR,
+        course_name VARCHAR(255),
+        contact_channel VARCHAR(20) NOT NULL,
+        contact_name VARCHAR(255),
+        contact_email VARCHAR(255),
+        contact_phone VARCHAR(50),
+        status VARCHAR(20) NOT NULL DEFAULT 'new',
+        utm_source VARCHAR(255),
+        notes TEXT,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_center_leads_center_id ON center_leads(center_id);
+      CREATE INDEX IF NOT EXISTS idx_center_leads_created_at ON center_leads(created_at);
+    `);
+    await pool.query(`
       ALTER TABLE IF EXISTS centers
         ADD COLUMN IF NOT EXISTS brand_color VARCHAR(20),
         ADD COLUMN IF NOT EXISTS rating REAL DEFAULT 0;

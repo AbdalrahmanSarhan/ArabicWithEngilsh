@@ -7,6 +7,9 @@ export * from "./models/registration";
 // Center models (marketplace)
 export * from "./models/center";
 
+// Center lead models (marketing-only lead tracking)
+export * from "./models/centerLead";
+
 // Course models
 export * from "./models/course";
 

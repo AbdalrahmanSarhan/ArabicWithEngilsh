@@ -1166,6 +1166,36 @@ const Register: React.FC = () => {
     }
   };
 
+  const recordCenterLead = (channel: "whatsapp" | "phone" | "email") => {
+    const centerId = selectedCenter?.id;
+    if (!centerId) return;
+    try {
+      const payload = JSON.stringify({
+        contactChannel: channel,
+        courseId: formData.courseType || null,
+        courseName: selectedCourseData?.label || null,
+        contactName: sanitizeInput(formData.name) || null,
+        contactEmail: formData.email ? formData.email.toLowerCase().trim() : null,
+        contactPhone: formData.phone
+          ? `${formData.countryCode}${formData.phone.replace(/[^\d]/g, "")}`.trim()
+          : null,
+        utmSource: getUtmSource() || "marketing-center-lead",
+      });
+      const url = `/api/centers/${centerId}/leads`;
+      // Use sendBeacon so the request survives the navigation triggered by the CTA link.
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([payload], { type: "application/json" }));
+      } else {
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  };
+
   const isPaymentStep =
     (currentStep === 5 && !condensedMode && !assessmentDirectMode) ||
     (currentStep === 4 && condensedMode) ||
@@ -3831,6 +3861,7 @@ const Register: React.FC = () => {
                                   href={`https://wa.me/${String(centerLeadWhatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`مرحباً، أرغب بالتسجيل في دورة ${selectedCourseData?.label || ""}`)}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  onClick={() => recordCenterLead("whatsapp")}
                                   className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-xl font-bold transition-colors"
                                 >
                                   <MessageCircle className="w-5 h-5" /> تواصل عبر واتساب
@@ -3839,6 +3870,7 @@ const Register: React.FC = () => {
                               {centerLeadPhone && (
                                 <a
                                   href={`tel:${centerLeadPhone}`}
+                                  onClick={() => recordCenterLead("phone")}
                                   className="flex items-center justify-center gap-2 w-full bg-primary-500 hover:bg-primary-600 text-white py-3 rounded-xl font-bold transition-colors"
                                 >
                                   <Phone className="w-5 h-5" /> اتصل بالمركز
@@ -3847,6 +3879,7 @@ const Register: React.FC = () => {
                               {centerLeadEmail && (
                                 <a
                                   href={`mailto:${centerLeadEmail}?subject=${encodeURIComponent(`استفسار عن دورة ${selectedCourseData?.label || ""}`)}`}
+                                  onClick={() => recordCenterLead("email")}
                                   className="flex items-center justify-center gap-2 w-full sketch-button-secondary py-3 font-bold"
                                 >
                                   <Mail className="w-5 h-5" /> راسل المركز بالبريد
