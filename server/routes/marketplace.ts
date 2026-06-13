@@ -4,6 +4,7 @@ import {
   trainers,
   trainerOfferings,
   trainerTimeSlots,
+  trainerApplications,
   centers,
   courses,
 } from "@shared/schema";
@@ -175,6 +176,13 @@ export function registerMarketplaceRoutes(app: Express): void {
             .where(and(eq(courses.isActive, true), eq(courses.courseType, category)))
         : [];
 
+      // Trainer counts per center, computed the same way the public /api/centers
+      // list does (approved applications) so the shared center card matches.
+      const approvedCenterTrainers = await db
+        .select()
+        .from(trainerApplications)
+        .where(eq(trainerApplications.status, "approved"));
+
       const centerResults = activeCenters
         .map((c) => {
           const matched = categoryCourses.filter((co) => co.centerId === c.id);
@@ -182,6 +190,7 @@ export function registerMarketplaceRoutes(app: Express): void {
           return {
             ...sanitizeCenterPublic(c),
             courseCount: matched.length,
+            trainerCount: approvedCenterTrainers.filter((t) => t.centerId === c.id).length,
             priceRange: centerPriceRangeFor(matched),
           };
         })
