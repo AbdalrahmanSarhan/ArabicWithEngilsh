@@ -120,14 +120,14 @@ function sanitizeCenterAdmin<T extends { passwordHash?: string | null }>(center:
 
 // Public-facing: drop every credential-related field so login identifiers and
 // account state never reach unauthenticated visitors, even as the schema grows.
-function sanitizeCenterPublic<T extends { passwordHash?: string | null; loginEmail?: string | null; lastLoginAt?: any }>(
+export function sanitizeCenterPublic<T extends { passwordHash?: string | null; loginEmail?: string | null; lastLoginAt?: any }>(
   center: T,
 ): Omit<T, "passwordHash" | "loginEmail" | "lastLoginAt"> {
   const { passwordHash, loginEmail, lastLoginAt, ...rest } = center;
   return rest;
 }
 
-function priceRangeFor(centerCourses: any[]): { min: number; max: number } | null {
+export function priceRangeFor(centerCourses: any[]): { min: number; max: number } | null {
   const prices = centerCourses
     .map((c) => (c.adminPrice != null ? c.adminPrice : c.individualPrice))
     .filter((p) => typeof p === "number" && p > 0) as number[];

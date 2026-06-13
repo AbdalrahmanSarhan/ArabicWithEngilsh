@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import { categoryLabels, type SkillCategory } from '../data/quizQuestions';
+import { isMarketplaceCategory } from '@shared/models/categories';
 
 type Goal = 'career' | 'abroad' | 'conversation' | 'ielts' | 'kids';
 
@@ -88,6 +89,17 @@ const goalMotivation: Record<string, string> = {
 const categoryIcons: Record<string, React.ElementType> = {
   grammar: PenLine, vocabulary: BookOpen, reading: FileText, expressions: MessageCircle,
 };
+
+// Map a discovery goal (and, when available, the recommended course's type) to a
+// marketplace category so the student can jump straight into browsing the
+// trainers and centers that teach what they need.
+const goalCategoryMap: Record<string, string> = {
+  career: 'business', abroad: 'ielts', conversation: 'conversation', ielts: 'ielts', kids: 'kids',
+};
+function goalToCategory(goal: string, courseType?: string | null): string {
+  if (courseType && isMarketplaceCategory(courseType)) return courseType;
+  return goalCategoryMap[goal] || 'conversation';
+}
 
 const weakAreaTips: Record<string, string> = {
   grammar: 'ركز على قواعد الأزمنة والتراكيب — حاول حل تمارين يومية بسيطة',
@@ -616,6 +628,22 @@ const DiscoveryResults: React.FC = () => {
                       تواصل واتساب
                     </a>
                   </div>
+                </motion.div>
+
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}
+                  className="sketch-card p-6 bg-gradient-to-br from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-800">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <Compass className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                    <h3 className="font-bold text-lg text-sketch-ink dark:text-white">قارن المدربين والمراكز لهدفك</h3>
+                  </div>
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    شاهد من يدرّس {goalLabels[data.goal] || 'هدفك'} — بالأسعار والتقييمات والمواعيد المتاحة، واختر ما يناسبك.
+                  </p>
+                  <Link to={`/categories/${goalToCategory(data.goal, recommendations.course?.courseType)}`}
+                    className="sketch-button w-full justify-center py-3">
+                    <Compass className="w-5 h-5 ml-1" />
+                    تصفّح المدربين والمراكز
+                  </Link>
                 </motion.div>
 
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}

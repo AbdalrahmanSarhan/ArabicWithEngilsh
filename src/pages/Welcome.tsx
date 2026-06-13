@@ -3,6 +3,8 @@ import { setPageSEO, cleanupSEO, getBaseUrl } from "../utils/seo";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import LazySection from "../components/LazySection";
+import { MARKETPLACE_CATEGORIES } from "@shared/models/categories";
+import { getCategoryIcon } from "../utils/categoryIcons";
 import {
   BookOpen,
   MessageCircle,
@@ -1128,6 +1130,45 @@ const Welcome: React.FC = () => {
                 </div>
               </div>
             )}
+          </div>
+        </section>
+
+        <section data-section="categories" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-1.5 sketch-badge text-[10px] px-3 py-1 mb-3">
+                <Compass className="w-3 h-3" />
+                <span>تعلّم حسب هدفك</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold font-cairo text-sketch-ink dark:text-white mb-2">
+                اختر <span className="sketch-highlight">تخصصك</span> وقارن المدربين والمراكز
+              </h2>
+              <p className="text-sm sm:text-base text-sketch-pencil dark:text-gray-400 max-w-xl mx-auto">
+                من المحادثة إلى الآيلتس وإنجليزي الأعمال — اختر مجالك وشاهد من يدرّسه بالأسعار والتقييمات والمواعيد.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {MARKETPLACE_CATEGORIES.slice(0, 8).map((cat) => {
+                const Icon = getCategoryIcon(cat.icon);
+                return (
+                  <Link
+                    key={cat.key}
+                    to={`/categories/${cat.key}`}
+                    className="group sketch-card p-4 flex flex-col items-center text-center gap-2 hover:shadow-lg transition-shadow"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="text-sm font-bold font-cairo text-sketch-ink dark:text-white">{cat.labelAr}</span>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="text-center mt-6">
+              <Link to="/categories" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:gap-2.5 transition-all">
+                تصفّح كل التخصصات <ChevronLeft className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </section>
 

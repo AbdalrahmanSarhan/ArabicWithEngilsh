@@ -28,6 +28,8 @@ const ServicePage = React.lazy(() => import('./pages/ServicePage'));
 const EbookPage = React.lazy(() => import('./pages/EbookPage'));
 const CoursePage = React.lazy(() => import('./pages/CoursePage'));
 const CentersPage = React.lazy(() => import('./pages/CentersPage'));
+const CategoriesPage = React.lazy(() => import('./pages/CategoriesPage'));
+const CategoryResultsPage = React.lazy(() => import('./pages/CategoryResultsPage'));
 const CenterProfilePage = React.lazy(() => import('./pages/CenterProfilePage'));
 const TrainerProfilePage = React.lazy(() => import('./pages/TrainerProfilePage'));
 const DesignSystemPage = React.lazy(() => import('./pages/DesignSystemPage'));
@@ -208,6 +210,8 @@ const AppContent: React.FC = () => {
             <Route path="/courses/:slug" element={<CoursePage />} />
             <Route path="/centers" element={<CentersPage />} />
             <Route path="/centers/:slug" element={<CenterProfilePage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/categories/:category" element={<CategoryResultsPage />} />
             <Route path="/trainers" element={<TrainerRegistration />} />
             <Route path="/trainers/:slug" element={<TrainerProfilePage />} />
             <Route path="/business-model" element={<BusinessModel />} />

@@ -59,7 +59,7 @@ function minutesToTime(mins: number): string {
   return `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
 }
 
-function localDateStr(d: Date): string {
+export function localDateStr(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
@@ -172,12 +172,12 @@ function buildOfferingData(
 
 // Public-facing: drop admin-only / internal fields so they never reach
 // unauthenticated visitors, even as the schema grows.
-function sanitizeTrainerPublic<T extends Record<string, any>>(trainer: T) {
+export function sanitizeTrainerPublic<T extends Record<string, any>>(trainer: T) {
   const { commissionPercent, applicationId, isActive, isPublished, ...rest } = trainer;
   return rest;
 }
 
-function priceRangeFor(offerings: any[]): { min: number; max: number } | null {
+export function priceRangeFor(offerings: any[]): { min: number; max: number } | null {
   const prices = offerings
     .filter((o) => o.isActive !== false)
     .map((o) => o.price)
@@ -187,7 +187,7 @@ function priceRangeFor(offerings: any[]): { min: number; max: number } | null {
 }
 
 // Earliest free upcoming slot, as a "YYYY-MM-DD HH:MM" string (or null).
-function nextAvailableFrom(slots: any[]): { date: string; startTime: string } | null {
+export function nextAvailableFrom(slots: any[]): { date: string; startTime: string } | null {
   const free = slots
     .filter((s) => s.status === "free")
     .sort((a, b) =>

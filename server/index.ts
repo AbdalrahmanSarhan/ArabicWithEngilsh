@@ -25,6 +25,7 @@ import { registerContentProtectionRoutes } from "./routes/contentProtection";
 import { registerContactRoutes } from "./routes/contact";
 import { registerTrainerApplicationRoutes } from "./routes/trainerApplications";
 import { registerTrainerRoutes } from "./routes/trainers";
+import { registerMarketplaceRoutes } from "./routes/marketplace";
 import { registerMarketingRoutes } from "./routes/marketing";
 import { registerCrmRoutes } from "./routes/crm";
 import { registerArticleRoutes } from "./routes/articles";
@@ -190,6 +191,7 @@ async function setupRoutes() {
   registerContactRoutes(app);
   registerTrainerApplicationRoutes(app);
   registerTrainerRoutes(app);
+  registerMarketplaceRoutes(app);
   registerMarketingRoutes(app);
   registerCrmRoutes(app);
   registerArticleRoutes(app);
