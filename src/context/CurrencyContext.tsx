@@ -150,12 +150,13 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const stored = localStorage.getItem(CURRENCY_STORAGE_KEY);
 
     fetch('/api/exchange-rates')
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : []))
       .then(async (data: ExchangeRate[]) => {
-        setRates(data);
+        const list = Array.isArray(data) ? data : [];
+        setRates(list);
         if (stored) return;
 
-        const availableCodes = data.map(r => r.currencyCode);
+        const availableCodes = list.map(r => r.currencyCode);
 
         try {
           const geoRes = await fetch('/api/geo-currency');
@@ -183,7 +184,7 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const currentRate = useMemo(
-    () => rates.find(r => r.currencyCode === currency) || null,
+    () => (Array.isArray(rates) ? rates : []).find(r => r.currencyCode === currency) || null,
     [rates, currency]
   );
 

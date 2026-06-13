@@ -1,0 +1,37 @@
+CurrencyContext.tsx:186 Uncaught TypeError: rates.find is not a function
+    at CurrencyContext.tsx:186:17
+    at updateMemo (chunk-RPCDYKBN.js?v=20c026ff:12210:27)
+    at Object.useMemo (chunk-RPCDYKBN.js?v=20c026ff:12726:24)
+    at useMemo (chunk-QCHXOAYK.js?v=20c026ff:1094:29)
+    at CurrencyProvider (CurrencyContext.tsx:185:23)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=20c026ff:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=20c026ff:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=20c026ff:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=20c026ff:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=20c026ff:3699:24)Understand this error
+chunk-RPCDYKBN.js?v=20c026ff:14032 The above error occurred in the <CurrencyProvider> component:
+
+    at CurrencyProvider (https://0ef86dee-c8ba-4ad1-a8c4-169993759036-00-3bivs8hxcizt9.janeway.replit.dev/src/context/CurrencyContext.tsx:290:36)
+    at LanguageProvider (https://0ef86dee-c8ba-4ad1-a8c4-169993759036-00-3bivs8hxcizt9.janeway.replit.dev/src/context/LanguageContext.tsx:176:36)
+    at ThemeProvider (https://0ef86dee-c8ba-4ad1-a8c4-169993759036-00-3bivs8hxcizt9.janeway.replit.dev/src/context/ThemeContext.tsx:40:33)
+    at ErrorBoundary (https://0ef86dee-c8ba-4ad1-a8c4-169993759036-00-3bivs8hxcizt9.janeway.replit.dev/src/components/ErrorBoundary.tsx:7:5)
+    at App
+
+React will try to recreate this component tree from scratch using the error boundary you provided, ErrorBoundary.
+logCapturedError @ chunk-RPCDYKBN.js?v=20c026ff:14032Understand this error
+ErrorBoundary.tsx:19 ErrorBoundary caught an error: TypeError: rates.find is not a function
+    at CurrencyContext.tsx:186:17
+    at updateMemo (chunk-RPCDYKBN.js?v=20c026ff:12210:27)
+    at Object.useMemo (chunk-RPCDYKBN.js?v=20c026ff:12726:24)
+    at useMemo (chunk-QCHXOAYK.js?v=20c026ff:1094:29)
+    at CurrencyProvider (CurrencyContext.tsx:185:23)
+    at renderWithHooks (chunk-RPCDYKBN.js?v=20c026ff:11548:26)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=20c026ff:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=20c026ff:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=20c026ff:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=20c026ff:19198:20) Object
+componentDidCatch @ ErrorBoundary.tsx:19Understand this error
+api/analytics/track:1  Failed to load resource: the server responded with a status of 429 (Too Many Requests)Understand this error
+api/content-protection:1  Failed to load resource: the server responded with a status of 429 (Too Many Requests)Understand this error
+api/student/auth/me:1  Failed to load resource: the server responded with a status of 429 (Too Many Requests)Understand this error
+api/exchange-rates:1  Failed to load resource: the server responded with a status of 429 (Too Many Requests)
