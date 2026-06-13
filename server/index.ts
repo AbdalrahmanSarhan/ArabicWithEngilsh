@@ -693,7 +693,14 @@ async function runDatabaseMigrations() {
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       );
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_trainer_bookings_slot_id ON trainer_bookings(slot_id);
+      -- A slot may only be claimed by ONE live booking, but once a booking is
+      -- cancelled (admin reject / trainer cancel) its slot is freed and must be
+      -- re-bookable. A global unique index on slot_id would let the kept
+      -- cancelled row block the next booking's insert (23505), so the index is
+      -- partial: it only constrains statuses that still hold the slot. The old
+      -- global index is dropped first; both statements are idempotent.
+      DROP INDEX IF EXISTS idx_trainer_bookings_slot_id;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_trainer_bookings_active_slot ON trainer_bookings(slot_id) WHERE status NOT IN ('cancelled', 'expired');
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_trainer_id ON trainer_bookings(trainer_id);
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_status ON trainer_bookings(status);
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_email ON trainer_bookings(student_email);

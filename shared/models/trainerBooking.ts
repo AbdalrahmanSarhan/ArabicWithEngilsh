@@ -19,8 +19,12 @@ export const trainerBookings = pgTable("trainer_bookings", {
 
   trainerId: varchar("trainer_id").notNull(),
   offeringId: varchar("offering_id").notNull(),
-  // One booking per slot — enforced with a UNIQUE index on slot_id.
-  slotId: varchar("slot_id").notNull().unique(),
+  // One LIVE booking per slot. Uniqueness is enforced by a PARTIAL unique index
+  // (idx_trainer_bookings_active_slot, see server/index.ts) that excludes
+  // cancelled/expired rows, so a freed slot stays re-bookable while the cancelled
+  // booking is kept for history. Not declared .unique() here because Drizzle can't
+  // express the partial predicate — the raw migration owns it.
+  slotId: varchar("slot_id").notNull(),
   // Snapshot of the owning center (if any) at booking time.
   centerId: varchar("center_id"),
 

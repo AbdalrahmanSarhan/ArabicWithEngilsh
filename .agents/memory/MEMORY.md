@@ -4,3 +4,4 @@
 - [Demo marketplace centers seeded](demo-marketplace-seed.md) — seedDemoCenters() runs unconditionally every boot (incl. prod) on purpose; don't env-gate it or centers listings go empty.
 - [Booking capture money-safety](booking-capture-money-safety.md) — expiry sweep frees only `pending`; claim row to `capturing` before PayPal charge; never free slot for completed/no_show.
 - [Booking confirmation emails escape user input](booking-confirmation-email-escape.md) — student/offering names are untrusted; HTML-escape every dynamic value interpolated into confirmation email HTML.
+- [Trainer slot uniqueness is partial](trainer-slot-rebooking-index.md) — unique index on trainer_bookings.slot_id excludes cancelled/expired so freed slots stay re-bookable; cancel keeps the row, so a global UNIQUE would 23505 the next booking.
