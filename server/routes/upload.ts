@@ -26,7 +26,7 @@ function getObjectPrefix(): string {
   return parts.slice(1).join("/");
 }
 
-async function uploadToObjectStorage(
+export async function uploadToObjectStorage(
   buffer: Buffer,
   originalName: string,
   mimeType: string,

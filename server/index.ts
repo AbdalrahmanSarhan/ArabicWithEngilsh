@@ -697,7 +697,9 @@ async function runDatabaseMigrations() {
       ALTER TABLE IF EXISTS trainer_bookings
         ADD COLUMN IF NOT EXISTS utm_source VARCHAR(200),
         ADD COLUMN IF NOT EXISTS utm_medium VARCHAR(200),
-        ADD COLUMN IF NOT EXISTS utm_campaign VARCHAR(200);
+        ADD COLUMN IF NOT EXISTS utm_campaign VARCHAR(200),
+        ADD COLUMN IF NOT EXISTS payment_method VARCHAR(30),
+        ADD COLUMN IF NOT EXISTS payment_proof_url VARCHAR(500);
     `);
     await pool.query(`
       ALTER TABLE IF EXISTS centers

@@ -5,6 +5,7 @@ import {
   Globe, Award, CheckCircle2, Loader2, Video, Users, User, ShieldCheck,
   Sparkles, AlertCircle, Languages as LanguagesIcon, ChevronRight,
   Share2, Copy, Check, Link2, MessageCircle, Send, Facebook, Twitter,
+  CreditCard, Smartphone, Wallet, Building2, Upload, Hourglass,
 } from 'lucide-react';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -32,6 +33,21 @@ interface Slot {
   endTime: string;
   durationMinutes?: number | null;
   status: string;
+}
+
+interface PaymentMethod {
+  id: string | number;
+  methodId: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
+  description?: string | null;
+  isActive?: boolean;
+  instructions?: string | null;
+  accountName?: string | null;
+  accountNumber?: string | null;
+  bankName?: string | null;
+  cliqAlias?: string | null;
+  walletNumber?: string | null;
 }
 
 interface TrainerDetail {
@@ -134,12 +150,79 @@ const TrainerProfilePage: React.FC = () => {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<any>(null);
 
+  // Payment method selection — PayPal (online) + admin-managed manual methods.
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [methodsLoaded, setMethodsLoaded] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState<string>('paypal');
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
   // Share / deep-link state
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const bookingIdRef = useRef<string | null>(null);
   bookingIdRef.current = bookingId;
+
+  // Which payment methods are available right now (admin-controlled).
+  const manualMethods = paymentMethods.filter(
+    (m) => ['cliq', 'wallet', 'bank'].includes(m.methodId) && m.isActive !== false,
+  );
+  const paypalSetting = paymentMethods.find((m) => m.methodId === 'paypal');
+  // Fallback: if settings haven't loaded (or none exist), keep PayPal working so
+  // the existing flow never breaks. Once loaded, respect the admin toggle.
+  const paypalAvailable =
+    !methodsLoaded || paymentMethods.length === 0
+      ? true
+      : !!paypalSetting && paypalSetting.isActive !== false;
+  const activeManualMethod = manualMethods.find((m) => m.methodId === selectedMethod) || null;
+
+  const manualMethodLabel = (methodId: string) => {
+    switch (methodId) {
+      case 'cliq': return 'CliQ';
+      case 'wallet': return 'محفظة إلكترونية';
+      case 'bank': return 'تحويل بنكي';
+      default: return methodId;
+    }
+  };
+
+  const methodIcon = (methodId: string) => {
+    switch (methodId) {
+      case 'cliq': return <Smartphone className="w-4 h-4" />;
+      case 'wallet': return <Wallet className="w-4 h-4" />;
+      case 'bank': return <Building2 className="w-4 h-4" />;
+      default: return <CreditCard className="w-4 h-4" />;
+    }
+  };
+
+  const copyToClipboard = async (text: string, field: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      /* clipboard unavailable — value is still visible on screen */
+    }
+  };
+
+  const detailRow = (label: string, value: string | null | undefined, field: string) =>
+    value ? (
+      <div className="flex items-center justify-between gap-2 bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-600 rounded-xl px-3 py-2.5">
+        <div className="min-w-0">
+          <div className="text-[11px] text-sketch-pencil dark:text-gray-400">{label}</div>
+          <div dir="ltr" className="font-bold text-sketch-ink dark:text-white truncate text-right">{value}</div>
+        </div>
+        <button
+          type="button"
+          onClick={() => copyToClipboard(value, field)}
+          className="shrink-0 w-8 h-8 rounded-lg border border-gray-200 dark:border-dark-600 flex items-center justify-center text-sketch-pencil dark:text-gray-400 hover:text-primary-500 hover:border-primary-400 transition-colors"
+          title="نسخ"
+        >
+          {copiedField === field ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+        </button>
+      </div>
+    ) : null;
 
   const fetchTrainer = useCallback(
     (initial = false) => {
@@ -185,6 +268,33 @@ const TrainerProfilePage: React.FC = () => {
     fetchTrainer(true);
     return () => cleanupSEO();
   }, [fetchTrainer]);
+
+  // Load admin-managed payment methods for the checkout step.
+  useEffect(() => {
+    fetch('/api/payment-settings')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => { if (Array.isArray(d)) setPaymentMethods(d); })
+      .catch(() => { /* fallback keeps PayPal available */ })
+      .finally(() => setMethodsLoaded(true));
+  }, []);
+
+  // Clear any previous receipt whenever we (re)enter the payment step.
+  useEffect(() => {
+    if (step === 'pay') setReceiptFile(null);
+  }, [step]);
+
+  // Keep the selected method valid as settings load / availability changes, so
+  // we never get stuck on a hidden PayPal option when only manual methods exist.
+  useEffect(() => {
+    if (step !== 'pay') return;
+    const valid =
+      (selectedMethod === 'paypal' && paypalAvailable) ||
+      manualMethods.some((m) => m.methodId === selectedMethod);
+    if (!valid) {
+      setSelectedMethod(paypalAvailable ? 'paypal' : manualMethods[0]?.methodId || 'paypal');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, methodsLoaded, paypalAvailable, selectedMethod]);
 
   const scrollToBooking = () => {
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -322,6 +432,44 @@ const TrainerProfilePage: React.FC = () => {
     }
   };
 
+  // Submit a manual (local) payment: upload the receipt and move the booking to
+  // 'awaiting_review' for an admin to verify. No money is captured online.
+  const submitManualPayment = async () => {
+    const id = bookingIdRef.current;
+    if (!id) return;
+    if (!receiptFile) {
+      setBookingError('يرجى إرفاق صورة إيصال الدفع.');
+      return;
+    }
+    setBookingError(null);
+    setUploadingReceipt(true);
+    try {
+      const fd = new FormData();
+      fd.append('method', selectedMethod);
+      fd.append('file', receiptFile);
+      const res = await fetch(`/api/trainers/bookings/${id}/manual-payment`, {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json();
+      if (res.ok && data.status === 'awaiting_review') {
+        await loadConfirmation(id);
+        setStep('confirmed');
+      } else {
+        setBookingError(data?.message || 'تعذّر إرسال الدفع. يرجى المحاولة مرة أخرى.');
+        if (res.status === 409) {
+          await fetchTrainer();
+          setSelectedSlot(null);
+          setStep('select');
+        }
+      }
+    } catch {
+      setBookingError('حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setUploadingReceipt(false);
+    }
+  };
+
   // -------------------------- PayPal Web SDK v6 --------------------------
   const [paypalReady, setPaypalReady] = useState(false);
   const [paypalProcessing, setPaypalProcessing] = useState(false);
@@ -375,16 +523,17 @@ const TrainerProfilePage: React.FC = () => {
     }
   }, []);
 
-  // Load the SDK once we reach the payment step for a paid booking.
+  // Load the SDK once we reach the payment step for a paid booking (only when
+  // PayPal is an available method).
   useEffect(() => {
-    if (step !== 'pay' || !requiresPayment || !bookingId) return;
+    if (step !== 'pay' || !requiresPayment || !paypalAvailable || !bookingId) return;
     if (paypalInitializedRef.current) return;
     loadPayPalSDK();
-  }, [step, requiresPayment, bookingId, loadPayPalSDK]);
+  }, [step, requiresPayment, paypalAvailable, bookingId, loadPayPalSDK]);
 
   // Initialize the PayPal session + button once the SDK is ready.
   useEffect(() => {
-    if (step !== 'pay' || !requiresPayment || !bookingId || !paypalReady) return;
+    if (step !== 'pay' || !requiresPayment || !paypalAvailable || !bookingId || !paypalReady) return;
     if (paypalInitializedRef.current) return;
 
     let cancelled = false;
@@ -500,7 +649,7 @@ const TrainerProfilePage: React.FC = () => {
         paypalCleanupRef.current = null;
       }
     };
-  }, [step, requiresPayment, bookingId, paypalReady]);
+  }, [step, requiresPayment, paypalAvailable, bookingId, paypalReady]);
 
   // Allow re-initialization when leaving the payment step.
   useEffect(() => {
@@ -991,28 +1140,143 @@ const TrainerProfilePage: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Method picker — only when there is more than one option */}
+                  {((paypalAvailable ? 1 : 0) + manualMethods.length) > 1 && (
+                    <div>
+                      <div className="text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-2">اختر وسيلة الدفع</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {paypalAvailable && (
+                          <button
+                            type="button"
+                            onClick={() => { setSelectedMethod('paypal'); setBookingError(null); }}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
+                              selectedMethod === 'paypal'
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+                                : 'border-gray-200 dark:border-dark-600 text-sketch-pencil dark:text-gray-400 hover:border-primary-300'
+                            }`}
+                          >
+                            <CreditCard className="w-4 h-4" /> PayPal
+                          </button>
+                        )}
+                        {manualMethods.map((m) => (
+                          <button
+                            key={m.methodId}
+                            type="button"
+                            onClick={() => { setSelectedMethod(m.methodId); setBookingError(null); }}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
+                              selectedMethod === m.methodId
+                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+                                : 'border-gray-200 dark:border-dark-600 text-sketch-pencil dark:text-gray-400 hover:border-primary-300'
+                            }`}
+                          >
+                            {methodIcon(m.methodId)} {m.nameAr || manualMethodLabel(m.methodId)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <p className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" /> نحتفظ بموعدك مؤقتاً لإتمام الدفع. أكمل الدفع خلال 20 دقيقة.
+                    <Clock className="w-3.5 h-3.5" />
+                    {selectedMethod === 'paypal'
+                      ? 'نحتفظ بموعدك مؤقتاً لإتمام الدفع. أكمل الدفع خلال 20 دقيقة.'
+                      : 'بعد إرسال الإيصال نحجز موعدك بانتظار مراجعة الدفع من الإدارة.'}
                   </p>
 
-                  {paypalLoadError ? (
-                    <div className="text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2.5 rounded-xl flex items-center justify-between gap-2">
-                      <span>تعذّر تحميل باي بال.</span>
-                      <button onClick={loadPayPalSDK} className="underline font-medium">إعادة المحاولة</button>
+                  {/* PayPal — kept mounted while available to avoid re-init; hidden when another method is selected */}
+                  <div className={paypalAvailable && selectedMethod === 'paypal' ? '' : 'hidden'}>
+                    {paypalLoadError ? (
+                      <div className="text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                        <span>تعذّر تحميل باي بال.</span>
+                        <button onClick={loadPayPalSDK} className="underline font-medium">إعادة المحاولة</button>
+                      </div>
+                    ) : !paypalReady ? (
+                      <div className="flex items-center justify-center gap-2 text-sketch-pencil dark:text-gray-400 text-sm py-3">
+                        <Loader2 className="w-4 h-4 animate-spin" /> جاري تحميل وسيلة الدفع...
+                      </div>
+                    ) : (
+                      <button
+                        id="trainer-paypal-btn"
+                        disabled={paypalProcessing}
+                        className="w-full bg-[#ffc439] hover:bg-[#f0b72f] disabled:opacity-60 text-[#003087] py-3 rounded-xl font-black text-base transition-all flex items-center justify-center gap-2"
+                      >
+                        {paypalProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+                        {paypalProcessing ? 'جاري المعالجة...' : 'ادفع عبر PayPal'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Manual (local) payment: show account details + receipt upload */}
+                  {selectedMethod !== 'paypal' && activeManualMethod && (
+                    <div className="space-y-3">
+                      {activeManualMethod.instructions && (
+                        <div className="text-xs text-sketch-pencil dark:text-gray-300 bg-gray-50 dark:bg-dark-700/50 rounded-xl px-3 py-2.5 whitespace-pre-line">
+                          {activeManualMethod.instructions}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        {activeManualMethod.methodId === 'cliq' && (
+                          <>
+                            {detailRow('اسم الحساب', activeManualMethod.accountName, 'cliq-name')}
+                            {detailRow('اسم CliQ', activeManualMethod.cliqAlias, 'cliq-alias')}
+                          </>
+                        )}
+                        {activeManualMethod.methodId === 'wallet' && (
+                          <>
+                            {detailRow('اسم الحساب', activeManualMethod.accountName, 'wallet-name')}
+                            {detailRow('رقم المحفظة', activeManualMethod.walletNumber, 'wallet-num')}
+                          </>
+                        )}
+                        {activeManualMethod.methodId === 'bank' && (
+                          <>
+                            {detailRow('اسم البنك', activeManualMethod.bankName, 'bank-name')}
+                            {detailRow('اسم صاحب الحساب', activeManualMethod.accountName, 'bank-acc-name')}
+                            {detailRow('رقم الحساب', activeManualMethod.accountNumber, 'bank-acc-num')}
+                          </>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-1.5">
+                          أرفق صورة إيصال الدفع
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 dark:border-dark-600 rounded-xl px-3 py-3 text-sm text-sketch-pencil dark:text-gray-400 hover:border-primary-400 transition-colors">
+                          <Upload className="w-4 h-4 text-primary-500 shrink-0" />
+                          <span className="truncate">{receiptFile ? receiptFile.name : 'اختر صورة أو ملف PDF (حد أقصى 5MB)'}</span>
+                          <input
+                            type="file"
+                            accept="image/*,application/pdf"
+                            className="hidden"
+                            onChange={(e) => {
+                              setReceiptFile(e.target.files?.[0] || null);
+                              setBookingError(null);
+                            }}
+                          />
+                        </label>
+                      </div>
+
+                      <button
+                        onClick={submitManualPayment}
+                        disabled={uploadingReceipt || !receiptFile}
+                        className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:opacity-60 text-white py-3 rounded-xl font-black text-base transition-all flex items-center justify-center gap-2"
+                      >
+                        {uploadingReceipt ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                        {uploadingReceipt ? 'جاري الإرسال...' : 'إرسال وتأكيد الحجز'}
+                      </button>
                     </div>
-                  ) : !paypalReady ? (
-                    <div className="flex items-center justify-center gap-2 text-sketch-pencil dark:text-gray-400 text-sm py-3">
-                      <Loader2 className="w-4 h-4 animate-spin" /> جاري تحميل وسيلة الدفع...
+                  )}
+
+                  {!paypalAvailable && manualMethods.length === 0 && (
+                    <div className="text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-3 py-2.5 rounded-xl">
+                      لا توجد وسيلة دفع متاحة حالياً. يرجى التواصل معنا لإتمام الحجز.
                     </div>
-                  ) : (
-                    <button
-                      id="trainer-paypal-btn"
-                      disabled={paypalProcessing}
-                      className="w-full bg-[#ffc439] hover:bg-[#f0b72f] disabled:opacity-60 text-[#003087] py-3 rounded-xl font-black text-base transition-all flex items-center justify-center gap-2"
-                    >
-                      {paypalProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
-                      {paypalProcessing ? 'جاري المعالجة...' : 'ادفع عبر PayPal'}
-                    </button>
+                  )}
+
+                  {bookingError && (
+                    <div className="text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2.5 rounded-xl flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" /> {bookingError}
+                    </div>
                   )}
 
                   <button
@@ -1027,12 +1291,22 @@ const TrainerProfilePage: React.FC = () => {
               {/* Step: confirmed */}
               {step === 'confirmed' && (
                 <div className="text-center py-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="w-9 h-9 text-emerald-500" />
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
+                    confirmed?.status === 'awaiting_review'
+                      ? 'bg-amber-100 dark:bg-amber-900/30'
+                      : 'bg-emerald-100 dark:bg-emerald-900/30'
+                  }`}>
+                    {confirmed?.status === 'awaiting_review'
+                      ? <Hourglass className="w-9 h-9 text-amber-500" />
+                      : <CheckCircle2 className="w-9 h-9 text-emerald-500" />}
                   </div>
-                  <h3 className="text-xl font-black text-sketch-ink dark:text-white mb-2">تم تأكيد حجزك! 🎉</h3>
+                  <h3 className="text-xl font-black text-sketch-ink dark:text-white mb-2">
+                    {confirmed?.status === 'awaiting_review' ? 'تم استلام طلبك! ⏳' : 'تم تأكيد حجزك! 🎉'}
+                  </h3>
                   <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-5">
-                    شكراً {confirmed?.studentName || contact.name}، سيتواصل معك المدرب لتأكيد التفاصيل.
+                    {confirmed?.status === 'awaiting_review'
+                      ? `شكراً ${confirmed?.studentName || contact.name}، استلمنا إيصال الدفع وسنراجعه ونؤكد حجزك قريباً.`
+                      : `شكراً ${confirmed?.studentName || contact.name}، سيتواصل معك المدرب لتأكيد التفاصيل.`}
                   </p>
                   <div className="text-right bg-gray-50 dark:bg-dark-700/50 rounded-xl px-4 py-4 space-y-2 text-sm">
                     <div className="flex items-center gap-2 text-sketch-ink dark:text-white font-bold">

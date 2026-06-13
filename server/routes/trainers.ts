@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { randomUUID } from "crypto";
+import multer from "multer";
+import path from "path";
 import { db } from "../db";
 import {
   trainers,
@@ -8,6 +10,7 @@ import {
   trainerTimeSlots,
   trainerBookings,
   trainerApplications,
+  paymentSettings,
   type InsertTrainer,
   type InsertTrainerOffering,
   type InsertTrainerAvailability,
@@ -19,6 +22,25 @@ import { sanitizeString, isValidUUID, isValidEmail } from "../utils/validation";
 import { createOrderForAmount, captureOrderById } from "../paypal";
 import { notifyAdmin } from "../utils/adminNotifications";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { uploadToObjectStorage } from "./upload";
+
+// Local (manual) payment methods accepted for trainer bookings. PayPal is
+// captured online; these require an uploaded receipt + admin verification.
+const MANUAL_PAYMENT_METHODS = ["cliq", "wallet", "bank"];
+
+// Receipt upload (image/PDF, in-memory) for manual booking payments. Mirrors
+// the registration payment-proof limits (5MB).
+const uploadBookingReceipt = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = /jpeg|jpg|png|gif|pdf|webp/;
+    const okExt = allowed.test(path.extname(file.originalname).toLowerCase());
+    const okMime = allowed.test(file.mimetype);
+    if (okExt && okMime) return cb(null, true);
+    cb(new Error("Only images and PDFs are allowed"));
+  },
+});
 
 const VALID_CATEGORIES = [
   "conversation",
@@ -312,6 +334,7 @@ function sanitizeBookingPublic(b: any, trainer?: any, offering?: any) {
     amountUsd: b.amountUsd,
     currency: b.currency,
     displayAmount: b.displayAmount,
+    paymentMethod: b.paymentMethod,
     trainer: trainer
       ? {
           nameAr: trainer.nameAr,
@@ -982,7 +1005,321 @@ export function registerTrainerRoutes(app: Express): void {
     }
   });
 
+  // Submit a manual (local) payment for a booking: the student picked CliQ /
+  // e-wallet / bank transfer, paid out-of-band, and uploads a receipt. We move
+  // the booking into 'awaiting_review' (no expiry, so the sweeper won't reclaim
+  // the slot) and notify admins to verify it. No money is captured here — that
+  // stays manual, the same as registration. Re-acquires the slot if the short
+  // pending hold lapsed (mirrors confirm) so a slow transfer never silently
+  // loses the slot.
+  app.post(
+    "/api/trainers/bookings/:id/manual-payment",
+    uploadBookingReceipt.single("file"),
+    async (req, res) => {
+      try {
+        if (!isValidUUID(req.params.id)) {
+          return res.status(400).json({ message: "معرف الحجز غير صالح" });
+        }
+
+        const method = String(req.body?.method || "").trim().toLowerCase();
+        if (!MANUAL_PAYMENT_METHODS.includes(method)) {
+          return res.status(400).json({ message: "طريقة دفع غير صالحة" });
+        }
+
+        // The chosen method must be a currently-active payment setting.
+        const [setting] = await db
+          .select()
+          .from(paymentSettings)
+          .where(eq(paymentSettings.methodId, method));
+        if (!setting || setting.isActive === false) {
+          return res.status(400).json({ message: "طريقة الدفع هذه غير متاحة حالياً" });
+        }
+
+        if (!req.file) {
+          return res.status(400).json({ message: "يرجى إرفاق صورة إيصال الدفع" });
+        }
+
+        const [booking] = await db
+          .select()
+          .from(trainerBookings)
+          .where(eq(trainerBookings.id, req.params.id));
+        if (!booking) {
+          return res
+            .status(404)
+            .json({ message: "انتهت صلاحية الحجز. يرجى الحجز من جديد." });
+        }
+
+        if (booking.status === "paid" || booking.status === "confirmed") {
+          return res.status(409).json({ message: "تم دفع هذا الحجز بالفعل" });
+        }
+        // Allow re-uploading a clearer receipt while still under review.
+        if (booking.status !== "pending" && booking.status !== "awaiting_review") {
+          return res.status(409).json({ message: "لا يمكن إتمام الدفع لهذا الحجز" });
+        }
+        if ((booking.amountUsd || 0) <= 0) {
+          return res.status(400).json({ message: "هذا الحجز لا يتطلب دفعاً" });
+        }
+
+        // Ensure we still own the slot; re-acquire it if the pending hold lapsed
+        // but the slot is still free. If someone else took it, fail cleanly.
+        const [slot] = await db
+          .select()
+          .from(trainerTimeSlots)
+          .where(eq(trainerTimeSlots.id, booking.slotId));
+        if (!slot) {
+          await db
+            .update(trainerBookings)
+            .set({ status: "cancelled", updatedAt: new Date() })
+            .where(eq(trainerBookings.id, booking.id));
+          return res
+            .status(409)
+            .json({ message: "لم يعد هذا الموعد متاحاً. يرجى الحجز من جديد." });
+        }
+        const ownsSlot = slot.status === "booked" && slot.bookingId === booking.id;
+        if (!ownsSlot) {
+          const reacquired = await db
+            .update(trainerTimeSlots)
+            .set({ status: "booked", bookingId: booking.id, updatedAt: new Date() })
+            .where(
+              and(eq(trainerTimeSlots.id, booking.slotId), eq(trainerTimeSlots.status, "free")),
+            )
+            .returning({ id: trainerTimeSlots.id });
+          if (reacquired.length !== 1) {
+            await db
+              .update(trainerBookings)
+              .set({ status: "cancelled", updatedAt: new Date() })
+              .where(eq(trainerBookings.id, booking.id));
+            return res
+              .status(409)
+              .json({ message: "لم يعد هذا الموعد متاحاً. يرجى الحجز من جديد." });
+          }
+        }
+
+        // Persist the receipt to object storage (reuses the registration helper).
+        let proofUrl: string;
+        try {
+          proofUrl = await uploadToObjectStorage(
+            req.file.buffer,
+            req.file.originalname,
+            req.file.mimetype,
+            "booking_proof",
+          );
+        } catch (upErr) {
+          console.error("Booking receipt upload failed:", booking.id, upErr);
+          return res.status(500).json({ message: "تعذّر رفع الإيصال. حاول مرة أخرى." });
+        }
+
+        // Move out of the expiring 'pending' state into 'awaiting_review' so the
+        // hold sweeper can never reclaim the slot, and clear the expiry. Guard on
+        // the current status so a concurrent PayPal capture or admin verify that
+        // already finalized this booking is never overwritten back to review.
+        const [updated] = await db
+          .update(trainerBookings)
+          .set({
+            status: "awaiting_review",
+            paymentProvider: method,
+            paymentMethod: method,
+            paymentProofUrl: proofUrl,
+            paypalOrderId: null,
+            expiresAt: null,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(trainerBookings.id, booking.id),
+              inArray(trainerBookings.status, ["pending", "awaiting_review"]),
+            ),
+          )
+          .returning();
+        if (!updated) {
+          return res
+            .status(409)
+            .json({ message: "تمت معالجة هذا الحجز بالفعل." });
+        }
+        const finalBooking = updated;
+
+        // Best-effort notifications (never block the response).
+        const [trainer] = await db.select().from(trainers).where(eq(trainers.id, booking.trainerId));
+        notifyAdmin("trainer_booking", {
+          studentName: booking.studentName,
+          studentEmail: booking.studentEmail,
+          studentPhone: booking.studentPhone,
+          trainerName: trainer?.nameAr,
+          slotDate: booking.slotDate,
+          slotStartTime: booking.slotStartTime,
+          amountUsd: booking.amountUsd,
+          commissionAmount: booking.commissionAmount,
+          paymentMethod: method,
+          status: "awaiting_review",
+        }).catch(() => {});
+        autoAddToCrm({
+          name: booking.studentName,
+          email: booking.studentEmail,
+          phone: booking.studentPhone || null,
+          whatsapp: null,
+          source: "website",
+          notes: `حجز جلسة (دفع يدوي بانتظار المراجعة) مع المدرب ${trainer?.nameAr || ""} بتاريخ ${booking.slotDate} ${booking.slotStartTime}`,
+        }).catch((e) => console.error("autoAddToCrm (manual booking) failed:", e));
+
+        res.json({
+          status: "awaiting_review",
+          bookingId: finalBooking.id,
+          paymentProofUrl: proofUrl,
+        });
+      } catch (error) {
+        console.error("Error submitting manual booking payment:", error);
+        res.status(500).json({ message: "تعذّر إتمام الدفع. حاول مرة أخرى." });
+      }
+    },
+  );
+
   // ============================ ADMIN ============================
+
+  // List trainer bookings for admin review, enriched with trainer name +
+  // offering title. Optional ?status= filter. Used mainly to verify manual
+  // (local-payment) bookings sitting in 'awaiting_review'.
+  app.get(
+    "/api/admin/trainer-bookings",
+    requireAdminAuth,
+    requirePermission("trainers"),
+    async (req, res) => {
+      try {
+        const statusFilter =
+          typeof req.query.status === "string" && req.query.status !== "all"
+            ? req.query.status
+            : null;
+
+        const rows = await db
+          .select()
+          .from(trainerBookings)
+          .where(statusFilter ? eq(trainerBookings.status, statusFilter) : undefined)
+          .orderBy(desc(trainerBookings.createdAt))
+          .limit(500);
+
+        const trainerIds = Array.from(new Set(rows.map((b) => b.trainerId).filter(Boolean)));
+        const offeringIds = Array.from(new Set(rows.map((b) => b.offeringId).filter(Boolean)));
+
+        const trainerRows = trainerIds.length
+          ? await db.select().from(trainers).where(inArray(trainers.id, trainerIds))
+          : [];
+        const offeringRows = offeringIds.length
+          ? await db
+              .select()
+              .from(trainerOfferings)
+              .where(inArray(trainerOfferings.id, offeringIds))
+          : [];
+
+        const trainerMap = new Map(trainerRows.map((t) => [t.id, t]));
+        const offeringMap = new Map(offeringRows.map((o) => [o.id, o]));
+
+        const bookings = rows.map((b) => {
+          const t = trainerMap.get(b.trainerId);
+          const o = offeringMap.get(b.offeringId);
+          return {
+            ...b,
+            trainerName: t?.nameAr || null,
+            trainerSlug: t?.slug || null,
+            offeringTitle: o?.titleAr || o?.titleEn || null,
+          };
+        });
+
+        res.json(bookings);
+      } catch (error) {
+        console.error("Error listing trainer bookings:", error);
+        res.status(500).json({ message: "تعذّر جلب الحجوزات" });
+      }
+    },
+  );
+
+  // Verify a manual booking payment: confirm (keep the slot, mark confirmed) or
+  // reject (release the slot back to free, mark the booking cancelled). Only
+  // bookings in 'awaiting_review' can be acted on.
+  app.post(
+    "/api/admin/trainer-bookings/:id/verify",
+    requireAdminAuth,
+    requirePermission("trainers"),
+    async (req, res) => {
+      try {
+        if (!isValidUUID(req.params.id)) {
+          return res.status(400).json({ message: "معرف الحجز غير صالح" });
+        }
+        const action = String(req.body?.action || "").trim().toLowerCase();
+        if (action !== "confirm" && action !== "reject") {
+          return res.status(400).json({ message: "إجراء غير صالح" });
+        }
+
+        const [booking] = await db
+          .select()
+          .from(trainerBookings)
+          .where(eq(trainerBookings.id, req.params.id));
+        if (!booking) {
+          return res.status(404).json({ message: "الحجز غير موجود" });
+        }
+        if (booking.status !== "awaiting_review") {
+          return res
+            .status(409)
+            .json({ message: "هذا الحجز ليس بانتظار المراجعة" });
+        }
+
+        if (action === "confirm") {
+          const [updated] = await db
+            .update(trainerBookings)
+            .set({
+              status: "confirmed",
+              transactionId: booking.transactionId || `manual-${booking.paymentMethod || "local"}`,
+              expiresAt: null,
+              updatedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(trainerBookings.id, booking.id),
+                eq(trainerBookings.status, "awaiting_review"),
+              ),
+            )
+            .returning();
+          if (!updated) {
+            return res
+              .status(409)
+              .json({ message: "تمت معالجة هذا الحجز بالفعل." });
+          }
+          return res.json({ status: "confirmed", booking: updated });
+        }
+
+        // reject: cancel the booking first (conditionally), then free its slot
+        // ONLY if that cancellation actually took effect. Doing it in this order
+        // means a concurrent confirm that finalized the booking can never leave a
+        // confirmed booking with a freed (re-bookable) slot.
+        const [updated] = await db
+          .update(trainerBookings)
+          .set({ status: "cancelled", expiresAt: null, updatedAt: new Date() })
+          .where(
+            and(
+              eq(trainerBookings.id, booking.id),
+              eq(trainerBookings.status, "awaiting_review"),
+            ),
+          )
+          .returning();
+        if (!updated) {
+          return res
+            .status(409)
+            .json({ message: "تمت معالجة هذا الحجز بالفعل." });
+        }
+        await db
+          .update(trainerTimeSlots)
+          .set({ status: "free", bookingId: null, updatedAt: new Date() })
+          .where(
+            and(
+              eq(trainerTimeSlots.id, booking.slotId),
+              eq(trainerTimeSlots.bookingId, booking.id),
+            ),
+          );
+        return res.json({ status: "cancelled", booking: updated });
+      } catch (error) {
+        console.error("Error verifying trainer booking:", error);
+        res.status(500).json({ message: "تعذّر تحديث الحجز" });
+      }
+    },
+  );
 
   app.get(
     "/api/admin/trainers",

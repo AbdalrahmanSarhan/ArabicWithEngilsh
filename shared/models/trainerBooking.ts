@@ -45,14 +45,22 @@ export const trainerBookings = pgTable("trainer_bookings", {
   commissionPercent: integer("commission_percent").default(0),
   commissionAmount: integer("commission_amount").default(0),
 
-  // pending | paid | confirmed | cancelled | expired
+  // pending | capturing | awaiting_review | paid | confirmed | cancelled | expired
+  // 'awaiting_review' = a manual (local) payment was submitted with a receipt and
+  // is waiting for an admin to verify it. Unlike 'pending', it has no expiry, so
+  // the pending-hold sweeper (releaseExpiredHolds) never reclaims its slot.
   status: varchar("status", { length: 20 }).default("pending").notNull(),
 
   // Payment linkage (stored directly on the booking; the registration-centric
   // payments table does not apply to bookings).
   paymentProvider: varchar("payment_provider", { length: 30 }),
+  // The concrete method the student chose: 'paypal' | 'cliq' | 'wallet' | 'bank'.
+  paymentMethod: varchar("payment_method", { length: 30 }),
   paypalOrderId: varchar("paypal_order_id", { length: 100 }),
   transactionId: varchar("transaction_id", { length: 100 }),
+  // Uploaded receipt image/PDF for manual (local) payments — an object-storage
+  // path served via /objects/uploads/...; null for PayPal bookings.
+  paymentProofUrl: varchar("payment_proof_url", { length: 500 }),
 
   // Pending-hold expiry (ISO timestamp). After this, the hold may be released.
   expiresAt: timestamp("expires_at"),

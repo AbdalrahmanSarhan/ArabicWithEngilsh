@@ -1,1 +1,1 @@
-- [Booking capture money-safety](booking-capture-money-safety.md) — lazy expiry sweep must only touch 'pending'; charge code must lock the hold to 'capturing' before capturing, or a concurrent release can charge with no booking row.
+- [trainers.ts / repo build & typecheck reality](trainers-ts-build.md) — server tsc errors are pre-existing & non-blocking; app runs via tsx, builds via vite-only; check only your changed files.
