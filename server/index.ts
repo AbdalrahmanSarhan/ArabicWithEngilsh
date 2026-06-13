@@ -274,7 +274,8 @@ async function runDatabaseMigrations() {
     `);
     await pool.query(`
       ALTER TABLE IF EXISTS registrations
-        ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMP;
+        ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMP,
+        ADD COLUMN IF NOT EXISTS center_lead_status VARCHAR(20);
     `);
     await pool.query(`
       CREATE TABLE IF NOT EXISTS email_senders (

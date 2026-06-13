@@ -46,6 +46,8 @@ const statusStyles: Record<string, string> = {
   awaiting_review: 'bg-gold-100 text-gold-700 border-gold-300 dark:bg-gold-900/30 dark:text-gold-400',
   confirmed: 'bg-success-100 text-success-700 border-success-300 dark:bg-success-900/30 dark:text-success-400',
   paid: 'bg-success-100 text-success-700 border-success-300 dark:bg-success-900/30 dark:text-success-400',
+  completed: 'bg-primary-100 text-primary-700 border-primary-300 dark:bg-primary-900/30 dark:text-primary-400',
+  no_show: 'bg-accent-100 text-accent-700 border-accent-300 dark:bg-accent-900/30 dark:text-accent-400',
   cancelled: 'bg-accent-100 text-accent-700 border-accent-300 dark:bg-accent-900/30 dark:text-accent-400',
   expired: 'bg-gray-100 text-gray-700 border-gray-300 dark:bg-gray-900/30 dark:text-gray-400',
 };
@@ -55,6 +57,8 @@ const statusLabels: Record<string, string> = {
   awaiting_review: 'بانتظار المراجعة',
   confirmed: 'مؤكد',
   paid: 'مدفوع',
+  completed: 'مكتمل',
+  no_show: 'لم يحضر',
   cancelled: 'ملغي',
   expired: 'منتهي',
 };

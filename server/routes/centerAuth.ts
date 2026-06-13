@@ -7,9 +7,12 @@ import {
   registrations,
   type Center,
 } from "@shared/schema";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { sanitizeString } from "../utils/validation";
+
+// Center-side lead lifecycle, independent of the platform registration status.
+const CENTER_LEAD_STATUSES = ["new", "contacted", "qualified", "converted", "lost"];
 
 declare module "express-session" {
   interface SessionData {
@@ -248,6 +251,7 @@ export function registerCenterAuthRoutes(app: Express): void {
           registrationPath: registrations.registrationPath,
           status: registrations.status,
           paymentStatus: registrations.paymentStatus,
+          centerLeadStatus: registrations.centerLeadStatus,
           finalPrice: registrations.finalPrice,
           createdAt: registrations.createdAt,
         })
@@ -258,6 +262,90 @@ export function registerCenterAuthRoutes(app: Express): void {
     } catch (e) {
       console.error("[center-auth] leads error:", e);
       res.status(500).json({ message: "فشل جلب العملاء المحتملين" });
+    }
+  });
+
+  // ---------- Lead triage (center-side status only, never platform status) ----------
+  app.patch("/api/center/me/leads/:id", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const leadId = String(req.params.id);
+      const next = sanitizeString(req.body?.centerLeadStatus);
+      if (!next || !CENTER_LEAD_STATUSES.includes(next)) {
+        return res.status(400).json({
+          message: "حالة غير صالحة. القيم المسموحة: new, contacted, qualified, converted, lost",
+        });
+      }
+      // Scope strictly to this center; never trust a body-supplied center id.
+      const [existing] = await db
+        .select({ id: registrations.id })
+        .from(registrations)
+        .where(and(eq(registrations.id, leadId), eq(registrations.centerId, req.center!.id)));
+      if (!existing) {
+        return res.status(404).json({ message: "العميل المحتمل غير موجود" });
+      }
+      const [updated] = await db
+        .update(registrations)
+        .set({ centerLeadStatus: next, updatedAt: new Date() })
+        .where(and(eq(registrations.id, leadId), eq(registrations.centerId, req.center!.id)))
+        .returning({ id: registrations.id, centerLeadStatus: registrations.centerLeadStatus });
+      res.json(updated);
+    } catch (e) {
+      console.error("[center-auth] lead triage error:", e);
+      res.status(500).json({ message: "فشل تحديث حالة العميل" });
+    }
+  });
+
+  // ---------- Overview KPIs ----------
+  app.get("/api/center/me/overview", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const centerId = req.center!.id;
+      const [courseRows, trainerRows, leadRows] = await Promise.all([
+        db
+          .select({ id: courses.id, isActive: courses.isActive })
+          .from(courses)
+          .where(eq(courses.centerId, centerId)),
+        db
+          .select({ id: trainerApplications.id, status: trainerApplications.status })
+          .from(trainerApplications)
+          .where(eq(trainerApplications.centerId, centerId)),
+        db
+          .select({
+            id: registrations.id,
+            status: registrations.status,
+            paymentStatus: registrations.paymentStatus,
+            centerLeadStatus: registrations.centerLeadStatus,
+            finalPrice: registrations.finalPrice,
+            createdAt: registrations.createdAt,
+          })
+          .from(registrations)
+          .where(eq(registrations.centerId, centerId))
+          .orderBy(desc(registrations.createdAt)),
+      ]);
+
+      const leadsByStatus: Record<string, number> = {};
+      for (const l of leadRows) {
+        const key = l.centerLeadStatus || "new";
+        leadsByStatus[key] = (leadsByStatus[key] || 0) + 1;
+      }
+      const paidLeads = leadRows.filter((l) => l.paymentStatus === "paid");
+      const revenueUsd = paidLeads.reduce((sum, l) => sum + (l.finalPrice || 0), 0);
+
+      res.json({
+        totals: {
+          courses: courseRows.length,
+          activeCourses: courseRows.filter((c) => c.isActive).length,
+          trainers: trainerRows.length,
+          approvedTrainers: trainerRows.filter((t) => t.status === "approved").length,
+          leads: leadRows.length,
+          paidLeads: paidLeads.length,
+        },
+        leadsByStatus,
+        revenueUsd,
+        recentLeads: leadRows.slice(0, 5),
+      });
+    } catch (e) {
+      console.error("[center-auth] overview error:", e);
+      res.status(500).json({ message: "فشل جلب نظرة عامة" });
     }
   });
 }

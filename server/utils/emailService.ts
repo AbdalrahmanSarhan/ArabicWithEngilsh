@@ -516,6 +516,137 @@ https://wa.me/962776812429
   }
 }
 
+// Send confirmation emails when a trainer booking becomes "confirmed".
+// Always notifies the student; also notifies the trainer when a contact email
+// exists. Best-effort: every failure is caught and logged so it can never roll
+// back a captured payment or block the confirm response.
+export async function sendBookingConfirmationEmails(params: {
+  studentName: string;
+  studentEmail: string;
+  trainerName?: string | null;
+  trainerEmail?: string | null;
+  offeringTitle?: string | null;
+  category?: string | null;
+  slotDate: string;
+  slotStartTime: string;
+  slotEndTime?: string | null;
+  amountUsd?: number | null;
+  deliveryMode?: string | null;
+}): Promise<void> {
+  try {
+    const sender = await getSenderForCategory('booking');
+    const [settings] = await db.select().from(emailSettings);
+    const replyTo = settings?.replyTo || sender?.email || undefined;
+
+    // User-controlled values (studentName, offering titles, etc.) are interpolated
+    // into trusted email HTML — escape them to prevent HTML/content injection.
+    const esc = (s: unknown): string =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const studentName = esc(params.studentName);
+    const trainerName = params.trainerName || 'مدربك';
+    const trainerNameEsc = esc(trainerName);
+    const session = esc(params.offeringTitle || params.category || 'جلسة تدريبية');
+    const time = esc(
+      params.slotEndTime ? `${params.slotStartTime} - ${params.slotEndTime}` : params.slotStartTime,
+    );
+    const slotDate = esc(params.slotDate);
+    const modeMap: Record<string, string> = {
+      online: 'عبر الإنترنت',
+      offline: 'حضوري',
+      in_person: 'حضوري',
+      hybrid: 'هجين',
+    };
+    const mode = params.deliveryMode ? esc(modeMap[params.deliveryMode] || params.deliveryMode) : '';
+    const amountLine =
+      typeof params.amountUsd === 'number' && params.amountUsd > 0
+        ? `<tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">المبلغ</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">$${esc(params.amountUsd)}</td></tr>`
+        : '';
+
+    const detailRows = (forTrainer: boolean) => `
+      ${forTrainer ? `<tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">الطالب</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${studentName}</td></tr>` : `<tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">المدرب</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${trainerNameEsc}</td></tr>`}
+      <tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">الجلسة</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${session}</td></tr>
+      <tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">التاريخ</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${slotDate}</td></tr>
+      <tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">الوقت</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${time}</td></tr>
+      ${mode ? `<tr><td style="padding:8px 12px;font-weight:bold;border:1px solid #e5e7eb;background:#f9fafb;text-align:right;">نوع الجلسة</td><td style="padding:8px 12px;border:1px solid #e5e7eb;text-align:right;">${mode}</td></tr>` : ''}
+      ${forTrainer ? '' : amountLine}
+    `;
+
+    const wrap = (title: string, intro: string, rows: string) => `
+      <div dir="rtl" style="font-family:'Tajawal','Cairo',Arial,sans-serif;max-width:600px;margin:0 auto;">
+        <h2 style="color:#10b981;border-bottom:2px solid #10b981;padding-bottom:8px;">✅ ${title}</h2>
+        <p style="color:#4a5568;line-height:1.8;font-size:15px;">${intro}</p>
+        <table style="width:100%;border-collapse:collapse;margin-top:12px;">${rows}</table>
+        <p style="margin-top:16px;color:#6b7280;font-size:12px;">عربي مع English - ArabicWithEnglish.com</p>
+      </div>
+    `;
+
+    // Student email
+    const studentSubject = `تم تأكيد حجز جلستك مع ${trainerName} ✅`;
+    const studentHtml = wrap(
+      'تم تأكيد حجزك!',
+      `مرحباً ${studentName}، تم تأكيد حجز جلستك بنجاح. إليك التفاصيل:`,
+      detailRows(false),
+    );
+    const studentRes = await sendEmailWithSender(
+      sender,
+      params.studentEmail,
+      studentSubject,
+      studentHtml,
+      undefined,
+      replyTo,
+    );
+    await db.insert(emailLogs).values({
+      templateName: 'تأكيد حجز جلسة (طالب)',
+      recipientEmail: params.studentEmail,
+      recipientName: params.studentName,
+      subject: studentSubject,
+      status: studentRes.success ? 'sent' : 'failed',
+      errorMessage: studentRes.error || null,
+      sentAt: new Date(),
+    });
+    console.log(
+      `Booking confirmation (student) to ${params.studentEmail}: ${studentRes.success ? 'success' : 'failed - ' + studentRes.error}`,
+    );
+
+    // Trainer email (only if we have a contact address)
+    if (params.trainerEmail) {
+      const trainerSubject = `حجز جديد مؤكد من ${params.studentName} 📅`;
+      const trainerHtml = wrap(
+        'لديك حجز جديد مؤكد',
+        `مرحباً ${trainerNameEsc}، تم تأكيد حجز جلسة جديدة. إليك التفاصيل:`,
+        detailRows(true),
+      );
+      const trainerRes = await sendEmailWithSender(
+        sender,
+        params.trainerEmail,
+        trainerSubject,
+        trainerHtml,
+        undefined,
+        replyTo,
+      );
+      await db.insert(emailLogs).values({
+        templateName: 'تأكيد حجز جلسة (مدرب)',
+        recipientEmail: params.trainerEmail,
+        recipientName: trainerName,
+        subject: trainerSubject,
+        status: trainerRes.success ? 'sent' : 'failed',
+        errorMessage: trainerRes.error || null,
+        sentAt: new Date(),
+      });
+      console.log(
+        `Booking confirmation (trainer) to ${params.trainerEmail}: ${trainerRes.success ? 'success' : 'failed - ' + trainerRes.error}`,
+      );
+    }
+  } catch (error) {
+    console.error('Error sending booking confirmation emails:', error);
+  }
+}
+
 export async function processIncompleteRegistrations(): Promise<number> {
   try {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);

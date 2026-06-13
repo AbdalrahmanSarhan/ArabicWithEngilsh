@@ -22,6 +22,7 @@ import { sanitizeString, isValidUUID, isValidEmail } from "../utils/validation";
 import { createOrderForAmount, captureOrderById } from "../paypal";
 import { notifyAdmin } from "../utils/adminNotifications";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
+import { sendBookingConfirmationEmails } from "../utils/emailService";
 import { uploadToObjectStorage } from "./upload";
 import bcrypt from "bcryptjs";
 
@@ -156,7 +157,7 @@ function buildTrainerData(body: any): { data: Partial<InsertTrainer>; errors: st
   return { data, errors };
 }
 
-function buildOfferingData(
+export function buildOfferingData(
   body: any,
   trainerId: string,
 ): { data: Partial<InsertTrainerOffering>; errors: string[] } {
@@ -239,7 +240,7 @@ export function nextAvailableFrom(slots: any[]): { date: string; startTime: stri
 
 // (Re)generate concrete bookable slots from the weekly template for the
 // upcoming horizon. Preserves booked/blocked slots; refreshes free ones.
-async function regenerateSlotsForTrainer(trainerId: string, days = SLOT_HORIZON_DAYS): Promise<number> {
+export async function regenerateSlotsForTrainer(trainerId: string, days = SLOT_HORIZON_DAYS): Promise<number> {
   const templates = await db
     .select()
     .from(trainerAvailability)
@@ -294,6 +295,31 @@ async function regenerateSlotsForTrainer(trainerId: string, days = SLOT_HORIZON_
   return toInsert.length;
 }
 
+// Validate + normalise a weekly availability template payload into insertable
+// rows, scoped to one trainer. Invalid rows (bad day/time/range) are dropped.
+// Shared by the admin and trainer self-service availability endpoints so both
+// enforce identical rules.
+export function buildAvailabilityRows(body: any, trainerId: string): InsertTrainerAvailability[] {
+  const incoming = Array.isArray(body?.template) ? body.template : [];
+  const rows: InsertTrainerAvailability[] = [];
+  for (const r of incoming) {
+    const dayOfWeek = Number(r.dayOfWeek);
+    if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) continue;
+    if (!isValidTime(r.startTime) || !isValidTime(r.endTime)) continue;
+    if (timeToMinutes(r.endTime) <= timeToMinutes(r.startTime)) continue;
+    const slotDurationMinutes = Math.min(Math.max(Number(r.slotDurationMinutes) || 60, 15), 480);
+    rows.push({
+      trainerId,
+      dayOfWeek,
+      startTime: r.startTime,
+      endTime: r.endTime,
+      slotDurationMinutes,
+      isActive: r.isActive !== undefined ? Boolean(r.isActive) : true,
+    });
+  }
+  return rows;
+}
+
 // ----------------------------- bookings -----------------------------
 
 // How long a pending booking holds its slot before it can be released.
@@ -309,7 +335,7 @@ function nowTimeStr(d: Date): string {
 // it still points to that booking — idempotent under concurrency) and delete
 // the abandoned pending row so its UNIQUE slot_id becomes reusable. Paid /
 // confirmed bookings are never touched.
-async function releaseExpiredHolds(trainerId: string): Promise<void> {
+export async function releaseExpiredHolds(trainerId: string): Promise<void> {
   const now = new Date();
   const expired = await db
     .select()
@@ -1016,6 +1042,18 @@ export function registerTrainerRoutes(app: Express): void {
         source: "website",
         notes: `حجز جلسة مع المدرب ${trainer?.nameAr || ""} بتاريخ ${booking.slotDate} ${booking.slotStartTime}`,
       }).catch((e) => console.error("autoAddToCrm (booking) failed:", e));
+      sendBookingConfirmationEmails({
+        studentName: booking.studentName,
+        studentEmail: booking.studentEmail,
+        trainerName: trainer?.nameAr,
+        trainerEmail: trainer?.loginEmail || null,
+        category: booking.category,
+        slotDate: booking.slotDate,
+        slotStartTime: booking.slotStartTime,
+        slotEndTime: booking.slotEndTime,
+        amountUsd: booking.amountUsd,
+        deliveryMode: trainer?.deliveryMode,
+      }).catch((e) => console.error("booking confirmation email (paypal) failed:", e));
 
       res.json({ status: "confirmed", bookingId: finalBooking.id });
     } catch (error) {
@@ -1301,6 +1339,22 @@ export function registerTrainerRoutes(app: Express): void {
               .status(409)
               .json({ message: "تمت معالجة هذا الحجز بالفعل." });
           }
+          const [vTrainer] = await db
+            .select()
+            .from(trainers)
+            .where(eq(trainers.id, booking.trainerId));
+          sendBookingConfirmationEmails({
+            studentName: booking.studentName,
+            studentEmail: booking.studentEmail,
+            trainerName: vTrainer?.nameAr,
+            trainerEmail: vTrainer?.loginEmail || null,
+            category: booking.category,
+            slotDate: booking.slotDate,
+            slotStartTime: booking.slotStartTime,
+            slotEndTime: booking.slotEndTime,
+            amountUsd: booking.amountUsd,
+            deliveryMode: vTrainer?.deliveryMode,
+          }).catch((e) => console.error("booking confirmation email (manual verify) failed:", e));
           return res.json({ status: "confirmed", booking: updated });
         }
 
@@ -1716,23 +1770,7 @@ export function registerTrainerRoutes(app: Express): void {
         const [trainer] = await db.select().from(trainers).where(eq(trainers.id, req.params.id));
         if (!trainer) return res.status(404).json({ message: "Trainer not found" });
 
-        const incoming = Array.isArray(req.body?.template) ? req.body.template : [];
-        const rows: InsertTrainerAvailability[] = [];
-        for (const r of incoming) {
-          const dayOfWeek = Number(r.dayOfWeek);
-          if (!Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) continue;
-          if (!isValidTime(r.startTime) || !isValidTime(r.endTime)) continue;
-          if (timeToMinutes(r.endTime) <= timeToMinutes(r.startTime)) continue;
-          const slotDurationMinutes = Math.min(Math.max(Number(r.slotDurationMinutes) || 60, 15), 480);
-          rows.push({
-            trainerId: req.params.id,
-            dayOfWeek,
-            startTime: r.startTime,
-            endTime: r.endTime,
-            slotDurationMinutes,
-            isActive: r.isActive !== undefined ? Boolean(r.isActive) : true,
-          });
-        }
+        const rows = buildAvailabilityRows(req.body, req.params.id);
 
         await db.delete(trainerAvailability).where(eq(trainerAvailability.trainerId, req.params.id));
         if (rows.length > 0) {

@@ -3,19 +3,32 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Building2, BookOpen, Users, Inbox, LogOut, Save, Loader2,
-  AlertCircle, CheckCircle, Mail, Phone, MapPin,
+  AlertCircle, CheckCircle, Mail, Phone, MapPin, LayoutDashboard,
+  KeyRound, Wallet, MessageCircle,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useCenterAuth } from '../../context/CenterAuthContext';
 
-type Tab = 'profile' | 'courses' | 'trainers' | 'leads';
+type Tab = 'overview' | 'profile' | 'courses' | 'trainers' | 'leads' | 'account';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
+  { id: 'overview', label: 'الملخص', icon: LayoutDashboard },
   { id: 'profile', label: 'الملف الشخصي', icon: Building2 },
   { id: 'courses', label: 'الدورات', icon: BookOpen },
   { id: 'trainers', label: 'المدربون', icon: Users },
   { id: 'leads', label: 'العملاء المحتملون', icon: Inbox },
+  { id: 'account', label: 'الحساب', icon: KeyRound },
 ];
+
+const LEAD_STATUSES: { value: string; label: string; style: string }[] = [
+  { value: 'new', label: 'جديد', style: 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300' },
+  { value: 'contacted', label: 'تم التواصل', style: 'bg-gold-100 text-gold-700 dark:bg-gold-900/30 dark:text-gold-400' },
+  { value: 'qualified', label: 'مؤهَّل', style: 'bg-secondary-100 text-secondary-700 dark:bg-secondary-900/30 dark:text-secondary-300' },
+  { value: 'converted', label: 'تم التحويل', style: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
+  { value: 'lost', label: 'مفقود', style: 'bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-400' },
+];
+const leadLabel = (v?: string | null) => LEAD_STATUSES.find((s) => s.value === v)?.label || 'جديد';
+const leadStyle = (v?: string | null) => LEAD_STATUSES.find((s) => s.value === v)?.style || LEAD_STATUSES[0].style;
 
 async function apiGet(url: string) {
   const res = await fetch(url, { credentials: 'include' });
@@ -23,11 +36,23 @@ async function apiGet(url: string) {
   return res.json();
 }
 
+async function apiSend(url: string, method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: any) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    credentials: 'include',
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'فشل الطلب');
+  return data;
+}
+
 export default function CenterDashboard() {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { center, loading, isAuthenticated, logout, refresh } = useCenterAuth();
-  const [tab, setTab] = useState<Tab>('profile');
+  const [tab, setTab] = useState<Tab>('overview');
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
@@ -101,10 +126,12 @@ export default function CenterDashboard() {
           </div>
 
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            {tab === 'overview' && <OverviewTab onGoto={setTab} />}
             {tab === 'profile' && <ProfileTab onSaved={refresh} />}
             {tab === 'courses' && <CoursesTab />}
             {tab === 'trainers' && <TrainersTab />}
             {tab === 'leads' && <LeadsTab />}
+            {tab === 'account' && <AccountTab loginEmail={center.loginEmail} lastLoginAt={center.lastLoginAt} />}
           </motion.div>
         </div>
       </div>
@@ -114,6 +141,74 @@ export default function CenterDashboard() {
 
 const card = 'sketch-border bg-white dark:bg-dark-800 p-5 shadow-sketch';
 const label = 'block text-sm font-bold text-sketch-ink dark:text-white mb-1.5';
+
+function OverviewTab({ onGoto }: { onGoto: (t: Tab) => void }) {
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiGet('/api/center/me/overview').then(setData).catch((e) => setError(e.message));
+  }, []);
+
+  if (error) return <EmptyState icon={AlertCircle} text={error} />;
+  if (!data) return <Spinner />;
+
+  const t = data.totals || {};
+  const byStatus: Record<string, number> = data.leadsByStatus || {};
+  const kpis = [
+    { icon: BookOpen, label: 'الدورات النشطة', value: `${t.activeCourses ?? 0}/${t.courses ?? 0}`, color: 'text-primary-600' },
+    { icon: Users, label: 'المدربون المعتمدون', value: `${t.approvedTrainers ?? 0}/${t.trainers ?? 0}`, color: 'text-secondary-600' },
+    { icon: Inbox, label: 'العملاء المحتملون', value: t.leads ?? 0, color: 'text-gold-600' },
+    { icon: CheckCircle, label: 'عملاء مدفوعون', value: t.paidLeads ?? 0, color: 'text-green-600' },
+    { icon: Wallet, label: 'الإيرادات (مدفوعة)', value: `$${data.revenueUsd ?? 0}`, color: 'text-green-600' },
+  ];
+
+  const statusEntries = Object.entries(byStatus).filter(([, n]) => (n as number) > 0);
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        {kpis.map((k) => {
+          const Icon = k.icon;
+          return (
+            <div key={k.label} className={card}>
+              <Icon className={`w-5 h-5 mb-2 ${k.color}`} />
+              <div className={`text-2xl font-bold ${k.color}`}>{k.value}</div>
+              <div className="text-sm text-sketch-pencil dark:text-gray-400 mt-0.5">{k.label}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className={card}>
+        <h3 className="font-bold text-sketch-ink dark:text-white mb-3">العملاء حسب الحالة</h3>
+        {statusEntries.length === 0 ? (
+          <p className="text-sm text-sketch-pencil dark:text-gray-400">لا يوجد عملاء محتملون بعد.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {statusEntries.map(([s, n]) => (
+              <span key={s} className={`text-sm px-3 py-1 rounded font-bold ${leadStyle(s)}`}>
+                {leadLabel(s)}: {n as number}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => onGoto('leads')} className="sketch-button-primary px-5 py-2.5 flex items-center gap-2">
+          <Inbox className="w-4 h-4" /> متابعة العملاء
+        </button>
+        <button onClick={() => onGoto('courses')} className="px-5 py-2.5 flex items-center gap-2 sketch-border bg-white dark:bg-dark-800 text-sketch-ink dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-dark-700">
+          <BookOpen className="w-4 h-4" /> الدورات
+        </button>
+        <button onClick={() => onGoto('trainers')} className="px-5 py-2.5 flex items-center gap-2 sketch-border bg-white dark:bg-dark-800 text-sketch-ink dark:text-gray-300 hover:bg-primary-50 dark:hover:bg-dark-700">
+          <Users className="w-4 h-4" /> المدربون
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function ProfileTab({ onSaved }: { onSaved: () => void }) {
   const [form, setForm] = useState<any>(null);
@@ -134,14 +229,7 @@ function ProfileTab({ onSaved }: { onSaved: () => void }) {
     setSaving(true);
     setMsg(null);
     try {
-      const res = await fetch('/api/center/me/profile', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(form),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || 'فشل الحفظ');
+      const data = await apiSend('/api/center/me/profile', 'PUT', form);
       setForm(data);
       setMsg({ type: 'ok', text: 'تم حفظ الملف الشخصي بنجاح' });
       onSaved();
@@ -238,38 +326,153 @@ function TrainersTab() {
 }
 
 function LeadsTab() {
+  const [items, setItems] = useState<any[] | null>(null);
+  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const load = useCallback(() => {
+    setError('');
+    apiGet('/api/center/me/leads').then(setItems).catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const setStatus = async (lead: any, centerLeadStatus: string) => {
+    setBusyId(lead.id);
+    setMsg(null);
+    try {
+      await apiSend(`/api/center/me/leads/${lead.id}`, 'PATCH', { centerLeadStatus });
+      setItems((rows) => (rows || []).map((r) => (r.id === lead.id ? { ...r, centerLeadStatus } : r)));
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e.message });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const waLink = (lead: any) => {
+    const raw = String(lead.whatsapp || lead.phone || '').replace(/[^\d]/g, '');
+    if (!raw) return null;
+    const text = encodeURIComponent(`مرحباً ${lead.fullName || ''}، نتواصل معك من المركز بخصوص استفسارك عن دورات اللغة الإنجليزية.`);
+    return `https://wa.me/${raw}?text=${text}`;
+  };
+
+  if (error) return <EmptyState icon={AlertCircle} text={error} />;
+  if (!items) return <Spinner />;
+  if (items.length === 0) return <EmptyState icon={Inbox} text="لا يوجد عملاء محتملون بعد" />;
+
   return (
-    <Listing
-      url="/api/center/me/leads"
-      empty="لا يوجد عملاء محتملون بعد"
-      render={(items) => (
-        <div className="space-y-3">
-          {items.map((l) => (
-            <div key={l.id} className={card}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-bold text-sketch-ink dark:text-white">{l.fullName}</h3>
-                  <div className="mt-1 flex flex-wrap gap-3 text-sm text-sketch-pencil dark:text-gray-400">
-                    {l.email && <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" />{l.email}</span>}
-                    {l.phone && <span className="flex items-center gap-1" dir="ltr"><Phone className="w-3.5 h-3.5" />{l.phone}</span>}
-                  </div>
-                </div>
-                <div className="text-left">
-                  <span className="text-xs px-2 py-0.5 rounded bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">{l.status || 'جديد'}</span>
-                  <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-1">{l.createdAt ? new Date(l.createdAt).toLocaleDateString('ar') : ''}</p>
+    <div className="space-y-3">
+      {msg && <Banner msg={msg} />}
+      {items.map((l) => {
+        const wa = waLink(l);
+        return (
+          <div key={l.id} className={card}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="font-bold text-sketch-ink dark:text-white">{l.fullName}</h3>
+                <div className="mt-1 flex flex-wrap gap-3 text-sm text-sketch-pencil dark:text-gray-400">
+                  {l.email && <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" />{l.email}</span>}
+                  {l.phone && <span className="flex items-center gap-1" dir="ltr"><Phone className="w-3.5 h-3.5" />{l.phone}</span>}
                 </div>
               </div>
-              {(l.level || l.courseType || l.goals) && (
-                <div className="mt-2 flex flex-wrap gap-2 text-xs text-sketch-pencil dark:text-gray-400">
-                  {l.level && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700">المستوى: {l.level}</span>}
-                  {l.courseType && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700">{l.courseType}</span>}
-                </div>
+              <div className="text-left">
+                <span className={`text-xs px-2 py-0.5 rounded font-bold ${leadStyle(l.centerLeadStatus)}`}>{leadLabel(l.centerLeadStatus)}</span>
+                <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-1">{l.createdAt ? new Date(l.createdAt).toLocaleDateString('ar') : ''}</p>
+              </div>
+            </div>
+            {(l.level || l.courseType || l.goals) && (
+              <div className="mt-2 flex flex-wrap gap-2 text-xs text-sketch-pencil dark:text-gray-400">
+                {l.level && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700">المستوى: {l.level}</span>}
+                {l.courseType && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700">{l.courseType}</span>}
+              </div>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-sketch-ink/10 dark:border-dark-600 pt-3">
+              <label className="text-xs text-sketch-pencil dark:text-gray-400">الحالة:</label>
+              <select
+                className="sketch-input py-1.5 text-sm"
+                value={l.centerLeadStatus || 'new'}
+                disabled={busyId === l.id}
+                onChange={(e) => setStatus(l, e.target.value)}
+              >
+                {LEAD_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+              {busyId === l.id && <Loader2 className="w-4 h-4 animate-spin text-primary-500" />}
+              {wa && (
+                <a
+                  href={wa}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ms-auto sketch-border px-3 py-1.5 text-sm flex items-center gap-1.5 text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20"
+                >
+                  <MessageCircle className="w-4 h-4" /> تواصل عبر واتساب
+                </a>
               )}
             </div>
-          ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function AccountTab({ loginEmail, lastLoginAt }: { loginEmail?: string | null; lastLoginAt?: any }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const submit = async () => {
+    setMsg(null);
+    if (next.length < 6) { setMsg({ type: 'err', text: 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل' }); return; }
+    if (next !== confirm) { setMsg({ type: 'err', text: 'تأكيد كلمة المرور غير مطابق' }); return; }
+    setSaving(true);
+    try {
+      await apiSend('/api/center/me/password', 'PUT', { currentPassword: current, newPassword: next });
+      setMsg({ type: 'ok', text: 'تم تغيير كلمة المرور بنجاح' });
+      setCurrent(''); setNext(''); setConfirm('');
+    } catch (e: any) {
+      setMsg({ type: 'err', text: e.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="grid md:grid-cols-2 gap-4">
+      <div className={card}>
+        <h3 className="font-bold text-sketch-ink dark:text-white mb-3">معلومات الحساب</h3>
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-sketch-pencil dark:text-gray-400">البريد الإلكتروني للدخول</span>
+            <span className="font-bold text-sketch-ink dark:text-white" dir="ltr">{loginEmail || '—'}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-sketch-pencil dark:text-gray-400">آخر دخول</span>
+            <span className="text-sketch-ink dark:text-white">{lastLoginAt ? new Date(lastLoginAt).toLocaleString('ar') : '—'}</span>
+          </div>
         </div>
-      )}
-    />
+        <p className="text-xs text-sketch-pencil dark:text-gray-500 mt-3">
+          لتغيير بريد الدخول تواصل مع إدارة المنصة.
+        </p>
+      </div>
+
+      <div className={card}>
+        <h3 className="font-bold text-sketch-ink dark:text-white mb-3">تغيير كلمة المرور</h3>
+        {msg && <Banner msg={msg} />}
+        <div className="space-y-3">
+          <Field label="كلمة المرور الحالية"><input type="password" className="sketch-input w-full" dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" /></Field>
+          <Field label="كلمة المرور الجديدة"><input type="password" className="sketch-input w-full" dir="ltr" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" /></Field>
+          <Field label="تأكيد كلمة المرور"><input type="password" className="sketch-input w-full" dir="ltr" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></Field>
+        </div>
+        <button onClick={submit} disabled={saving || !current || !next} className="sketch-button-primary mt-4 px-6 py-2.5 flex items-center gap-2 disabled:opacity-50">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
+          تحديث كلمة المرور
+        </button>
+      </div>
+    </div>
   );
 }
 

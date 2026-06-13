@@ -51,6 +51,9 @@ export const registrations = pgTable("registrations", {
   
   // Follow-up
   reminderSentAt: timestamp("reminder_sent_at"),
+
+  // Center-side lead triage (independent of platform status): new, contacted, qualified, converted, lost
+  centerLeadStatus: varchar("center_lead_status", { length: 20 }),
   
   // Timestamps
   createdAt: timestamp("created_at").defaultNow(),

@@ -45,10 +45,12 @@ export const trainerBookings = pgTable("trainer_bookings", {
   commissionPercent: integer("commission_percent").default(0),
   commissionAmount: integer("commission_amount").default(0),
 
-  // pending | capturing | awaiting_review | paid | confirmed | cancelled | expired
+  // pending | capturing | awaiting_review | paid | confirmed | completed | no_show | cancelled | expired
   // 'awaiting_review' = a manual (local) payment was submitted with a receipt and
   // is waiting for an admin to verify it. Unlike 'pending', it has no expiry, so
   // the pending-hold sweeper (releaseExpiredHolds) never reclaims its slot.
+  // 'completed' / 'no_show' = post-session outcomes set by the trainer after a
+  // confirmed session; both keep the slot reserved (never freed back to 'free').
   status: varchar("status", { length: 20 }).default("pending").notNull(),
 
   // Payment linkage (stored directly on the booking; the registration-centric

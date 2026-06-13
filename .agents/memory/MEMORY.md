@@ -2,3 +2,5 @@
 - [Marketplace trainer/center auth sanitizers](marketplace-auth-sanitizers.md) — every trainer/center response path must strip passwordHash via its sanitizer; self-edit is allow-list only; keep trainer↔center auth in lockstep.
 - [Marketplace center card contract](marketplace-center-card-contract.md) — /centers & category endpoints share one CenterCard; keep both center DTOs' fields (courseCount, trainerCount, priceRange) in sync.
 - [Demo marketplace centers seeded](demo-marketplace-seed.md) — seedDemoCenters() runs unconditionally every boot (incl. prod) on purpose; don't env-gate it or centers listings go empty.
+- [Booking capture money-safety](booking-capture-money-safety.md) — expiry sweep frees only `pending`; claim row to `capturing` before PayPal charge; never free slot for completed/no_show.
+- [Booking confirmation emails escape user input](booking-confirmation-email-escape.md) — student/offering names are untrusted; HTML-escape every dynamic value interpolated into confirmation email HTML.
