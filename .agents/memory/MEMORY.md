@@ -1,3 +1,1 @@
-- [Nullable slugs](nullable-slugs.md) — courses.slug and centers.slug can be null; always guard `to={/x/${slug}}` links with a slug check.
-- [Secure session cookies](secure-session-cookies.md) — shell auth tests need `-H 'X-Forwarded-Proto: https'` or login returns 200 with no Set-Cookie.
-- [Benign tsc route-param errors](tsc-route-param-noise.md) — string|string[] errors in server/routes are pre-existing Express 5 noise; build uses tsx/vite (no tsc), don't "fix" them.
+- [Booking capture money-safety](booking-capture-money-safety.md) — lazy expiry sweep must only touch 'pending'; charge code must lock the hold to 'capturing' before capturing, or a concurrent release can charge with no booking row.

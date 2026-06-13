@@ -53,6 +53,7 @@ type EventType =
   | 'contact'
   | 'discovery'
   | 'trainer_application'
+  | 'trainer_booking'
   | 'payment'
   | 'feedback'
   | 'admin_login'
@@ -108,6 +109,19 @@ function formatTelegramMessage(eventType: EventType, data: any): string {
       if (data.yearsExperience) lines.push(`⏳ <b>سنوات الخبرة:</b> ${safe(data.yearsExperience)}`);
       if (data.teachingMethod) lines.push(`📖 <b>طريقة التدريس:</b> ${safe(data.teachingMethod)}`);
       if (data.specializations?.length) lines.push(`🎓 <b>التخصصات:</b> ${data.specializations.map((s: string) => safe(s)).join('، ')}`);
+      lines.push(`📅 <b>التاريخ:</b> ${date}`);
+      return lines.join('\n');
+    }
+
+    case 'trainer_booking': {
+      const lines = ['📅 <b>حجز جلسة جديد مع مدرب!</b>', ''];
+      lines.push(`👤 <b>الطالب:</b> ${safe(data.studentName)}`);
+      lines.push(`📧 <b>الإيميل:</b> ${safe(data.studentEmail)}`);
+      if (data.studentPhone) lines.push(`📱 <b>الهاتف:</b> ${safe(data.studentPhone)}`);
+      if (data.trainerName) lines.push(`👨‍🏫 <b>المدرب:</b> ${safe(data.trainerName)}`);
+      if (data.slotDate) lines.push(`🗓️ <b>الموعد:</b> ${safe(data.slotDate)} ${safe(data.slotStartTime)}`);
+      if (data.amountUsd != null) lines.push(`💰 <b>المبلغ:</b> ${safe(data.amountUsd)} USD`);
+      if (data.commissionAmount != null) lines.push(`🏷️ <b>عمولة المنصة:</b> ${safe(data.commissionAmount)} USD`);
       lines.push(`📅 <b>التاريخ:</b> ${date}`);
       return lines.join('\n');
     }

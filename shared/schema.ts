@@ -52,6 +52,9 @@ export * from "./models/trainerApplication";
 // Trainer marketplace models (profiles, offerings, availability)
 export * from "./models/trainer";
 
+// Trainer booking models (slot booking + payment + commission)
+export * from "./models/trainerBooking";
+
 // Marketing Plan models
 export * from "./models/marketingPlan";
 

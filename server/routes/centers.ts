@@ -5,6 +5,7 @@ import {
   centerLeads,
   courses,
   trainerApplications,
+  trainers,
   type InsertCenter,
   type InsertCenterLead,
 } from "@shared/schema";
@@ -245,6 +246,22 @@ export function registerCenterRoutes(app: Express): void {
         .from(trainerApplications)
         .where(and(eq(trainerApplications.centerId, center.id), eq(trainerApplications.status, "approved")));
 
+      // Map published marketplace trainer profiles back to their source
+      // application so we can surface a public profile slug when one exists.
+      const appIds = centerTrainers.map((t) => t.id);
+      const profiles = appIds.length
+        ? await db
+            .select()
+            .from(trainers)
+            .where(and(eq(trainers.isActive, true), eq(trainers.isPublished, true)))
+        : [];
+      const slugByAppId = new Map<string, string>();
+      for (const p of profiles) {
+        if (p.applicationId && p.slug && appIds.includes(p.applicationId)) {
+          slugByAppId.set(p.applicationId, p.slug);
+        }
+      }
+
       const publicTrainers = centerTrainers.map((t) => ({
         id: t.id,
         fullName: t.fullName,
@@ -254,6 +271,7 @@ export function registerCenterRoutes(app: Express): void {
         yearsExperience: t.yearsExperience,
         country: t.country,
         city: t.city,
+        slug: slugByAppId.get(t.id) || null,
       }));
 
       res.json({

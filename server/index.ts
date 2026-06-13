@@ -659,6 +659,38 @@ async function runDatabaseMigrations() {
       CREATE UNIQUE INDEX IF NOT EXISTS idx_trainer_time_slots_unique ON trainer_time_slots(trainer_id, date, start_time);
     `);
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS trainer_bookings (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        trainer_id VARCHAR NOT NULL,
+        offering_id VARCHAR NOT NULL,
+        slot_id VARCHAR NOT NULL,
+        center_id VARCHAR,
+        student_name VARCHAR(255) NOT NULL,
+        student_email VARCHAR(255) NOT NULL,
+        student_phone VARCHAR(50),
+        category VARCHAR(50),
+        slot_date VARCHAR(10) NOT NULL,
+        slot_start_time VARCHAR(5) NOT NULL,
+        slot_end_time VARCHAR(5) NOT NULL,
+        amount_usd INTEGER NOT NULL,
+        currency VARCHAR(10),
+        display_amount INTEGER,
+        commission_percent INTEGER DEFAULT 0,
+        commission_amount INTEGER DEFAULT 0,
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        payment_provider VARCHAR(30),
+        paypal_order_id VARCHAR(100),
+        transaction_id VARCHAR(100),
+        expires_at TIMESTAMP,
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_trainer_bookings_slot_id ON trainer_bookings(slot_id);
+      CREATE INDEX IF NOT EXISTS idx_trainer_bookings_trainer_id ON trainer_bookings(trainer_id);
+      CREATE INDEX IF NOT EXISTS idx_trainer_bookings_status ON trainer_bookings(status);
+      CREATE INDEX IF NOT EXISTS idx_trainer_bookings_email ON trainer_bookings(student_email);
+    `);
+    await pool.query(`
       ALTER TABLE IF EXISTS centers
         ADD COLUMN IF NOT EXISTS brand_color VARCHAR(20),
         ADD COLUMN IF NOT EXISTS rating REAL DEFAULT 0,

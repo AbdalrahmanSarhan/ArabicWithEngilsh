@@ -1,0 +1,974 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import {
+  Calendar, Clock, MapPin, BadgeCheck, Star, ArrowRight, GraduationCap,
+  Globe, Award, CheckCircle2, Loader2, Video, Users, User, ShieldCheck,
+  Sparkles, AlertCircle, Languages as LanguagesIcon, ChevronRight,
+} from 'lucide-react';
+import PublicNavbar from '../components/layout/PublicNavbar';
+import PublicFooter from '../components/layout/PublicFooter';
+import { useTheme } from '../context/ThemeContext';
+import { useCurrency } from '../context/CurrencyContext';
+import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+
+interface Offering {
+  id: string;
+  category: string;
+  titleAr?: string | null;
+  titleEn?: string | null;
+  description?: string | null;
+  format: string;
+  deliveryMode: string;
+  sessionDurationMinutes?: number | null;
+  price: number;
+}
+
+interface Slot {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  durationMinutes?: number | null;
+  status: string;
+}
+
+interface TrainerDetail {
+  id: string;
+  slug?: string | null;
+  nameAr: string;
+  nameEn?: string;
+  headline?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  coverUrl?: string | null;
+  brandColor?: string | null;
+  specializations?: string[] | null;
+  languages?: string[] | null;
+  teachingLevels?: string[] | null;
+  certifications?: string[] | null;
+  teachingMethod?: string | null;
+  yearsExperience?: string | null;
+  country?: string | null;
+  city?: string | null;
+  rating?: number | null;
+  ratingCount?: number | null;
+  isVerified?: boolean;
+  offerings: Offering[];
+  priceRange?: { min: number; max: number } | null;
+  upcomingSlots: Slot[];
+  nextAvailable?: { date: string; startTime: string } | null;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  conversation: 'محادثة',
+  foundation: 'تأسيس',
+  ielts: 'آيلتس IELTS',
+  toefl: 'توفل TOEFL',
+  exam: 'تحضير اختبارات',
+  business: 'إنجليزية الأعمال',
+  kids: 'إنجليزية الأطفال',
+  embassy: 'مقابلة السفارة',
+  general: 'إنجليزية عامة',
+};
+
+const FORMAT_LABELS: Record<string, string> = {
+  individual: 'فردي',
+  duo: 'ثنائي',
+  group: 'مجموعة',
+};
+
+const DELIVERY_LABELS: Record<string, string> = {
+  online: 'أونلاين',
+  offline: 'حضوري',
+};
+
+const TEACHING_METHOD_LABELS: Record<string, string> = {
+  online: 'أونلاين',
+  offline: 'حضوري',
+  both: 'أونلاين وحضوري',
+};
+
+function catLabel(c: string): string {
+  return CATEGORY_LABELS[c] || c;
+}
+
+function formatTime(t: string): string {
+  const [h, m] = t.split(':').map(Number);
+  const period = h < 12 ? 'ص' : 'م';
+  const hr = h % 12 === 0 ? 12 : h % 12;
+  return `${hr}:${String(m).padStart(2, '0')} ${period}`;
+}
+
+function formatDayHeader(dateStr: string): string {
+  try {
+    const d = new Date(`${dateStr}T00:00:00`);
+    return d.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
+  } catch {
+    return dateStr;
+  }
+}
+
+type BookingStep = 'select' | 'details' | 'pay' | 'confirmed';
+
+const TrainerProfilePage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const { designStyle } = useTheme();
+  const { formatPrice, convertPrice, currency } = useCurrency();
+  const isSketch = designStyle === 'sketch';
+
+  const [trainer, setTrainer] = useState<TrainerDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  // Booking flow state
+  const [step, setStep] = useState<BookingStep>('select');
+  const [selectedOffering, setSelectedOffering] = useState<Offering | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  const [contact, setContact] = useState({ name: '', email: '', phone: '' });
+  const [bookingId, setBookingId] = useState<string | null>(null);
+  const [bookingAmount, setBookingAmount] = useState<number>(0);
+  const [requiresPayment, setRequiresPayment] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<any>(null);
+
+  const bookingIdRef = useRef<string | null>(null);
+  bookingIdRef.current = bookingId;
+
+  const fetchTrainer = useCallback(
+    (initial = false) => {
+      if (!slug) return Promise.resolve();
+      if (initial) setLoading(true);
+      return fetch(`/api/trainers/slug/${slug}`)
+        .then((r) => {
+          if (r.status === 404) {
+            setNotFound(true);
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
+        .then((d: TrainerDetail | null) => {
+          if (d) {
+            setTrainer(d);
+            if (initial) {
+              setPageSEO({
+                title: `${d.nameAr} | مدرب لغة إنجليزية - عربي مع إنجليزي`,
+                description:
+                  d.headline ||
+                  d.bio ||
+                  `احجز جلسة تعلم إنجليزي مع ${d.nameAr} مباشرة عبر المنصة.`,
+                canonical: `${getBaseUrl()}/trainers/${slug}`,
+                keywords: [d.nameAr, d.nameEn || '', 'مدرب إنجليزي', 'حجز جلسة', 'تعلم الإنجليزية'].filter(Boolean),
+                ogType: 'profile',
+                ogImage: d.avatarUrl || undefined,
+              });
+            }
+          }
+        })
+        .catch(() => {
+          if (initial) setNotFound(true);
+        })
+        .finally(() => {
+          if (initial) setLoading(false);
+        });
+    },
+    [slug],
+  );
+
+  useEffect(() => {
+    fetchTrainer(true);
+    return () => cleanupSEO();
+  }, [fetchTrainer]);
+
+  const scrollToBooking = () => {
+    document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const chooseOffering = (o: Offering) => {
+    setSelectedOffering(o);
+    setSelectedSlot(null);
+    setBookingError(null);
+    setStep('select');
+    scrollToBooking();
+  };
+
+  const proceedToDetails = () => {
+    if (!selectedOffering || !selectedSlot) return;
+    setBookingError(null);
+    setStep('details');
+  };
+
+  const loadConfirmation = async (id: string) => {
+    try {
+      const r = await fetch(`/api/trainers/bookings/${id}`);
+      if (r.ok) setConfirmed(await r.json());
+    } catch {
+      /* non-fatal: confirmation screen falls back to local data */
+    }
+  };
+
+  const createBooking = async () => {
+    if (!selectedOffering || !selectedSlot || !slug) return;
+    setBookingError(null);
+    const name = contact.name.trim();
+    const email = contact.email.trim().toLowerCase();
+    if (name.length < 2) {
+      setBookingError('يرجى إدخال الاسم الكامل.');
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setBookingError('يرجى إدخال بريد إلكتروني صحيح.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/trainers/${slug}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          offeringId: selectedOffering.id,
+          slotId: selectedSlot.id,
+          studentName: name,
+          studentEmail: email,
+          studentPhone: contact.phone.trim() || undefined,
+          currency,
+          displayAmount:
+            currency !== 'USD' ? Math.round(convertPrice(selectedOffering.price)) : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBookingError(data?.message || 'تعذّر إنشاء الحجز. يرجى المحاولة مرة أخرى.');
+        if (res.status === 409) {
+          // Slot taken or past — refresh availability and send them back.
+          await fetchTrainer();
+          setSelectedSlot(null);
+          setStep('select');
+        }
+        return;
+      }
+      setBookingId(data.bookingId);
+      setBookingAmount(data.amountUsd ?? selectedOffering.price);
+      setRequiresPayment(!!data.requiresPayment);
+      if (data.requiresPayment) {
+        setStep('pay');
+      } else {
+        // Free offering — confirm immediately, no payment needed.
+        const cres = await fetch(`/api/trainers/bookings/${data.bookingId}/confirm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const cdata = await cres.json();
+        if (cres.ok && cdata.status === 'confirmed') {
+          await loadConfirmation(data.bookingId);
+          setStep('confirmed');
+        } else {
+          setBookingError(cdata?.message || 'تعذّر تأكيد الحجز.');
+        }
+      }
+    } catch {
+      setBookingError('حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // -------------------------- PayPal Web SDK v6 --------------------------
+  const [paypalReady, setPaypalReady] = useState(false);
+  const [paypalProcessing, setPaypalProcessing] = useState(false);
+  const [paypalLoadError, setPaypalLoadError] = useState(false);
+  const paypalInitializedRef = useRef(false);
+  const paypalCleanupRef = useRef<(() => void) | null>(null);
+
+  const loadPayPalSDK = useCallback(async () => {
+    setPaypalLoadError(false);
+    setPaypalReady(false);
+    try {
+      const setupRes = await fetch('/api/paypal/setup');
+      const setupData = await setupRes.json();
+      if (setupData.error) {
+        setPaypalLoadError(true);
+        return;
+      }
+      (window as any).__paypalClientToken = setupData.clientToken;
+      const paypalMode = setupData.mode || 'sandbox';
+
+      const existingScript = document.querySelector('script[src*="paypal.com/web-sdk"]');
+      if (existingScript) {
+        existingScript.remove();
+        delete (window as any).paypal;
+      }
+
+      const script = document.createElement('script');
+      script.src =
+        paypalMode === 'live'
+          ? 'https://www.paypal.com/web-sdk/v6/core'
+          : 'https://www.sandbox.paypal.com/web-sdk/v6/core';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+
+      const loadTimeout = setTimeout(() => {
+        if (!(window as any).paypal) setPaypalLoadError(true);
+      }, 15000);
+
+      script.onload = () => {
+        clearTimeout(loadTimeout);
+        setPaypalReady(true);
+        setPaypalLoadError(false);
+      };
+      script.onerror = () => {
+        clearTimeout(loadTimeout);
+        setPaypalLoadError(true);
+      };
+      document.body.appendChild(script);
+    } catch {
+      setPaypalLoadError(true);
+    }
+  }, []);
+
+  // Load the SDK once we reach the payment step for a paid booking.
+  useEffect(() => {
+    if (step !== 'pay' || !requiresPayment || !bookingId) return;
+    if (paypalInitializedRef.current) return;
+    loadPayPalSDK();
+  }, [step, requiresPayment, bookingId, loadPayPalSDK]);
+
+  // Initialize the PayPal session + button once the SDK is ready.
+  useEffect(() => {
+    if (step !== 'pay' || !requiresPayment || !bookingId || !paypalReady) return;
+    if (paypalInitializedRef.current) return;
+
+    let cancelled = false;
+    const rejectHandler = (e: PromiseRejectionEvent) => e.preventDefault();
+    const errorHandler = (event: ErrorEvent) => {
+      if (
+        event.message?.includes?.('paypal') ||
+        event.filename?.includes?.('paypal') ||
+        (event.error && typeof event.error === 'object' && Object.keys(event.error).length === 0)
+      ) {
+        event.preventDefault();
+        return true;
+      }
+    };
+
+    const initPayPal = async () => {
+      window.addEventListener('unhandledrejection', rejectHandler);
+      window.addEventListener('error', errorHandler);
+      try {
+        const clientToken: string = (window as any).__paypalClientToken;
+        if (!clientToken) {
+          setPaypalLoadError(true);
+          return;
+        }
+        let sdkInstance;
+        try {
+          sdkInstance = await (window as any).paypal.createInstance({
+            clientToken,
+            components: ['paypal-payments'],
+          });
+        } catch {
+          setPaypalLoadError(true);
+          return;
+        }
+        if (!sdkInstance || cancelled) {
+          if (!sdkInstance) setPaypalLoadError(true);
+          return;
+        }
+
+        const session = sdkInstance.createPayPalOneTimePaymentSession({
+          onApprove: async () => {
+            // Capture happens SERVER-SIDE in our confirm endpoint using the
+            // stored order id — we never trust a client-supplied order id.
+            setPaypalProcessing(true);
+            try {
+              const id = bookingIdRef.current;
+              const res = await fetch(`/api/trainers/bookings/${id}/confirm`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+              });
+              const data = await res.json();
+              if (res.ok && data.status === 'confirmed') {
+                if (id) await loadConfirmation(id);
+                setStep('confirmed');
+              } else {
+                setBookingError(data?.message || 'لم يكتمل الدفع. يرجى المحاولة مرة أخرى.');
+              }
+            } catch {
+              setBookingError('حدث خطأ أثناء تأكيد الدفع. يرجى المحاولة مرة أخرى.');
+            } finally {
+              setPaypalProcessing(false);
+            }
+          },
+          onCancel: () => {
+            setBookingError(null);
+          },
+          onError: () => {
+            setBookingError('حدث خطأ في باي بال. يرجى المحاولة مرة أخرى.');
+          },
+        });
+
+        const onClick = async () => {
+          setBookingError(null);
+          try {
+            const id = bookingIdRef.current;
+            const checkoutOptionsPromise = (async () => {
+              const r = await fetch(`/api/trainers/bookings/${id}/paypal-order`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+              });
+              const o = await r.json();
+              if (!r.ok || !o.id) throw new Error(o?.message || 'order failed');
+              return { orderId: o.id };
+            })();
+            await session.start({ paymentFlow: 'popup' }, checkoutOptionsPromise);
+          } catch {
+            setBookingError('تعذّر بدء الدفع. يرجى المحاولة مرة أخرى.');
+          }
+        };
+
+        if (cancelled) return;
+        const btn = document.getElementById('trainer-paypal-btn');
+        if (btn) {
+          btn.addEventListener('click', onClick);
+          paypalInitializedRef.current = true;
+          paypalCleanupRef.current = () => btn.removeEventListener('click', onClick);
+        }
+      } catch {
+        setPaypalLoadError(true);
+      } finally {
+        setTimeout(() => {
+          window.removeEventListener('unhandledrejection', rejectHandler);
+          window.removeEventListener('error', errorHandler);
+        }, 3000);
+      }
+    };
+
+    initPayPal();
+    return () => {
+      cancelled = true;
+      if (paypalCleanupRef.current) {
+        paypalCleanupRef.current();
+        paypalCleanupRef.current = null;
+      }
+    };
+  }, [step, requiresPayment, bookingId, paypalReady]);
+
+  // Allow re-initialization when leaving the payment step.
+  useEffect(() => {
+    if (step !== 'pay') {
+      paypalInitializedRef.current = false;
+      setPaypalReady(false);
+      setPaypalLoadError(false);
+    }
+  }, [step]);
+
+  // --------------------------------- UI ---------------------------------
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-sketch-paper dark:bg-dark-900">
+        <PublicNavbar />
+        <div className="pt-32 max-w-5xl mx-auto px-4">
+          <div className="h-48 bg-gray-100 dark:bg-dark-800 rounded-2xl animate-pulse mb-6" />
+          <div className="h-64 bg-gray-100 dark:bg-dark-800 rounded-2xl animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !trainer) {
+    return (
+      <div className="min-h-screen bg-sketch-paper dark:bg-dark-900">
+        <PublicNavbar />
+        <div className="pt-40 pb-24 text-center px-4">
+          <User className="w-16 h-16 text-gray-300 dark:text-dark-600 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-sketch-ink dark:text-white mb-2">المدرب غير موجود</h1>
+          <p className="text-sketch-pencil dark:text-gray-400 mb-6">قد يكون الرابط غير صحيح أو تم إيقاف الملف.</p>
+          <Link to="/" className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-5 py-2.5 rounded-xl font-medium">
+            <ArrowRight className="w-4 h-4" /> العودة للرئيسية
+          </Link>
+        </div>
+        <PublicFooter />
+      </div>
+    );
+  }
+
+  const slotsByDate: Record<string, Slot[]> = {};
+  for (const s of trainer.upcomingSlots || []) {
+    (slotsByDate[s.date] ||= []).push(s);
+  }
+  const dates = Object.keys(slotsByDate).sort();
+  const hasSlots = dates.length > 0;
+  const methodLabel = TEACHING_METHOD_LABELS[trainer.teachingMethod || 'online'] || 'أونلاين';
+
+  const cardCls = isSketch
+    ? 'sketch-card bg-white dark:bg-dark-800'
+    : 'rounded-2xl border border-gray-200 dark:border-dark-600 shadow-sm bg-white dark:bg-dark-800';
+
+  return (
+    <div className="min-h-screen bg-sketch-paper dark:bg-dark-900">
+      <PublicNavbar />
+
+      {/* Hero */}
+      <section className="relative pt-20">
+        <div
+          className="h-44 sm:h-56 bg-gradient-to-br from-primary-200 to-blue-200 dark:from-dark-700 dark:to-dark-800 relative overflow-hidden"
+          style={
+            trainer.brandColor
+              ? { backgroundImage: `linear-gradient(to bottom right, ${trainer.brandColor}55, ${trainer.brandColor}aa)` }
+              : undefined
+          }
+        >
+          {trainer.coverUrl && <img src={trainer.coverUrl} alt="" className="w-full h-full object-cover" />}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        </div>
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="-mt-16 sm:-mt-20 relative flex flex-col sm:flex-row sm:items-end gap-4">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-600 shadow-lg flex items-center justify-center overflow-hidden shrink-0">
+              {trainer.avatarUrl ? (
+                <img src={trainer.avatarUrl} alt={trainer.nameAr} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-4xl font-black text-primary-400">{trainer.nameAr.charAt(0)}</span>
+              )}
+            </div>
+            <div className="flex-1 sm:pb-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-black font-cairo text-sketch-ink dark:text-white">{trainer.nameAr}</h1>
+                {trainer.isVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
+                <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-full">
+                  <Sparkles className="w-3 h-3" /> حجز مباشر
+                </span>
+                {!!trainer.rating && trainer.rating > 0 && (
+                  <span className="inline-flex items-center gap-1 text-[11px] bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-2.5 py-1 rounded-full">
+                    <Star className="w-3 h-3 fill-current" />
+                    {trainer.rating.toFixed(1)}
+                    {!!trainer.ratingCount && trainer.ratingCount > 0 && (
+                      <span className="opacity-70">({trainer.ratingCount})</span>
+                    )}
+                  </span>
+                )}
+              </div>
+              {trainer.headline && <p className="text-sketch-pencil dark:text-gray-400 mt-1">{trainer.headline}</p>}
+              <div className="flex items-center gap-3 text-sm text-sketch-pencil dark:text-gray-400 mt-1 flex-wrap">
+                {(trainer.city || trainer.country) && (
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-4 h-4" />
+                    {[trainer.city, trainer.country].filter(Boolean).join('، ')}
+                  </span>
+                )}
+                <span className="flex items-center gap-1">
+                  {trainer.teachingMethod === 'offline' ? <Users className="w-4 h-4" /> : <Video className="w-4 h-4" />}
+                  {methodLabel}
+                </span>
+                {trainer.yearsExperience && (
+                  <span className="flex items-center gap-1">
+                    <GraduationCap className="w-4 h-4" />
+                    خبرة {trainer.yearsExperience}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main */}
+        <div className="lg:col-span-2 space-y-10">
+          {trainer.bio && (
+            <section>
+              <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">نبذة عن المدرب</h2>
+              <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] whitespace-pre-wrap">{trainer.bio}</p>
+            </section>
+          )}
+
+          {(trainer.specializations || []).length > 0 && (
+            <section>
+              <h2 className="text-lg font-bold text-sketch-ink dark:text-white mb-3 flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary-500" /> التخصصات
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {(trainer.specializations || []).map((s, i) => (
+                  <span key={i} className="text-sm bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 px-3 py-1.5 rounded-full">{s}</span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(trainer.languages || []).length > 0 && (
+            <section>
+              <h2 className="text-lg font-bold text-sketch-ink dark:text-white mb-3 flex items-center gap-2">
+                <LanguagesIcon className="w-5 h-5 text-primary-500" /> اللغات
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {(trainer.languages || []).map((s, i) => (
+                  <span key={i} className="text-sm bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-300 px-3 py-1.5 rounded-full">{s}</span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(trainer.certifications || []).length > 0 && (
+            <section>
+              <h2 className="text-lg font-bold text-sketch-ink dark:text-white mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-primary-500" /> الشهادات
+              </h2>
+              <ul className="space-y-1.5">
+                {(trainer.certifications || []).map((s, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm text-sketch-pencil dark:text-gray-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> {s}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Offerings */}
+          <section>
+            <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+              <GraduationCap className="w-5 h-5 text-primary-500" /> الخدمات والأسعار
+            </h2>
+            {trainer.offerings.length === 0 ? (
+              <p className="text-sketch-pencil dark:text-gray-400 text-sm">لا توجد خدمات متاحة حالياً.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {trainer.offerings.map((o) => {
+                  const active = selectedOffering?.id === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      onClick={() => chooseOffering(o)}
+                      className={`text-right p-4 transition-all ${cardCls} ${
+                        active ? 'ring-2 ring-primary-500 border-primary-400' : 'hover:border-primary-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 px-2 py-0.5 rounded-full">
+                          {catLabel(o.category)}
+                        </span>
+                        {active && <CheckCircle2 className="w-5 h-5 text-primary-500" />}
+                      </div>
+                      <h3 className="font-bold text-sketch-ink dark:text-white mt-2">{o.titleAr || catLabel(o.category)}</h3>
+                      {o.description && <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2 mt-1">{o.description}</p>}
+                      <div className="flex items-center gap-3 text-xs text-sketch-pencil dark:text-gray-400 mt-2">
+                        <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{o.sessionDurationMinutes || 60}د</span>
+                        <span className="flex items-center gap-1"><User className="w-3 h-3" />{FORMAT_LABELS[o.format] || o.format}</span>
+                        <span className="flex items-center gap-1">
+                          {o.deliveryMode === 'offline' ? <Users className="w-3 h-3" /> : <Video className="w-3 h-3" />}
+                          {DELIVERY_LABELS[o.deliveryMode] || o.deliveryMode}
+                        </span>
+                      </div>
+                      <div className="mt-3 pt-3 border-t border-gray-100 dark:border-dark-700 flex items-center justify-between">
+                        <span className="font-bold text-primary-600 dark:text-primary-400">{formatPrice(o.price)}<span className="text-xs font-normal text-sketch-pencil dark:text-gray-400"> / جلسة</span></span>
+                        <span className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-0.5">اختيار <ChevronRight className="w-3.5 h-3.5" /></span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Booking flow */}
+          <section id="booking" className="scroll-mt-24">
+            <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-primary-500" /> احجز جلستك
+            </h2>
+
+            <div className={`p-5 ${cardCls}`}>
+              {/* Step indicator */}
+              {step !== 'confirmed' && (
+                <div className="flex items-center gap-2 mb-5 text-xs">
+                  {[
+                    { k: 'select', n: 1, label: 'اختر الموعد' },
+                    { k: 'details', n: 2, label: 'بياناتك' },
+                    { k: 'pay', n: 3, label: 'الدفع' },
+                  ].map((s, i) => {
+                    const order = { select: 0, details: 1, pay: 2, confirmed: 3 } as Record<string, number>;
+                    const done = order[step] > i;
+                    const cur = order[step] === i;
+                    return (
+                      <React.Fragment key={s.k}>
+                        <div className={`flex items-center gap-1.5 ${cur ? 'text-primary-600 dark:text-primary-400 font-bold' : done ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}>
+                          <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${cur ? 'bg-primary-500 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-gray-200 dark:bg-dark-700'}`}>
+                            {done ? '✓' : s.n}
+                          </span>
+                          {s.label}
+                        </div>
+                        {i < 2 && <div className="flex-1 h-px bg-gray-200 dark:bg-dark-700" />}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              )}
+
+              {bookingError && (
+                <div className="mb-4 flex items-start gap-2 text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2.5 rounded-xl">
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> <span>{bookingError}</span>
+                </div>
+              )}
+
+              {/* Step: select offering + slot */}
+              {step === 'select' && (
+                <div>
+                  {!selectedOffering ? (
+                    <p className="text-sm text-sketch-pencil dark:text-gray-400">اختر خدمة من القائمة بالأعلى للبدء في الحجز.</p>
+                  ) : (
+                    <>
+                      <div className="mb-4 flex items-center justify-between bg-primary-50 dark:bg-primary-900/20 rounded-xl px-3 py-2.5">
+                        <div className="text-sm">
+                          <span className="font-bold text-sketch-ink dark:text-white">{selectedOffering.titleAr || catLabel(selectedOffering.category)}</span>
+                          <span className="text-sketch-pencil dark:text-gray-400"> · {selectedOffering.sessionDurationMinutes || 60} دقيقة</span>
+                        </div>
+                        <span className="font-bold text-primary-600 dark:text-primary-400">{formatPrice(selectedOffering.price)}</span>
+                      </div>
+
+                      <h3 className="text-sm font-bold text-sketch-ink dark:text-white mb-3">اختر موعداً متاحاً</h3>
+                      {!hasSlots ? (
+                        <p className="text-sm text-sketch-pencil dark:text-gray-400">لا توجد مواعيد متاحة حالياً. يرجى المحاولة لاحقاً.</p>
+                      ) : (
+                        <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+                          {dates.map((d) => (
+                            <div key={d}>
+                              <div className="text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-2 flex items-center gap-1.5">
+                                <Calendar className="w-3.5 h-3.5" /> {formatDayHeader(d)}
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {slotsByDate[d].map((s) => {
+                                  const active = selectedSlot?.id === s.id;
+                                  return (
+                                    <button
+                                      key={s.id}
+                                      onClick={() => { setSelectedSlot(s); setBookingError(null); }}
+                                      className={`px-3 py-1.5 rounded-lg text-sm border transition-all ${
+                                        active
+                                          ? 'bg-primary-500 text-white border-primary-500'
+                                          : 'bg-white dark:bg-dark-800 border-gray-200 dark:border-dark-600 text-sketch-ink dark:text-gray-300 hover:border-primary-400'
+                                      }`}
+                                    >
+                                      {formatTime(s.startTime)}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <button
+                        onClick={proceedToDetails}
+                        disabled={!selectedSlot}
+                        className="mt-5 w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
+                      >
+                        متابعة <ArrowRight className="w-4 h-4 rotate-180" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Step: contact details */}
+              {step === 'details' && selectedOffering && selectedSlot && (
+                <div className="space-y-4">
+                  <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl px-3 py-3 text-sm space-y-1">
+                    <div className="flex items-center gap-2 text-sketch-ink dark:text-white font-bold">
+                      <GraduationCap className="w-4 h-4 text-primary-500" /> {selectedOffering.titleAr || catLabel(selectedOffering.category)}
+                    </div>
+                    <div className="flex items-center gap-2 text-sketch-pencil dark:text-gray-400">
+                      <Calendar className="w-4 h-4" /> {formatDayHeader(selectedSlot.date)} · {formatTime(selectedSlot.startTime)} - {formatTime(selectedSlot.endTime)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-gray-300 mb-1">الاسم الكامل *</label>
+                    <input
+                      type="text"
+                      value={contact.name}
+                      onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white focus:ring-2 focus:ring-primary-400 outline-none"
+                      placeholder="اكتب اسمك"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-gray-300 mb-1">البريد الإلكتروني *</label>
+                    <input
+                      type="email"
+                      dir="ltr"
+                      value={contact.email}
+                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white focus:ring-2 focus:ring-primary-400 outline-none text-left"
+                      placeholder="you@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-sketch-ink dark:text-gray-300 mb-1">رقم الهاتف (اختياري)</label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      value={contact.phone}
+                      onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white focus:ring-2 focus:ring-primary-400 outline-none text-left"
+                      placeholder="+962..."
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      onClick={() => { setStep('select'); setBookingError(null); }}
+                      className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 text-sketch-ink dark:text-gray-300 font-medium hover:border-primary-300"
+                    >
+                      رجوع
+                    </button>
+                    <button
+                      onClick={createBooking}
+                      disabled={submitting}
+                      className="flex-1 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:opacity-60 text-white py-2.5 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
+                    >
+                      {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4 rotate-180" />}
+                      {selectedOffering.price > 0 ? `متابعة للدفع · ${formatPrice(selectedOffering.price)}` : 'تأكيد الحجز'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step: payment */}
+              {step === 'pay' && requiresPayment && (
+                <div className="space-y-4">
+                  {selectedOffering && selectedSlot && (
+                    <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl px-3 py-3 text-sm space-y-1">
+                      <div className="flex items-center gap-2 text-sketch-ink dark:text-white font-bold">
+                        <GraduationCap className="w-4 h-4 text-primary-500" /> {selectedOffering.titleAr || catLabel(selectedOffering.category)}
+                      </div>
+                      <div className="flex items-center gap-2 text-sketch-pencil dark:text-gray-400">
+                        <Calendar className="w-4 h-4" /> {formatDayHeader(selectedSlot.date)} · {formatTime(selectedSlot.startTime)}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-600 rounded-xl px-4 py-3">
+                    <span className="text-sketch-pencil dark:text-gray-400 text-sm">الإجمالي</span>
+                    <div className="text-left">
+                      <div className="font-black text-lg text-primary-600 dark:text-primary-400">{formatPrice(bookingAmount)}</div>
+                      <div className="text-[11px] text-sketch-pencil dark:text-gray-400" dir="ltr">يُحصّل بالدولار ${bookingAmount.toFixed(2)}</div>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5" /> نحتفظ بموعدك مؤقتاً لإتمام الدفع. أكمل الدفع خلال 20 دقيقة.
+                  </p>
+
+                  {paypalLoadError ? (
+                    <div className="text-sm bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                      <span>تعذّر تحميل باي بال.</span>
+                      <button onClick={loadPayPalSDK} className="underline font-medium">إعادة المحاولة</button>
+                    </div>
+                  ) : !paypalReady ? (
+                    <div className="flex items-center justify-center gap-2 text-sketch-pencil dark:text-gray-400 text-sm py-3">
+                      <Loader2 className="w-4 h-4 animate-spin" /> جاري تحميل وسيلة الدفع...
+                    </div>
+                  ) : (
+                    <button
+                      id="trainer-paypal-btn"
+                      disabled={paypalProcessing}
+                      className="w-full bg-[#ffc439] hover:bg-[#f0b72f] disabled:opacity-60 text-[#003087] py-3 rounded-xl font-black text-base transition-all flex items-center justify-center gap-2"
+                    >
+                      {paypalProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+                      {paypalProcessing ? 'جاري المعالجة...' : 'ادفع عبر PayPal'}
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => { setStep('select'); setBookingError(null); }}
+                    className="w-full text-sm text-sketch-pencil dark:text-gray-400 hover:text-primary-500"
+                  >
+                    اختيار موعد آخر
+                  </button>
+                </div>
+              )}
+
+              {/* Step: confirmed */}
+              {step === 'confirmed' && (
+                <div className="text-center py-4">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="w-9 h-9 text-emerald-500" />
+                  </div>
+                  <h3 className="text-xl font-black text-sketch-ink dark:text-white mb-2">تم تأكيد حجزك! 🎉</h3>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-5">
+                    شكراً {confirmed?.studentName || contact.name}، سيتواصل معك المدرب لتأكيد التفاصيل.
+                  </p>
+                  <div className="text-right bg-gray-50 dark:bg-dark-700/50 rounded-xl px-4 py-4 space-y-2 text-sm">
+                    <div className="flex items-center gap-2 text-sketch-ink dark:text-white font-bold">
+                      <GraduationCap className="w-4 h-4 text-primary-500" />
+                      {confirmed?.offering?.titleAr || selectedOffering?.titleAr || (selectedOffering && catLabel(selectedOffering.category))}
+                    </div>
+                    <div className="flex items-center gap-2 text-sketch-pencil dark:text-gray-300">
+                      <User className="w-4 h-4" /> {trainer.nameAr}
+                    </div>
+                    <div className="flex items-center gap-2 text-sketch-pencil dark:text-gray-300">
+                      <Calendar className="w-4 h-4" />
+                      {confirmed
+                        ? `${formatDayHeader(confirmed.slotDate)} · ${formatTime(confirmed.slotStartTime)} - ${formatTime(confirmed.slotEndTime)}`
+                        : selectedSlot && `${formatDayHeader(selectedSlot.date)} · ${formatTime(selectedSlot.startTime)}`}
+                    </div>
+                    {bookingId && (
+                      <div className="flex items-center gap-2 text-sketch-pencil dark:text-gray-400 text-xs pt-1" dir="ltr">
+                        رقم الحجز: {bookingId.slice(0, 8)}
+                      </div>
+                    )}
+                  </div>
+                  <Link to="/" className="inline-flex items-center gap-2 mt-5 text-primary-600 dark:text-primary-400 font-medium hover:underline">
+                    <ArrowRight className="w-4 h-4" /> العودة للرئيسية
+                  </Link>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Sidebar */}
+        <aside className="lg:col-span-1">
+          <div className={`sticky top-24 p-5 ${cardCls} border-2`}>
+            <h3 className="font-bold text-lg text-sketch-ink dark:text-white mb-1">ابدأ التعلم الآن</h3>
+            <p className="text-sm text-sketch-pencil dark:text-gray-400 mb-4">احجز جلستك مع {trainer.nameAr} مباشرة عبر المنصة بطريقة آمنة.</p>
+
+            {trainer.priceRange && trainer.priceRange.min > 0 && (
+              <div className="mb-4 text-center py-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
+                <span className="text-xs text-sketch-pencil dark:text-gray-400">تبدأ الأسعار من</span>
+                <div className="text-2xl font-black text-primary-600 dark:text-primary-400">{formatPrice(trainer.priceRange.min)}</div>
+              </div>
+            )}
+
+            {trainer.nextAvailable && (
+              <div className="mb-4 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl px-3 py-2.5">
+                <Clock className="w-4 h-4" />
+                أقرب موعد: {formatDayHeader(trainer.nextAvailable.date)} · {formatTime(trainer.nextAvailable.startTime)}
+              </div>
+            )}
+
+            <button
+              onClick={scrollToBooking}
+              className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white py-3 rounded-xl font-bold transition-all"
+            >
+              <Calendar className="w-4 h-4" /> احجز جلسة
+            </button>
+
+            <div className="mt-5 pt-5 border-t border-gray-100 dark:border-dark-700 space-y-2.5 text-sm text-sketch-pencil dark:text-gray-400">
+              <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary-500" /> دفع آمن عبر المنصة</div>
+              <div className="flex items-center gap-2">
+                {trainer.teachingMethod === 'offline' ? <Users className="w-4 h-4 text-primary-500" /> : <Video className="w-4 h-4 text-primary-500" />}
+                {methodLabel}
+              </div>
+              {(trainer.country || trainer.city) && (
+                <div className="flex items-center gap-2"><Globe className="w-4 h-4 text-primary-500" /> {[trainer.city, trainer.country].filter(Boolean).join('، ')}</div>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <PublicFooter />
+    </div>
+  );
+};
+
+export default TrainerProfilePage;

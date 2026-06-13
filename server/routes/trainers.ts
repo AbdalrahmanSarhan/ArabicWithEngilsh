@@ -1,19 +1,24 @@
 import type { Express } from "express";
+import { randomUUID } from "crypto";
 import { db } from "../db";
 import {
   trainers,
   trainerOfferings,
   trainerAvailability,
   trainerTimeSlots,
+  trainerBookings,
   trainerApplications,
   type InsertTrainer,
   type InsertTrainerOffering,
   type InsertTrainerAvailability,
   type InsertTrainerTimeSlot,
 } from "@shared/schema";
-import { eq, and, asc, desc, gte, inArray } from "drizzle-orm";
+import { eq, and, asc, desc, gte, lt, inArray } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
-import { sanitizeString, isValidUUID } from "../utils/validation";
+import { sanitizeString, isValidUUID, isValidEmail } from "../utils/validation";
+import { createOrderForAmount, captureOrderById } from "../paypal";
+import { notifyAdmin } from "../utils/adminNotifications";
+import { autoAddToCrm } from "../utils/crmAutoAdd";
 
 const VALID_CATEGORIES = [
   "conversation",
@@ -248,6 +253,87 @@ async function regenerateSlotsForTrainer(trainerId: string, days = SLOT_HORIZON_
   return toInsert.length;
 }
 
+// ----------------------------- bookings -----------------------------
+
+// How long a pending booking holds its slot before it can be released.
+const HOLD_MINUTES = 20;
+// Anti-abuse: a single email may hold at most this many pending slots at once.
+const MAX_PENDING_PER_EMAIL = 3;
+
+function nowTimeStr(d: Date): string {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// Lazily expire abandoned pending holds for a trainer: free their slot (only if
+// it still points to that booking — idempotent under concurrency) and delete
+// the abandoned pending row so its UNIQUE slot_id becomes reusable. Paid /
+// confirmed bookings are never touched.
+async function releaseExpiredHolds(trainerId: string): Promise<void> {
+  const now = new Date();
+  const expired = await db
+    .select()
+    .from(trainerBookings)
+    .where(
+      and(
+        eq(trainerBookings.trainerId, trainerId),
+        eq(trainerBookings.status, "pending"),
+        lt(trainerBookings.expiresAt, now),
+      ),
+    );
+  for (const b of expired) {
+    await db
+      .update(trainerTimeSlots)
+      .set({ status: "free", bookingId: null, updatedAt: new Date() })
+      .where(
+        and(
+          eq(trainerTimeSlots.id, b.slotId),
+          eq(trainerTimeSlots.bookingId, b.id),
+          eq(trainerTimeSlots.status, "booked"),
+        ),
+      );
+    await db
+      .delete(trainerBookings)
+      .where(and(eq(trainerBookings.id, b.id), eq(trainerBookings.status, "pending")));
+  }
+}
+
+// Minimal, PII-light booking view for the public confirmation screen. The
+// booking id is an unguessable UUID, so the student's own first name is fine,
+// but we never echo email / phone / commission back to the browser.
+function sanitizeBookingPublic(b: any, trainer?: any, offering?: any) {
+  return {
+    id: b.id,
+    status: b.status,
+    studentName: b.studentName,
+    category: b.category,
+    slotDate: b.slotDate,
+    slotStartTime: b.slotStartTime,
+    slotEndTime: b.slotEndTime,
+    amountUsd: b.amountUsd,
+    currency: b.currency,
+    displayAmount: b.displayAmount,
+    trainer: trainer
+      ? {
+          nameAr: trainer.nameAr,
+          nameEn: trainer.nameEn,
+          slug: trainer.slug,
+          avatarUrl: trainer.avatarUrl,
+          teachingMethod: trainer.teachingMethod,
+        }
+      : undefined,
+    offering: offering
+      ? {
+          titleAr: offering.titleAr,
+          titleEn: offering.titleEn,
+          category: offering.category,
+          format: offering.format,
+          deliveryMode: offering.deliveryMode,
+          sessionDurationMinutes: offering.sessionDurationMinutes,
+        }
+      : undefined,
+  };
+}
+
 export function registerTrainerRoutes(app: Express): void {
   // ============================ PUBLIC ============================
 
@@ -374,14 +460,19 @@ export function registerTrainerRoutes(app: Express): void {
         return res.status(404).json({ message: "Trainer not found" });
       }
 
+      // Return abandoned holds to the pool before reporting free slots.
+      await releaseExpiredHolds(trainer.id);
+
       const offerings = await db
         .select()
         .from(trainerOfferings)
         .where(and(eq(trainerOfferings.trainerId, trainer.id), eq(trainerOfferings.isActive, true)))
         .orderBy(asc(trainerOfferings.sortOrder), desc(trainerOfferings.createdAt));
 
-      const todayStr = localDateStr(new Date());
-      const slots = await db
+      const now = new Date();
+      const todayStr = localDateStr(now);
+      const nowT = nowTimeStr(now);
+      const rawSlots = await db
         .select()
         .from(trainerTimeSlots)
         .where(
@@ -393,6 +484,11 @@ export function registerTrainerRoutes(app: Express): void {
         )
         .orderBy(asc(trainerTimeSlots.date), asc(trainerTimeSlots.startTime));
 
+      // Drop today's slots whose start time has already passed.
+      const slots = rawSlots.filter(
+        (s) => s.date > todayStr || (s.date === todayStr && s.startTime > nowT),
+      );
+
       res.json({
         ...sanitizeTrainerPublic(trainer),
         offerings,
@@ -403,6 +499,432 @@ export function registerTrainerRoutes(app: Express): void {
     } catch (error) {
       console.error("Error fetching trainer:", error);
       res.status(500).json({ message: "Failed to fetch trainer" });
+    }
+  });
+
+  // ---------------------- Bookings (public) ----------------------
+
+  // Public confirmation view of a single booking (PII-light, keyed by an
+  // unguessable UUID). Registered before the slug-scoped create route below so
+  // the literal "bookings" segment is unambiguous.
+  app.get("/api/trainers/bookings/:id", async (req, res) => {
+    try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف الحجز غير صالح" });
+      }
+      const [booking] = await db
+        .select()
+        .from(trainerBookings)
+        .where(eq(trainerBookings.id, req.params.id));
+      if (!booking) {
+        return res.status(404).json({ message: "الحجز غير موجود" });
+      }
+      const [trainer] = await db.select().from(trainers).where(eq(trainers.id, booking.trainerId));
+      const [offering] = await db
+        .select()
+        .from(trainerOfferings)
+        .where(eq(trainerOfferings.id, booking.offeringId));
+      res.json(sanitizeBookingPublic(booking, trainer, offering));
+    } catch (error) {
+      console.error("Error fetching booking:", error);
+      res.status(500).json({ message: "تعذّر جلب الحجز" });
+    }
+  });
+
+  // Create a pending booking and atomically HOLD the chosen slot. The amount
+  // and commission are computed server-side from the offering + trainer; the
+  // client cannot influence them. The hold expires after HOLD_MINUTES unless
+  // paid. Returns the booking id and the USD amount to charge.
+  app.post("/api/trainers/:slug/bookings", async (req, res) => {
+    try {
+      const [trainer] = await db.select().from(trainers).where(eq(trainers.slug, req.params.slug));
+      if (!trainer || !trainer.isActive || !trainer.isPublished) {
+        return res.status(404).json({ message: "المدرب غير موجود" });
+      }
+
+      await releaseExpiredHolds(trainer.id);
+
+      const offeringId = String(req.body?.offeringId || "");
+      const slotId = String(req.body?.slotId || "");
+      if (!isValidUUID(offeringId) || !isValidUUID(slotId)) {
+        return res.status(400).json({ message: "بيانات الحجز غير صالحة" });
+      }
+
+      const studentName = sanitizeString(req.body?.studentName);
+      const studentEmail = String(req.body?.studentEmail || "").toLowerCase().trim();
+      const studentPhone = sanitizeString(req.body?.studentPhone) || null;
+      if (!studentName || studentName.length < 2) {
+        return res.status(400).json({ message: "الاسم مطلوب" });
+      }
+      if (!isValidEmail(studentEmail)) {
+        return res.status(400).json({ message: "بريد إلكتروني غير صالح" });
+      }
+
+      // Offering must belong to this trainer and be active.
+      const [offering] = await db
+        .select()
+        .from(trainerOfferings)
+        .where(
+          and(eq(trainerOfferings.id, offeringId), eq(trainerOfferings.trainerId, trainer.id)),
+        );
+      if (!offering || offering.isActive === false) {
+        return res.status(404).json({ message: "الخدمة غير متاحة" });
+      }
+
+      // Slot must belong to this trainer, be free, and not be in the past.
+      const [slot] = await db
+        .select()
+        .from(trainerTimeSlots)
+        .where(and(eq(trainerTimeSlots.id, slotId), eq(trainerTimeSlots.trainerId, trainer.id)));
+      if (!slot) {
+        return res.status(404).json({ message: "الموعد غير موجود" });
+      }
+      const now = new Date();
+      const todayStr = localDateStr(now);
+      const nowT = nowTimeStr(now);
+      const isPast = slot.date < todayStr || (slot.date === todayStr && slot.startTime <= nowT);
+      if (isPast) {
+        return res.status(409).json({ message: "هذا الموعد في الماضي" });
+      }
+      if (slot.status !== "free") {
+        return res
+          .status(409)
+          .json({ message: "تم حجز هذا الموعد للتو. يرجى اختيار موعد آخر." });
+      }
+
+      // Anti-abuse: cap concurrent active holds per email.
+      const activePending = await db
+        .select({ id: trainerBookings.id })
+        .from(trainerBookings)
+        .where(
+          and(
+            eq(trainerBookings.studentEmail, studentEmail),
+            eq(trainerBookings.status, "pending"),
+            gte(trainerBookings.expiresAt, now),
+          ),
+        );
+      if (activePending.length >= MAX_PENDING_PER_EMAIL) {
+        return res.status(429).json({
+          message: "لديك حجوزات معلّقة كثيرة. أكمل الدفع أو انتظر قليلاً ثم حاول مجدداً.",
+        });
+      }
+
+      // Money is computed server-side; client display values are informational.
+      const amountUsd = Math.max(Math.round(Number(offering.price) || 0), 0);
+      const pct = Math.min(Math.max(Number(trainer.commissionPercent) || 0, 0), 100);
+      const commissionAmount = Math.round((amountUsd * pct) / 100);
+
+      const currency =
+        String(req.body?.currency || "")
+          .toUpperCase()
+          .replace(/[^A-Z]/g, "")
+          .slice(0, 6) || null;
+      const displayAmountRaw = Number(req.body?.displayAmount);
+      const displayAmount =
+        Number.isFinite(displayAmountRaw) && displayAmountRaw >= 0
+          ? Math.round(displayAmountRaw)
+          : null;
+
+      const bookingId = randomUUID();
+      const expiresAt = new Date(now.getTime() + HOLD_MINUTES * 60 * 1000);
+
+      // Atomically claim the slot (free -> booked) and create the pending
+      // booking in one transaction. If the conditional update affects 0 rows,
+      // someone else won the slot first and the whole transaction rolls back.
+      try {
+        await db.transaction(async (tx) => {
+          const claimed = await tx
+            .update(trainerTimeSlots)
+            .set({ status: "booked", bookingId, updatedAt: new Date() })
+            .where(
+              and(
+                eq(trainerTimeSlots.id, slotId),
+                eq(trainerTimeSlots.trainerId, trainer.id),
+                eq(trainerTimeSlots.status, "free"),
+              ),
+            )
+            .returning({ id: trainerTimeSlots.id });
+          if (claimed.length !== 1) {
+            throw new Error("SLOT_TAKEN");
+          }
+          await tx.insert(trainerBookings).values({
+            id: bookingId,
+            trainerId: trainer.id,
+            offeringId: offering.id,
+            slotId: slot.id,
+            centerId: trainer.centerId || null,
+            studentName,
+            studentEmail,
+            studentPhone,
+            category: offering.category,
+            slotDate: slot.date,
+            slotStartTime: slot.startTime,
+            slotEndTime: slot.endTime,
+            amountUsd,
+            currency,
+            displayAmount,
+            commissionPercent: pct,
+            commissionAmount,
+            status: "pending",
+            paymentProvider: "paypal",
+            expiresAt,
+          });
+        });
+      } catch (txErr: any) {
+        const code = txErr?.code || txErr?.cause?.code;
+        if (txErr?.message === "SLOT_TAKEN" || code === "23505") {
+          return res
+            .status(409)
+            .json({ message: "تم حجز هذا الموعد للتو. يرجى اختيار موعد آخر." });
+        }
+        throw txErr;
+      }
+
+      res.status(201).json({
+        bookingId,
+        amountUsd,
+        currency: "USD",
+        requiresPayment: amountUsd > 0,
+        expiresAt: expiresAt.toISOString(),
+        slot: { date: slot.date, startTime: slot.startTime, endTime: slot.endTime },
+        offering: {
+          titleAr: offering.titleAr,
+          titleEn: offering.titleEn,
+          category: offering.category,
+          format: offering.format,
+          deliveryMode: offering.deliveryMode,
+          sessionDurationMinutes: offering.sessionDurationMinutes,
+        },
+      });
+    } catch (error) {
+      console.error("Error creating booking:", error);
+      res.status(500).json({ message: "تعذّر إنشاء الحجز" });
+    }
+  });
+
+  // Start a PayPal order for a pending booking using the SERVER-SIDE amount
+  // (never a client-supplied value). Stores the order id on the booking and
+  // refreshes the hold so a slow checkout doesn't lose the slot mid-payment.
+  app.post("/api/trainers/bookings/:id/paypal-order", async (req, res) => {
+    try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف الحجز غير صالح" });
+      }
+      const [booking] = await db
+        .select()
+        .from(trainerBookings)
+        .where(eq(trainerBookings.id, req.params.id));
+      if (!booking) {
+        return res.status(404).json({ message: "الحجز غير موجود" });
+      }
+      if (booking.status === "paid" || booking.status === "confirmed") {
+        return res.status(409).json({ message: "تم دفع هذا الحجز بالفعل" });
+      }
+      if (booking.status !== "pending") {
+        return res
+          .status(409)
+          .json({ message: "انتهت صلاحية هذا الحجز. يرجى الحجز من جديد." });
+      }
+      if ((booking.amountUsd || 0) <= 0) {
+        return res.status(400).json({ message: "هذا الحجز لا يتطلب دفعاً" });
+      }
+
+      const order = await createOrderForAmount((booking.amountUsd || 0).toFixed(2), "USD", "CAPTURE");
+      if (!order?.id) {
+        return res.status(502).json({ message: "تعذّر بدء الدفع عبر باي بال" });
+      }
+
+      const expiresAt = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
+      await db
+        .update(trainerBookings)
+        .set({ paypalOrderId: order.id, expiresAt, updatedAt: new Date() })
+        .where(and(eq(trainerBookings.id, booking.id), eq(trainerBookings.status, "pending")));
+
+      res.json({ id: order.id });
+    } catch (error) {
+      console.error("Error creating booking PayPal order:", error);
+      res.status(500).json({ message: "تعذّر بدء الدفع" });
+    }
+  });
+
+  // Finalize a booking. Re-acquires the slot if the hold lapsed (BEFORE
+  // charging — zero refund risk), captures the PayPal order SERVER-SIDE, and
+  // marks the booking confirmed. Idempotent for already-finalized bookings.
+  app.post("/api/trainers/bookings/:id/confirm", async (req, res) => {
+    try {
+      if (!isValidUUID(req.params.id)) {
+        return res.status(400).json({ message: "معرف الحجز غير صالح" });
+      }
+      const [booking] = await db
+        .select()
+        .from(trainerBookings)
+        .where(eq(trainerBookings.id, req.params.id));
+      if (!booking) {
+        return res.status(404).json({ message: "انتهت صلاحية الحجز. يرجى الحجز من جديد." });
+      }
+
+      if (booking.status === "paid" || booking.status === "confirmed") {
+        return res.json({ status: "confirmed", bookingId: booking.id, alreadyConfirmed: true });
+      }
+      if (booking.status !== "pending") {
+        return res.status(409).json({ message: "لا يمكن تأكيد هذا الحجز" });
+      }
+
+      // Ensure we still own the slot. If the hold lapsed, re-acquire it
+      // atomically BEFORE charging. If someone else took it, fail without
+      // charging.
+      const [slot] = await db
+        .select()
+        .from(trainerTimeSlots)
+        .where(eq(trainerTimeSlots.id, booking.slotId));
+      if (!slot) {
+        await db
+          .update(trainerBookings)
+          .set({ status: "cancelled", updatedAt: new Date() })
+          .where(eq(trainerBookings.id, booking.id));
+        return res.status(409).json({ message: "لم يعد هذا الموعد متاحاً. يرجى الحجز من جديد." });
+      }
+      const ownsSlot = slot.status === "booked" && slot.bookingId === booking.id;
+      if (!ownsSlot) {
+        const reacquired = await db
+          .update(trainerTimeSlots)
+          .set({ status: "booked", bookingId: booking.id, updatedAt: new Date() })
+          .where(and(eq(trainerTimeSlots.id, booking.slotId), eq(trainerTimeSlots.status, "free")))
+          .returning({ id: trainerTimeSlots.id });
+        if (reacquired.length !== 1) {
+          await db
+            .update(trainerBookings)
+            .set({ status: "cancelled", updatedAt: new Date() })
+            .where(eq(trainerBookings.id, booking.id));
+          return res
+            .status(409)
+            .json({ message: "لم يعد هذا الموعد متاحاً. يرجى الحجز من جديد." });
+        }
+      }
+
+      // Capture payment server-side (skip for free offerings).
+      let transactionId: string | null = null;
+      let finalBooking = booking;
+
+      if ((booking.amountUsd || 0) > 0) {
+        if (!booking.paypalOrderId) {
+          return res.status(400).json({ message: "لم يبدأ الدفع بعد" });
+        }
+
+        // Lock the hold against lazy expiry: move it out of 'pending' into a
+        // transient 'capturing' state so a concurrent releaseExpiredHolds can
+        // never delete this booking mid-charge (which would otherwise leave the
+        // student charged with no surviving booking row). releaseExpiredHolds
+        // only ever touches 'pending' rows.
+        const locked = await db
+          .update(trainerBookings)
+          .set({ status: "capturing", updatedAt: new Date() })
+          .where(and(eq(trainerBookings.id, booking.id), eq(trainerBookings.status, "pending")))
+          .returning({ id: trainerBookings.id });
+        if (locked.length !== 1) {
+          // Lost the row to a concurrent finalize/cancel. If it was already
+          // paid/confirmed, respond idempotently; otherwise it can't proceed.
+          const [fresh] = await db
+            .select()
+            .from(trainerBookings)
+            .where(eq(trainerBookings.id, booking.id));
+          if (fresh && (fresh.status === "paid" || fresh.status === "confirmed")) {
+            return res.json({ status: "confirmed", bookingId: fresh.id, alreadyConfirmed: true });
+          }
+          return res.status(409).json({ message: "لا يمكن تأكيد هذا الحجز" });
+        }
+
+        // Return the booking to a retryable held state when no charge occurred.
+        const retryHold = () =>
+          db
+            .update(trainerBookings)
+            .set({
+              status: "pending",
+              expiresAt: new Date(Date.now() + HOLD_MINUTES * 60 * 1000),
+              updatedAt: new Date(),
+            })
+            .where(and(eq(trainerBookings.id, booking.id), eq(trainerBookings.status, "capturing")));
+
+        let capture: { json: any; statusCode: number };
+        try {
+          capture = await captureOrderById(booking.paypalOrderId);
+        } catch (capErr) {
+          console.error("PayPal capture failed for booking:", booking.id, capErr);
+          await retryHold();
+          return res
+            .status(402)
+            .json({ message: "تعذّر إتمام الدفع. لم يتم خصم أي مبلغ. حاول مرة أخرى." });
+        }
+        if (capture.json?.status !== "COMPLETED") {
+          await retryHold();
+          return res.status(402).json({ message: "لم يكتمل الدفع عبر باي بال. حاول مرة أخرى." });
+        }
+        transactionId = capture.json?.id || booking.paypalOrderId;
+
+        const [confirmedRow] = await db
+          .update(trainerBookings)
+          .set({
+            status: "confirmed",
+            transactionId,
+            paymentProvider: "paypal",
+            expiresAt: null,
+            updatedAt: new Date(),
+          })
+          .where(and(eq(trainerBookings.id, booking.id), eq(trainerBookings.status, "capturing")))
+          .returning();
+        if (!confirmedRow) {
+          // We held the exclusive 'capturing' lock, so this should always
+          // match. If it ever doesn't, the money WAS captured — never error the
+          // student; log loudly for manual reconciliation and proceed.
+          console.error(
+            "Booking captured but final confirm UPDATE matched 0 rows:",
+            booking.id,
+            "tx:",
+            transactionId,
+          );
+        }
+        finalBooking = confirmedRow || { ...booking, status: "confirmed", transactionId };
+      } else {
+        // Free offering — no capture, finalize directly.
+        const [updated] = await db
+          .update(trainerBookings)
+          .set({
+            status: "confirmed",
+            transactionId: null,
+            paymentProvider: "paypal",
+            expiresAt: null,
+            updatedAt: new Date(),
+          })
+          .where(and(eq(trainerBookings.id, booking.id), eq(trainerBookings.status, "pending")))
+          .returning();
+        finalBooking = updated || booking;
+      }
+
+      // Best-effort post-confirmation side effects (never block the response).
+      const [trainer] = await db.select().from(trainers).where(eq(trainers.id, booking.trainerId));
+      notifyAdmin("trainer_booking", {
+        studentName: booking.studentName,
+        studentEmail: booking.studentEmail,
+        studentPhone: booking.studentPhone,
+        trainerName: trainer?.nameAr,
+        slotDate: booking.slotDate,
+        slotStartTime: booking.slotStartTime,
+        amountUsd: booking.amountUsd,
+        commissionAmount: booking.commissionAmount,
+      }).catch(() => {});
+      autoAddToCrm({
+        name: booking.studentName,
+        email: booking.studentEmail,
+        phone: booking.studentPhone || null,
+        whatsapp: null,
+        source: "website",
+        notes: `حجز جلسة مع المدرب ${trainer?.nameAr || ""} بتاريخ ${booking.slotDate} ${booking.slotStartTime}`,
+      }).catch((e) => console.error("autoAddToCrm (booking) failed:", e));
+
+      res.json({ status: "confirmed", bookingId: finalBooking.id });
+    } catch (error) {
+      console.error("Error confirming booking:", error);
+      res.status(500).json({ message: "تعذّر تأكيد الحجز" });
     }
   });
 

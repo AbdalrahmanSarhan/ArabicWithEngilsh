@@ -32,6 +32,7 @@ interface CenterTrainer {
   yearsExperience?: string | null;
   country?: string | null;
   city?: string | null;
+  slug?: string | null;
 }
 
 interface CenterDetail {
@@ -252,22 +253,33 @@ const CenterProfilePage: React.FC = () => {
                 <Users className="w-5 h-5 text-primary-500" /> المدربون ({center.trainers.length})
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {center.trainers.map(t => (
-                  <div key={t.id} className={`p-4 bg-white dark:bg-dark-800 ${isSketch ? 'sketch-card' : 'rounded-2xl border border-gray-200 dark:border-dark-600 shadow-sm'} flex gap-3`}>
-                    <div className="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
-                      <span className="text-lg font-bold text-primary-600 dark:text-primary-400">{t.fullName.charAt(0)}</span>
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-sketch-ink dark:text-white truncate">{t.fullName}</h3>
-                      {t.bio && <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2 mt-0.5">{t.bio}</p>}
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {(t.specializations || []).slice(0, 2).map((s, i) => (
-                          <span key={i} className="text-[10px] bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 px-2 py-0.5 rounded-full">{s}</span>
-                        ))}
+                {center.trainers.map(t => {
+                  const inner = (
+                    <>
+                      <div className="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
+                        <span className="text-lg font-bold text-primary-600 dark:text-primary-400">{t.fullName.charAt(0)}</span>
                       </div>
-                    </div>
-                  </div>
-                ))}
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-sketch-ink dark:text-white truncate flex items-center gap-1">
+                          {t.fullName}
+                          {t.slug && <ArrowRight className="w-3.5 h-3.5 text-primary-500 shrink-0" />}
+                        </h3>
+                        {t.bio && <p className="text-xs text-sketch-pencil dark:text-gray-400 line-clamp-2 mt-0.5">{t.bio}</p>}
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {(t.specializations || []).slice(0, 2).map((s, i) => (
+                            <span key={i} className="text-[10px] bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-400 px-2 py-0.5 rounded-full">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  );
+                  const cls = `p-4 bg-white dark:bg-dark-800 ${isSketch ? 'sketch-card' : 'rounded-2xl border border-gray-200 dark:border-dark-600 shadow-sm'} flex gap-3`;
+                  return t.slug ? (
+                    <Link key={t.id} to={`/trainers/${t.slug}`} className={`${cls} hover:border-primary-300 transition-colors`}>{inner}</Link>
+                  ) : (
+                    <div key={t.id} className={cls}>{inner}</div>
+                  );
+                })}
               </div>
             </section>
           )}

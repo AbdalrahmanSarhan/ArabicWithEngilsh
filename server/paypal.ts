@@ -165,3 +165,63 @@ export async function loadPaypalDefault(req: Request, res: Response) {
   }
 }
 // <END_EXACT_CODE>
+
+// ---------------------------------------------------------------------------
+// Reusable server-side helpers (used by flows that compute the amount on the
+// server and capture the order on the server, e.g. trainer bookings). These
+// share the same PayPal client/controllers as the request handlers above.
+// ---------------------------------------------------------------------------
+
+// Create an order for a server-trusted amount. `value` must be a string with
+// two decimals (e.g. "60.00"). Returns the parsed order JSON (contains `id`).
+export async function createOrderForAmount(
+  value: string,
+  currency: string = "USD",
+  intent: string = "CAPTURE",
+): Promise<any> {
+  const collect = {
+    body: {
+      intent,
+      purchaseUnits: [
+        {
+          amount: {
+            currencyCode: currency,
+            value,
+          },
+        },
+      ],
+    },
+    prefer: "return=minimal",
+  };
+  const { body } = await ordersController.createOrder(collect);
+  return JSON.parse(String(body));
+}
+
+// Capture a previously created order by id. Returns the parsed capture JSON
+// (contains `status` and `id`) plus the HTTP status code.
+export async function captureOrderById(
+  orderID: string,
+): Promise<{ json: any; statusCode: number }> {
+  const collect = {
+    id: orderID,
+    prefer: "return=minimal",
+  };
+  try {
+    const { body, ...httpResponse } = await ordersController.captureOrder(collect);
+    return { json: JSON.parse(String(body)), statusCode: httpResponse.statusCode };
+  } catch (err: any) {
+    // If the order was already captured (e.g. a retried / double-clicked
+    // confirm where the first capture succeeded), treat it as success so we
+    // don't 402 a student who has already paid. Any other error propagates.
+    let text = "";
+    try {
+      text = JSON.stringify(err?.result ?? err?.body ?? err?.message ?? err);
+    } catch {
+      text = String(err);
+    }
+    if (text.includes("ALREADY_CAPTURED")) {
+      return { json: { status: "COMPLETED", id: orderID }, statusCode: 200 };
+    }
+    throw err;
+  }
+}
