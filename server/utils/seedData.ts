@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { courses, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates, adventureScenarios, adventures } from "@shared/schema";
+import { courses, centers, services, coupons, paymentSettings, interactivePreviews, ebooks, welcomeComparisons, welcomeSituations, exchangeRates, adventureScenarios, adventures } from "@shared/schema";
 import { emailTemplates } from "@shared/models/emailTemplate";
 import { sql, eq, isNull } from "drizzle-orm";
 import { seedArticlesData } from "./seedArticles";
@@ -1445,9 +1445,223 @@ export async function seedAllData() {
       }
     }
 
+    await seedDemoCenters();
+
     console.log("Data seeding complete!");
   } catch (error) {
     console.error("Error seeding data:", error);
+  }
+}
+
+// Course display names per marketplace category key, used to build demo
+// center course offerings.
+const DEMO_COURSE_META: Record<string, { nameAr: string; nameEn: string }> = {
+  conversation: { nameAr: "دورة المحادثة", nameEn: "Conversation Course" },
+  ielts: { nameAr: "دورة آيلتس IELTS", nameEn: "IELTS Preparation" },
+  toefl: { nameAr: "دورة توفل TOEFL", nameEn: "TOEFL Preparation" },
+  exam: { nameAr: "تحضير الامتحانات", nameEn: "Exam Preparation" },
+  business: { nameAr: "إنجليزي الأعمال", nameEn: "Business English" },
+  foundation: { nameAr: "دورة التأسيس", nameEn: "Foundation Course" },
+  kids: { nameAr: "إنجليزي الأطفال", nameEn: "Kids English" },
+};
+
+interface DemoCenterSpec {
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  tagline: string;
+  descriptionAr: string;
+  brandColor: string;
+  city: string;
+  country: string;
+  rating: number;
+  specialties: string[];
+  isFeatured?: boolean;
+  isVerified?: boolean;
+  offerings: { type: string; price: number }[];
+}
+
+const DEMO_CENTERS: DemoCenterSpec[] = [
+  {
+    slug: "manara-center",
+    nameAr: "مركز المنارة للغات",
+    nameEn: "Al-Manara Language Center",
+    tagline: "إتقان الإنجليزية بخطوات واضحة",
+    descriptionAr: "مركز متخصص في تعليم الإنجليزية للناطقين بالعربية ببرامج عملية ومدربين معتمدين.",
+    brandColor: "#2563eb",
+    city: "عمّان",
+    country: "الأردن",
+    rating: 4.8,
+    specialties: ["محادثة", "آيلتس IELTS", "التأسيس"],
+    isFeatured: true,
+    isVerified: true,
+    offerings: [
+      { type: "conversation", price: 300 },
+      { type: "ielts", price: 450 },
+      { type: "foundation", price: 220 },
+    ],
+  },
+  {
+    slug: "oxford-academy",
+    nameAr: "أكاديمية أكسفورد",
+    nameEn: "Oxford Academy",
+    tagline: "برامج احترافية للغة الإنجليزية",
+    descriptionAr: "أكاديمية تقدّم برامج متقدمة في التوفل وإنجليزي الأعمال بمعايير عالمية.",
+    brandColor: "#0891b2",
+    city: "دبي",
+    country: "الإمارات",
+    rating: 4.7,
+    specialties: ["توفل TOEFL", "إنجليزي الأعمال"],
+    isVerified: true,
+    offerings: [
+      { type: "toefl", price: 500 },
+      { type: "business", price: 420 },
+    ],
+  },
+  {
+    slug: "cambridge-institute",
+    nameAr: "معهد كامبريدج",
+    nameEn: "Cambridge Institute",
+    tagline: "تحضير معتمد للاختبارات الدولية",
+    descriptionAr: "معهد رائد في التحضير لاختبارات الآيلتس والامتحانات الدولية بنسب نجاح عالية.",
+    brandColor: "#7c3aed",
+    city: "الرياض",
+    country: "السعودية",
+    rating: 4.9,
+    specialties: ["آيلتس IELTS", "تحضير الامتحانات"],
+    isFeatured: true,
+    isVerified: true,
+    offerings: [
+      { type: "ielts", price: 480 },
+      { type: "exam", price: 350 },
+    ],
+  },
+  {
+    slug: "ibdaa-center",
+    nameAr: "مركز الإبداع",
+    nameEn: "Ibdaa Center",
+    tagline: "تعليم ممتع للأطفال والمبتدئين",
+    descriptionAr: "مركز متخصص في تعليم الإنجليزية للأطفال وبناء أساس لغوي قوي بأسلوب محبب.",
+    brandColor: "#db2777",
+    city: "القاهرة",
+    country: "مصر",
+    rating: 4.6,
+    specialties: ["إنجليزي الأطفال", "التأسيس"],
+    offerings: [
+      { type: "kids", price: 180 },
+      { type: "foundation", price: 160 },
+    ],
+  },
+  {
+    slug: "elite-academy",
+    nameAr: "أكاديمية النخبة",
+    nameEn: "Elite Academy",
+    tagline: "لغة الأعمال والمحادثة الواقعية",
+    descriptionAr: "أكاديمية تركّز على المحادثة الواقعية ولغة العمل المهنية للراغبين بالطلاقة السريعة.",
+    brandColor: "#ea580c",
+    city: "عمّان",
+    country: "الأردن",
+    rating: 4.5,
+    specialties: ["محادثة", "إنجليزي الأعمال"],
+    isVerified: true,
+    offerings: [
+      { type: "conversation", price: 280 },
+      { type: "business", price: 400 },
+    ],
+  },
+  {
+    slug: "tamayuz-center",
+    nameAr: "مركز التميّز",
+    nameEn: "Tamayuz Center",
+    tagline: "طريقك للطلاقة والثقة",
+    descriptionAr: "مركز شامل يقدّم برامج المحادثة والآيلتس والتأسيس بخطط مرنة تناسب جميع المستويات.",
+    brandColor: "#16a34a",
+    city: "جدة",
+    country: "السعودية",
+    rating: 4.7,
+    specialties: ["محادثة", "آيلتس IELTS", "التأسيس"],
+    isFeatured: true,
+    offerings: [
+      { type: "conversation", price: 320 },
+      { type: "ielts", price: 460 },
+      { type: "foundation", price: 200 },
+    ],
+  },
+];
+
+// Idempotently seeds a small set of demo marketplace centers (with courses) so
+// the category centers listings have content. Runs on every boot; centers and
+// their courses are keyed by unique slug, so existing rows are left untouched
+// and only missing ones are (re)created.
+async function seedDemoCenters() {
+  try {
+    for (const spec of DEMO_CENTERS) {
+      // Each center + its courses are created atomically so a crash can never
+      // leave a center without its courses.
+      await db.transaction(async (tx) => {
+        let center = (
+          await tx
+            .select()
+            .from(centers)
+            .where(eq(centers.slug, spec.slug))
+            .limit(1)
+        )[0];
+
+        if (!center) {
+          console.log(`Seeding demo center: ${spec.slug}`);
+          [center] = await tx
+            .insert(centers)
+            .values({
+              slug: spec.slug,
+              nameAr: spec.nameAr,
+              nameEn: spec.nameEn,
+              tagline: spec.tagline,
+              descriptionAr: spec.descriptionAr,
+              brandColor: spec.brandColor,
+              rating: spec.rating,
+              city: spec.city,
+              country: spec.country,
+              specialties: spec.specialties,
+              moneyModel: "commission",
+              isActive: true,
+              isFeatured: spec.isFeatured ?? false,
+              isVerified: spec.isVerified ?? false,
+            })
+            .returning();
+        }
+        if (!center) return;
+
+        // Self-heal: insert any missing course (keyed by slug) so a prior
+        // partial seed that created the center but not all its courses is
+        // repaired on the next boot.
+        for (let idx = 0; idx < spec.offerings.length; idx++) {
+          const o = spec.offerings[idx];
+          const courseSlug = `${spec.slug}-${o.type}`;
+          const existingCourse = await tx
+            .select()
+            .from(courses)
+            .where(eq(courses.slug, courseSlug))
+            .limit(1);
+          if (existingCourse.length > 0) continue;
+
+          const meta = DEMO_COURSE_META[o.type] || { nameAr: o.type, nameEn: o.type };
+          await tx.insert(courses).values({
+            centerId: center.id,
+            slug: courseSlug,
+            nameAr: `${meta.nameAr} — ${spec.nameAr}`,
+            nameEn: `${meta.nameEn} — ${spec.nameEn}`,
+            descriptionAr: `${meta.nameAr} في ${spec.nameAr} بإشراف مدربين متخصصين.`,
+            courseType: o.type,
+            level: "all",
+            individualPrice: o.price,
+            isActive: true,
+            sortOrder: idx,
+          });
+        }
+      });
+    }
+  } catch (error) {
+    console.error("Error seeding demo centers:", error);
   }
 }
 
