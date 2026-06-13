@@ -23,6 +23,7 @@ import { createOrderForAmount, captureOrderById } from "../paypal";
 import { notifyAdmin } from "../utils/adminNotifications";
 import { autoAddToCrm } from "../utils/crmAutoAdd";
 import { uploadToObjectStorage } from "./upload";
+import bcrypt from "bcryptjs";
 
 // Local (manual) payment methods accepted for trainer bookings. PayPal is
 // captured online; these require an uploaded receipt + admin verification.
@@ -195,8 +196,26 @@ function buildOfferingData(
 // Public-facing: drop admin-only / internal fields so they never reach
 // unauthenticated visitors, even as the schema grows.
 export function sanitizeTrainerPublic<T extends Record<string, any>>(trainer: T) {
-  const { commissionPercent, applicationId, isActive, isPublished, ...rest } = trainer;
+  const {
+    commissionPercent,
+    applicationId,
+    isActive,
+    isPublished,
+    passwordHash,
+    loginEmail,
+    lastLoginAt,
+    ...rest
+  } = trainer;
   return rest;
+}
+
+// Admin-facing: strip the password hash but keep credential metadata the admin
+// UI needs (loginEmail, lastLoginAt) plus a derived hasLogin flag.
+export function sanitizeTrainerAdmin<T extends { passwordHash?: string | null }>(
+  trainer: T,
+): Omit<T, "passwordHash"> & { hasLogin: boolean } {
+  const { passwordHash, ...rest } = trainer;
+  return { ...rest, hasLogin: !!passwordHash };
 }
 
 export function priceRangeFor(offerings: any[]): { min: number; max: number } | null {
@@ -1340,7 +1359,7 @@ export function registerTrainerRoutes(app: Express): void {
         const result = list.map((t) => {
           const myOfferings = offerings.filter((o) => o.trainerId === t.id);
           return {
-            ...t,
+            ...sanitizeTrainerAdmin(t),
             offeringCount: myOfferings.length,
             priceRange: priceRangeFor(myOfferings),
           };
@@ -1378,7 +1397,7 @@ export function registerTrainerRoutes(app: Express): void {
           .where(eq(trainerAvailability.trainerId, trainer.id))
           .orderBy(asc(trainerAvailability.dayOfWeek), asc(trainerAvailability.startTime));
 
-        res.json({ ...trainer, offerings, availability });
+        res.json({ ...sanitizeTrainerAdmin(trainer), offerings, availability });
       } catch (error) {
         console.error("Error fetching trainer:", error);
         res.status(500).json({ message: "Failed to fetch trainer" });
@@ -1397,7 +1416,7 @@ export function registerTrainerRoutes(app: Express): void {
           return res.status(400).json({ message: errors.join(", "), errors });
         }
         const [created] = await db.insert(trainers).values(data as InsertTrainer).returning();
-        res.status(201).json(created);
+        res.status(201).json(sanitizeTrainerAdmin(created));
       } catch (error: any) {
         console.error("Error creating trainer:", error);
         if (error?.code === "23505") {
@@ -1461,7 +1480,7 @@ export function registerTrainerRoutes(app: Express): void {
         };
 
         const [created] = await db.insert(trainers).values(data).returning();
-        res.status(201).json(created);
+        res.status(201).json(sanitizeTrainerAdmin(created));
       } catch (error: any) {
         console.error("Error creating trainer from application:", error);
         if (error?.code === "23505") {
@@ -1483,7 +1502,7 @@ export function registerTrainerRoutes(app: Express): void {
                 isPublished: false,
               } as InsertTrainer)
               .returning();
-            return res.status(201).json(created);
+            return res.status(201).json(sanitizeTrainerAdmin(created));
           } catch {
             return res.status(400).json({ message: "تعذّر إنشاء الملف من الطلب" });
           }
@@ -1512,7 +1531,7 @@ export function registerTrainerRoutes(app: Express): void {
           .where(eq(trainers.id, req.params.id))
           .returning();
         if (!updated) return res.status(404).json({ message: "Trainer not found" });
-        res.json(updated);
+        res.json(sanitizeTrainerAdmin(updated));
       } catch (error: any) {
         console.error("Error updating trainer:", error);
         if (error?.code === "23505") {
@@ -1811,6 +1830,63 @@ export function registerTrainerRoutes(app: Express): void {
       } catch (error) {
         console.error("Error updating slot:", error);
         res.status(500).json({ message: "Failed to update slot" });
+      }
+    },
+  );
+
+  // ---------- Trainer login credentials (platform admin only) ----------
+  // Set / update a trainer's self-service login. Passing an empty password
+  // keeps the existing one (lets an admin change just the email). Passing
+  // `clear: true` removes the login entirely.
+  app.put(
+    "/api/admin/trainers/:id/credentials",
+    requireAdminAuth,
+    requirePermission("trainers"),
+    async (req, res) => {
+      try {
+        if (!isValidUUID(req.params.id)) {
+          return res.status(400).json({ message: "معرف المدرب غير صالح" });
+        }
+
+        const [trainer] = await db.select().from(trainers).where(eq(trainers.id, req.params.id));
+        if (!trainer) {
+          return res.status(404).json({ message: "Trainer not found" });
+        }
+
+        if (req.body?.clear === true) {
+          await db
+            .update(trainers)
+            .set({ loginEmail: null, passwordHash: null, lastLoginAt: null, updatedAt: new Date() })
+            .where(eq(trainers.id, trainer.id));
+          return res.json({ message: "تم إلغاء حساب دخول المدرب", hasLogin: false, loginEmail: null, lastLoginAt: null });
+        }
+
+        const email = String(req.body?.loginEmail || "").toLowerCase().trim();
+        const password = String(req.body?.password || "");
+
+        if (!email || !isValidEmail(email)) {
+          return res.status(400).json({ message: "البريد الإلكتروني غير صالح" });
+        }
+        if (!trainer.passwordHash && password.length < 6) {
+          return res.status(400).json({ message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+        }
+        if (password && password.length < 6) {
+          return res.status(400).json({ message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
+        }
+
+        const update: Partial<InsertTrainer> = { loginEmail: email, updatedAt: new Date() };
+        if (password) {
+          update.passwordHash = await bcrypt.hash(password, 12);
+        }
+
+        await db.update(trainers).set(update).where(eq(trainers.id, trainer.id));
+        res.json({ message: "تم حفظ بيانات الدخول", hasLogin: true, loginEmail: email, lastLoginAt: trainer.lastLoginAt ?? null });
+      } catch (error: any) {
+        console.error("Error setting trainer credentials:", error);
+        if (error?.code === "23505") {
+          return res.status(400).json({ message: "البريد الإلكتروني مستخدم بالفعل لمدرب آخر" });
+        }
+        res.status(500).json({ message: "فشل حفظ بيانات الدخول" });
       }
     },
   );

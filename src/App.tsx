@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { StudentAuthProvider } from './context/StudentAuthContext';
 import { CenterAuthProvider } from './context/CenterAuthContext';
+import { TrainerAuthProvider } from './context/TrainerAuthContext';
 import { ToastProvider } from './components/ui/ToastContainer';
 import ContentProtection from './components/ContentProtection';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -52,6 +53,8 @@ const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard'));
 const StudentPassport = React.lazy(() => import('./pages/StudentPassport'));
 const CenterLogin = React.lazy(() => import('./pages/center/CenterLogin'));
 const CenterDashboard = React.lazy(() => import('./pages/center/CenterDashboard'));
+const TrainerLogin = React.lazy(() => import('./pages/trainer/TrainerLogin'));
+const TrainerDashboard = React.lazy(() => import('./pages/trainer/TrainerDashboard'));
 
 const AdminLoginPage = React.lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminDashboardLayout = React.lazy(() => import('./pages/admin/AdminDashboardLayout'));
@@ -126,6 +129,8 @@ const AppContent: React.FC = () => {
   const isAdminPage = location.pathname.startsWith('/admin');
   const isCenterPage =
     location.pathname === '/center' || location.pathname.startsWith('/center/');
+  const isTrainerPage =
+    location.pathname === '/trainer' || location.pathname.startsWith('/trainer/');
   const isStudentArea = location.pathname === '/dashboard' || location.pathname === '/passport' || location.pathname === '/login';
 
   if (isCenterPage) {
@@ -141,6 +146,23 @@ const AppContent: React.FC = () => {
             </Routes>
           </Suspense>
         </CenterAuthProvider>
+      </div>
+    );
+  }
+
+  if (isTrainerPage) {
+    return (
+      <div dir={dir} className="font-tajawal">
+        <TrainerAuthProvider>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/trainer" element={<Navigate to="/trainer/login" replace />} />
+              <Route path="/trainer/login" element={<TrainerLogin />} />
+              <Route path="/trainer/dashboard" element={<TrainerDashboard />} />
+              <Route path="/trainer/*" element={<Navigate to="/trainer/login" replace />} />
+            </Routes>
+          </Suspense>
+        </TrainerAuthProvider>
       </div>
     );
   }

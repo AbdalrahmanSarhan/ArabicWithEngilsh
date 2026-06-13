@@ -607,9 +607,9 @@ export function registerCenterRoutes(app: Express): void {
         if (req.body?.clear === true) {
           await db
             .update(centers)
-            .set({ loginEmail: null, passwordHash: null, updatedAt: new Date() })
+            .set({ loginEmail: null, passwordHash: null, lastLoginAt: null, updatedAt: new Date() })
             .where(eq(centers.id, center.id));
-          return res.json({ message: "تم إلغاء حساب دخول المركز", hasLogin: false });
+          return res.json({ message: "تم إلغاء حساب دخول المركز", hasLogin: false, loginEmail: null, lastLoginAt: null });
         }
 
         const email = String(req.body?.loginEmail || "").toLowerCase().trim();
@@ -631,7 +631,7 @@ export function registerCenterRoutes(app: Express): void {
         }
 
         await db.update(centers).set(update).where(eq(centers.id, center.id));
-        res.json({ message: "تم حفظ بيانات الدخول", hasLogin: true, loginEmail: email });
+        res.json({ message: "تم حفظ بيانات الدخول", hasLogin: true, loginEmail: email, lastLoginAt: center.lastLoginAt ?? null });
       } catch (error: any) {
         console.error("Error setting center credentials:", error);
         if (error?.code === "23505") {

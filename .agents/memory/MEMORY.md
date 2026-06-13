@@ -1,3 +1,4 @@
 - [trainers.ts / repo build & typecheck reality](trainers-ts-build.md) — server tsc errors are pre-existing & non-blocking; app runs via tsx, builds via vite-only; check only your changed files.
+- [Marketplace trainer/center auth sanitizers](marketplace-auth-sanitizers.md) — every trainer/center response path must strip passwordHash via its sanitizer; self-edit is allow-list only; keep trainer↔center auth in lockstep.
 - [Marketplace center card contract](marketplace-center-card-contract.md) — /centers & category endpoints share one CenterCard; keep both center DTOs' fields (courseCount, trainerCount, priceRange) in sync.
 - [Demo marketplace centers seeded](demo-marketplace-seed.md) — seedDemoCenters() runs unconditionally every boot (incl. prod) on purpose; don't env-gate it or centers listings go empty.

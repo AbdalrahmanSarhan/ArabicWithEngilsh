@@ -128,8 +128,10 @@ export function registerCenterAuthRoutes(app: Express): void {
           console.error("[center-auth] session save error:", err);
           return res.status(500).json({ message: "حدث خطأ في إنشاء الجلسة" });
         }
+        const now = new Date();
         try {
-          await db.update(centers).set({ lastLoginAt: new Date() }).where(eq(centers.id, center.id));
+          await db.update(centers).set({ lastLoginAt: now }).where(eq(centers.id, center.id));
+          center.lastLoginAt = now;
         } catch (e) {
           console.error("[center-auth] last login update error:", e);
         }
@@ -171,6 +173,31 @@ export function registerCenterAuthRoutes(app: Express): void {
     } catch (e) {
       console.error("[center-auth] update profile error:", e);
       res.status(500).json({ message: "فشل حفظ الملف الشخصي" });
+    }
+  });
+
+  // ---------- Change own password ----------
+  app.put("/api/center/me/password", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const center = req.center!;
+      const current = String(req.body?.currentPassword || "");
+      const next = String(req.body?.newPassword || "");
+      if (next.length < 6) {
+        return res.status(400).json({ message: "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل" });
+      }
+      const ok = await bcrypt.compare(current, center.passwordHash || "");
+      if (!ok) {
+        return res.status(400).json({ message: "كلمة المرور الحالية غير صحيحة" });
+      }
+      const passwordHash = await bcrypt.hash(next, 12);
+      await db
+        .update(centers)
+        .set({ passwordHash, updatedAt: new Date() })
+        .where(eq(centers.id, center.id));
+      res.json({ message: "تم تغيير كلمة المرور بنجاح" });
+    } catch (e) {
+      console.error("[center-auth] change password error:", e);
+      res.status(500).json({ message: "فشل تغيير كلمة المرور" });
     }
   });
 

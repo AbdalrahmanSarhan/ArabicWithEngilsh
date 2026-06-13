@@ -44,6 +44,12 @@ export const trainers = pgTable("trainers", {
   // Platform commission taken on each booking (percent)
   commissionPercent: integer("commission_percent").default(0),
 
+  // Per-trainer self-service login (separate from platform admin/center accounts).
+  // Set by a platform admin; null = this trainer has no login yet.
+  loginEmail: varchar("login_email", { length: 255 }).unique(),
+  passwordHash: text("password_hash"),
+  lastLoginAt: timestamp("last_login_at"),
+
   // Lifecycle flags
   isActive: boolean("is_active").default(true),
   isPublished: boolean("is_published").default(false),

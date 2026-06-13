@@ -8,6 +8,7 @@ import { registerRegistrationRoutes } from "./routes/registrations";
 import { registerCourseRoutes } from "./routes/courses";
 import { registerCenterRoutes } from "./routes/centers";
 import { registerCenterAuthRoutes } from "./routes/centerAuth";
+import { registerTrainerAuthRoutes } from "./routes/trainerAuth";
 import { registerCouponRoutes } from "./routes/coupons";
 import { registerPaymentRoutes } from "./routes/payments";
 import { registerAdminRoutes } from "./routes/admin";
@@ -191,6 +192,7 @@ async function setupRoutes() {
   registerContactRoutes(app);
   registerTrainerApplicationRoutes(app);
   registerTrainerRoutes(app);
+  registerTrainerAuthRoutes(app);
   registerMarketplaceRoutes(app);
   registerMarketingRoutes(app);
   registerCrmRoutes(app);
@@ -709,6 +711,11 @@ async function runDatabaseMigrations() {
         ADD COLUMN IF NOT EXISTS password_hash TEXT,
         ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
       CREATE UNIQUE INDEX IF NOT EXISTS idx_centers_login_email ON centers(login_email) WHERE login_email IS NOT NULL;
+      ALTER TABLE IF EXISTS trainers
+        ADD COLUMN IF NOT EXISTS login_email VARCHAR(255),
+        ADD COLUMN IF NOT EXISTS password_hash TEXT,
+        ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_trainers_login_email ON trainers(login_email) WHERE login_email IS NOT NULL;
       ALTER TABLE IF EXISTS courses
         ADD COLUMN IF NOT EXISTS center_id VARCHAR;
       ALTER TABLE IF EXISTS trainer_applications
