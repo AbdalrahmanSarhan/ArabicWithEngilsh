@@ -6,7 +6,7 @@ import { validateCourse, isValidUUID, sanitizeString } from "../utils/validation
 import { requireAdminAuth } from "./adminAuth";
 
 export function registerCourseRoutes(app: Express): void {
-  app.get("/api/courses", async (_req, res) => {
+  app.get("/api/courses", requireAdminAuth, async (_req, res) => {
     try {
       const allCourses = await db.select().from(courses).where(eq(courses.approvalStatus, "approved")).orderBy(asc(courses.sortOrder), desc(courses.createdAt));
       res.json(allCourses);

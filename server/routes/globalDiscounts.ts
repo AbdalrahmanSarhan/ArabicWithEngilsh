@@ -206,7 +206,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       const [course] = await db.select().from(courses)
         .where(eq(courses.slug, req.params.slug));
 
-      if (!course || course.approvalStatus !== "approved") {
+      if (!course || course.approvalStatus !== "approved" || !course.isActive) {
         return res.status(404).json({ message: "Course not found" });
       }
 
