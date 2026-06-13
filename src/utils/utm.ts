@@ -17,6 +17,38 @@ export function captureUtmParams(): void {
   }
 }
 
+export interface UtmParams {
+  source: string;
+  medium: string;
+  campaign: string;
+}
+
+/**
+ * Returns the UTM attribution captured for this session (set by
+ * captureUtmParams on first load). Falls back to a referrer-sniffed source so
+ * organic social visits are still loosely attributed. Empty strings when
+ * nothing is known.
+ */
+export function getUtmParams(): UtmParams {
+  try {
+    const stored = sessionStorage.getItem(UTM_STORAGE_KEY);
+    if (stored) {
+      const data = JSON.parse(stored);
+      return {
+        source: data.source || "",
+        medium: data.medium || "",
+        campaign: data.campaign || "",
+      };
+    }
+  } catch {}
+
+  return {
+    source: getUtmSource() || "",
+    medium: "",
+    campaign: "",
+  };
+}
+
 export function getUtmSource(): string | null {
   try {
     const stored = sessionStorage.getItem(UTM_STORAGE_KEY);

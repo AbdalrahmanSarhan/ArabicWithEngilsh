@@ -57,6 +57,13 @@ export const trainerBookings = pgTable("trainer_bookings", {
   // Pending-hold expiry (ISO timestamp). After this, the hold may be released.
   expiresAt: timestamp("expires_at"),
 
+  // Marketing attribution captured from the visitor's session (ad/post deep
+  // links). Informational only — used to attribute ad-driven bookings. Mirrors
+  // the page_views analytics columns (varchar(200)).
+  utmSource: varchar("utm_source", { length: 200 }),
+  utmMedium: varchar("utm_medium", { length: 200 }),
+  utmCampaign: varchar("utm_campaign", { length: 200 }),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

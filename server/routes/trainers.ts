@@ -422,6 +422,47 @@ export function registerTrainerRoutes(app: Express): void {
     }
   });
 
+  // Compact "newly joined / featured" trainer rail for the home page story
+  // strip. Newest + featured published trainers with a starting price and an
+  // "isNew" flag (joined within the last 30 days). Lightweight on purpose.
+  app.get("/api/trainers/showcase", async (_req, res) => {
+    try {
+      const list = await db
+        .select()
+        .from(trainers)
+        .where(and(eq(trainers.isActive, true), eq(trainers.isPublished, true)))
+        .orderBy(desc(trainers.isFeatured), desc(trainers.createdAt))
+        .limit(12);
+
+      if (list.length === 0) return res.json([]);
+
+      const ids = list.map((t) => t.id);
+      const offerings = await db
+        .select()
+        .from(trainerOfferings)
+        .where(and(inArray(trainerOfferings.trainerId, ids), eq(trainerOfferings.isActive, true)));
+
+      const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+
+      const result = list.map((t) => {
+        const myOfferings = offerings.filter((o) => o.trainerId === t.id);
+        const createdMs = t.createdAt ? new Date(t.createdAt).getTime() : 0;
+        return {
+          ...sanitizeTrainerPublic(t),
+          categories: Array.from(new Set(myOfferings.map((o) => o.category))),
+          priceRange: priceRangeFor(myOfferings),
+          isNew: createdMs > 0 && now - createdMs <= NEW_WINDOW_MS,
+        };
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching trainer showcase:", error);
+      res.status(500).json({ message: "Failed to fetch trainer showcase" });
+    }
+  });
+
   // Distinct categories with a count of published trainers offering each.
   app.get("/api/trainers/meta/categories", async (_req, res) => {
     try {
@@ -625,6 +666,16 @@ export function registerTrainerRoutes(app: Express): void {
           ? Math.round(displayAmountRaw)
           : null;
 
+      // Marketing attribution (ad/post deep links). Informational only — never
+      // affects pricing. Capped to the column width (200).
+      const utmField = (v: any): string | null => {
+        const s = sanitizeString(v);
+        return s ? s.slice(0, 200) : null;
+      };
+      const utmSource = utmField(req.body?.utmSource);
+      const utmMedium = utmField(req.body?.utmMedium);
+      const utmCampaign = utmField(req.body?.utmCampaign);
+
       const bookingId = randomUUID();
       const expiresAt = new Date(now.getTime() + HOLD_MINUTES * 60 * 1000);
 
@@ -668,6 +719,9 @@ export function registerTrainerRoutes(app: Express): void {
             status: "pending",
             paymentProvider: "paypal",
             expiresAt,
+            utmSource,
+            utmMedium,
+            utmCampaign,
           });
         });
       } catch (txErr: any) {

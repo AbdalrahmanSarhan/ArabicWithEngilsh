@@ -4,12 +4,14 @@ import {
   Calendar, Clock, MapPin, BadgeCheck, Star, ArrowRight, GraduationCap,
   Globe, Award, CheckCircle2, Loader2, Video, Users, User, ShieldCheck,
   Sparkles, AlertCircle, Languages as LanguagesIcon, ChevronRight,
+  Share2, Copy, Check, Link2, MessageCircle, Send, Facebook, Twitter,
 } from 'lucide-react';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
 import { useTheme } from '../context/ThemeContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { setPageSEO, cleanupSEO, getBaseUrl } from '../utils/seo';
+import { getUtmParams } from '../utils/utm';
 
 interface Offering {
   id: string;
@@ -132,6 +134,10 @@ const TrainerProfilePage: React.FC = () => {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<any>(null);
 
+  // Share / deep-link state
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const bookingIdRef = useRef<string | null>(null);
   bookingIdRef.current = bookingId;
 
@@ -184,6 +190,45 @@ const TrainerProfilePage: React.FC = () => {
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Shareable deep link. Each channel carries UTM params so ad/post-driven
+  // visits (and the bookings they convert into) are attributable.
+  const profileShareUrl = (source: string) => {
+    const base = `${getBaseUrl()}/trainers/${slug}`;
+    const params = new URLSearchParams({
+      utm_source: source,
+      utm_medium: 'share',
+      utm_campaign: 'trainer_profile',
+    });
+    return `${base}?${params.toString()}`;
+  };
+
+  const copyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(profileShareUrl('copy'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable — popover channel links still work */
+    }
+  };
+
+  const handleShare = async () => {
+    const url = profileShareUrl('native');
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: trainer?.nameAr,
+          text: trainer?.headline || trainer?.nameAr || '',
+          url,
+        });
+        return;
+      } catch {
+        /* cancelled or unsupported — fall back to the popover */
+      }
+    }
+    setShareOpen((v) => !v);
+  };
+
   const chooseOffering = (o: Offering) => {
     setSelectedOffering(o);
     setSelectedSlot(null);
@@ -222,6 +267,7 @@ const TrainerProfilePage: React.FC = () => {
     }
     setSubmitting(true);
     try {
+      const utm = getUtmParams();
       const res = await fetch(`/api/trainers/${slug}/bookings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -234,6 +280,9 @@ const TrainerProfilePage: React.FC = () => {
           currency,
           displayAmount:
             currency !== 'USD' ? Math.round(convertPrice(selectedOffering.price)) : undefined,
+          utmSource: utm.source || undefined,
+          utmMedium: utm.medium || undefined,
+          utmCampaign: utm.campaign || undefined,
         }),
       });
       const data = await res.json();
@@ -566,6 +615,95 @@ const TrainerProfilePage: React.FC = () => {
                   </span>
                 )}
               </div>
+            </div>
+            <div className="sm:pb-2 sm:self-end shrink-0 relative">
+              <button
+                onClick={handleShare}
+                aria-label={`مشاركة ملف ${trainer.nameAr}`}
+                className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition hover:shadow-md ${
+                  isSketch
+                    ? 'sketch-card bg-white dark:bg-dark-800 text-sketch-ink dark:text-white'
+                    : 'rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-sketch-ink dark:text-white'
+                }`}
+              >
+                <Share2 className="w-4 h-4 text-primary-500" />
+                <span>مشاركة</span>
+              </button>
+
+              {shareOpen && (
+                <>
+                  <div className="fixed inset-0 z-20" onClick={() => setShareOpen(false)} />
+                  <div
+                    className={`absolute z-30 mt-2 left-0 w-64 p-3 ${
+                      isSketch
+                        ? 'sketch-card bg-white dark:bg-dark-800'
+                        : 'rounded-2xl border border-gray-200 dark:border-dark-600 shadow-xl bg-white dark:bg-dark-800'
+                    }`}
+                  >
+                    <p className="text-xs font-bold text-sketch-pencil dark:text-gray-400 mb-2 px-1">
+                      شارك ملف {trainer.nameAr}
+                    </p>
+                    <button
+                      onClick={copyShareLink}
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-sketch-ink dark:text-white bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600 transition mb-2"
+                    >
+                      <span className="flex items-center gap-2">
+                        {copied ? (
+                          <Check className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <Link2 className="w-4 h-4 text-primary-500" />
+                        )}
+                        {copied ? 'تم النسخ!' : 'نسخ الرابط'}
+                      </span>
+                      {!copied && <Copy className="w-4 h-4 opacity-50" />}
+                    </button>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        {
+                          key: 'whatsapp',
+                          label: 'واتساب',
+                          Icon: MessageCircle,
+                          color: 'text-green-600',
+                          href: `https://wa.me/?text=${encodeURIComponent(`${trainer.headline || trainer.nameAr} — ${profileShareUrl('whatsapp')}`)}`,
+                        },
+                        {
+                          key: 'facebook',
+                          label: 'فيسبوك',
+                          Icon: Facebook,
+                          color: 'text-blue-600',
+                          href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(profileShareUrl('facebook'))}`,
+                        },
+                        {
+                          key: 'twitter',
+                          label: 'إكس',
+                          Icon: Twitter,
+                          color: 'text-sky-500',
+                          href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(profileShareUrl('twitter'))}&text=${encodeURIComponent(trainer.headline || trainer.nameAr)}`,
+                        },
+                        {
+                          key: 'telegram',
+                          label: 'تيليجرام',
+                          Icon: Send,
+                          color: 'text-sky-600',
+                          href: `https://t.me/share/url?url=${encodeURIComponent(profileShareUrl('telegram'))}&text=${encodeURIComponent(trainer.headline || trainer.nameAr)}`,
+                        },
+                      ].map(({ key, label, Icon, color, href }) => (
+                        <a
+                          key={key}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setShareOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-sketch-ink dark:text-white bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600 transition"
+                        >
+                          <Icon className={`w-4 h-4 ${color}`} />
+                          {label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

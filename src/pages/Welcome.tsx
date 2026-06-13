@@ -89,6 +89,22 @@ interface CourseService {
   discountName?: string;
 }
 
+interface ShowcaseTrainer {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn?: string;
+  headline?: string | null;
+  avatarUrl?: string | null;
+  brandColor?: string | null;
+  isVerified?: boolean;
+  isFeatured?: boolean;
+  isNew?: boolean;
+  rating?: number | null;
+  ratingCount?: number | null;
+  priceRange?: { min: number; max: number } | null;
+}
+
 interface DynamicService {
   id: string;
   slug: string;
@@ -121,6 +137,7 @@ const Welcome: React.FC = () => {
   const [comparisonItems, setComparisonItems] = useState<{id: string; ours: string; theirs: string; sortOrder: number}[]>([]);
   const [realLifeSituations, setRealLifeSituations] = useState<{id: string; emoji: string; icon: string; title: string; phrase: string; desc: string; link: string; color: string; sortOrder: number}[]>([]);
   const [featuredArticles, setFeaturedArticles] = useState<any[]>([]);
+  const [newTrainers, setNewTrainers] = useState<ShowcaseTrainer[]>([]);
   const [showQuickRegister, setShowQuickRegister] = useState(false);
   const [savedCoupon, setSavedCoupon] = useState<{code: string; discountType: string; discountValue: number; nameAr?: string} | null>(null);
 
@@ -226,12 +243,13 @@ const Welcome: React.FC = () => {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [coursesRes, servicesRes, comparisonsRes, situationsRes, articlesRes] = await Promise.all([
+        const [coursesRes, servicesRes, comparisonsRes, situationsRes, articlesRes, trainersRes] = await Promise.all([
           fetch("/api/courses/with-discounts"),
           fetch("/api/services"),
           fetch("/api/welcome/comparisons"),
           fetch("/api/welcome/situations"),
           fetch("/api/articles/featured"),
+          fetch("/api/trainers/showcase"),
         ]);
         
         if (coursesRes.ok) {
@@ -255,6 +273,11 @@ const Welcome: React.FC = () => {
         if (articlesRes.ok) {
           const data = await articlesRes.json();
           setFeaturedArticles(data.slice(0, 3));
+        }
+
+        if (trainersRes.ok) {
+          const data = await trainersRes.json();
+          if (Array.isArray(data)) setNewTrainers(data);
         }
       } catch (error) {
         console.error("Error fetching services:", error);
@@ -1171,6 +1194,110 @@ const Welcome: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {newTrainers.length > 0 && (
+          <section data-section="new-trainers" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
+            <div className="max-w-6xl mx-auto">
+              <div className="flex items-end justify-between gap-3 mb-6">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 sketch-badge text-[10px] px-3 py-1 mb-3">
+                    <Sparkles className="w-3 h-3" /> مدربون جدد
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black font-cairo text-sketch-ink dark:text-white">
+                    تعرّف على مدربينا
+                  </h2>
+                  <p className="text-sm text-sketch-pencil dark:text-gray-400 mt-1">
+                    نخبة من المدربين المعتمدين — احجز جلستك مباشرة
+                  </p>
+                </div>
+                <Link
+                  to="/trainers"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:gap-2.5 transition-all shrink-0"
+                >
+                  تصفّح كل المدربين <ChevronLeft className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="flex gap-4 overflow-x-auto scroll-snap-x scrollbar-hide pb-4 -mx-3 px-3 sm:-mx-4 sm:px-4">
+                {newTrainers.map((t, index) => (
+                  <Link
+                    key={t.id}
+                    to={`/trainers/${t.slug}`}
+                    className="flex-shrink-0 w-44 sm:w-48"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.05 }}
+                      whileHover={{ y: -4 }}
+                      className="sketch-card group h-full cursor-pointer p-4"
+                    >
+                      <div className="flex flex-col items-center text-center">
+                        <div
+                          className="p-[3px] rounded-full"
+                          style={{ background: `linear-gradient(135deg, ${t.brandColor || '#6366f1'}, #ec4899)` }}
+                        >
+                          <div className="w-20 h-20 rounded-full overflow-hidden bg-white dark:bg-dark-800 flex items-center justify-center border-2 border-white dark:border-dark-800">
+                            {t.avatarUrl ? (
+                              <img src={t.avatarUrl} alt={t.nameAr} className="w-full h-full object-cover" loading="lazy" />
+                            ) : (
+                              <span className="text-2xl font-black text-primary-400">{t.nameAr.charAt(0)}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-center gap-1 flex-wrap">
+                          <h3 className="font-bold font-cairo text-sketch-ink dark:text-white text-sm line-clamp-1">
+                            {t.nameAr}
+                          </h3>
+                          {t.isVerified && <BadgeCheck className="w-4 h-4 text-blue-500 shrink-0" />}
+                        </div>
+
+                        {t.headline && (
+                          <p className="text-xs text-sketch-pencil dark:text-gray-400 mt-1 line-clamp-2 min-h-[2rem]">
+                            {t.headline}
+                          </p>
+                        )}
+
+                        <div className="mt-2 flex items-center justify-center gap-2 flex-wrap min-h-[1.25rem]">
+                          {t.isNew && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400">
+                              <Sparkles className="w-2.5 h-2.5" /> جديد
+                            </span>
+                          )}
+                          {!!t.rating && t.rating > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                              <Star className="w-2.5 h-2.5 fill-current" /> {t.rating.toFixed(1)}
+                            </span>
+                          )}
+                        </div>
+
+                        {t.priceRange && t.priceRange.min > 0 && (
+                          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-dark-700 w-full">
+                            <span className="text-[10px] text-sketch-pencil dark:text-gray-500 block">يبدأ من</span>
+                            <span className="text-sm font-black text-primary-600 dark:text-primary-400">
+                              {formatPrice(t.priceRange.min)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="text-center mt-4 sm:hidden">
+                <Link
+                  to="/trainers"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:gap-2.5 transition-all"
+                >
+                  تصفّح كل المدربين <ChevronLeft className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section data-section="adventure-banner" className="py-8 sm:py-14 px-3 sm:px-4 relative z-10">
           <div className="max-w-3xl mx-auto">

@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { courses, services, articles, ebooks, articleCategories } from "../shared/schema";
+import { courses, services, articles, ebooks, articleCategories, trainers, trainerOfferings } from "../shared/schema";
 import { landingPages } from "../shared/models/landingPage";
 import { eq, and } from "drizzle-orm";
 import { articleContentToHtml, buildArticlePageHtml, buildCategoryPageHtml, buildGuidePageHtml } from "./utils/contentToHtml";
@@ -15,6 +15,16 @@ function estimateWordCount(content: string | null): number {
 const BASE_URL = "https://arabwithenglish.com";
 const SITE_NAME = "عربي مع إنجليزي";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/images/og-image.png`;
+
+// og:image / twitter:image must be absolute or unfurls silently fail. Stored
+// avatar/cover URLs may be relative (object storage / uploads) or already
+// absolute; fall back to the default OG image when missing.
+function toAbsoluteImageUrl(url: string | null | undefined): string {
+  if (!url) return DEFAULT_OG_IMAGE;
+  if (/^https?:\/\//i.test(url)) return url;
+  if (url.startsWith("/")) return `${BASE_URL}${url}`;
+  return DEFAULT_OG_IMAGE;
+}
 
 interface PageMeta {
   title: string;
@@ -356,6 +366,64 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
             "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
             "inLanguage": "ar"
           }
+        };
+      }
+    }
+
+    const trainerMatch = path.match(/^\/trainers\/([^/]+)$/);
+    if (trainerMatch) {
+      const slug = decodeURIComponent(trainerMatch[1]);
+      const [trainer] = await db.select().from(trainers).where(eq(trainers.slug, slug)).limit(1);
+      if (trainer && trainer.isActive && trainer.isPublished) {
+        const offeringRows = await db
+          .select({ price: trainerOfferings.price })
+          .from(trainerOfferings)
+          .where(and(eq(trainerOfferings.trainerId, trainer.id), eq(trainerOfferings.isActive, true)));
+        const prices = offeringRows
+          .map((o) => o.price)
+          .filter((p): p is number => typeof p === "number" && p >= 0);
+        const startingPrice = prices.length ? Math.min(...prices) : null;
+
+        const name = trainer.nameAr || trainer.nameEn || "مدرب";
+        const headline = trainer.headline?.trim();
+        const trainerUrl = `${BASE_URL}/trainers/${trainer.slug}`;
+        const image = toAbsoluteImageUrl(trainer.avatarUrl || trainer.coverUrl);
+
+        const descParts: string[] = [];
+        if (headline) descParts.push(headline);
+        else if (trainer.bio) descParts.push(trainer.bio.substring(0, 140));
+        if (startingPrice != null) descParts.push(`الجلسات تبدأ من $${startingPrice}`);
+        descParts.push(`احجز مع ${name} على ${SITE_NAME}`);
+        const desc = descParts.join(" · ").substring(0, 200);
+
+        const personLd: Record<string, any> = {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "name": name,
+          "url": trainerUrl,
+          "image": image,
+          "jobTitle": "مدرب لغة إنجليزية",
+          "worksFor": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+        };
+        if (headline) personLd.description = headline;
+        if (Array.isArray(trainer.specializations) && trainer.specializations.length > 0) {
+          personLd.knowsAbout = trainer.specializations;
+        }
+        if (typeof trainer.rating === "number" && trainer.rating > 0 && (trainer.ratingCount || 0) > 0) {
+          personLd.aggregateRating = {
+            "@type": "AggregateRating",
+            "ratingValue": trainer.rating,
+            "reviewCount": trainer.ratingCount,
+          };
+        }
+
+        return {
+          title: headline ? `${name} — ${headline} | ${SITE_NAME}` : `${name} | ${SITE_NAME}`,
+          description: desc,
+          canonical: trainerUrl,
+          ogType: "profile",
+          ogImage: image,
+          jsonLd: personLd,
         };
       }
     }

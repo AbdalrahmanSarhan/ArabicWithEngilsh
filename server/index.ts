@@ -684,6 +684,9 @@ async function runDatabaseMigrations() {
         paypal_order_id VARCHAR(100),
         transaction_id VARCHAR(100),
         expires_at TIMESTAMP,
+        utm_source VARCHAR(200),
+        utm_medium VARCHAR(200),
+        utm_campaign VARCHAR(200),
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       );
@@ -691,6 +694,10 @@ async function runDatabaseMigrations() {
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_trainer_id ON trainer_bookings(trainer_id);
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_status ON trainer_bookings(status);
       CREATE INDEX IF NOT EXISTS idx_trainer_bookings_email ON trainer_bookings(student_email);
+      ALTER TABLE IF EXISTS trainer_bookings
+        ADD COLUMN IF NOT EXISTS utm_source VARCHAR(200),
+        ADD COLUMN IF NOT EXISTS utm_medium VARCHAR(200),
+        ADD COLUMN IF NOT EXISTS utm_campaign VARCHAR(200);
     `);
     await pool.query(`
       ALTER TABLE IF EXISTS centers
