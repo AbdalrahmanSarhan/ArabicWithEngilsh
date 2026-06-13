@@ -725,7 +725,10 @@ async function runDatabaseMigrations() {
         ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
       CREATE UNIQUE INDEX IF NOT EXISTS idx_trainers_login_email ON trainers(login_email) WHERE login_email IS NOT NULL;
       ALTER TABLE IF EXISTS courses
-        ADD COLUMN IF NOT EXISTS center_id VARCHAR;
+        ADD COLUMN IF NOT EXISTS center_id VARCHAR,
+        ADD COLUMN IF NOT EXISTS approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+        ADD COLUMN IF NOT EXISTS review_notes TEXT,
+        ADD COLUMN IF NOT EXISTS submitted_by_center BOOLEAN DEFAULT false;
       ALTER TABLE IF EXISTS trainer_applications
         ADD COLUMN IF NOT EXISTS center_id VARCHAR;
       ALTER TABLE IF EXISTS registrations

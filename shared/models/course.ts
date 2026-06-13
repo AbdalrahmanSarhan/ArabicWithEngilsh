@@ -44,6 +44,14 @@ export const courses = pgTable("courses", {
   
   isActive: boolean("is_active").default(true),
   isFeatured: boolean("is_featured").default(false),
+
+  // Moderation for marketplace (center-submitted) courses. Default 'approved' so
+  // existing rows and admin-created courses are live without a backfill; center
+  // create/edit endpoints explicitly set 'pending'. Public reads require
+  // approvalStatus='approved'. reviewNotes holds the admin's rejection reason.
+  approvalStatus: varchar("approval_status", { length: 20 }).notNull().default("approved"),
+  reviewNotes: text("review_notes"),
+  submittedByCenter: boolean("submitted_by_center").default(false),
   
   allowedPlans: jsonb("allowed_plans").$type<string[]>().default(['individual', 'duo', 'group']),
   

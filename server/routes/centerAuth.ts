@@ -9,7 +9,29 @@ import {
 } from "@shared/schema";
 import { and, asc, desc, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
-import { sanitizeString } from "../utils/validation";
+import { sanitizeString, validateCourse, isValidUUID } from "../utils/validation";
+
+// Fields a center must never control on its own courses; admin-only or
+// system-managed. Stripped from validated input before insert/update.
+const ADMIN_ONLY_COURSE_FIELDS = [
+  "centerId", "adminPrice", "isFeatured", "isActive", "approvalStatus",
+  "reviewNotes", "submittedByCenter", "sortOrder", "slug",
+];
+
+function stripCenterCourseFields(data: Record<string, any>): Record<string, any> {
+  const clean: Record<string, any> = { ...data };
+  for (const f of ADMIN_ONLY_COURSE_FIELDS) delete clean[f];
+  return clean;
+}
+
+function slugifyCourse(name: string): string {
+  const base = String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 60);
+  return base || "course";
+}
 
 // Center-side lead lifecycle, independent of the platform registration status.
 const CENTER_LEAD_STATUSES = ["new", "contacted", "qualified", "converted", "lost"];
@@ -219,6 +241,109 @@ export function registerCenterAuthRoutes(app: Express): void {
     }
   });
 
+  // Center creates a course -> always starts pending review and hidden until
+  // an admin approves it. Ownership and moderation fields are forced server-side.
+  app.post("/api/center/me/courses", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const validation = validateCourse(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join("، "), errors: validation.errors });
+      }
+      const data = stripCenterCourseFields(validation.sanitizedData as Record<string, any>);
+      const base = slugifyCourse(data.nameEn || data.nameAr);
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const slug = `${base}-${Math.random().toString(36).slice(2, 8)}`;
+        try {
+          const [created] = await db
+            .insert(courses)
+            .values({
+              ...data,
+              slug,
+              centerId: req.center!.id,
+              approvalStatus: "pending",
+              isActive: false,
+              isFeatured: false,
+              adminPrice: null,
+              submittedByCenter: true,
+              reviewNotes: null,
+            })
+            .returning();
+          return res.status(201).json(created);
+        } catch (err: any) {
+          const code = err?.code || err?.cause?.code;
+          if (code === "23505") continue; // slug collision -> retry with a new suffix
+          throw err;
+        }
+      }
+      return res.status(500).json({ message: "تعذّر إنشاء رابط فريد للدورة، حاول مرة أخرى" });
+    } catch (e) {
+      console.error("[center-auth] create course error:", e);
+      res.status(500).json({ message: "فشل إنشاء الدورة" });
+    }
+  });
+
+  // Center edits its own course -> resets to pending and hides it until an
+  // admin re-approves, since public content/pricing changed.
+  app.put("/api/center/me/courses/:id", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const id = String(req.params.id);
+      if (!isValidUUID(id)) {
+        return res.status(400).json({ message: "معرف الدورة غير صالح" });
+      }
+      const [existing] = await db
+        .select({ id: courses.id })
+        .from(courses)
+        .where(and(eq(courses.id, id), eq(courses.centerId, req.center!.id)));
+      if (!existing) {
+        return res.status(404).json({ message: "الدورة غير موجودة" });
+      }
+      const validation = validateCourse(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: validation.errors.join("، "), errors: validation.errors });
+      }
+      const data = stripCenterCourseFields(validation.sanitizedData as Record<string, any>);
+      const [updated] = await db
+        .update(courses)
+        .set({
+          ...data,
+          centerId: req.center!.id,
+          approvalStatus: "pending",
+          isActive: false,
+          isFeatured: false,
+          adminPrice: null,
+          submittedByCenter: true,
+          reviewNotes: null,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(courses.id, id), eq(courses.centerId, req.center!.id)))
+        .returning();
+      res.json(updated);
+    } catch (e) {
+      console.error("[center-auth] update course error:", e);
+      res.status(500).json({ message: "فشل تحديث الدورة" });
+    }
+  });
+
+  app.delete("/api/center/me/courses/:id", requireCenterAuth, async (req: CenterRequest, res) => {
+    try {
+      const id = String(req.params.id);
+      if (!isValidUUID(id)) {
+        return res.status(400).json({ message: "معرف الدورة غير صالح" });
+      }
+      const [deleted] = await db
+        .delete(courses)
+        .where(and(eq(courses.id, id), eq(courses.centerId, req.center!.id)))
+        .returning({ id: courses.id });
+      if (!deleted) {
+        return res.status(404).json({ message: "الدورة غير موجودة" });
+      }
+      res.json({ message: "تم حذف الدورة" });
+    } catch (e) {
+      console.error("[center-auth] delete course error:", e);
+      res.status(500).json({ message: "فشل حذف الدورة" });
+    }
+  });
+
   // ---------- Scoped trainers ----------
   app.get("/api/center/me/trainers", requireCenterAuth, async (req: CenterRequest, res) => {
     try {
@@ -301,7 +426,7 @@ export function registerCenterAuthRoutes(app: Express): void {
       const centerId = req.center!.id;
       const [courseRows, trainerRows, leadRows] = await Promise.all([
         db
-          .select({ id: courses.id, isActive: courses.isActive })
+          .select({ id: courses.id, isActive: courses.isActive, approvalStatus: courses.approvalStatus })
           .from(courses)
           .where(eq(courses.centerId, centerId)),
         db
@@ -330,16 +455,26 @@ export function registerCenterAuthRoutes(app: Express): void {
       const paidLeads = leadRows.filter((l) => l.paymentStatus === "paid");
       const revenueUsd = paidLeads.reduce((sum, l) => sum + (l.finalPrice || 0), 0);
 
+      const coursesByStatus: Record<string, number> = { pending: 0, approved: 0, rejected: 0 };
+      for (const c of courseRows) {
+        const k = (c.approvalStatus as string) || "approved";
+        coursesByStatus[k] = (coursesByStatus[k] || 0) + 1;
+      }
+
       res.json({
         totals: {
           courses: courseRows.length,
           activeCourses: courseRows.filter((c) => c.isActive).length,
+          pendingCourses: coursesByStatus.pending,
+          approvedCourses: coursesByStatus.approved,
+          rejectedCourses: coursesByStatus.rejected,
           trainers: trainerRows.length,
           approvedTrainers: trainerRows.filter((t) => t.status === "approved").length,
           leads: leadRows.length,
           paidLeads: paidLeads.length,
         },
         leadsByStatus,
+        coursesByStatus,
         revenueUsd,
         recentLeads: leadRows.slice(0, 5),
       });

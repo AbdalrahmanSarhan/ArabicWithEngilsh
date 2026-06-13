@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { db } from "../db";
 import { globalDiscounts, courses, services, centers } from "@shared/schema";
-import { eq, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 
 function pickCenterSummary(center: any) {
   if (!center) return null;
@@ -206,7 +206,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
       const [course] = await db.select().from(courses)
         .where(eq(courses.slug, req.params.slug));
 
-      if (!course) {
+      if (!course || course.approvalStatus !== "approved") {
         return res.status(404).json({ message: "Course not found" });
       }
 
@@ -232,7 +232,7 @@ export function registerGlobalDiscountRoutes(app: Express): void {
   app.get("/api/courses/with-discounts", async (_req, res) => {
     try {
       const allCourses = await db.select().from(courses)
-        .where(eq(courses.isActive, true))
+        .where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved")))
         .orderBy(asc(courses.sortOrder), desc(courses.createdAt));
 
       const allDiscounts = await db.select().from(globalDiscounts)

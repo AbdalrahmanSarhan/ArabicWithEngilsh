@@ -145,7 +145,7 @@ export function registerCenterRoutes(app: Express): void {
         .where(eq(centers.isActive, true))
         .orderBy(desc(centers.isFeatured), asc(centers.sortOrder), desc(centers.createdAt));
 
-      const allCourses = await db.select().from(courses).where(eq(courses.isActive, true));
+      const allCourses = await db.select().from(courses).where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved")));
       const allTrainers = await db
         .select()
         .from(trainerApplications)
@@ -238,7 +238,7 @@ export function registerCenterRoutes(app: Express): void {
       const centerCourses = await db
         .select()
         .from(courses)
-        .where(and(eq(courses.centerId, center.id), eq(courses.isActive, true)))
+        .where(and(eq(courses.centerId, center.id), eq(courses.isActive, true), eq(courses.approvalStatus, "approved")))
         .orderBy(asc(courses.sortOrder), desc(courses.createdAt));
 
       const centerTrainers = await db

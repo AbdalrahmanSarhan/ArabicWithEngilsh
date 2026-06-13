@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star, ArrowUp, ArrowDown } from 'lucide-react';
+import { BookOpen, Plus, Edit2, Trash2, CheckCircle, XCircle, X, Save, Clock, DollarSign, Users, FileText, Upload, User, UsersRound, GraduationCap, Settings, Layers, AlertCircle, Loader2, Eye, Table, LayoutGrid, Star, ArrowUp, ArrowDown, Building2 } from 'lucide-react';
 import { useAdmin } from '../AdminContext';
 import { getStatusBadge } from '../utils';
 import { Course } from '../types';
@@ -385,6 +385,8 @@ const Courses: React.FC = () => {
         <Star className="w-4 h-4 text-primary-500 flex-shrink-0" />
         <span>أول <strong>3 دورات</strong> حسب الترتيب تظهر مباشرة في الصفحة الرئيسية. استخدم أسهم الترتيب لتحديد أي دورات تظهر أولاً.</span>
       </div>
+
+      <CenterCoursesReview onChanged={refreshData} />
 
       {/* Table View */}
       {viewMode === 'table' && (
@@ -1275,6 +1277,128 @@ const Courses: React.FC = () => {
         )}
       </AnimatePresence>
     </motion.div>
+  );
+};
+
+interface PendingCourse {
+  id: string;
+  nameAr: string;
+  nameEn?: string;
+  descriptionAr?: string;
+  courseType?: string;
+  individualPrice?: number;
+  centerNameAr?: string | null;
+  centerSlug?: string | null;
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  conversation: 'محادثة', foundation: 'تأسيس', exam: 'اختبارات', kids: 'أطفال',
+  embassy: 'سفارة', business: 'أعمال', assessment: 'تحديد مستوى', ielts: 'IELTS', general: 'عام',
+};
+
+const CenterCoursesReview: React.FC<{ onChanged: () => Promise<void> | void }> = ({ onChanged }) => {
+  const [items, setItems] = useState<PendingCourse[] | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+
+  const load = async () => {
+    try {
+      const res = await fetch('/api/admin/courses/pending', { credentials: 'include' });
+      if (!res.ok) throw new Error('فشل تحميل الدورات المعلّقة');
+      setItems(await res.json());
+    } catch (e: any) {
+      setError(e.message);
+      setItems([]);
+    }
+  };
+  useEffect(() => { load(); }, []);
+
+  const review = async (id: string, action: 'approve' | 'reject', reviewNotes?: string) => {
+    setBusyId(id); setError('');
+    try {
+      const res = await fetch(`/api/courses/${id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action, notes: reviewNotes || '' }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'فشل تنفيذ الإجراء');
+      setItems((rows) => (rows || []).filter((r) => r.id !== id));
+      setRejectingId(null); setNotes('');
+      await onChanged();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  if (error && (!items || items.length === 0)) {
+    return (
+      <div className="sketch-card border-accent-300 dark:border-accent-700 bg-accent-50/50 dark:bg-accent-900/10 p-3 flex items-center gap-2 text-sm text-accent-600 dark:text-accent-400">
+        <AlertCircle className="w-4 h-4 flex-shrink-0" /> {error}
+      </div>
+    );
+  }
+
+  if (!items || items.length === 0) return null;
+
+  return (
+    <div className="sketch-card border-gold-300 dark:border-gold-700 bg-gold-50/50 dark:bg-gold-900/10 p-4 space-y-3">
+      <h3 className="font-bold text-sketch-ink dark:text-white flex items-center gap-2">
+        <Clock className="w-5 h-5 text-gold-500" />
+        دورات المراكز بانتظار المراجعة
+        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-gold-500 text-white">{items.length}</span>
+      </h3>
+      {error && (
+        <div className="p-2 bg-accent-50 dark:bg-accent-900/20 sketch-border-sm border-accent-300 text-sm text-accent-600 dark:text-accent-400 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4" /> {error}
+        </div>
+      )}
+      <div className="space-y-2">
+        {items.map((c) => (
+          <div key={c.id} className="bg-white dark:bg-dark-800 sketch-border-sm p-3">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="font-bold text-sketch-ink dark:text-white">{c.nameAr}</h4>
+                  <span className="text-xs px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-300">{TYPE_LABELS[c.courseType || ''] || c.courseType || 'عام'}</span>
+                </div>
+                {c.centerNameAr && (
+                  <p className="text-xs text-sketch-pencil dark:text-gray-400 flex items-center gap-1 mt-1">
+                    <Building2 className="w-3 h-3" /> {c.centerNameAr}
+                  </p>
+                )}
+                {c.descriptionAr && <p className="text-sm text-sketch-pencil dark:text-gray-400 line-clamp-2 mt-1 max-w-xl">{c.descriptionAr}</p>}
+                <p className="text-sm font-bold text-success-600 dark:text-success-400 mt-1">${c.individualPrice ?? 0}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => review(c.id, 'approve')} disabled={busyId === c.id} className="sketch-button bg-success-500 border-success-600 text-white px-3 py-1.5 text-sm flex items-center gap-1.5 disabled:opacity-50">
+                  {busyId === c.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />} اعتماد
+                </button>
+                <button onClick={() => { setRejectingId(rejectingId === c.id ? null : c.id); setNotes(''); }} disabled={busyId === c.id} className="sketch-button bg-accent-500 border-accent-600 text-white px-3 py-1.5 text-sm flex items-center gap-1.5 disabled:opacity-50">
+                  <XCircle className="w-4 h-4" /> رفض
+                </button>
+              </div>
+            </div>
+            {rejectingId === c.id && (
+              <div className="mt-3 pt-3 border-t border-dashed border-sketch-border dark:border-dark-600 space-y-2">
+                <label className="block text-xs font-medium text-sketch-ink dark:text-white">سبب الرفض (يظهر للمركز ليُصحّح الدورة)</label>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="sketch-input w-full text-sm" placeholder="اكتب سبب الرفض..." />
+                <div className="flex gap-2">
+                  <button onClick={() => review(c.id, 'reject', notes.trim())} disabled={busyId === c.id || !notes.trim()} className="sketch-button bg-accent-500 border-accent-600 text-white px-4 py-1.5 text-sm disabled:opacity-50">
+                    تأكيد الرفض
+                  </button>
+                  <button onClick={() => { setRejectingId(null); setNotes(''); }} className="sketch-button-secondary px-4 py-1.5 text-sm">إلغاء</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 };
 

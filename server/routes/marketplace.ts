@@ -62,7 +62,7 @@ export function registerMarketplaceRoutes(app: Express): void {
       const centerIds = activeCenters.map((c) => c.id);
 
       const activeCourses = centerIds.length
-        ? await db.select().from(courses).where(eq(courses.isActive, true))
+        ? await db.select().from(courses).where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved")))
         : [];
 
       const centersByCat = new Map<string, Set<string>>();
@@ -173,7 +173,7 @@ export function registerMarketplaceRoutes(app: Express): void {
         ? await db
             .select()
             .from(courses)
-            .where(and(eq(courses.isActive, true), eq(courses.courseType, category)))
+            .where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved"), eq(courses.courseType, category)))
         : [];
 
       // Trainer counts per center, computed the same way the public /api/centers
