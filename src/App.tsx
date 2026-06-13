@@ -122,7 +122,8 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   
   const isAdminPage = location.pathname.startsWith('/admin');
-  const isCenterPage = location.pathname.startsWith('/center');
+  const isCenterPage =
+    location.pathname === '/center' || location.pathname.startsWith('/center/');
   const isStudentArea = location.pathname === '/dashboard' || location.pathname === '/passport' || location.pathname === '/login';
 
   if (isCenterPage) {
