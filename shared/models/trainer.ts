@@ -8,6 +8,34 @@ import { pgTable, varchar, timestamp, text, integer, boolean, jsonb, real } from
 // application (applicationId) and may belong to a center (centerId) or be
 // independent (centerId = null). Mirrors the `centers` marketplace patterns.
 // ---------------------------------------------------------------------------
+// Editorial landing-page content (admin-managed), so each trainer can have a
+// rich, Rama-style public profile page (achievements, testimonials, FAQ, contact).
+export interface TrainerAchievement {
+  value: string;
+  labelAr: string;
+}
+export interface TrainerTestimonial {
+  nameAr: string;
+  text: string;
+  rating?: number;
+  role?: string;
+}
+export interface TrainerFaq {
+  q: string;
+  a: string;
+}
+export interface TrainerContactLinks {
+  whatsapp?: string;
+  email?: string;
+  phone?: string;
+  instagram?: string;
+  facebook?: string;
+  youtube?: string;
+  tiktok?: string;
+  telegram?: string;
+  website?: string;
+}
+
 export const trainers = pgTable("trainers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
 
@@ -30,6 +58,13 @@ export const trainers = pgTable("trainers", {
   languages: jsonb("languages").$type<string[]>(),
   teachingLevels: jsonb("teaching_levels").$type<string[]>(),
   certifications: jsonb("certifications").$type<string[]>(),
+
+  // Rama-style editorial landing-page content (admin-managed)
+  achievements: jsonb("achievements").$type<TrainerAchievement[]>(),
+  testimonials: jsonb("testimonials").$type<TrainerTestimonial[]>(),
+  faqs: jsonb("faqs").$type<TrainerFaq[]>(),
+  contactLinks: jsonb("contact_links").$type<TrainerContactLinks>(),
+
   // online | offline | both
   teachingMethod: varchar("teaching_method", { length: 20 }).default("online"),
   yearsExperience: varchar("years_experience", { length: 20 }),

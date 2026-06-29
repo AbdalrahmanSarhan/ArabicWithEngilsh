@@ -15,6 +15,10 @@ import {
   type InsertTrainerOffering,
   type InsertTrainerAvailability,
   type InsertTrainerTimeSlot,
+  type TrainerAchievement,
+  type TrainerTestimonial,
+  type TrainerFaq,
+  type TrainerContactLinks,
 } from "@shared/schema";
 import { eq, and, asc, desc, gte, lt, inArray } from "drizzle-orm";
 import { requireAdminAuth, requirePermission } from "./adminAuth";
@@ -105,6 +109,80 @@ function slugify(value: any): string {
     .substring(0, 100);
 }
 
+// ---- Editorial landing-page content cleaners (admin-managed) ----
+function cleanAchievements(input: any): TrainerAchievement[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((a) => ({
+      value: sanitizeString(String(a?.value ?? "")).slice(0, 40),
+      labelAr: sanitizeString(String(a?.labelAr ?? "")).slice(0, 80),
+    }))
+    .filter((a) => a.value && a.labelAr)
+    .slice(0, 12);
+}
+
+function cleanTestimonials(input: any): TrainerTestimonial[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((t) => {
+      const out: TrainerTestimonial = {
+        nameAr: sanitizeString(String(t?.nameAr ?? "")).slice(0, 80),
+        text: sanitizeString(String(t?.text ?? "")).slice(0, 600),
+      };
+      const rating = Number(t?.rating);
+      if (Number.isFinite(rating) && rating > 0) out.rating = Math.min(Math.max(rating, 0), 5);
+      const role = sanitizeString(String(t?.role ?? "")).slice(0, 80);
+      if (role) out.role = role;
+      return out;
+    })
+    .filter((t) => t.nameAr && t.text)
+    .slice(0, 30);
+}
+
+function cleanFaqs(input: any): TrainerFaq[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((f) => ({
+      q: sanitizeString(String(f?.q ?? "")).slice(0, 200),
+      a: sanitizeString(String(f?.a ?? "")).slice(0, 1000),
+    }))
+    .filter((f) => f.q && f.a)
+    .slice(0, 30);
+}
+
+// Allow only http(s) links; prepend https:// to scheme-less handles and reject
+// dangerous schemes (javascript:, data:, etc.) to prevent link-injection/XSS.
+function normalizeWebUrl(raw: string): string {
+  const v = raw.trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return ""; // explicit non-http scheme -> drop
+  return `https://${v.replace(/^\/+/, "")}`;
+}
+
+function cleanContactLinks(input: any): TrainerContactLinks | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const urlKeys: (keyof TrainerContactLinks)[] = [
+    "instagram",
+    "facebook",
+    "youtube",
+    "tiktok",
+    "telegram",
+    "website",
+  ];
+  const plainKeys: (keyof TrainerContactLinks)[] = ["whatsapp", "email", "phone"];
+  const out: TrainerContactLinks = {};
+  for (const k of plainKeys) {
+    const v = sanitizeString(String((input as any)[k] ?? "")).slice(0, 300);
+    if (v) out[k] = v;
+  }
+  for (const k of urlKeys) {
+    const v = normalizeWebUrl(sanitizeString(String((input as any)[k] ?? ""))).slice(0, 300);
+    if (v) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function buildTrainerData(body: any): { data: Partial<InsertTrainer>; errors: string[] } {
   const errors: string[] = [];
 
@@ -129,6 +207,10 @@ function buildTrainerData(body: any): { data: Partial<InsertTrainer>; errors: st
     languages: cleanStringArray(body.languages),
     teachingLevels: cleanStringArray(body.teachingLevels),
     certifications: cleanStringArray(body.certifications),
+    achievements: cleanAchievements(body.achievements),
+    testimonials: cleanTestimonials(body.testimonials),
+    faqs: cleanFaqs(body.faqs),
+    contactLinks: cleanContactLinks(body.contactLinks),
     teachingMethod,
     yearsExperience: sanitizeString(body.yearsExperience) || null,
     country: sanitizeString(body.country) || null,

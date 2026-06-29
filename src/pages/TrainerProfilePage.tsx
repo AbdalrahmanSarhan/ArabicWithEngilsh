@@ -6,6 +6,7 @@ import {
   Sparkles, AlertCircle, Languages as LanguagesIcon, ChevronRight,
   Share2, Copy, Check, Link2, MessageCircle, Send, Facebook, Twitter,
   CreditCard, Smartphone, Wallet, Building2, Upload, Hourglass,
+  Trophy, Quote, HelpCircle, Mail, Phone, Instagram, Youtube, Music2, ChevronDown,
 } from 'lucide-react';
 import PublicNavbar from '../components/layout/PublicNavbar';
 import PublicFooter from '../components/layout/PublicFooter';
@@ -64,6 +65,14 @@ interface TrainerDetail {
   languages?: string[] | null;
   teachingLevels?: string[] | null;
   certifications?: string[] | null;
+  achievements?: { value: string; labelAr: string }[] | null;
+  testimonials?: { nameAr: string; text: string; rating?: number; role?: string }[] | null;
+  faqs?: { q: string; a: string }[] | null;
+  contactLinks?: {
+    whatsapp?: string; email?: string; phone?: string;
+    instagram?: string; facebook?: string; youtube?: string;
+    tiktok?: string; telegram?: string; website?: string;
+  } | null;
   teachingMethod?: string | null;
   yearsExperience?: string | null;
   country?: string | null;
@@ -124,6 +133,153 @@ function formatDayHeader(dateStr: string): string {
   } catch {
     return dateStr;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Rama-style public landing-page sections
+// ---------------------------------------------------------------------------
+function SectionNav({ sections }: { sections: { id: string; label: string }[] }) {
+  if (sections.length <= 1) return null;
+  return (
+    <nav className="sticky top-16 z-30 px-4 py-2 bg-white/85 dark:bg-dark-900/85 backdrop-blur border-b border-gray-100 dark:border-dark-700">
+      <div className="max-w-5xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {sections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="whitespace-nowrap text-xs sm:text-sm font-medium px-3 py-1.5 rounded-full bg-gray-100 dark:bg-dark-700 text-sketch-pencil dark:text-gray-300 hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-900/20 dark:hover:text-primary-400 transition"
+          >
+            {s.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function AchievementsStrip({ items, cardCls }: { items: { value: string; labelAr: string }[]; cardCls: string }) {
+  return (
+    <section id="achievements" className="scroll-mt-28">
+      <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+        <Trophy className="w-5 h-5 text-amber-500" /> إنجازات بالأرقام
+      </h2>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {items.map((a, i) => (
+          <div key={i} className={`text-center p-4 ${cardCls}`}>
+            <div className="text-2xl sm:text-3xl font-black text-primary-600 dark:text-primary-400" dir="ltr">{a.value}</div>
+            <div className="text-xs text-sketch-pencil dark:text-gray-400 mt-1">{a.labelAr}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TestimonialsGrid({ items, cardCls }: { items: { nameAr: string; text: string; rating?: number; role?: string }[]; cardCls: string }) {
+  return (
+    <section id="testimonials" className="scroll-mt-28">
+      <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+        <Quote className="w-5 h-5 text-primary-500" /> آراء الطلاب
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {items.map((t, i) => (
+          <div key={i} className={`p-5 ${cardCls}`}>
+            <Quote className="w-6 h-6 text-primary-300 dark:text-primary-700 mb-2" />
+            <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] text-sm whitespace-pre-wrap">{t.text}</p>
+            <div className="mt-4 pt-3 border-t border-gray-100 dark:border-dark-700 flex items-center justify-between">
+              <div>
+                <div className="font-bold text-sketch-ink dark:text-white text-sm">{t.nameAr}</div>
+                {t.role && <div className="text-xs text-sketch-pencil dark:text-gray-400">{t.role}</div>}
+              </div>
+              {!!t.rating && t.rating > 0 && (
+                <div className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }).map((_, s) => (
+                    <Star key={s} className={`w-3.5 h-3.5 ${s < Math.round(t.rating!) ? 'text-amber-400 fill-amber-400' : 'text-gray-300 dark:text-dark-600'}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FaqAccordion({ items, cardCls }: { items: { q: string; a: string }[]; cardCls: string }) {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section id="faq" className="scroll-mt-28">
+      <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+        <HelpCircle className="w-5 h-5 text-primary-500" /> الأسئلة الشائعة
+      </h2>
+      <div className="space-y-3">
+        {items.map((f, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={i} className={`overflow-hidden ${cardCls}`}>
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : i)}
+                className="w-full flex items-center justify-between gap-3 p-4 text-right"
+              >
+                <span className="font-bold text-sketch-ink dark:text-white text-sm">{f.q}</span>
+                <ChevronDown className={`w-5 h-5 text-primary-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {isOpen && (
+                <div className="px-4 pb-4 -mt-1">
+                  <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] text-sm whitespace-pre-wrap">{f.a}</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const CONTACT_META: { key: string; label: string; Icon: any; color: string; href: (v: string) => string }[] = [
+  { key: 'whatsapp', label: 'واتساب', Icon: MessageCircle, color: 'text-green-500', href: (v) => `https://wa.me/${v.replace(/[^0-9]/g, '')}` },
+  { key: 'email', label: 'البريد', Icon: Mail, color: 'text-primary-500', href: (v) => `mailto:${v}` },
+  { key: 'phone', label: 'اتصال', Icon: Phone, color: 'text-primary-500', href: (v) => `tel:${v}` },
+  { key: 'instagram', label: 'إنستغرام', Icon: Instagram, color: 'text-pink-500', href: (v) => v },
+  { key: 'facebook', label: 'فيسبوك', Icon: Facebook, color: 'text-blue-600', href: (v) => v },
+  { key: 'youtube', label: 'يوتيوب', Icon: Youtube, color: 'text-red-500', href: (v) => v },
+  { key: 'tiktok', label: 'تيك توك', Icon: Music2, color: 'text-sketch-ink dark:text-white', href: (v) => v },
+  { key: 'telegram', label: 'تيليجرام', Icon: Send, color: 'text-sky-500', href: (v) => v },
+  { key: 'website', label: 'الموقع', Icon: Globe, color: 'text-primary-500', href: (v) => v },
+];
+
+function safeHref(h: string): string {
+  return /^(https?:|mailto:|tel:)/i.test(h) ? h : '#';
+}
+
+function ContactSection({ links, cardCls }: { links: Record<string, string>; cardCls: string }) {
+  const available = CONTACT_META.filter((m) => links[m.key]);
+  if (available.length === 0) return null;
+  return (
+    <section id="contact" className="scroll-mt-28">
+      <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
+        <MessageCircle className="w-5 h-5 text-primary-500" /> تواصل مع المدرب
+      </h2>
+      <div className={`p-5 ${cardCls}`}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {available.map(({ key, label, Icon, color, href }) => (
+            <a
+              key={key}
+              href={safeHref(href(links[key]))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-sketch-ink dark:text-white bg-gray-50 dark:bg-dark-700 hover:bg-gray-100 dark:hover:bg-dark-600 transition"
+            >
+              <Icon className={`w-4 h-4 ${color}`} /> {label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 type BookingStep = 'select' | 'details' | 'pay' | 'confirmed';
@@ -858,14 +1014,30 @@ const TrainerProfilePage: React.FC = () => {
         </div>
       </section>
 
+      <SectionNav
+        sections={[
+          trainer.bio ? { id: 'about', label: 'نبذة' } : null,
+          (trainer.achievements || []).length ? { id: 'achievements', label: 'الإنجازات' } : null,
+          trainer.offerings.length ? { id: 'offerings', label: 'الدورات والأسعار' } : null,
+          { id: 'booking', label: 'احجز جلسة' },
+          (trainer.testimonials || []).length ? { id: 'testimonials', label: 'آراء الطلاب' } : null,
+          (trainer.faqs || []).length ? { id: 'faq', label: 'الأسئلة الشائعة' } : null,
+          trainer.contactLinks && Object.values(trainer.contactLinks).some(Boolean) ? { id: 'contact', label: 'تواصل' } : null,
+        ].filter(Boolean) as { id: string; label: string }[]}
+      />
+
       <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}
         <div className="lg:col-span-2 space-y-10">
           {trainer.bio && (
-            <section>
+            <section id="about" className="scroll-mt-28">
               <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-3">نبذة عن المدرب</h2>
               <p className="text-sketch-pencil dark:text-gray-300 leading-[1.9] whitespace-pre-wrap">{trainer.bio}</p>
             </section>
+          )}
+
+          {(trainer.achievements || []).length > 0 && (
+            <AchievementsStrip items={trainer.achievements || []} cardCls={cardCls} />
           )}
 
           {(trainer.specializations || []).length > 0 && (
@@ -910,7 +1082,7 @@ const TrainerProfilePage: React.FC = () => {
           )}
 
           {/* Offerings */}
-          <section>
+          <section id="offerings" className="scroll-mt-28">
             <h2 className="text-xl font-bold text-sketch-ink dark:text-white mb-4 flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-primary-500" /> الخدمات والأسعار
             </h2>
@@ -1335,6 +1507,18 @@ const TrainerProfilePage: React.FC = () => {
               )}
             </div>
           </section>
+
+          {(trainer.testimonials || []).length > 0 && (
+            <TestimonialsGrid items={trainer.testimonials || []} cardCls={cardCls} />
+          )}
+
+          {(trainer.faqs || []).length > 0 && (
+            <FaqAccordion items={trainer.faqs || []} cardCls={cardCls} />
+          )}
+
+          {trainer.contactLinks && Object.values(trainer.contactLinks).some(Boolean) && (
+            <ContactSection links={trainer.contactLinks as Record<string, string>} cardCls={cardCls} />
+          )}
         </div>
 
         {/* Sidebar */}

@@ -722,7 +722,11 @@ async function runDatabaseMigrations() {
       ALTER TABLE IF EXISTS trainers
         ADD COLUMN IF NOT EXISTS login_email VARCHAR(255),
         ADD COLUMN IF NOT EXISTS password_hash TEXT,
-        ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP;
+        ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP,
+        ADD COLUMN IF NOT EXISTS achievements JSONB,
+        ADD COLUMN IF NOT EXISTS testimonials JSONB,
+        ADD COLUMN IF NOT EXISTS faqs JSONB,
+        ADD COLUMN IF NOT EXISTS contact_links JSONB;
       CREATE UNIQUE INDEX IF NOT EXISTS idx_trainers_login_email ON trainers(login_email) WHERE login_email IS NOT NULL;
       ALTER TABLE IF EXISTS courses
         ADD COLUMN IF NOT EXISTS center_id VARCHAR,

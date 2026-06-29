@@ -4,6 +4,8 @@ import {
   GraduationCap, Plus, Edit2, Trash2, X, Save, Loader2, MapPin, Star, BadgeCheck,
   Image as ImageIcon, Upload, CheckCircle, Percent, DollarSign, Tag, Calendar,
   Clock, RefreshCw, Building2, Sparkles, BookOpen, ListChecks, KeyRound, XCircle,
+  Trophy, Quote, HelpCircle, Mail, Phone, Instagram, Facebook, Youtube, Send, Globe,
+  MessageCircle, Music2,
 } from 'lucide-react';
 
 interface Offering {
@@ -37,6 +39,14 @@ interface Trainer {
   languages?: string[] | null;
   teachingLevels?: string[] | null;
   certifications?: string[] | null;
+  achievements?: { value: string; labelAr: string }[] | null;
+  testimonials?: { nameAr: string; text: string; rating?: number; role?: string }[] | null;
+  faqs?: { q: string; a: string }[] | null;
+  contactLinks?: {
+    whatsapp?: string; email?: string; phone?: string;
+    instagram?: string; facebook?: string; youtube?: string;
+    tiktok?: string; telegram?: string; website?: string;
+  } | null;
   teachingMethod?: 'online' | 'offline' | 'both';
   yearsExperience?: string | null;
   country?: string | null;
@@ -81,6 +91,7 @@ const DAY_LABELS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأ�
 const emptyTrainer: Partial<Trainer> = {
   nameAr: '', nameEn: '', headline: '', bio: '', avatarUrl: '', coverUrl: '', brandColor: '',
   specializations: [], languages: [], teachingLevels: [], certifications: [],
+  achievements: [], testimonials: [], faqs: [], contactLinks: {},
   teachingMethod: 'online', yearsExperience: '', country: '', city: '',
   rating: 0, ratingCount: 0, commissionPercent: 15, centerId: null,
   isActive: true, isPublished: false, isFeatured: false, isVerified: false, sortOrder: 0, slug: '',
@@ -401,6 +412,120 @@ const TagField: React.FC<{ label: string; values: string[]; onChange: (v: string
           ))}
         </div>
       )}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Rama-style landing-page content editors
+// ---------------------------------------------------------------------------
+type AchievementItem = { value: string; labelAr: string };
+type TestimonialItem = { nameAr: string; text: string; rating?: number; role?: string };
+type FaqItem = { q: string; a: string };
+type ContactLinksValue = NonNullable<Trainer['contactLinks']>;
+
+const AchievementsEditor: React.FC<{ values: AchievementItem[]; onChange: (v: AchievementItem[]) => void }> = ({ values, onChange }) => {
+  const list = values || [];
+  const update = (i: number, patch: Partial<AchievementItem>) => onChange(list.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <label className={labelClass}><Trophy className="w-3.5 h-3.5 inline text-amber-500" /> الإنجازات والأرقام</label>
+        <button type="button" onClick={() => onChange([...list, { value: '', labelAr: '' }])} className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1"><Plus className="w-3.5 h-3.5" />إضافة</button>
+      </div>
+      <div className="space-y-2">
+        {list.map((a, i) => (
+          <div key={i} className="flex gap-2 items-center">
+            <input className={`${inputClass} w-28`} value={a.value} onChange={e => update(i, { value: e.target.value })} placeholder="+500" dir="ltr" />
+            <input className={inputClass} value={a.labelAr} onChange={e => update(i, { labelAr: e.target.value })} placeholder="طالب وطالبة" />
+            <button type="button" onClick={() => onChange(list.filter((_, idx) => idx !== i))} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-2 rounded-lg shrink-0"><X className="w-4 h-4" /></button>
+          </div>
+        ))}
+        {list.length === 0 && <p className="text-xs text-sketch-pencil dark:text-gray-500">أضف أرقاماً مثل "+500 / طالب" أو "5 / سنوات خبرة".</p>}
+      </div>
+    </div>
+  );
+};
+
+const TestimonialsEditor: React.FC<{ values: TestimonialItem[]; onChange: (v: TestimonialItem[]) => void }> = ({ values, onChange }) => {
+  const list = values || [];
+  const update = (i: number, patch: Partial<TestimonialItem>) => onChange(list.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <label className={labelClass}><Quote className="w-3.5 h-3.5 inline text-primary-500" /> آراء الطلاب</label>
+        <button type="button" onClick={() => onChange([...list, { nameAr: '', text: '', rating: 5, role: '' }])} className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1"><Plus className="w-3.5 h-3.5" />إضافة</button>
+      </div>
+      <div className="space-y-3">
+        {list.map((t, i) => (
+          <div key={i} className="rounded-lg border border-gray-200 dark:border-dark-600 p-3 space-y-2">
+            <div className="flex gap-2">
+              <input className={inputClass} value={t.nameAr} onChange={e => update(i, { nameAr: e.target.value })} placeholder="اسم الطالب" />
+              <input className={inputClass} value={t.role || ''} onChange={e => update(i, { role: e.target.value })} placeholder="صفة (اختياري)" />
+              <select className={`${inputClass} w-24`} value={t.rating ?? 5} onChange={e => update(i, { rating: Number(e.target.value) })} dir="ltr">
+                {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n}★</option>)}
+              </select>
+              <button type="button" onClick={() => onChange(list.filter((_, idx) => idx !== i))} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-2 rounded-lg shrink-0"><X className="w-4 h-4" /></button>
+            </div>
+            <textarea rows={2} className={inputClass} value={t.text} onChange={e => update(i, { text: e.target.value })} placeholder="نص الرأي" />
+          </div>
+        ))}
+        {list.length === 0 && <p className="text-xs text-sketch-pencil dark:text-gray-500">أضف شهادات الطلاب عن المدرب.</p>}
+      </div>
+    </div>
+  );
+};
+
+const FaqsEditor: React.FC<{ values: FaqItem[]; onChange: (v: FaqItem[]) => void }> = ({ values, onChange }) => {
+  const list = values || [];
+  const update = (i: number, patch: Partial<FaqItem>) => onChange(list.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <label className={labelClass}><HelpCircle className="w-3.5 h-3.5 inline text-primary-500" /> الأسئلة الشائعة</label>
+        <button type="button" onClick={() => onChange([...list, { q: '', a: '' }])} className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1"><Plus className="w-3.5 h-3.5" />إضافة</button>
+      </div>
+      <div className="space-y-3">
+        {list.map((f, i) => (
+          <div key={i} className="rounded-lg border border-gray-200 dark:border-dark-600 p-3 space-y-2">
+            <div className="flex gap-2">
+              <input className={inputClass} value={f.q} onChange={e => update(i, { q: e.target.value })} placeholder="السؤال" />
+              <button type="button" onClick={() => onChange(list.filter((_, idx) => idx !== i))} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-2 rounded-lg shrink-0"><X className="w-4 h-4" /></button>
+            </div>
+            <textarea rows={2} className={inputClass} value={f.a} onChange={e => update(i, { a: e.target.value })} placeholder="الإجابة" />
+          </div>
+        ))}
+        {list.length === 0 && <p className="text-xs text-sketch-pencil dark:text-gray-500">أضف أسئلة يكررها الطلاب وإجاباتها.</p>}
+      </div>
+    </div>
+  );
+};
+
+const CONTACT_FIELDS: { key: keyof ContactLinksValue; label: string; placeholder: string; Icon: any }[] = [
+  { key: 'whatsapp', label: 'واتساب', placeholder: '+9627...', Icon: MessageCircle },
+  { key: 'email', label: 'البريد', placeholder: 'name@email.com', Icon: Mail },
+  { key: 'phone', label: 'هاتف', placeholder: '+9627...', Icon: Phone },
+  { key: 'instagram', label: 'إنستغرام', placeholder: 'https://instagram.com/...', Icon: Instagram },
+  { key: 'facebook', label: 'فيسبوك', placeholder: 'https://facebook.com/...', Icon: Facebook },
+  { key: 'youtube', label: 'يوتيوب', placeholder: 'https://youtube.com/@...', Icon: Youtube },
+  { key: 'tiktok', label: 'تيك توك', placeholder: 'https://tiktok.com/@...', Icon: Music2 },
+  { key: 'telegram', label: 'تيليجرام', placeholder: 'https://t.me/...', Icon: Send },
+  { key: 'website', label: 'الموقع', placeholder: 'https://...', Icon: Globe },
+];
+
+const ContactLinksEditor: React.FC<{ value: ContactLinksValue; onChange: (v: ContactLinksValue) => void }> = ({ value, onChange }) => {
+  const v = value || {};
+  return (
+    <div>
+      <label className={labelClass}><MessageCircle className="w-3.5 h-3.5 inline text-primary-500" /> روابط التواصل</label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {CONTACT_FIELDS.map(({ key, label, placeholder, Icon }) => (
+          <div key={key} className="flex items-center gap-2">
+            <Icon className="w-4 h-4 text-primary-500 shrink-0" />
+            <input className={inputClass} value={v[key] || ''} onChange={e => onChange({ ...v, [key]: e.target.value })} placeholder={placeholder} dir="ltr" title={label} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -784,6 +909,15 @@ const Trainers: React.FC = () => {
                 <TagField label="اللغات" values={form.languages || []} onChange={v => set('languages', v)} placeholder="مثال: العربية، الإنجليزية" />
                 <TagField label="المستويات" values={form.teachingLevels || []} onChange={v => set('teachingLevels', v)} placeholder="مثال: مبتدئ، متوسط" />
                 <TagField label="الشهادات" values={form.certifications || []} onChange={v => set('certifications', v)} placeholder="مثال: CELTA، TESOL" />
+
+                {/* Rama-style public landing-page content */}
+                <div className="pt-3 mt-1 border-t border-gray-100 dark:border-dark-700 space-y-4">
+                  <p className="text-sm font-bold text-sketch-ink dark:text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-amber-500" />محتوى صفحة المدرب العامة</p>
+                  <AchievementsEditor values={form.achievements || []} onChange={v => set('achievements', v)} />
+                  <TestimonialsEditor values={form.testimonials || []} onChange={v => set('testimonials', v)} />
+                  <FaqsEditor values={form.faqs || []} onChange={v => set('faqs', v)} />
+                  <ContactLinksEditor value={form.contactLinks || {}} onChange={v => set('contactLinks', v)} />
+                </div>
 
                 {/* Commission */}
                 <div className="bg-gray-50 dark:bg-dark-700/50 rounded-xl p-4">
