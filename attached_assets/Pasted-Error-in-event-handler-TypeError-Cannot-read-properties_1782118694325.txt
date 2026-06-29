@@ -1,0 +1,22 @@
+Error in event handler: TypeError: Cannot read properties of null (reading 'excerpt')
+    at Object.article (chrome-extension://llimhhconnjiflfimocjggfjdlmlhblm/content-script.js:169:39)
+    at Object.article (chrome-extension://llimhhconnjiflfimocjggfjdlmlhblm/content-script.js:221:23)
+    at Object.init (chrome-extension://llimhhconnjiflfimocjggfjdlmlhblm/content-script.js:658:19)
+    at chrome-extension://llimhhconnjiflfimocjggfjdlmlhblm/content-script.js:602:23
+settings:1 Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.
+dialog-DhPOw-eM.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ dialog-DhPOw-eM.js:5
+/dashboard/admin/trainer-boards:1 Access to fetch at 'https://file-cdn.sider.ai/wisebase/icon_list.json?app_name=ChitChat_Chrome_Ext&tz_name=America%2FLos_Angeles&app_version=5.26.1' from origin 'https://platform.arwithen.com' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+file-cdn.sider.ai/wisebase/icon_list.json?app_name=ChitChat_Chrome_Ext&tz_name=America%2FLos_Angeles&app_version=5.26.1:1  Failed to load resource: net::ERR_FAILED
+content-all.js:186   Uncaught (in promise) TypeError: Failed to fetch
+    at O1 (content-all.js:186:41800)
+dialog-DhPOw-eM.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ dialog-DhPOw-eM.js:5
+/api/auth/me:1  Failed to load resource: the server responded with a status of 401 ()
+/api/auth/login:1  Failed to load resource: the server responded with a status of 401 ()
+/api/auth/login:1  Failed to load resource: the server responded with a status of 401 ()
+/api/auth/login:1  Failed to load resource: the server responded with a status of 401 ()
+/api/auth/login:1  Failed to load resource: the server responded with a status of 401 ()
+dialog-DhPOw-eM.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ dialog-DhPOw-eM.js:5
+/api/auth/change-password:1  Failed to load resource: the server responded with a status of 400 ()
