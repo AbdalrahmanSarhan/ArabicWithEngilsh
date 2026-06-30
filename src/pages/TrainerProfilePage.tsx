@@ -293,6 +293,7 @@ const TrainerProfilePage: React.FC = () => {
   const [trainer, setTrainer] = useState<TrainerDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   // Booking flow state
   const [step, setStep] = useState<BookingStep>('select');
@@ -383,15 +384,29 @@ const TrainerProfilePage: React.FC = () => {
   const fetchTrainer = useCallback(
     (initial = false) => {
       if (!slug) return Promise.resolve();
-      if (initial) setLoading(true);
-      return fetch(`/api/trainers/slug/${slug}`)
-        .then((r) => {
+      if (initial) {
+        setLoading(true);
+        setLoadError(false);
+        setNotFound(false);
+      }
+      const attempt = (triesLeft: number): Promise<TrainerDetail | null> =>
+        fetch(`/api/trainers/slug/${slug}`).then((r) => {
           if (r.status === 404) {
             setNotFound(true);
             return null;
           }
-          return r.ok ? r.json() : null;
-        })
+          if (!r.ok) {
+            // Transient error (e.g. 429 rate limit / 5xx): back off and retry
+            if (triesLeft > 0) {
+              return new Promise<null>((res) => setTimeout(() => res(null), 1800)).then(() =>
+                attempt(triesLeft - 1),
+              );
+            }
+            throw new Error(`trainer fetch failed: ${r.status}`);
+          }
+          return r.json();
+        });
+      return attempt(initial ? 4 : 0)
         .then((d: TrainerDetail | null) => {
           if (d) {
             setTrainer(d);
@@ -411,7 +426,7 @@ const TrainerProfilePage: React.FC = () => {
           }
         })
         .catch(() => {
-          if (initial) setNotFound(true);
+          if (initial) setLoadError(true);
         })
         .finally(() => {
           if (initial) setLoading(false);
@@ -825,6 +840,26 @@ const TrainerProfilePage: React.FC = () => {
           <div className="h-48 bg-gray-100 dark:bg-dark-800 rounded-2xl animate-pulse mb-6" />
           <div className="h-64 bg-gray-100 dark:bg-dark-800 rounded-2xl animate-pulse" />
         </div>
+      </div>
+    );
+  }
+
+  if (loadError && !trainer) {
+    return (
+      <div className="min-h-screen bg-sketch-paper dark:bg-dark-900">
+        <PublicNavbar />
+        <div className="pt-40 pb-24 text-center px-4">
+          <User className="w-16 h-16 text-gray-300 dark:text-dark-600 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-sketch-ink dark:text-white mb-2">تعذّر تحميل صفحة المدرب</h1>
+          <p className="text-sketch-pencil dark:text-gray-400 mb-6">حدث خطأ مؤقت في الاتصال. يرجى المحاولة مرة أخرى.</p>
+          <button
+            onClick={() => fetchTrainer(true)}
+            className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-5 py-2.5 rounded-xl font-medium"
+          >
+            <ArrowRight className="w-4 h-4" /> إعادة المحاولة
+          </button>
+        </div>
+        <PublicFooter />
       </div>
     );
   }

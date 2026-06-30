@@ -136,7 +136,7 @@ app.use(botProtectionMiddleware);
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 2000,
   message: { message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً' },
   standardHeaders: true,
   legacyHeaders: false,
