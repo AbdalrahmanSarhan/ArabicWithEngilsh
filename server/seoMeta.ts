@@ -1276,3 +1276,27 @@ export function isBot(userAgent: string | undefined): boolean {
   if (!userAgent) return false;
   return BOT_UA_PATTERNS.some((pattern) => pattern.test(userAgent));
 }
+
+// Private / app-only surfaces that must never be indexed. Note the singular
+// /center and /trainer (dashboards) are private, while the plural /centers and
+// /trainers marketplace listings are public and intentionally excluded here.
+export const NOINDEX_PREFIXES = [
+  "/admin",
+  "/api",
+  "/dashboard",
+  "/login",
+  "/passport",
+  "/center",
+  "/trainer",
+  "/discover",
+  "/adventure",
+];
+
+// A path is private when it exactly matches a noindex prefix or is nested under
+// one (prefix + "/"). Plural marketplace listings like /centers and /trainers
+// do NOT match because they never equal a prefix nor start with "prefix/".
+export function isPrivatePath(path: string): boolean {
+  return NOINDEX_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(prefix + "/"),
+  );
+}

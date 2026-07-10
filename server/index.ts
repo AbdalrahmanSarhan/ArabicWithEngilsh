@@ -52,7 +52,7 @@ import { seedAllData } from "./utils/seedData";
 import { updateEmailTemplatesDesign } from "./utils/updateEmailTemplates";
 import { processIncompleteRegistrations } from "./utils/emailService";
 import { botProtectionMiddleware, getProtectionSettings } from "./middleware/botProtection";
-import { isBot, resolvePageMeta, injectMetaIntoHtml } from "./seoMeta";
+import { isBot, resolvePageMeta, injectMetaIntoHtml, isPrivatePath } from "./seoMeta";
 import fs from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -77,27 +77,12 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Private / app-only surfaces that must never be indexed. Note the singular
-// /center and /trainer (dashboards) are private, while the plural /centers and
-// /trainers marketplace listings are public and intentionally excluded here.
-const NOINDEX_PREFIXES = [
-  "/admin",
-  "/api",
-  "/dashboard",
-  "/login",
-  "/passport",
-  "/center",
-  "/trainer",
-  "/discover",
-  "/adventure",
-];
-
 app.use(async (req, res, next) => {
   // Only block indexing on admin, API, and private app surfaces; public
   // marketing/marketplace pages must be crawlable.
   // AI-bot opt-out is handled in /public/robots.txt via per-bot Disallow rules.
-  const p = req.path;
-  const isPrivate = NOINDEX_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix + "/"));
+  // Private-path decision lives in seoMeta.ts so it can be unit-tested.
+  const isPrivate = isPrivatePath(req.path);
   if (isPrivate) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
   } else {

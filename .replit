@@ -66,6 +66,10 @@ externalPort = 3003
 localPort = 5004
 externalPort = 6000
 
+[[ports]]
+localPort = 5199
+externalPort = 4200
+
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 120000

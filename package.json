@@ -18,7 +18,8 @@
     "test:e2e": "tsx --test server/__tests__/studentDashboard.e2e.test.ts",
     "test:student": "tsx --test server/__tests__/studentSession.test.ts server/__tests__/studentProfileSync.test.ts server/__tests__/studentDashboard.e2e.test.ts",
     "test:checkout": "tsx --test src/utils/__tests__/checkoutRouting.test.ts",
-    "test:center-leak": "tsx --test server/__tests__/centerPublicLeak.test.ts"
+    "test:center-leak": "tsx --test server/__tests__/centerPublicLeak.test.ts",
+    "test:seo": "tsx --test server/__tests__/seoBotPath.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.19.0",
