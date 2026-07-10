@@ -77,10 +77,28 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// Private / app-only surfaces that must never be indexed. Note the singular
+// /center and /trainer (dashboards) are private, while the plural /centers and
+// /trainers marketplace listings are public and intentionally excluded here.
+const NOINDEX_PREFIXES = [
+  "/admin",
+  "/api",
+  "/dashboard",
+  "/login",
+  "/passport",
+  "/center",
+  "/trainer",
+  "/discover",
+  "/adventure",
+];
+
 app.use(async (req, res, next) => {
-  // Only block indexing on admin and API surfaces; public pages must be crawlable.
+  // Only block indexing on admin, API, and private app surfaces; public
+  // marketing/marketplace pages must be crawlable.
   // AI-bot opt-out is handled in /public/robots.txt via per-bot Disallow rules.
-  if (req.path.startsWith("/admin") || req.path.startsWith("/api")) {
+  const p = req.path;
+  const isPrivate = NOINDEX_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix + "/"));
+  if (isPrivate) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
   } else {
     res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large, max-snippet:-1");

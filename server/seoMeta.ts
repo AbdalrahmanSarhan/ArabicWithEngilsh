@@ -7,14 +7,30 @@ import {
   articleCategories,
   trainers,
   trainerOfferings,
+  centers,
 } from "../shared/schema";
 import { landingPages } from "../shared/models/landingPage";
-import { eq, and } from "drizzle-orm";
+import {
+  MARKETPLACE_CATEGORIES,
+  getCategoryMeta,
+  isMarketplaceCategory,
+} from "../shared/models/categories";
+import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import {
   articleContentToHtml,
   buildArticlePageHtml,
   buildCategoryPageHtml,
   buildGuidePageHtml,
+  buildCoursePageHtml,
+  buildServicePageHtml,
+  buildEbookPageHtml,
+  buildCentersListPageHtml,
+  buildCenterProfilePageHtml,
+  buildTrainerProfilePageHtml,
+  buildCategoriesListPageHtml,
+  buildCategoryOverviewPageHtml,
+  buildCategoryTrainersPageHtml,
+  buildCategoryCentersPageHtml,
 } from "./utils/contentToHtml";
 
 function estimateWordCount(content: string | null): number {
@@ -156,6 +172,96 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function breadcrumbLd(items: { name: string; item: string }[]): Record<string, any> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
+// Resolve the published trainers and active centers that offer a given
+// marketplace category. Mirrors the resolution used by the live marketplace
+// API (trainers via an active offering in the category; centers via an active,
+// approved course whose courseType matches) so the crawlable body reflects the
+// same listings a human sees.
+async function getCategoryEntities(category: string): Promise<{
+  trainers: {
+    name: string;
+    slug: string | null;
+    headline: string | null;
+    city: string | null;
+  }[];
+  centers: {
+    nameAr: string;
+    slug: string | null;
+    tagline: string | null;
+    city: string | null;
+  }[];
+}> {
+  const publishedTrainers = await db
+    .select()
+    .from(trainers)
+    .where(and(eq(trainers.isActive, true), eq(trainers.isPublished, true)))
+    .orderBy(desc(trainers.isFeatured), asc(trainers.sortOrder), desc(trainers.createdAt));
+  const trainerIds = publishedTrainers.map((t) => t.id);
+  const offerings = trainerIds.length
+    ? await db
+        .select()
+        .from(trainerOfferings)
+        .where(
+          and(
+            inArray(trainerOfferings.trainerId, trainerIds),
+            eq(trainerOfferings.isActive, true),
+          ),
+        )
+    : [];
+  const matchingTrainers = publishedTrainers.filter((t) =>
+    offerings.some((o) => o.trainerId === t.id && o.category === category),
+  );
+
+  const activeCenters = await db
+    .select()
+    .from(centers)
+    .where(eq(centers.isActive, true))
+    .orderBy(desc(centers.isFeatured), asc(centers.sortOrder), desc(centers.createdAt));
+  const categoryCourses = activeCenters.length
+    ? await db
+        .select()
+        .from(courses)
+        .where(
+          and(
+            eq(courses.isActive, true),
+            eq(courses.approvalStatus, "approved"),
+            eq(courses.courseType, category),
+          ),
+        )
+    : [];
+  const matchingCenters = activeCenters.filter((c) =>
+    categoryCourses.some((co) => co.centerId === c.id),
+  );
+
+  return {
+    trainers: matchingTrainers.map((t) => ({
+      name: t.nameAr || t.nameEn || "مدرب",
+      slug: t.slug,
+      headline: t.headline,
+      city: t.city,
+    })),
+    centers: matchingCenters.map((c) => ({
+      nameAr: c.nameAr,
+      slug: c.slug,
+      tagline: c.tagline,
+      city: c.city,
+    })),
+  };
+}
+
 async function getDynamicMeta(path: string): Promise<PageMeta | null> {
   try {
     if (path === "/guide") {
@@ -188,30 +294,45 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
         .from(courses)
         .where(eq(courses.slug, slug))
         .limit(1);
-      if (course) {
+      if (course && course.isActive && course.approvalStatus === "approved") {
         const title = course.nameAr;
         const desc =
           course.descriptionAr?.substring(0, 160) ||
           `دورة ${title} من ${SITE_NAME}`;
+        const courseUrl = `${BASE_URL}/courses/${course.slug}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
-          canonical: `${BASE_URL}/courses/${course.slug}`,
+          canonical: courseUrl,
           ogType: "product",
           ogImage: course.thumbnailUrl || DEFAULT_OG_IMAGE,
-          jsonLd: {
-            "@context": "https://schema.org",
-            "@type": "Course",
-            name: title,
-            description: course.descriptionAr?.substring(0, 300) || desc,
-            provider: {
-              "@type": "Organization",
-              name: SITE_NAME,
-              url: BASE_URL,
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Course",
+              name: title,
+              description: course.descriptionAr?.substring(0, 300) || desc,
+              provider: {
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: BASE_URL,
+              },
+              url: courseUrl,
+              inLanguage: "ar",
             },
-            url: `${BASE_URL}/courses/${course.slug}`,
-            inLanguage: "ar",
-          },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: title, item: courseUrl },
+            ]),
+          ],
+          bodyContent: buildCoursePageHtml({
+            nameAr: course.nameAr,
+            slug: course.slug,
+            descriptionAr: course.descriptionAr,
+            overview: course.overview,
+            level: course.level,
+            valueBreakdown: course.valueBreakdown,
+          }),
         };
       }
     }
@@ -224,33 +345,47 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
         .from(services)
         .where(eq(services.slug, slug))
         .limit(1);
-      if (service) {
+      if (service && service.isActive) {
         const title = service.nameAr;
         const desc =
           service.shortDescriptionAr ||
           service.descriptionAr?.substring(0, 160) ||
           `خدمة ${title} من ${SITE_NAME}`;
+        const serviceUrl = `${BASE_URL}/services/${service.slug}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
-          canonical: `${BASE_URL}/services/${service.slug}`,
+          canonical: serviceUrl,
           ogType: "product",
           ogImage: service.thumbnailUrl || DEFAULT_OG_IMAGE,
-          jsonLd: {
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: title,
-            description:
-              service.shortDescriptionAr ||
-              service.descriptionAr?.substring(0, 300) ||
-              desc,
-            provider: {
-              "@type": "Organization",
-              name: SITE_NAME,
-              url: BASE_URL,
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Service",
+              name: title,
+              description:
+                service.shortDescriptionAr ||
+                service.descriptionAr?.substring(0, 300) ||
+                desc,
+              provider: {
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: BASE_URL,
+              },
+              url: serviceUrl,
             },
-            url: `${BASE_URL}/services/${service.slug}`,
-          },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "الخدمات", item: `${BASE_URL}/services` },
+              { name: title, item: serviceUrl },
+            ]),
+          ],
+          bodyContent: buildServicePageHtml({
+            nameAr: service.nameAr,
+            descriptionAr: service.descriptionAr,
+            shortDescriptionAr: service.shortDescriptionAr,
+            features: service.features,
+          }),
         };
       }
     }
@@ -519,14 +654,15 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
         .limit(1);
       if (trainer && trainer.isActive && trainer.isPublished) {
         const offeringRows = await db
-          .select({ price: trainerOfferings.price })
+          .select()
           .from(trainerOfferings)
           .where(
             and(
               eq(trainerOfferings.trainerId, trainer.id),
               eq(trainerOfferings.isActive, true),
             ),
-          );
+          )
+          .orderBy(asc(trainerOfferings.sortOrder));
         const prices = offeringRows
           .map((o) => o.price)
           .filter((p): p is number => typeof p === "number" && p >= 0);
@@ -581,7 +717,31 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           canonical: trainerUrl,
           ogType: "profile",
           ogImage: image,
-          jsonLd: personLd,
+          jsonLd: [
+            personLd,
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "التصنيفات", item: `${BASE_URL}/categories` },
+              { name: name, item: trainerUrl },
+            ]),
+          ],
+          bodyContent: buildTrainerProfilePageHtml({
+            name,
+            slug: trainer.slug,
+            headline: trainer.headline,
+            bio: trainer.bio,
+            city: trainer.city,
+            country: trainer.country,
+            specializations: trainer.specializations,
+            certifications: trainer.certifications,
+            offerings: offeringRows
+              .filter((o) => typeof o.price === "number" && o.price >= 0)
+              .map((o) => ({
+                title: o.titleAr || getCategoryMeta(o.category)?.labelAr || o.category,
+                price: o.price,
+                durationMinutes: o.sessionDurationMinutes,
+              })),
+          }),
         };
       }
     }
@@ -594,31 +754,396 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
         .from(ebooks)
         .where(eq(ebooks.slug, slug))
         .limit(1);
-      if (ebook) {
+      if (ebook && ebook.isActive) {
         const title = ebook.seoTitleAr || ebook.titleAr;
         const desc =
           ebook.seoDescriptionAr ||
           ebook.descriptionAr?.substring(0, 160) ||
           `كتاب ${title} من ${SITE_NAME}`;
+        const ebookUrl = `${BASE_URL}/ebooks/${ebook.slug}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
-          canonical: `${BASE_URL}/ebooks/${ebook.slug}`,
+          canonical: ebookUrl,
           ogType: "book",
-          jsonLd: {
-            "@context": "https://schema.org",
-            "@type": "Book",
-            name: title,
-            description:
-              ebook.seoDescriptionAr ||
-              ebook.descriptionAr?.substring(0, 300) ||
-              desc,
-            publisher: { "@type": "Organization", name: SITE_NAME },
-            url: `${BASE_URL}/ebooks/${ebook.slug}`,
-            inLanguage: "ar",
-          },
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "Book",
+              name: title,
+              description:
+                ebook.seoDescriptionAr ||
+                ebook.descriptionAr?.substring(0, 300) ||
+                desc,
+              publisher: { "@type": "Organization", name: SITE_NAME },
+              url: ebookUrl,
+              inLanguage: "ar",
+            },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: title, item: ebookUrl },
+            ]),
+          ],
+          bodyContent: buildEbookPageHtml({
+            titleAr: ebook.titleAr,
+            descriptionAr: ebook.descriptionAr,
+            shortDescriptionAr: ebook.shortDescriptionAr,
+            features: ebook.features,
+            pageCount: ebook.pageCount,
+          }),
         };
       }
+    }
+
+    const centerProfileMatch = path.match(/^\/centers\/([^/]+)$/);
+    if (centerProfileMatch) {
+      const slug = decodeURIComponent(centerProfileMatch[1]);
+      const [center] = await db
+        .select()
+        .from(centers)
+        .where(eq(centers.slug, slug))
+        .limit(1);
+      if (center && center.isActive) {
+        const centerUrl = `${BASE_URL}/centers/${center.slug}`;
+        const centerCourses = await db
+          .select()
+          .from(courses)
+          .where(
+            and(
+              eq(courses.centerId, center.id),
+              eq(courses.isActive, true),
+              eq(courses.approvalStatus, "approved"),
+            ),
+          )
+          .orderBy(asc(courses.sortOrder));
+        const centerTrainers = await db
+          .select()
+          .from(trainers)
+          .where(
+            and(
+              eq(trainers.centerId, center.id),
+              eq(trainers.isActive, true),
+              eq(trainers.isPublished, true),
+            ),
+          )
+          .orderBy(asc(trainers.sortOrder));
+        const metaDesc =
+          center.tagline ||
+          center.descriptionAr?.substring(0, 160) ||
+          `مركز ${center.nameAr} على ${SITE_NAME}`;
+        const image = toAbsoluteImageUrl(center.coverUrl || center.logoUrl);
+
+        const orgLd: Record<string, any> = {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: center.nameAr,
+          url: centerUrl,
+          description:
+            center.descriptionAr?.substring(0, 300) || metaDesc,
+          image,
+        };
+        if (center.logoUrl) orgLd.logo = toAbsoluteImageUrl(center.logoUrl);
+        if (center.city || center.country) {
+          orgLd.address = {
+            "@type": "PostalAddress",
+            ...(center.city ? { addressLocality: center.city } : {}),
+            ...(center.country ? { addressCountry: center.country } : {}),
+          };
+        }
+        if (typeof center.rating === "number" && center.rating > 0) {
+          orgLd.aggregateRating = {
+            "@type": "AggregateRating",
+            ratingValue: center.rating,
+          };
+        }
+
+        return {
+          title: `${center.nameAr} | ${SITE_NAME}`,
+          description: metaDesc,
+          canonical: centerUrl,
+          ogType: "profile",
+          ogImage: image,
+          jsonLd: [
+            orgLd,
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "المراكز التعليمية", item: `${BASE_URL}/centers` },
+              { name: center.nameAr, item: centerUrl },
+            ]),
+          ],
+          bodyContent: buildCenterProfilePageHtml({
+            nameAr: center.nameAr,
+            slug: center.slug,
+            tagline: center.tagline,
+            descriptionAr: center.descriptionAr,
+            city: center.city,
+            country: center.country,
+            specialties: center.specialties,
+            courses: centerCourses.map((c) => ({
+              nameAr: c.nameAr,
+              slug: c.slug,
+              descriptionAr: c.descriptionAr,
+            })),
+            trainers: centerTrainers.map((t) => ({
+              name: t.nameAr || t.nameEn || "مدرب",
+              slug: t.slug,
+              bio: t.bio,
+            })),
+          }),
+        };
+      }
+    }
+
+    if (path === "/centers") {
+      const activeCenters = await db
+        .select()
+        .from(centers)
+        .where(eq(centers.isActive, true))
+        .orderBy(desc(centers.isFeatured), asc(centers.sortOrder), desc(centers.createdAt));
+      const approvedCourses = activeCenters.length
+        ? await db
+            .select()
+            .from(courses)
+            .where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved")))
+        : [];
+      const publishedTrainers = activeCenters.length
+        ? await db
+            .select()
+            .from(trainers)
+            .where(and(eq(trainers.isActive, true), eq(trainers.isPublished, true)))
+        : [];
+      const list = activeCenters.map((c) => ({
+        nameAr: c.nameAr,
+        slug: c.slug,
+        city: c.city,
+        tagline: c.tagline,
+        descriptionAr: c.descriptionAr,
+        courseCount: approvedCourses.filter((co) => co.centerId === c.id).length,
+        trainerCount: publishedTrainers.filter((t) => t.centerId === c.id).length,
+      }));
+      const metaDesc =
+        "تصفح مراكز تعليم اللغة الإنجليزية المعتمدة على منصة عربي مع إنجليزي وقارن الدورات والمدربين والأسعار.";
+      return {
+        title: `المراكز التعليمية | ${SITE_NAME}`,
+        description: metaDesc,
+        canonical: `${BASE_URL}/centers`,
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "المراكز التعليمية",
+            description: metaDesc,
+            url: `${BASE_URL}/centers`,
+            inLanguage: "ar",
+            isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+            numberOfItems: list.length,
+          },
+          breadcrumbLd([
+            { name: "الرئيسية", item: BASE_URL },
+            { name: "المراكز التعليمية", item: `${BASE_URL}/centers` },
+          ]),
+        ],
+        bodyContent: buildCentersListPageHtml(list),
+      };
+    }
+
+    const categoryTrainersMatch = path.match(/^\/categories\/([^/]+)\/trainers$/);
+    if (categoryTrainersMatch) {
+      const category = decodeURIComponent(categoryTrainersMatch[1]);
+      if (isMarketplaceCategory(category)) {
+        const meta = getCategoryMeta(category)!;
+        const { trainers: catTrainers } = await getCategoryEntities(category);
+        const pageUrl = `${BASE_URL}/categories/${category}/trainers`;
+        const metaDesc = `مدربون متخصصون في ${meta.labelAr} على منصة عربي مع إنجليزي — قارن الأسعار والتقييمات واحجز جلستك.`;
+        return {
+          title: `مدربو ${meta.labelAr} | ${SITE_NAME}`,
+          description: metaDesc,
+          canonical: pageUrl,
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: `مدربو ${meta.labelAr}`,
+              description: metaDesc,
+              url: pageUrl,
+              inLanguage: "ar",
+              isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+              numberOfItems: catTrainers.filter((t) => t.slug).length,
+            },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "التصنيفات", item: `${BASE_URL}/categories` },
+              { name: meta.labelAr, item: `${BASE_URL}/categories/${category}` },
+              { name: "المدربون", item: pageUrl },
+            ]),
+          ],
+          bodyContent: buildCategoryTrainersPageHtml({
+            categoryKey: category,
+            labelAr: meta.labelAr,
+            trainers: catTrainers,
+          }),
+        };
+      }
+    }
+
+    const categoryCentersMatch = path.match(/^\/categories\/([^/]+)\/centers$/);
+    if (categoryCentersMatch) {
+      const category = decodeURIComponent(categoryCentersMatch[1]);
+      if (isMarketplaceCategory(category)) {
+        const meta = getCategoryMeta(category)!;
+        const { centers: catCenters } = await getCategoryEntities(category);
+        const pageUrl = `${BASE_URL}/categories/${category}/centers`;
+        const metaDesc = `مراكز تعليمية متخصصة في ${meta.labelAr} على منصة عربي مع إنجليزي.`;
+        return {
+          title: `مراكز ${meta.labelAr} | ${SITE_NAME}`,
+          description: metaDesc,
+          canonical: pageUrl,
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: `مراكز ${meta.labelAr}`,
+              description: metaDesc,
+              url: pageUrl,
+              inLanguage: "ar",
+              isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+              numberOfItems: catCenters.filter((c) => c.slug).length,
+            },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "التصنيفات", item: `${BASE_URL}/categories` },
+              { name: meta.labelAr, item: `${BASE_URL}/categories/${category}` },
+              { name: "المراكز", item: pageUrl },
+            ]),
+          ],
+          bodyContent: buildCategoryCentersPageHtml({
+            categoryKey: category,
+            labelAr: meta.labelAr,
+            centers: catCenters,
+          }),
+        };
+      }
+    }
+
+    const categoryOverviewMatch = path.match(/^\/categories\/([^/]+)$/);
+    if (categoryOverviewMatch) {
+      const category = decodeURIComponent(categoryOverviewMatch[1]);
+      if (isMarketplaceCategory(category)) {
+        const meta = getCategoryMeta(category)!;
+        const { trainers: catTrainers, centers: catCenters } =
+          await getCategoryEntities(category);
+        const pageUrl = `${BASE_URL}/categories/${category}`;
+        const metaDesc =
+          meta.descriptionAr ||
+          `تعلّم ${meta.labelAr} مع مدربين ومراكز متخصصين على منصة عربي مع إنجليزي.`;
+        return {
+          title: `${meta.labelAr} | ${SITE_NAME}`,
+          description: metaDesc,
+          canonical: pageUrl,
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: meta.labelAr,
+              description: metaDesc,
+              url: pageUrl,
+              inLanguage: "ar",
+              isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+              numberOfItems:
+                catTrainers.filter((t) => t.slug).length +
+                catCenters.filter((c) => c.slug).length,
+            },
+            breadcrumbLd([
+              { name: "الرئيسية", item: BASE_URL },
+              { name: "التصنيفات", item: `${BASE_URL}/categories` },
+              { name: meta.labelAr, item: pageUrl },
+            ]),
+          ],
+          bodyContent: buildCategoryOverviewPageHtml({
+            categoryKey: category,
+            labelAr: meta.labelAr,
+            descriptionAr: meta.descriptionAr,
+            trainers: catTrainers,
+            centers: catCenters,
+          }),
+        };
+      }
+    }
+
+    if (path === "/categories") {
+      const publishedTrainers = await db
+        .select()
+        .from(trainers)
+        .where(and(eq(trainers.isActive, true), eq(trainers.isPublished, true)));
+      const trainerIds = publishedTrainers.map((t) => t.id);
+      const offerings = trainerIds.length
+        ? await db
+            .select()
+            .from(trainerOfferings)
+            .where(
+              and(
+                inArray(trainerOfferings.trainerId, trainerIds),
+                eq(trainerOfferings.isActive, true),
+              ),
+            )
+        : [];
+      const trainersByCat = new Map<string, Set<string>>();
+      for (const o of offerings) {
+        if (!trainersByCat.has(o.category)) trainersByCat.set(o.category, new Set());
+        trainersByCat.get(o.category)!.add(o.trainerId);
+      }
+
+      const activeCenters = await db
+        .select()
+        .from(centers)
+        .where(eq(centers.isActive, true));
+      const centerIds = activeCenters.map((c) => c.id);
+      const activeCourses = centerIds.length
+        ? await db
+            .select()
+            .from(courses)
+            .where(and(eq(courses.isActive, true), eq(courses.approvalStatus, "approved")))
+        : [];
+      const centersByCat = new Map<string, Set<string>>();
+      for (const c of activeCourses) {
+        if (!c.centerId || !c.courseType) continue;
+        if (!centerIds.includes(c.centerId)) continue;
+        if (!centersByCat.has(c.courseType)) centersByCat.set(c.courseType, new Set());
+        centersByCat.get(c.courseType)!.add(c.centerId);
+      }
+
+      const list = MARKETPLACE_CATEGORIES.map((m) => ({
+        key: m.key,
+        labelAr: m.labelAr,
+        descriptionAr: m.descriptionAr,
+        trainerCount: trainersByCat.get(m.key)?.size || 0,
+        centerCount: centersByCat.get(m.key)?.size || 0,
+      })).filter((m) => m.trainerCount + m.centerCount > 0);
+
+      const metaDesc =
+        "تصفح تصنيفات تعلّم اللغة الإنجليزية على منصة عربي مع إنجليزي — محادثة، آيلتس، توفل، إنجليزي الأعمال، التأسيس والمزيد — واعثر على المدربين والمراكز المتخصصين.";
+      return {
+        title: `تصنيفات تعلم الإنجليزية | ${SITE_NAME}`,
+        description: metaDesc,
+        canonical: `${BASE_URL}/categories`,
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "تصنيفات تعلم الإنجليزية",
+            description: metaDesc,
+            url: `${BASE_URL}/categories`,
+            inLanguage: "ar",
+            isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+            numberOfItems: list.length,
+          },
+          breadcrumbLd([
+            { name: "الرئيسية", item: BASE_URL },
+            { name: "التصنيفات", item: `${BASE_URL}/categories` },
+          ]),
+        ],
+        bodyContent: buildCategoriesListPageHtml(list),
+      };
     }
   } catch (err) {
     console.error("Error fetching dynamic SEO meta:", err);
