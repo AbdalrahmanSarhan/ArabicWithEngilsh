@@ -1,12 +1,29 @@
 import { db } from "./db";
-import { courses, services, articles, ebooks, articleCategories, trainers, trainerOfferings } from "../shared/schema";
+import {
+  courses,
+  services,
+  articles,
+  ebooks,
+  articleCategories,
+  trainers,
+  trainerOfferings,
+} from "../shared/schema";
 import { landingPages } from "../shared/models/landingPage";
 import { eq, and } from "drizzle-orm";
-import { articleContentToHtml, buildArticlePageHtml, buildCategoryPageHtml, buildGuidePageHtml } from "./utils/contentToHtml";
+import {
+  articleContentToHtml,
+  buildArticlePageHtml,
+  buildCategoryPageHtml,
+  buildGuidePageHtml,
+} from "./utils/contentToHtml";
 
 function estimateWordCount(content: string | null): number {
   if (!content) return 0;
-  const stripped = content.replace(/:::\w+/g, '').replace(/[#*|`\[\]()>-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const stripped = content
+    .replace(/:::\w+/g, "")
+    .replace(/[#*|`\[\]()>-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const arabicWords = (stripped.match(/[\u0600-\u06FF]+/g) || []).length;
   const englishWords = (stripped.match(/[a-zA-Z]+/g) || []).length;
   return arabicWords + englishWords;
@@ -44,80 +61,90 @@ interface PageMeta {
 const staticPages: Record<string, PageMeta> = {
   "/": {
     title: "عربي مع إنجليزي | تعلم الإنجليزية بطريقة عربية",
-    description: "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين. دورات محادثة، تأسيس، IELTS، وأكثر. ابدأ رحلتك الآن!",
+    description:
+      "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين. دورات محادثة، تأسيس، IELTS، وأكثر. ابدأ رحلتك الآن!",
     canonical: BASE_URL + "/",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
-      "name": SITE_NAME,
-      "url": BASE_URL,
-      "description": "منصة تعليمية متكاملة لتعلم الإنجليزية للعرب",
-      "logo": `${BASE_URL}/ازرق.svg`,
-      "inLanguage": ["ar", "en"]
-    }
+      name: SITE_NAME,
+      url: BASE_URL,
+      description: "منصة تعليمية متكاملة لتعلم الإنجليزية للعرب",
+      logo: `${BASE_URL}/ازرق.svg`,
+      inLanguage: ["ar", "en"],
+    },
   },
   "/about": {
     title: "من نحن | عربي مع إنجليزي",
-    description: "تعرف على فريق عربي مع إنجليزي ورسالتنا في تعليم الإنجليزية للعرب بطريقة مبتكرة وفعالة. مدربون متخصصون وخبرة واسعة.",
+    description:
+      "تعرف على فريق عربي مع إنجليزي ورسالتنا في تعليم الإنجليزية للعرب بطريقة مبتكرة وفعالة. مدربون متخصصون وخبرة واسعة.",
     canonical: BASE_URL + "/about",
-    ogType: "profile"
+    ogType: "profile",
   },
   "/contact": {
     title: "تواصل معنا | عربي مع إنجليزي",
-    description: "تواصل مع فريق عربي مع إنجليزي. نحن هنا لمساعدتك في رحلة تعلم الإنجليزية. راسلنا عبر البريد أو واتساب.",
+    description:
+      "تواصل مع فريق عربي مع إنجليزي. نحن هنا لمساعدتك في رحلة تعلم الإنجليزية. راسلنا عبر البريد أو واتساب.",
     canonical: BASE_URL + "/contact",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "ContactPage",
-      "name": "تواصل معنا",
-      "url": BASE_URL + "/contact"
-    }
+      name: "تواصل معنا",
+      url: BASE_URL + "/contact",
+    },
   },
   "/services": {
     title: "خدماتنا | عربي مع إنجليزي",
-    description: "اكتشف خدمات عربي مع إنجليزي: دورات محادثة، تأسيس، IELTS، إنجليزي أعمال، وأكثر. خدمات مصممة لتناسب احتياجاتك.",
-    canonical: BASE_URL + "/services"
+    description:
+      "اكتشف خدمات عربي مع إنجليزي: دورات محادثة، تأسيس، IELTS، إنجليزي أعمال، وأكثر. خدمات مصممة لتناسب احتياجاتك.",
+    canonical: BASE_URL + "/services",
   },
   "/register": {
     title: "سجل الآن | عربي مع إنجليزي",
-    description: "سجل الآن في منصة عربي مع إنجليزي وابدأ رحلة تعلم الإنجليزية. دورات تفاعلية مع مدربين متخصصين.",
-    canonical: BASE_URL + "/register"
+    description:
+      "سجل الآن في منصة عربي مع إنجليزي وابدأ رحلة تعلم الإنجليزية. دورات تفاعلية مع مدربين متخصصين.",
+    canonical: BASE_URL + "/register",
   },
   "/discover": {
     title: "اكتشف مستواك | عربي مع إنجليزي",
-    description: "اختبر مستواك في الإنجليزية واكتشف المسار المناسب لك. اختبار مجاني وسريع مع توصيات مخصصة.",
-    canonical: BASE_URL + "/discover"
+    description:
+      "اختبر مستواك في الإنجليزية واكتشف المسار المناسب لك. اختبار مجاني وسريع مع توصيات مخصصة.",
+    canonical: BASE_URL + "/discover",
   },
   "/feedback": {
     title: "آراء الطلاب | عربي مع إنجليزي",
-    description: "شاركنا رأيك وتجربتك مع منصة عربي مع إنجليزي. ملاحظاتك تساعدنا على التطوير المستمر.",
-    canonical: BASE_URL + "/feedback"
+    description:
+      "شاركنا رأيك وتجربتك مع منصة عربي مع إنجليزي. ملاحظاتك تساعدنا على التطوير المستمر.",
+    canonical: BASE_URL + "/feedback",
   },
   "/trainers": {
     title: "انضم كمدرب | عربي مع إنجليزي",
-    description: "انضم لفريق مدربي عربي مع إنجليزي. فرصة لمدربي الإنجليزية المتميزين للعمل مع طلاب من جميع أنحاء الوطن العربي.",
-    canonical: BASE_URL + "/trainers"
+    description:
+      "انضم لفريق مدربي عربي مع إنجليزي. فرصة لمدربي الإنجليزية المتميزين للعمل مع طلاب من جميع أنحاء الوطن العربي.",
+    canonical: BASE_URL + "/trainers",
   },
   "/privacy": {
     title: "سياسة الخصوصية | عربي مع إنجليزي",
-    description: "سياسة الخصوصية لمنصة عربي مع إنجليزي. تعرف على كيفية حماية بياناتك الشخصية.",
-    canonical: BASE_URL + "/privacy"
+    description:
+      "سياسة الخصوصية لمنصة عربي مع إنجليزي. تعرف على كيفية حماية بياناتك الشخصية.",
+    canonical: BASE_URL + "/privacy",
   },
   "/terms": {
     title: "شروط الاستخدام | عربي مع إنجليزي",
     description: "شروط وأحكام استخدام منصة عربي مع إنجليزي التعليمية.",
-    canonical: BASE_URL + "/terms"
+    canonical: BASE_URL + "/terms",
   },
   "/business-model": {
     title: "نموذج العمل | عربي مع إنجليزي",
-    description: "تعرف على نموذج عمل منصة عربي مع إنجليزي وكيف نقدم خدمات تعليمية متميزة لتعلم الإنجليزية.",
-    canonical: BASE_URL + "/business-model"
+    description:
+      "تعرف على نموذج عمل منصة عربي مع إنجليزي وكيف نقدم خدمات تعليمية متميزة لتعلم الإنجليزية.",
+    canonical: BASE_URL + "/business-model",
   },
   "/marketing-plan": {
     title: "خطة التسويق | عربي مع إنجليزي",
     description: "خطة التسويق والاستراتيجية لمنصة عربي مع إنجليزي التعليمية.",
-    canonical: BASE_URL + "/marketing-plan"
-  }
+    canonical: BASE_URL + "/marketing-plan",
+  },
 };
 
 function escapeHtml(str: string): string {
@@ -133,17 +160,21 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
   try {
     if (path === "/guide") {
       const allCategories = await db.select().from(articleCategories);
-      const allArticles = await db.select({ categoryId: articles.categoryId }).from(articles).where(eq(articles.status, "published"));
-      const categoriesWithCount = allCategories.map(cat => ({
+      const allArticles = await db
+        .select({ categoryId: articles.categoryId })
+        .from(articles)
+        .where(eq(articles.status, "published"));
+      const categoriesWithCount = allCategories.map((cat) => ({
         nameAr: cat.nameAr,
         slug: cat.slug,
         descriptionAr: cat.descriptionAr,
-        articleCount: allArticles.filter(a => a.categoryId === cat.id).length,
+        articleCount: allArticles.filter((a) => a.categoryId === cat.id).length,
       }));
       const bodyContent = buildGuidePageHtml(categoriesWithCount);
       return {
         title: "دليل التعلم | عربي مع إنجليزي",
-        description: "مقالات ودروس مجانية لتعلم الإنجليزية. نصائح عملية، قواعد، مفردات، ومحادثات يومية للمبتدئين والمتقدمين.",
+        description:
+          "مقالات ودروس مجانية لتعلم الإنجليزية. نصائح عملية، قواعد، مفردات، ومحادثات يومية للمبتدئين والمتقدمين.",
         canonical: BASE_URL + "/guide",
         bodyContent,
       };
@@ -152,10 +183,16 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const courseMatch = path.match(/^\/courses\/(.+)$/);
     if (courseMatch) {
       const slug = decodeURIComponent(courseMatch[1]);
-      const [course] = await db.select().from(courses).where(eq(courses.slug, slug)).limit(1);
+      const [course] = await db
+        .select()
+        .from(courses)
+        .where(eq(courses.slug, slug))
+        .limit(1);
       if (course) {
         const title = course.nameAr;
-        const desc = course.descriptionAr?.substring(0, 160) || `دورة ${title} من ${SITE_NAME}`;
+        const desc =
+          course.descriptionAr?.substring(0, 160) ||
+          `دورة ${title} من ${SITE_NAME}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
@@ -165,12 +202,16 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           jsonLd: {
             "@context": "https://schema.org",
             "@type": "Course",
-            "name": title,
-            "description": course.descriptionAr?.substring(0, 300) || desc,
-            "provider": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
-            "url": `${BASE_URL}/courses/${course.slug}`,
-            "inLanguage": "ar"
-          }
+            name: title,
+            description: course.descriptionAr?.substring(0, 300) || desc,
+            provider: {
+              "@type": "Organization",
+              name: SITE_NAME,
+              url: BASE_URL,
+            },
+            url: `${BASE_URL}/courses/${course.slug}`,
+            inLanguage: "ar",
+          },
         };
       }
     }
@@ -178,10 +219,17 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const serviceMatch = path.match(/^\/services\/(.+)$/);
     if (serviceMatch) {
       const slug = decodeURIComponent(serviceMatch[1]);
-      const [service] = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
+      const [service] = await db
+        .select()
+        .from(services)
+        .where(eq(services.slug, slug))
+        .limit(1);
       if (service) {
         const title = service.nameAr;
-        const desc = service.shortDescriptionAr || service.descriptionAr?.substring(0, 160) || `خدمة ${title} من ${SITE_NAME}`;
+        const desc =
+          service.shortDescriptionAr ||
+          service.descriptionAr?.substring(0, 160) ||
+          `خدمة ${title} من ${SITE_NAME}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
@@ -191,11 +239,18 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           jsonLd: {
             "@context": "https://schema.org",
             "@type": "Service",
-            "name": title,
-            "description": service.shortDescriptionAr || service.descriptionAr?.substring(0, 300) || desc,
-            "provider": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
-            "url": `${BASE_URL}/services/${service.slug}`
-          }
+            name: title,
+            description:
+              service.shortDescriptionAr ||
+              service.descriptionAr?.substring(0, 300) ||
+              desc,
+            provider: {
+              "@type": "Organization",
+              name: SITE_NAME,
+              url: BASE_URL,
+            },
+            url: `${BASE_URL}/services/${service.slug}`,
+          },
         };
       }
     }
@@ -203,57 +258,98 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const articleMatch = path.match(/^\/guide\/(?!category\/)(.+)$/);
     if (articleMatch) {
       const slug = decodeURIComponent(articleMatch[1]);
-      const [articleResult] = await db.select({
-        article: articles,
-        category: articleCategories,
-      }).from(articles)
-        .leftJoin(articleCategories, eq(articles.categoryId, articleCategories.id))
+      const [articleResult] = await db
+        .select({
+          article: articles,
+          category: articleCategories,
+        })
+        .from(articles)
+        .leftJoin(
+          articleCategories,
+          eq(articles.categoryId, articleCategories.id),
+        )
         .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
         .limit(1);
       if (articleResult) {
         const article = articleResult.article;
         const category = articleResult.category;
         const title = article.seoTitle || article.titleAr;
-        const desc = article.seoDescription || article.excerptAr || article.contentAr?.substring(0, 160) || `${title} - مقال تعليمي من ${SITE_NAME}`;
+        const desc =
+          article.seoDescription ||
+          article.excerptAr ||
+          article.contentAr?.substring(0, 160) ||
+          `${title} - مقال تعليمي من ${SITE_NAME}`;
         const articleUrl = `${BASE_URL}/guide/${article.slug}`;
         const image = article.ogImage || article.coverImage || DEFAULT_OG_IMAGE;
         const keywords = article.seoKeywords as string[] | null;
         const wordCount = estimateWordCount(article.contentAr);
 
         const breadcrumbItems: Record<string, any>[] = [
-          { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL },
-          { "@type": "ListItem", "position": 2, "name": "الدليل الشامل", "item": `${BASE_URL}/guide` },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "الرئيسية",
+            item: BASE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "الدليل الشامل",
+            item: `${BASE_URL}/guide`,
+          },
         ];
         if (category) {
-          breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": category.nameAr, "item": `${BASE_URL}/guide/category/${category.slug}` });
-          breadcrumbItems.push({ "@type": "ListItem", "position": 4, "name": article.titleAr, "item": articleUrl });
+          breadcrumbItems.push({
+            "@type": "ListItem",
+            position: 3,
+            name: category.nameAr,
+            item: `${BASE_URL}/guide/category/${category.slug}`,
+          });
+          breadcrumbItems.push({
+            "@type": "ListItem",
+            position: 4,
+            name: article.titleAr,
+            item: articleUrl,
+          });
         } else {
-          breadcrumbItems.push({ "@type": "ListItem", "position": 3, "name": article.titleAr, "item": articleUrl });
+          breadcrumbItems.push({
+            "@type": "ListItem",
+            position: 3,
+            name: article.titleAr,
+            item: articleUrl,
+          });
         }
 
         const articleLd: Record<string, any> = {
           "@context": "https://schema.org",
           "@type": "Article",
-          "headline": title,
-          "description": desc,
-          "image": image,
-          "datePublished": article.publishedAt || article.createdAt,
-          "dateModified": article.updatedAt || article.publishedAt || article.createdAt,
-          "author": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
-          "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL, "logo": { "@type": "ImageObject", "url": `${BASE_URL}/ازرق.svg` } },
-          "mainEntityOfPage": { "@type": "WebPage", "@id": articleUrl },
-          "url": articleUrl,
-          "inLanguage": "ar",
-          "isPartOf": { "@type": "WebSite", "name": SITE_NAME, "url": BASE_URL },
+          headline: title,
+          description: desc,
+          image: image,
+          datePublished: article.publishedAt || article.createdAt,
+          dateModified:
+            article.updatedAt || article.publishedAt || article.createdAt,
+          author: { "@type": "Organization", name: SITE_NAME, url: BASE_URL },
+          publisher: {
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: BASE_URL,
+            logo: { "@type": "ImageObject", url: `${BASE_URL}/ازرق.svg` },
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+          url: articleUrl,
+          inLanguage: "ar",
+          isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
         };
         if (wordCount > 0) articleLd.wordCount = wordCount;
         if (category) articleLd.articleSection = category.nameAr;
-        if (keywords && keywords.length > 0) articleLd.keywords = keywords.join(", ");
+        if (keywords && keywords.length > 0)
+          articleLd.keywords = keywords.join(", ");
 
         const breadcrumbLd = {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
-          "itemListElement": breadcrumbItems,
+          itemListElement: breadcrumbItems,
         };
 
         const contentHtml = articleContentToHtml(article.contentAr);
@@ -275,8 +371,12 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           ogType: "article",
           ogImage: image,
           keywords: keywords || undefined,
-          publishedTime: article.publishedAt?.toISOString() || article.createdAt?.toISOString(),
-          modifiedTime: article.updatedAt?.toISOString() || article.publishedAt?.toISOString(),
+          publishedTime:
+            article.publishedAt?.toISOString() ||
+            article.createdAt?.toISOString(),
+          modifiedTime:
+            article.updatedAt?.toISOString() ||
+            article.publishedAt?.toISOString(),
           articleSection: category?.nameAr,
           articleTags: keywords,
           jsonLd: [articleLd, breadcrumbLd],
@@ -288,33 +388,60 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const categoryMatch = path.match(/^\/guide\/category\/(.+)$/);
     if (categoryMatch) {
       const slug = decodeURIComponent(categoryMatch[1]);
-      const [category] = await db.select().from(articleCategories).where(eq(articleCategories.slug, slug)).limit(1);
+      const [category] = await db
+        .select()
+        .from(articleCategories)
+        .where(eq(articleCategories.slug, slug))
+        .limit(1);
       if (category) {
         const categoryUrl = `${BASE_URL}/guide/category/${category.slug}`;
-        const desc = category.descriptionAr || `مقالات ودروس في ${category.nameAr} من ${SITE_NAME}`;
+        const desc =
+          category.descriptionAr ||
+          `مقالات ودروس في ${category.nameAr} من ${SITE_NAME}`;
 
-        const categoryArticles = await db.select().from(articles).where(
-          and(eq(articles.categoryId, category.id), eq(articles.status, "published"))
-        );
+        const categoryArticles = await db
+          .select()
+          .from(articles)
+          .where(
+            and(
+              eq(articles.categoryId, category.id),
+              eq(articles.status, "published"),
+            ),
+          );
 
         const collectionLd: Record<string, any> = {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          "name": category.nameAr,
-          "description": desc,
-          "url": categoryUrl,
-          "inLanguage": "ar",
-          "isPartOf": { "@type": "WebSite", "name": SITE_NAME, "url": BASE_URL },
-          "numberOfItems": categoryArticles.length,
+          name: category.nameAr,
+          description: desc,
+          url: categoryUrl,
+          inLanguage: "ar",
+          isPartOf: { "@type": "WebSite", name: SITE_NAME, url: BASE_URL },
+          numberOfItems: categoryArticles.length,
         };
 
         const breadcrumbLd = {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE_URL },
-            { "@type": "ListItem", "position": 2, "name": "الدليل الشامل", "item": `${BASE_URL}/guide` },
-            { "@type": "ListItem", "position": 3, "name": category.nameAr, "item": categoryUrl },
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "الرئيسية",
+              item: BASE_URL,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "الدليل الشامل",
+              item: `${BASE_URL}/guide`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: category.nameAr,
+              item: categoryUrl,
+            },
           ],
         };
 
@@ -322,7 +449,7 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           categoryName: category.nameAr,
           categorySlug: category.slug,
           description: desc,
-          articles: categoryArticles.map(a => ({
+          articles: categoryArticles.map((a) => ({
             titleAr: a.titleAr,
             slug: a.slug,
             excerptAr: a.excerptAr,
@@ -342,12 +469,20 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const landingMatch = path.match(/^\/l\/(.+)$/);
     if (landingMatch) {
       const slug = decodeURIComponent(landingMatch[1]);
-      const [page] = await db.select().from(landingPages)
-        .where(and(eq(landingPages.slug, slug), eq(landingPages.isActive, true)))
+      const [page] = await db
+        .select()
+        .from(landingPages)
+        .where(
+          and(eq(landingPages.slug, slug), eq(landingPages.isActive, true)),
+        )
         .limit(1);
       if (page) {
         const title = (page.seoTitle as string) || page.titleAr;
-        const desc = (page.seoDescription as string) || page.description || page.heroSubtitle || `${page.titleAr} - ${SITE_NAME}`;
+        const desc =
+          (page.seoDescription as string) ||
+          page.description ||
+          page.heroSubtitle ||
+          `${page.titleAr} - ${SITE_NAME}`;
         const keywords = page.seoKeywords as string[] | null;
         const pageUrl = `${BASE_URL}/l/${page.slug}`;
         const image = page.ogImage || page.heroImage || DEFAULT_OG_IMAGE;
@@ -360,12 +495,16 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": title,
-            "description": desc,
-            "url": pageUrl,
-            "publisher": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
-            "inLanguage": "ar"
-          }
+            name: title,
+            description: desc,
+            url: pageUrl,
+            publisher: {
+              "@type": "Organization",
+              name: SITE_NAME,
+              url: BASE_URL,
+            },
+            inLanguage: "ar",
+          },
         };
       }
     }
@@ -373,12 +512,21 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const trainerMatch = path.match(/^\/trainers\/([^/]+)$/);
     if (trainerMatch) {
       const slug = decodeURIComponent(trainerMatch[1]);
-      const [trainer] = await db.select().from(trainers).where(eq(trainers.slug, slug)).limit(1);
+      const [trainer] = await db
+        .select()
+        .from(trainers)
+        .where(eq(trainers.slug, slug))
+        .limit(1);
       if (trainer && trainer.isActive && trainer.isPublished) {
         const offeringRows = await db
           .select({ price: trainerOfferings.price })
           .from(trainerOfferings)
-          .where(and(eq(trainerOfferings.trainerId, trainer.id), eq(trainerOfferings.isActive, true)));
+          .where(
+            and(
+              eq(trainerOfferings.trainerId, trainer.id),
+              eq(trainerOfferings.isActive, true),
+            ),
+          );
         const prices = offeringRows
           .map((o) => o.price)
           .filter((p): p is number => typeof p === "number" && p >= 0);
@@ -392,33 +540,43 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
         const descParts: string[] = [];
         if (headline) descParts.push(headline);
         else if (trainer.bio) descParts.push(trainer.bio.substring(0, 140));
-        if (startingPrice != null) descParts.push(`الجلسات تبدأ من $${startingPrice}`);
+        if (startingPrice != null)
+          descParts.push(`الجلسات تبدأ من $${startingPrice}`);
         descParts.push(`احجز مع ${name} على ${SITE_NAME}`);
         const desc = descParts.join(" · ").substring(0, 200);
 
         const personLd: Record<string, any> = {
           "@context": "https://schema.org",
           "@type": "Person",
-          "name": name,
-          "url": trainerUrl,
-          "image": image,
-          "jobTitle": "مدرب لغة إنجليزية",
-          "worksFor": { "@type": "Organization", "name": SITE_NAME, "url": BASE_URL },
+          name: name,
+          url: trainerUrl,
+          image: image,
+          jobTitle: "مدرب لغة إنجليزية",
+          worksFor: { "@type": "Organization", name: SITE_NAME, url: BASE_URL },
         };
         if (headline) personLd.description = headline;
-        if (Array.isArray(trainer.specializations) && trainer.specializations.length > 0) {
+        if (
+          Array.isArray(trainer.specializations) &&
+          trainer.specializations.length > 0
+        ) {
           personLd.knowsAbout = trainer.specializations;
         }
-        if (typeof trainer.rating === "number" && trainer.rating > 0 && (trainer.ratingCount || 0) > 0) {
+        if (
+          typeof trainer.rating === "number" &&
+          trainer.rating > 0 &&
+          (trainer.ratingCount || 0) > 0
+        ) {
           personLd.aggregateRating = {
             "@type": "AggregateRating",
-            "ratingValue": trainer.rating,
-            "reviewCount": trainer.ratingCount,
+            ratingValue: trainer.rating,
+            reviewCount: trainer.ratingCount,
           };
         }
 
         return {
-          title: headline ? `${name} — ${headline} | ${SITE_NAME}` : `${name} | ${SITE_NAME}`,
+          title: headline
+            ? `${name} — ${headline} | ${SITE_NAME}`
+            : `${name} | ${SITE_NAME}`,
           description: desc,
           canonical: trainerUrl,
           ogType: "profile",
@@ -431,10 +589,17 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
     const ebookMatch = path.match(/^\/ebooks\/(.+)$/);
     if (ebookMatch) {
       const slug = decodeURIComponent(ebookMatch[1]);
-      const [ebook] = await db.select().from(ebooks).where(eq(ebooks.slug, slug)).limit(1);
+      const [ebook] = await db
+        .select()
+        .from(ebooks)
+        .where(eq(ebooks.slug, slug))
+        .limit(1);
       if (ebook) {
         const title = ebook.seoTitleAr || ebook.titleAr;
-        const desc = ebook.seoDescriptionAr || ebook.descriptionAr?.substring(0, 160) || `كتاب ${title} من ${SITE_NAME}`;
+        const desc =
+          ebook.seoDescriptionAr ||
+          ebook.descriptionAr?.substring(0, 160) ||
+          `كتاب ${title} من ${SITE_NAME}`;
         return {
           title: `${title} | ${SITE_NAME}`,
           description: desc,
@@ -443,12 +608,15 @@ async function getDynamicMeta(path: string): Promise<PageMeta | null> {
           jsonLd: {
             "@context": "https://schema.org",
             "@type": "Book",
-            "name": title,
-            "description": ebook.seoDescriptionAr || ebook.descriptionAr?.substring(0, 300) || desc,
-            "publisher": { "@type": "Organization", "name": SITE_NAME },
-            "url": `${BASE_URL}/ebooks/${ebook.slug}`,
-            "inLanguage": "ar"
-          }
+            name: title,
+            description:
+              ebook.seoDescriptionAr ||
+              ebook.descriptionAr?.substring(0, 300) ||
+              desc,
+            publisher: { "@type": "Organization", name: SITE_NAME },
+            url: `${BASE_URL}/ebooks/${ebook.slug}`,
+            inLanguage: "ar",
+          },
         };
       }
     }
@@ -471,7 +639,8 @@ export async function resolvePageMeta(path: string): Promise<PageMeta> {
 
   return {
     title: `${SITE_NAME} | تعلم الإنجليزية بطريقة عربية`,
-    description: "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين.",
+    description:
+      "منصة عربي مع إنجليزي - تعلّم الإنجليزية للعمل والسفر والحياة اليومية مع مدربين متخصصين.",
     canonical: BASE_URL + path,
   };
 }
@@ -486,7 +655,7 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
     <link rel="canonical" href="${escapeHtml(meta.canonical)}" />`;
 
   if (meta.keywords && meta.keywords.length > 0) {
-    metaTags += `\n    <meta name="keywords" content="${escapeHtml(meta.keywords.join(', '))}" />`;
+    metaTags += `\n    <meta name="keywords" content="${escapeHtml(meta.keywords.join(", "))}" />`;
   }
 
   metaTags += `
@@ -526,38 +695,59 @@ export function injectMetaIntoHtml(html: string, meta: PageMeta): string {
   if (meta.jsonLd) {
     const ldArray = Array.isArray(meta.jsonLd) ? meta.jsonLd : [meta.jsonLd];
     for (const ld of ldArray) {
-      metaTags += `\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+      metaTags += `\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
     }
   }
 
-  html = html.replace(/<title>[^<]*<\/title>/, '');
-  html = html.replace(/<meta name="description"[^>]*\/>/, '');
-  html = html.replace(/<meta name="keywords"[^>]*\/>/, '');
-  html = html.replace(/<link rel="canonical"[^>]*\/>/, '');
-  html = html.replace(/<meta property="og:[^"]*"[^>]*\/>/g, '');
-  html = html.replace(/<meta property="article:[^"]*"[^>]*\/>/g, '');
-  html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, '');
+  html = html.replace(/<title>[^<]*<\/title>/, "");
+  html = html.replace(/<meta name="description"[^>]*\/>/, "");
+  html = html.replace(/<meta name="keywords"[^>]*\/>/, "");
+  html = html.replace(/<link rel="canonical"[^>]*\/>/, "");
+  html = html.replace(/<meta property="og:[^"]*"[^>]*\/>/g, "");
+  html = html.replace(/<meta property="article:[^"]*"[^>]*\/>/g, "");
+  html = html.replace(/<meta name="twitter:[^"]*"[^>]*\/>/g, "");
 
-  html = html.replace('</head>', `${metaTags}\n  </head>`);
+  html = html.replace("</head>", `${metaTags}\n  </head>`);
 
   if (meta.bodyContent) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${meta.bodyContent}</div>`);
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root">${meta.bodyContent}</div>`,
+    );
   }
 
   return html;
 }
 
 const BOT_UA_PATTERNS = [
-  /googlebot/i, /bingbot/i, /yandexbot/i, /baiduspider/i,
-  /duckduckbot/i, /slurp/i, /facebookexternalhit/i,
-  /twitterbot/i, /linkedinbot/i, /whatsapp/i, /telegrambot/i,
-  /discordbot/i, /slackbot/i, /pinterest/i, /embedly/i,
-  /redditbot/i, /applebot/i, /seznambot/i, /ia_archiver/i,
-  /semrushbot/i, /ahrefsbot/i, /mj12bot/i, /dotbot/i,
-  /rogerbot/i, /screaming frog/i
+  /googlebot/i,
+  /bingbot/i,
+  /yandexbot/i,
+  /baiduspider/i,
+  /duckduckbot/i,
+  /slurp/i,
+  /facebookexternalhit/i,
+  /twitterbot/i,
+  /linkedinbot/i,
+  /whatsapp/i,
+  /telegrambot/i,
+  /discordbot/i,
+  /slackbot/i,
+  /pinterest/i,
+  /embedly/i,
+  /redditbot/i,
+  /applebot/i,
+  /seznambot/i,
+  /ia_archiver/i,
+  /semrushbot/i,
+  /ahrefsbot/i,
+  /mj12bot/i,
+  /dotbot/i,
+  /rogerbot/i,
+  /screaming frog/i,
 ];
 
 export function isBot(userAgent: string | undefined): boolean {
   if (!userAgent) return false;
-  return BOT_UA_PATTERNS.some(pattern => pattern.test(userAgent));
+  return BOT_UA_PATTERNS.some((pattern) => pattern.test(userAgent));
 }
