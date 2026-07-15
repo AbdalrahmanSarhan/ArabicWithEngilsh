@@ -6,4 +6,5 @@
 - [Booking capture money-safety](booking-capture-money-safety.md) — expiry sweep frees only `pending`; claim row to `capturing` before PayPal charge; never free slot for completed/no_show.
 - [Booking confirmation emails escape user input](booking-confirmation-email-escape.md) — student/offering names are untrusted; HTML-escape every dynamic value interpolated into confirmation email HTML.
 - [Trainer slot uniqueness is partial](trainer-slot-rebooking-index.md) — unique index on trainer_bookings.slot_id excludes cancelled/expired so freed slots stay re-bookable; cancel keeps the row, so a global UNIQUE would 23505 the next booking.
+- [Resend verified sender domain](resend-verified-domain.md) — only arwithen.com is verified in the Resend account; sender addresses on other domains get rejected and emails silently fail.
 - [SEO dynamic-render visibility gating](seo-dynamic-render-visibility.md) — bot-only meta/body injection must reapply the SAME visibility filters as public APIs (course isActive+approved, etc.) or known slugs leak unpublished content to crawlers.
