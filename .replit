@@ -72,3 +72,6 @@ externalPort = 4200
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 120000
+
+[objectStorage]
+defaultBucketID = "replit-objstore-e3963ee6-32d1-4cfc-9516-c0720a7e8311"
